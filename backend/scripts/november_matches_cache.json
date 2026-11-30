@@ -6230,7 +6230,7 @@
       "status": "FINISHED",
       "home_score": 1,
       "away_score": 4,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1291,
@@ -6243,7 +6243,7 @@
       "status": "FINISHED",
       "home_score": 0,
       "away_score": 1,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1292,
@@ -6256,7 +6256,7 @@
       "status": "FINISHED",
       "home_score": 2,
       "away_score": 0,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1293,
@@ -6269,7 +6269,7 @@
       "status": "FINISHED",
       "home_score": 0,
       "away_score": 3,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1294,
@@ -6282,7 +6282,7 @@
       "status": "FINISHED",
       "home_score": 2,
       "away_score": 0,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1295,
@@ -6295,7 +6295,7 @@
       "status": "FINISHED",
       "home_score": 2,
       "away_score": 1,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1296,
@@ -6308,7 +6308,7 @@
       "status": "FINISHED",
       "home_score": 2,
       "away_score": 2,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1297,
@@ -6321,7 +6321,7 @@
       "status": "FINISHED",
       "home_score": 0,
       "away_score": 1,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1298,
@@ -6334,7 +6334,7 @@
       "status": "FINISHED",
       "home_score": 2,
       "away_score": 2,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1299,
@@ -6347,7 +6347,7 @@
       "status": "FINISHED",
       "home_score": 1,
       "away_score": 1,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1300,
@@ -6360,7 +6360,7 @@
       "status": "FINISHED",
       "home_score": 2,
       "away_score": 0,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1301,
@@ -6643,9 +6643,9 @@
       "home_team_id": 80,
       "away_team_id": 81,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -6656,9 +6656,9 @@
       "home_team_id": 77,
       "away_team_id": 52,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 2,
       "minute": null
     },
     {
@@ -6669,9 +6669,9 @@
       "home_team_id": 88,
       "away_team_id": 83,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 2,
       "minute": null
     },
     {
@@ -6682,9 +6682,9 @@
       "home_team_id": 84,
       "away_team_id": 41,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -6695,9 +6695,9 @@
       "home_team_id": 6,
       "away_team_id": 45,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 4,
       "minute": null
     },
     {
@@ -6708,9 +6708,9 @@
       "home_team_id": 38,
       "away_team_id": 90,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -6721,9 +6721,9 @@
       "home_team_id": 228,
       "away_team_id": 76,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -6734,9 +6734,9 @@
       "home_team_id": 44,
       "away_team_id": 75,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 4,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -6747,9 +6747,9 @@
       "home_team_id": 39,
       "away_team_id": 49,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -6760,9 +6760,9 @@
       "home_team_id": 46,
       "away_team_id": 86,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -6773,9 +6773,9 @@
       "home_team_id": 74,
       "away_team_id": 48,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 4,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -6786,9 +6786,9 @@
       "home_team_id": 50,
       "away_team_id": 43,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -6799,9 +6799,9 @@
       "home_team_id": 47,
       "away_team_id": 5,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 2,
       "minute": null
     },
     {
@@ -6812,9 +6812,9 @@
       "home_team_id": 82,
       "away_team_id": 37,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 2,
       "minute": null
     },
     {
@@ -6825,9 +6825,9 @@
       "home_team_id": 51,
       "away_team_id": 73,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -6838,9 +6838,9 @@
       "home_team_id": 87,
       "away_team_id": 42,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -6851,9 +6851,9 @@
       "home_team_id": 89,
       "away_team_id": 79,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 3,
       "minute": null
     },
     {
@@ -6864,9 +6864,9 @@
       "home_team_id": 40,
       "away_team_id": 85,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -6880,7 +6880,7 @@
       "status": "FINISHED",
       "home_score": 0,
       "away_score": 0,
-      "minute": null
+      "minute": 90
     },
     {
       "id": 1341,
@@ -6890,9 +6890,9 @@
       "home_team_id": 58,
       "away_team_id": 59,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 4,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -6903,9 +6903,9 @@
       "home_team_id": 100,
       "away_team_id": 91,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 4,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -6916,9 +6916,9 @@
       "home_team_id": 92,
       "away_team_id": 63,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -6929,9 +6929,9 @@
       "home_team_id": 60,
       "away_team_id": 101,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 2,
       "minute": null
     },
     {
@@ -6942,9 +6942,9 @@
       "home_team_id": 94,
       "away_team_id": 99,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 2,
       "minute": null
     },
     {
@@ -6955,9 +6955,9 @@
       "home_team_id": 106,
       "away_team_id": 95,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -6968,9 +6968,9 @@
       "home_team_id": 96,
       "away_team_id": 105,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -6981,9 +6981,9 @@
       "home_team_id": 98,
       "away_team_id": 57,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 2,
       "minute": null
     },
     {
@@ -6994,9 +6994,9 @@
       "home_team_id": 108,
       "away_team_id": 53,
       "kickoff_at": "2026-11-26T17:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7007,9 +7007,9 @@
       "home_team_id": 66,
       "away_team_id": 55,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 3,
       "minute": null
     },
     {
@@ -7020,9 +7020,9 @@
       "home_team_id": 54,
       "away_team_id": 61,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7033,9 +7033,9 @@
       "home_team_id": 104,
       "away_team_id": 69,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7046,9 +7046,9 @@
       "home_team_id": 102,
       "away_team_id": 103,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 2,
       "minute": null
     },
     {
@@ -7059,9 +7059,9 @@
       "home_team_id": 64,
       "away_team_id": 107,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7072,9 +7072,9 @@
       "home_team_id": 68,
       "away_team_id": 93,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7085,9 +7085,9 @@
       "home_team_id": 62,
       "away_team_id": 67,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7098,9 +7098,9 @@
       "home_team_id": 70,
       "away_team_id": 97,
       "kickoff_at": "2026-11-26T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7111,9 +7111,9 @@
       "home_team_id": 31,
       "away_team_id": 112,
       "kickoff_at": "2026-11-26T23:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7124,9 +7124,9 @@
       "home_team_id": 162,
       "away_team_id": 215,
       "kickoff_at": "2026-11-27T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 2,
       "minute": null
     },
     {
@@ -7137,9 +7137,9 @@
       "home_team_id": 166,
       "away_team_id": 120,
       "kickoff_at": "2026-11-27T19:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 3,
       "minute": null
     },
     {
@@ -7150,9 +7150,9 @@
       "home_team_id": 134,
       "away_team_id": 113,
       "kickoff_at": "2026-11-27T23:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7163,9 +7163,9 @@
       "home_team_id": 229,
       "away_team_id": 118,
       "kickoff_at": "2026-11-27T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 3,
       "minute": null
     },
     {
@@ -7176,9 +7176,9 @@
       "home_team_id": 121,
       "away_team_id": 161,
       "kickoff_at": "2026-11-27T19:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7189,9 +7189,9 @@
       "home_team_id": 222,
       "away_team_id": 168,
       "kickoff_at": "2026-11-27T19:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7202,9 +7202,9 @@
       "home_team_id": 139,
       "away_team_id": 126,
       "kickoff_at": "2026-11-28T15:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7215,87 +7215,9 @@
       "home_team_id": 226,
       "away_team_id": 213,
       "kickoff_at": "2026-11-28T15:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1367,
-      "provider": "espn",
-      "provider_match_id": "espn_401878752",
-      "league_id": 1,
-      "home_team_id": 214,
-      "away_team_id": 227,
-      "kickoff_at": "2026-11-28T17:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1368,
-      "provider": "espn",
-      "provider_match_id": "espn_401876394",
-      "league_id": 5,
-      "home_team_id": 220,
-      "away_team_id": 15,
-      "kickoff_at": "2026-11-28T16:15:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1369,
-      "provider": "espn",
-      "provider_match_id": "espn_401876391",
-      "league_id": 5,
-      "home_team_id": 223,
-      "away_team_id": 124,
-      "kickoff_at": "2026-11-28T19:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1370,
-      "provider": "espn",
-      "provider_match_id": "espn_401876390",
-      "league_id": 5,
-      "home_team_id": 225,
-      "away_team_id": 43,
-      "kickoff_at": "2026-11-28T19:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1371,
-      "provider": "espn",
-      "provider_match_id": "espn_401876388",
-      "league_id": 5,
-      "home_team_id": 221,
-      "away_team_id": 175,
-      "kickoff_at": "2026-11-28T19:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1372,
-      "provider": "espn",
-      "provider_match_id": "espn_401876387",
-      "league_id": 5,
-      "home_team_id": 174,
-      "away_team_id": 224,
-      "kickoff_at": "2026-11-28T19:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 4,
       "minute": null
     },
     {
@@ -7306,9 +7228,9 @@
       "home_team_id": 183,
       "away_team_id": 68,
       "kickoff_at": "2026-11-28T01:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7319,9 +7241,9 @@
       "home_team_id": 203,
       "away_team_id": 181,
       "kickoff_at": "2026-11-28T03:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7332,10 +7254,10 @@
       "home_team_id": 125,
       "away_team_id": 10,
       "kickoff_at": "2026-11-29T12:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 1,
+      "minute": 90
     },
     {
       "id": 1376,
@@ -7345,10 +7267,10 @@
       "home_team_id": 100,
       "away_team_id": 157,
       "kickoff_at": "2026-11-29T14:05:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 1,
+      "minute": 90
     },
     {
       "id": 1377,
@@ -7358,10 +7280,10 @@
       "home_team_id": 39,
       "away_team_id": 155,
       "kickoff_at": "2026-11-29T14:05:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 3,
+      "minute": 90
     },
     {
       "id": 1378,
@@ -7371,10 +7293,10 @@
       "home_team_id": 156,
       "away_team_id": 52,
       "kickoff_at": "2026-11-29T14:05:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1379,
@@ -7384,10 +7306,10 @@
       "home_team_id": 87,
       "away_team_id": 140,
       "kickoff_at": "2026-11-29T14:05:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1380,
@@ -7397,10 +7319,10 @@
       "home_team_id": 22,
       "away_team_id": 20,
       "kickoff_at": "2026-11-29T16:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1381,
@@ -7410,10 +7332,10 @@
       "home_team_id": 173,
       "away_team_id": 163,
       "kickoff_at": "2026-11-29T13:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 1,
+      "minute": 90
     },
     {
       "id": 1382,
@@ -7423,10 +7345,10 @@
       "home_team_id": 159,
       "away_team_id": 234,
       "kickoff_at": "2026-11-29T15:15:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 5,
+      "minute": 90
     },
     {
       "id": 1383,
@@ -7436,10 +7358,10 @@
       "home_team_id": 77,
       "away_team_id": 230,
       "kickoff_at": "2026-11-29T17:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1384,
@@ -7449,10 +7371,10 @@
       "home_team_id": 49,
       "away_team_id": 127,
       "kickoff_at": "2026-11-29T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 4,
+      "minute": 90
     },
     {
       "id": 1385,
@@ -7462,9 +7384,9 @@
       "home_team_id": 147,
       "away_team_id": 298,
       "kickoff_at": "2026-11-28T14:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7475,87 +7397,9 @@
       "home_team_id": 68,
       "away_team_id": 33,
       "kickoff_at": "2026-11-27T14:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1387,
-      "provider": "espn",
-      "provider_match_id": "espn_401933737",
-      "league_id": 9,
-      "home_team_id": 188,
-      "away_team_id": 182,
-      "kickoff_at": "2026-11-28T17:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1388,
-      "provider": "espn",
-      "provider_match_id": "espn_401933724",
-      "league_id": 9,
-      "home_team_id": 199,
-      "away_team_id": 202,
-      "kickoff_at": "2026-11-28T19:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1389,
-      "provider": "espn",
-      "provider_match_id": "espn_401933723",
-      "league_id": 9,
-      "home_team_id": 193,
-      "away_team_id": 192,
-      "kickoff_at": "2026-11-28T21:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1390,
-      "provider": "espn",
-      "provider_match_id": "espn_401933722",
-      "league_id": 9,
-      "home_team_id": 186,
-      "away_team_id": 187,
-      "kickoff_at": "2026-11-28T23:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1391,
-      "provider": "espn",
-      "provider_match_id": "espn_401933726",
-      "league_id": 9,
-      "home_team_id": 208,
-      "away_team_id": 200,
-      "kickoff_at": "2026-11-29T01:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1392,
-      "provider": "espn",
-      "provider_match_id": "espn_401933721",
-      "league_id": 9,
-      "home_team_id": 196,
-      "away_team_id": 197,
-      "kickoff_at": "2026-11-29T03:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7566,10 +7410,10 @@
       "home_team_id": 122,
       "away_team_id": 232,
       "kickoff_at": "2026-11-29T11:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 0,
+      "minute": 90
     },
     {
       "id": 1394,
@@ -7579,10 +7423,10 @@
       "home_team_id": 172,
       "away_team_id": 14,
       "kickoff_at": "2026-11-29T14:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 0,
+      "minute": 90
     },
     {
       "id": 1395,
@@ -7592,10 +7436,10 @@
       "home_team_id": 171,
       "away_team_id": 217,
       "kickoff_at": "2026-11-29T17:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 4,
+      "away_score": 0,
+      "minute": 90
     },
     {
       "id": 1396,
@@ -7605,10 +7449,10 @@
       "home_team_id": 16,
       "away_team_id": 74,
       "kickoff_at": "2026-11-29T19:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 0,
+      "minute": 90
     },
     {
       "id": 1397,
@@ -7618,10 +7462,10 @@
       "home_team_id": 70,
       "away_team_id": 19,
       "kickoff_at": "2026-11-29T14:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1398,
@@ -7631,10 +7475,10 @@
       "home_team_id": 40,
       "away_team_id": 152,
       "kickoff_at": "2026-11-29T16:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 4,
+      "minute": 90
     },
     {
       "id": 1399,
@@ -7644,10 +7488,10 @@
       "home_team_id": 11,
       "away_team_id": 83,
       "kickoff_at": "2026-11-29T18:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1400,
@@ -7657,9 +7501,9 @@
       "home_team_id": 218,
       "away_team_id": 149,
       "kickoff_at": "2026-11-28T14:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 5,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7670,9 +7514,9 @@
       "home_team_id": 119,
       "away_team_id": 151,
       "kickoff_at": "2026-11-28T14:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7683,9 +7527,9 @@
       "home_team_id": 150,
       "away_team_id": 228,
       "kickoff_at": "2026-11-28T14:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7696,22 +7540,9 @@
       "home_team_id": 153,
       "away_team_id": 231,
       "kickoff_at": "2026-11-28T14:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1404,
-      "provider": "espn",
-      "provider_match_id": "espn_401884726",
-      "league_id": 4,
-      "home_team_id": 165,
-      "away_team_id": 154,
-      "kickoff_at": "2026-11-28T17:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 8,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7722,9 +7553,9 @@
       "home_team_id": 12,
       "away_team_id": 219,
       "kickoff_at": "2026-11-28T13:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7735,35 +7566,9 @@
       "home_team_id": 141,
       "away_team_id": 25,
       "kickoff_at": "2026-11-28T15:15:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1407,
-      "provider": "espn",
-      "provider_match_id": "espn_401882793",
-      "league_id": 2,
-      "home_team_id": 212,
-      "away_team_id": 1,
-      "kickoff_at": "2026-11-28T17:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1408,
-      "provider": "espn",
-      "provider_match_id": "espn_401882789",
-      "league_id": 2,
-      "home_team_id": 8,
-      "away_team_id": 128,
-      "kickoff_at": "2026-11-28T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 1,
       "minute": null
     },
     {
@@ -7774,61 +7579,9 @@
       "home_team_id": 144,
       "away_team_id": 160,
       "kickoff_at": "2026-11-28T14:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1410,
-      "provider": "espn",
-      "provider_match_id": "espn_401874826",
-      "league_id": 3,
-      "home_team_id": 145,
-      "away_team_id": 211,
-      "kickoff_at": "2026-11-28T17:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1411,
-      "provider": "espn",
-      "provider_match_id": "espn_401874977",
-      "league_id": 3,
-      "home_team_id": 68,
-      "away_team_id": 216,
-      "kickoff_at": "2026-11-28T19:45:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1412,
-      "provider": "espn",
-      "provider_match_id": "espn_401936353",
-      "league_id": 10,
-      "home_team_id": 132,
-      "away_team_id": 3,
-      "kickoff_at": "2026-11-29T20:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
-    },
-    {
-      "id": 1413,
-      "provider": "espn",
-      "provider_match_id": "espn_401841336",
-      "league_id": 11,
-      "home_team_id": 29,
-      "away_team_id": 114,
-      "kickoff_at": "2026-11-29T00:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7852,10 +7605,10 @@
       "home_team_id": 293,
       "away_team_id": 27,
       "kickoff_at": "2026-11-29T19:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1416,
@@ -7865,10 +7618,10 @@
       "home_team_id": 133,
       "away_team_id": 294,
       "kickoff_at": "2026-11-29T19:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 3,
+      "minute": 90
     },
     {
       "id": 1417,
@@ -7878,10 +7631,10 @@
       "home_team_id": 32,
       "away_team_id": 28,
       "kickoff_at": "2026-11-29T21:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 1,
+      "minute": 90
     },
     {
       "id": 1418,
@@ -7891,10 +7644,10 @@
       "home_team_id": 68,
       "away_team_id": 54,
       "kickoff_at": "2026-11-29T21:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 0,
+      "minute": 90
     },
     {
       "id": 1419,
@@ -7904,10 +7657,10 @@
       "home_team_id": 288,
       "away_team_id": 25,
       "kickoff_at": "2026-11-29T21:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 0,
+      "minute": 90
     },
     {
       "id": 1420,
@@ -7917,10 +7670,10 @@
       "home_team_id": 30,
       "away_team_id": 26,
       "kickoff_at": "2026-11-29T22:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1421,
@@ -7929,10 +7682,10 @@
       "league_id": 12,
       "home_team_id": 34,
       "away_team_id": 302,
-      "kickoff_at": "2026-11-30T11:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
+      "kickoff_at": "2026-11-30T14:00:00",
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 0,
       "minute": null
     },
     {
@@ -7943,10 +7696,10 @@
       "home_team_id": 146,
       "away_team_id": 55,
       "kickoff_at": "2026-11-30T17:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "LIVE",
+      "home_score": 0,
+      "away_score": 0,
+      "minute": 6
     },
     {
       "id": 1423,
@@ -7969,10 +7722,10 @@
       "home_team_id": 115,
       "away_team_id": 353,
       "kickoff_at": "2026-11-29T11:30:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 3,
+      "minute": 90
     },
     {
       "id": 1425,
@@ -7982,10 +7735,10 @@
       "home_team_id": 148,
       "away_team_id": 35,
       "kickoff_at": "2026-11-29T14:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 1,
+      "minute": 90
     },
     {
       "id": 1426,
@@ -7995,10 +7748,10 @@
       "home_team_id": 167,
       "away_team_id": 84,
       "kickoff_at": "2026-11-29T14:00:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 0,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1427,
@@ -8008,10 +7761,10 @@
       "home_team_id": 123,
       "away_team_id": 5,
       "kickoff_at": "2026-11-29T16:15:00",
-      "status": "SCHEDULED",
-      "home_score": null,
-      "away_score": null,
-      "minute": null
+      "status": "FINISHED",
+      "home_score": 3,
+      "away_score": 2,
+      "minute": 90
     },
     {
       "id": 1428,
@@ -8021,6 +7774,851 @@
       "home_team_id": 50,
       "away_team_id": 101,
       "kickoff_at": "2026-11-29T19:45:00",
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 3,
+      "minute": 90
+    },
+    {
+      "id": 1430,
+      "provider": "espn",
+      "provider_match_id": "espn_401936373",
+      "league_id": 10,
+      "home_team_id": 179,
+      "away_team_id": 117,
+      "kickoff_at": "2026-11-29T20:00:00",
+      "status": "FINISHED",
+      "home_score": 2,
+      "away_score": 2,
+      "minute": 90
+    },
+    {
+      "id": 1431,
+      "provider": "espn",
+      "provider_match_id": "espn_401936657",
+      "league_id": 10,
+      "home_team_id": 177,
+      "away_team_id": 109,
+      "kickoff_at": "2026-11-29T23:30:00",
+      "status": "FINISHED",
+      "home_score": 1,
+      "away_score": 0,
+      "minute": 90
+    },
+    {
+      "id": 1432,
+      "provider": "espn",
+      "provider_match_id": "espn_401879221",
+      "league_id": 1,
+      "home_team_id": 126,
+      "away_team_id": 214,
+      "kickoff_at": "2026-12-01T20:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1433,
+      "provider": "espn",
+      "provider_match_id": "espn_401882698",
+      "league_id": 2,
+      "home_team_id": 49,
+      "away_team_id": 8,
+      "kickoff_at": "2026-12-02T18:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1434,
+      "provider": "espn",
+      "provider_match_id": "espn_401882700",
+      "league_id": 2,
+      "home_team_id": 234,
+      "away_team_id": 1,
+      "kickoff_at": "2026-12-02T20:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1435,
+      "provider": "espn",
+      "provider_match_id": "espn_401879222",
+      "league_id": 1,
+      "home_team_id": 215,
+      "away_team_id": 39,
+      "kickoff_at": "2026-12-02T19:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1436,
+      "provider": "espn",
+      "provider_match_id": "espn_401879220",
+      "league_id": 1,
+      "home_team_id": 155,
+      "away_team_id": 162,
+      "kickoff_at": "2026-12-02T19:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1437,
+      "provider": "espn",
+      "provider_match_id": "espn_401879219",
+      "league_id": 1,
+      "home_team_id": 10,
+      "away_team_id": 87,
+      "kickoff_at": "2026-12-02T19:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1438,
+      "provider": "espn",
+      "provider_match_id": "espn_401879218",
+      "league_id": 1,
+      "home_team_id": 20,
+      "away_team_id": 139,
+      "kickoff_at": "2026-12-02T19:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1439,
+      "provider": "espn",
+      "provider_match_id": "espn_401879223",
+      "league_id": 1,
+      "home_team_id": 52,
+      "away_team_id": 100,
+      "kickoff_at": "2026-12-02T20:15:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1440,
+      "provider": "espn",
+      "provider_match_id": "espn_401878751",
+      "league_id": 1,
+      "home_team_id": 227,
+      "away_team_id": 125,
+      "kickoff_at": "2026-12-02T20:15:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1441,
+      "provider": "espn",
+      "provider_match_id": "espn_401878750",
+      "league_id": 1,
+      "home_team_id": 213,
+      "away_team_id": 22,
+      "kickoff_at": "2026-12-02T20:15:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1442,
+      "provider": "espn",
+      "provider_match_id": "espn_401879217",
+      "league_id": 1,
+      "home_team_id": 157,
+      "away_team_id": 226,
+      "kickoff_at": "2026-12-02T20:15:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1443,
+      "provider": "espn",
+      "provider_match_id": "espn_401878749",
+      "league_id": 1,
+      "home_team_id": 140,
+      "away_team_id": 156,
+      "kickoff_at": "2026-12-03T20:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1444,
+      "provider": "espn",
+      "provider_match_id": "espn_401841338",
+      "league_id": 11,
+      "home_team_id": 25,
+      "away_team_id": 31,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1445,
+      "provider": "espn",
+      "provider_match_id": "espn_401841339",
+      "league_id": 11,
+      "home_team_id": 114,
+      "away_team_id": 30,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1446,
+      "provider": "espn",
+      "provider_match_id": "espn_401841340",
+      "league_id": 11,
+      "home_team_id": 113,
+      "away_team_id": 68,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1447,
+      "provider": "espn",
+      "provider_match_id": "espn_401841341",
+      "league_id": 11,
+      "home_team_id": 27,
+      "away_team_id": 290,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1448,
+      "provider": "espn",
+      "provider_match_id": "espn_401841347",
+      "league_id": 11,
+      "home_team_id": 28,
+      "away_team_id": 288,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1449,
+      "provider": "espn",
+      "provider_match_id": "espn_401841343",
+      "league_id": 11,
+      "home_team_id": 111,
+      "away_team_id": 293,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1450,
+      "provider": "espn",
+      "provider_match_id": "espn_401841344",
+      "league_id": 11,
+      "home_team_id": 54,
+      "away_team_id": 134,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1451,
+      "provider": "espn",
+      "provider_match_id": "espn_401841345",
+      "league_id": 11,
+      "home_team_id": 112,
+      "away_team_id": 32,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1452,
+      "provider": "espn",
+      "provider_match_id": "espn_401841346",
+      "league_id": 11,
+      "home_team_id": 294,
+      "away_team_id": 29,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1453,
+      "provider": "espn",
+      "provider_match_id": "espn_401841342",
+      "league_id": 11,
+      "home_team_id": 26,
+      "away_team_id": 133,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1454,
+      "provider": "espn",
+      "provider_match_id": "espn_401933719",
+      "league_id": 9,
+      "home_team_id": 192,
+      "away_team_id": 193,
+      "kickoff_at": "2026-12-03T00:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1455,
+      "provider": "espn",
+      "provider_match_id": "espn_401933720",
+      "league_id": 9,
+      "home_team_id": 68,
+      "away_team_id": 183,
+      "kickoff_at": "2026-12-03T00:30:00",
+      "status": "POSTPONED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1456,
+      "provider": "espn",
+      "provider_match_id": "espn_401933718",
+      "league_id": 9,
+      "home_team_id": 182,
+      "away_team_id": 188,
+      "kickoff_at": "2026-12-03T01:00:00",
+      "status": "POSTPONED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1457,
+      "provider": "espn",
+      "provider_match_id": "espn_401933716",
+      "league_id": 9,
+      "home_team_id": 197,
+      "away_team_id": 196,
+      "kickoff_at": "2026-12-03T01:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1458,
+      "provider": "espn",
+      "provider_match_id": "espn_401933736",
+      "league_id": 9,
+      "home_team_id": 187,
+      "away_team_id": 186,
+      "kickoff_at": "2026-12-03T01:00:00",
+      "status": "POSTPONED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1459,
+      "provider": "espn",
+      "provider_match_id": "espn_401933735",
+      "league_id": 9,
+      "home_team_id": 200,
+      "away_team_id": 208,
+      "kickoff_at": "2026-12-03T01:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1460,
+      "provider": "espn",
+      "provider_match_id": "espn_401933717",
+      "league_id": 9,
+      "home_team_id": 181,
+      "away_team_id": 203,
+      "kickoff_at": "2026-12-03T02:00:00",
+      "status": "POSTPONED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1461,
+      "provider": "espn",
+      "provider_match_id": "espn_401933715",
+      "league_id": 9,
+      "home_team_id": 202,
+      "away_team_id": 199,
+      "kickoff_at": "2026-12-03T03:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1462,
+      "provider": "espn",
+      "provider_match_id": "espn_401876378",
+      "league_id": 5,
+      "home_team_id": 123,
+      "away_team_id": 174,
+      "kickoff_at": "2026-12-04T19:45:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1463,
+      "provider": "espn",
+      "provider_match_id": "espn_401925401",
+      "league_id": 12,
+      "home_team_id": 36,
+      "away_team_id": 116,
+      "kickoff_at": "2026-12-04T11:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1464,
+      "provider": "espn",
+      "provider_match_id": "espn_401925400",
+      "league_id": 12,
+      "home_team_id": 148,
+      "away_team_id": 302,
+      "kickoff_at": "2026-12-04T14:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1465,
+      "provider": "espn",
+      "provider_match_id": "espn_401882786",
+      "league_id": 2,
+      "home_team_id": 128,
+      "away_team_id": 158,
+      "kickoff_at": "2026-12-04T20:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1466,
+      "provider": "espn",
+      "provider_match_id": "espn_401884718",
+      "league_id": 4,
+      "home_team_id": 151,
+      "away_team_id": 153,
+      "kickoff_at": "2026-12-04T19:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1467,
+      "provider": "espn",
+      "provider_match_id": "espn_401874984",
+      "league_id": 3,
+      "home_team_id": 161,
+      "away_team_id": 171,
+      "kickoff_at": "2026-12-04T19:45:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1468,
+      "provider": "espn",
+      "provider_match_id": "espn_401882780",
+      "league_id": 2,
+      "home_team_id": 118,
+      "away_team_id": 159,
+      "kickoff_at": "2026-12-05T13:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1469,
+      "provider": "espn",
+      "provider_match_id": "espn_401882779",
+      "league_id": 2,
+      "home_team_id": 219,
+      "away_team_id": 229,
+      "kickoff_at": "2026-12-05T15:15:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1470,
+      "provider": "espn",
+      "provider_match_id": "espn_401882777",
+      "league_id": 2,
+      "home_team_id": 230,
+      "away_team_id": 49,
+      "kickoff_at": "2026-12-05T17:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1471,
+      "provider": "espn",
+      "provider_match_id": "espn_401882783",
+      "league_id": 2,
+      "home_team_id": 234,
+      "away_team_id": 77,
+      "kickoff_at": "2026-12-05T20:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1472,
+      "provider": "espn",
+      "provider_match_id": "espn_401876384",
+      "league_id": 5,
+      "home_team_id": 43,
+      "away_team_id": 167,
+      "kickoff_at": "2026-12-05T16:15:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1473,
+      "provider": "espn",
+      "provider_match_id": "espn_401876382",
+      "league_id": 5,
+      "home_team_id": 101,
+      "away_team_id": 220,
+      "kickoff_at": "2026-12-05T19:45:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1474,
+      "provider": "espn",
+      "provider_match_id": "espn_401876385",
+      "league_id": 5,
+      "home_team_id": 15,
+      "away_team_id": 223,
+      "kickoff_at": "2026-12-05T19:45:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1475,
+      "provider": "espn",
+      "provider_match_id": "espn_401876381",
+      "league_id": 5,
+      "home_team_id": 168,
+      "away_team_id": 225,
+      "kickoff_at": "2026-12-05T19:45:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1476,
+      "provider": "espn",
+      "provider_match_id": "espn_401876379",
+      "league_id": 5,
+      "home_team_id": 124,
+      "away_team_id": 224,
+      "kickoff_at": "2026-12-05T19:45:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1477,
+      "provider": "espn",
+      "provider_match_id": "espn_401884712",
+      "league_id": 4,
+      "home_team_id": 228,
+      "away_team_id": 119,
+      "kickoff_at": "2026-12-05T14:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1478,
+      "provider": "espn",
+      "provider_match_id": "espn_401884716",
+      "league_id": 4,
+      "home_team_id": 83,
+      "away_team_id": 120,
+      "kickoff_at": "2026-12-05T14:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1479,
+      "provider": "espn",
+      "provider_match_id": "espn_401884713",
+      "league_id": 4,
+      "home_team_id": 152,
+      "away_team_id": 218,
+      "kickoff_at": "2026-12-05T14:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1480,
+      "provider": "espn",
+      "provider_match_id": "espn_401884717",
+      "league_id": 4,
+      "home_team_id": 19,
+      "away_team_id": 150,
+      "kickoff_at": "2026-12-05T14:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1481,
+      "provider": "espn",
+      "provider_match_id": "espn_401884715",
+      "league_id": 4,
+      "home_team_id": 70,
+      "away_team_id": 40,
+      "kickoff_at": "2026-12-05T14:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1482,
+      "provider": "espn",
+      "provider_match_id": "espn_401884714",
+      "league_id": 4,
+      "home_team_id": 154,
+      "away_team_id": 166,
+      "kickoff_at": "2026-12-05T17:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1483,
+      "provider": "espn",
+      "provider_match_id": "espn_401879213",
+      "league_id": 1,
+      "home_team_id": 215,
+      "away_team_id": 10,
+      "kickoff_at": "2026-12-05T12:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1484,
+      "provider": "espn",
+      "provider_match_id": "espn_401879216",
+      "league_id": 1,
+      "home_team_id": 52,
+      "away_team_id": 155,
+      "kickoff_at": "2026-12-05T15:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1485,
+      "provider": "espn",
+      "provider_match_id": "espn_401879215",
+      "league_id": 1,
+      "home_team_id": 227,
+      "away_team_id": 39,
+      "kickoff_at": "2026-12-05T15:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1486,
+      "provider": "espn",
+      "provider_match_id": "espn_401879211",
+      "league_id": 1,
+      "home_team_id": 139,
+      "away_team_id": 214,
+      "kickoff_at": "2026-12-05T15:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1487,
+      "provider": "espn",
+      "provider_match_id": "espn_401879210",
+      "league_id": 1,
+      "home_team_id": 226,
+      "away_team_id": 126,
+      "kickoff_at": "2026-12-05T15:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1488,
+      "provider": "espn",
+      "provider_match_id": "espn_401878747",
+      "league_id": 1,
+      "home_team_id": 162,
+      "away_team_id": 100,
+      "kickoff_at": "2026-12-05T17:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1489,
+      "provider": "espn",
+      "provider_match_id": "espn_401879214",
+      "league_id": 1,
+      "home_team_id": 213,
+      "away_team_id": 20,
+      "kickoff_at": "2026-12-05T20:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1490,
+      "provider": "espn",
+      "provider_match_id": "espn_401874975",
+      "league_id": 3,
+      "home_team_id": 217,
+      "away_team_id": 16,
+      "kickoff_at": "2026-12-05T14:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1491,
+      "provider": "espn",
+      "provider_match_id": "espn_401875023",
+      "league_id": 3,
+      "home_team_id": 144,
+      "away_team_id": 68,
+      "kickoff_at": "2026-12-05T17:00:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1492,
+      "provider": "espn",
+      "provider_match_id": "espn_401874788",
+      "league_id": 3,
+      "home_team_id": 14,
+      "away_team_id": 146,
+      "kickoff_at": "2026-12-05T19:45:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1493,
+      "provider": "espn",
+      "provider_match_id": "espn_401925399",
+      "league_id": 12,
+      "home_team_id": 115,
+      "away_team_id": 298,
+      "kickoff_at": "2026-12-05T11:30:00",
+      "status": "SCHEDULED",
+      "home_score": null,
+      "away_score": null,
+      "minute": null
+    },
+    {
+      "id": 1494,
+      "provider": "espn",
+      "provider_match_id": "espn_401925398",
+      "league_id": 12,
+      "home_team_id": 68,
+      "away_team_id": 35,
+      "kickoff_at": "2026-12-05T14:00:00",
       "status": "SCHEDULED",
       "home_score": null,
       "away_score": null,
