@@ -48,6 +48,9 @@ def _seed_from_cache(db, cache_path: str):
             (12, 'ISL', 'Indian Super League', 'India', '2026'),
             (13, 'UEL', 'UEFA Europa League', 'Europe', '2026'),
             (14, 'UECL', 'UEFA Conference League', 'Europe', '2026'),
+            (16, 'COPA_DEL_REY', 'Copa del Rey', 'Spain', '2026'),
+            (17, 'DFB_POKAL', 'DFB-Pokal', 'Germany', '2026'),
+            (18, 'COPPA_ITALIA', 'Coppa Italia', 'Italy', '2026'),
             (15, 'UNL', 'UEFA Nations League', 'Europe', '2026')
         ]
         for lid, code, name, country, season in leagues:

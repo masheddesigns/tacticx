@@ -131,6 +131,27 @@ const LEAGUE_REGISTRY: Record<string, LeagueLogoMeta> = {
     logoUrl: 'https://images.fotmob.com/image_resources/logo/leaguelogo/9478.png',
     darkLogoUrl: 'https://images.fotmob.com/image_resources/logo/leaguelogo/dark/9478.png',
   },
+  COPA_DEL_REY: {
+    code: 'COPA_DEL_REY',
+    name: 'Copa del Rey',
+    shortName: 'Copa del Rey',
+    country: 'Spain',
+    flagEmoji: '🏆',
+  },
+  DFB_POKAL: {
+    code: 'DFB_POKAL',
+    name: 'DFB-Pokal',
+    shortName: 'DFB-Pokal',
+    country: 'Germany',
+    flagEmoji: '🏆',
+  },
+  COPPA_ITALIA: {
+    code: 'COPPA_ITALIA',
+    name: 'Coppa Italia',
+    shortName: 'Coppa Italia',
+    country: 'Italy',
+    flagEmoji: '🏆',
+  },
 };
 
 // Aliases mapping common names to canonical code
@@ -291,6 +312,12 @@ export const LEAGUE_PRIORITY: Record<string, number> = {
   'UEL': 7,
   'UEFA Conference League': 8,
   'UECL': 8,
+  'Copa del Rey': 8,
+  'COPA_DEL_REY': 8,
+  'DFB-Pokal': 8,
+  'DFB_POKAL': 8,
+  'Coppa Italia': 8,
+  'COPPA_ITALIA': 8,
   'Major League Soccer': 9,
   'MLS': 9,
   'Liga Profesional': 10,

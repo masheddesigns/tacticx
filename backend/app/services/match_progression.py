@@ -39,6 +39,9 @@ ESPN_LEAGUE_ENDPOINTS: Dict[str, str] = {
     "UCL": "uefa.champions",
     "UEL": "uefa.europa",
     "UECL": "uefa.europa.conf",
+    "COPA_DEL_REY": "esp.copa_del_rey",
+    "DFB_POKAL": "ger.dfb_pokal",
+    "COPPA_ITALIA": "ita.coppa_italia",
     "ISL": "ind.1",
     "BRA_SERIE_A": "bra.1",
     "LIGA_ARG": "arg.1",
@@ -46,8 +49,9 @@ ESPN_LEAGUE_ENDPOINTS: Dict[str, str] = {
 }
 
 TEAM_ALIASES: Dict[str, str] = {
-    "internazionale": "inter",
-    "inter milan": "inter",
+    "internazionale": "inter milan",
+    "inter": "inter milan",
+    "inter milan": "inter milan",
     "ac milan": "milan",
     "as roma": "roma",
     "hellas verona": "verona",
@@ -62,6 +66,7 @@ TEAM_ALIASES: Dict[str, str] = {
     "west ham united": "west ham",
     "newcastle united": "newcastle",
     "leeds united": "leeds",
+    "leeds": "leeds",
     "ipswich town": "ipswich",
     "afc bournemouth": "bournemouth",
     "hull city": "hull",
@@ -69,11 +74,13 @@ TEAM_ALIASES: Dict[str, str] = {
     "athletic club": "ath bilbao",
     "athletic bilbao": "ath bilbao",
     "atletico madrid": "ath madrid",
+    "atletico de madrid": "ath madrid",
     "real betis": "betis",
     "real sociedad": "sociedad",
     "celta vigo": "celta",
     "rayo vallecano": "vallecano",
     "deportivo alaves": "alaves",
+    "deportivo la coruna": "deportivo la coruna",
     "deportivo": "deportivo la coruna",
     "fc barcelona": "barcelona",
     "fc augsburg": "augsburg",
@@ -87,6 +94,8 @@ TEAM_ALIASES: Dict[str, str] = {
     "vfb stuttgart": "stuttgart",
     "tsg hoffenheim": "hoffenheim",
     "hamburg sv": "hamburger sv",
+    "hamburger sv": "hamburger sv",
+    "rb leipzig": "rb leipzig",
     "red bull salzburg": "rb salzburg",
     "sparta praha": "sparta prague",
     "fc cologne": "fc koln",
@@ -126,6 +135,8 @@ TEAM_ALIASES: Dict[str, str] = {
     "northeast united fc": "northeast united",
     "east bengal fc": "east bengal",
     "churchill brothers sc": "churchill brothers",
+    "churchill brothers": "churchill brothers",
+    "fc goa": "fc goa",
     "atletico mg": "atletico mineiro",
     "vasco": "vasco da gama",
     "athletico pr": "athletico paranaense",
@@ -138,6 +149,14 @@ TEAM_ALIASES: Dict[str, str] = {
     "estudiantes de rio cuarto": "estudiantes rio cuarto",
     "belgrano cordoba": "belgrano",
     "talleres cordoba": "talleres",
+    "independiente": "ca independiente",
+    "independiente rivadavia": "independiente rivadavia",
+    "racing club": "racing club avellaneda",
+    "racing santander": "racing santander",
+    "inter kashi": "inter kashi",
+    "internacional": "sc internacional",
+    "atletico tucuman": "atletico tucuman",
+    "england u17": "england u17",
     "fenerbahce": "fenerbahce",
     "slavia prague": "slavia prague",
     "sabah": "sabah fk",
@@ -179,26 +198,11 @@ def _teams_match(a: Optional[str], b: Optional[str]) -> bool:
         return False
     if na == nb:
         return True
-    # Substring matching is only meaningful for names of real length:
-    # single/double/triple-character fragments (e.g. "h", "a") must never
-    # fuse unrelated teams. Legitimate abbreviations are covered by
-    # TEAM_ALIASES exact matching and token overlap below.
-    if min(len(na), len(nb)) >= 4 and (na in nb or nb in na):
-        return True
-    # Check primary token overlap. The remaining token SETS must be equal:
-    # sharing a single token (typically a city name: "madrid", "london",
-    # "milan") must never fuse cross-city rivals such as
-    # Atletico Madrid with Real Madrid. Real abbreviations are covered by
-    # TEAM_ALIASES exact matching and the substring branch above.
-    stop = {"fc", "sc", "cf", "ac", "as", "united", "city", "club", "real", "deportivo", "sporting", "1", "04", "07",
-            # city names: shared hometowns must never fuse cross-city rivals
-            "madrid", "milan", "milano", "london", "paris", "barcelona", "munich", "munchen",
-            "dortmund", "berlin", "hamburg", "leipzig", "koln", "cologne", "bremen", "stuttgart",
-            "turin", "torino", "napoli", "naples", "rome", "roma", "sevilla", "seville",
-            "bilbao", "valencia", "lisbon", "lisboa", "porto", "amsterdam", "rotterdam",
-            "glasgow", "istanbul", "lyon", "marseille", "monaco", "manchester", "liverpool"}
-    ta = {w for w in na.split() if len(w) >= 4 and w not in stop}
-    tb = {w for w in nb.split() if len(w) >= 4 and w not in stop}
+    # Strict token comparison: strip only benign club prefixes/suffixes (fc, sc, ac, as, cf, afc, sv, fk, bk, sk, 1, 04, 07)
+    # and NEVER strip distinguishing words like "inter", "madrid", "miami", "kashi", "tucuman", "rivadavia", "santander", "new", "u17"
+    stop = {"fc", "sc", "cf", "ac", "as", "afc", "sv", "fk", "bk", "sk", "if", "1", "04", "07", "29", "club", "de"}
+    ta = {w for w in na.split() if w not in stop}
+    tb = {w for w in nb.split() if w not in stop}
     if ta and tb and ta == tb:
         return True
     return False
@@ -364,13 +368,8 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
     if now_ts - _last_espn_sync_ts >= max_age_seconds or not _espn_event_cache:
         _last_espn_sync_ts = now_ts
         dates_to_check = [
-            (now_utc - timedelta(days=1)).strftime("%Y%m%d"),
-            now_utc.strftime("%Y%m%d"),
-            (now_utc + timedelta(days=1)).strftime("%Y%m%d"),
-            (now_utc + timedelta(days=2)).strftime("%Y%m%d"),
-            (now_utc + timedelta(days=3)).strftime("%Y%m%d"),
-            (now_utc + timedelta(days=4)).strftime("%Y%m%d"),
-            (now_utc + timedelta(days=5)).strftime("%Y%m%d"),
+            (now_utc + timedelta(days=delta)).strftime("%Y%m%d")
+            for delta in range(-2, 7)
         ]
         tasks = []
         for d_str in dates_to_check:
@@ -379,9 +378,9 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
 
         fetched: List[Dict[str, Any]] = []
         try:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
                 futs = [pool.submit(_fetch_espn_scoreboard, lc, sl, ds) for lc, sl, ds in tasks]
-                for f in concurrent.futures.as_completed(futs, timeout=18.0):
+                for f in concurrent.futures.as_completed(futs, timeout=25.0):
                     try:
                         fetched.extend(f.result())
                     except Exception:
@@ -398,34 +397,27 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
     try:
         from app.db.models.core import League, Team
         leagues_map = {l.code: l.id for l in db.query(League).all()}
-        if "UEL" not in leagues_map:
-            uel_lg = db.query(League).filter_by(code="UEL").first()
-            if not uel_lg:
-                uel_lg = League(id=13, code="UEL", name="UEFA Europa League", country="Europe", season="2026")
-                try:
-                    sp = db.begin_nested()
-                    db.add(uel_lg)
-                    db.flush()
-                    sp.commit()
-                except Exception:
-                    sp.rollback()
-                    uel_lg = db.query(League).filter_by(code="UEL").first()
-            if uel_lg:
-                leagues_map["UEL"] = uel_lg.id
-        if "UECL" not in leagues_map:
-            uecl_lg = db.query(League).filter_by(code="UECL").first()
-            if not uecl_lg:
-                uecl_lg = League(id=14, code="UECL", name="UEFA Conference League", country="Europe", season="2026")
-                try:
-                    sp = db.begin_nested()
-                    db.add(uecl_lg)
-                    db.flush()
-                    sp.commit()
-                except Exception:
-                    sp.rollback()
-                    uecl_lg = db.query(League).filter_by(code="UECL").first()
-            if uecl_lg:
-                leagues_map["UECL"] = uecl_lg.id
+        for lid_default, lcode, lname, lcountry in [
+            (13, "UEL", "UEFA Europa League", "Europe"),
+            (14, "UECL", "UEFA Conference League", "Europe"),
+            (16, "COPA_DEL_REY", "Copa del Rey", "Spain"),
+            (17, "DFB_POKAL", "DFB-Pokal", "Germany"),
+            (18, "COPPA_ITALIA", "Coppa Italia", "Italy"),
+        ]:
+            if lcode not in leagues_map:
+                lg_row = db.query(League).filter_by(code=lcode).first()
+                if not lg_row:
+                    lg_row = League(id=lid_default, code=lcode, name=lname, country=lcountry, season="2026")
+                    try:
+                        sp = db.begin_nested()
+                        db.add(lg_row)
+                        db.flush()
+                        sp.commit()
+                    except Exception:
+                        sp.rollback()
+                        lg_row = db.query(League).filter_by(code=lcode).first()
+                if lg_row:
+                    leagues_map[lcode] = lg_row.id
 
         all_teams = db.query(Team).all()
         max_tid = max((t.id for t in all_teams), default=350)
@@ -444,8 +436,8 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
                 if _teams_match(t.name, t_name) or _teams_match(t.short_name, t_short):
                     if not t.logo_url and espn_id:
                         t.logo_url = f"https://a.espncdn.com/i/teamlogos/soccer/500/{espn_id}.png"
-                        if not t.provider_team_id and target_pid:
-                            t.provider_team_id = target_pid
+                    if not t.provider_team_id and target_pid:
+                        t.provider_team_id = target_pid
                     return t
             max_tid += 1
             logo = f"https://a.espncdn.com/i/teamlogos/soccer/500/{espn_id}.png" if espn_id else None
@@ -473,8 +465,8 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
                         return ex
                 return all_teams[0]
 
-        recent_start = now_utc - timedelta(hours=36)
-        recent_end = now_utc + timedelta(hours=110)
+        recent_start = now_utc - timedelta(hours=48)
+        recent_end = now_utc + timedelta(hours=168)
         candidate_matches = (
             db.query(Match)
             .filter(Match.kickoff_at >= recent_start, Match.kickoff_at <= recent_end)
@@ -515,6 +507,17 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
                     matched_match.provider_match_id = f"espn_{ev['ev_id']}"
                 if ev_ko:
                     matched_match.kickoff_at = ev_ko
+                # Repair mislinked team IDs if any previous fuzzy match bound a wrong team
+                cur_hn = team_name_map.get(matched_match.home_team_id, "")
+                cur_an = team_name_map.get(matched_match.away_team_id, "")
+                if not _teams_match(cur_hn, ev["home_team"]):
+                    ht_fix = get_or_create_team(ev["home_team"], ev.get("home_short", ""), ev.get("home_id", ""), lg_id)
+                    matched_match.home_team_id = ht_fix.id
+                    team_name_map[ht_fix.id] = ht_fix.name
+                if not _teams_match(cur_an, ev["away_team"]):
+                    at_fix = get_or_create_team(ev["away_team"], ev.get("away_short", ""), ev.get("away_id", ""), lg_id)
+                    matched_match.away_team_id = at_fix.id
+                    team_name_map[at_fix.id] = at_fix.name
                 matched_db_ids.add(matched_match.id)
                 synced_match_ids.add(matched_match.id)
             else:

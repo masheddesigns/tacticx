@@ -394,6 +394,7 @@ def get_daily_slips(
     FLAG_MAP = {
         "EPL": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "LA_LIGA": "🇪🇸", "SERIE_A": "🇮🇹", "BUNDESLIGA": "🇩🇪", "LIGUE_1": "🇫🇷",
         "UCL": "🏆", "UEL": "🇪🇺", "UECL": "🏟️", "ISL": "🇮🇳", "MLS": "🇺🇸", "BRA_SERIE_A": "🇧🇷", "LIGA_ARG": "🇦🇷",
+        "COPA_DEL_REY": "🏆", "DFB_POKAL": "🏆", "COPPA_ITALIA": "🏆",
         "NATIONS_LEAGUE": "🇪🇺", "FRIENDLIES": "🌍"
     }
 
@@ -1466,6 +1467,7 @@ def get_prediction_history(
     FLAG_MAP = {
         "EPL": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "LA_LIGA": "🇪🇸", "SERIE_A": "🇮🇹", "BUNDESLIGA": "🇩🇪", "LIGUE_1": "🇫🇷",
         "UCL": "🏆", "UEL": "🇪🇺", "UECL": "🏟️", "ISL": "🇮🇳", "MLS": "🇺🇸", "BRA_SERIE_A": "🇧🇷", "LIGA_ARG": "🇦🇷",
+        "COPA_DEL_REY": "🏆", "DFB_POKAL": "🏆", "COPPA_ITALIA": "🏆",
         "NATIONS_LEAGUE": "🇪🇺", "FRIENDLIES": "🌍"
     }
 
