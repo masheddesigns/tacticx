@@ -1,0 +1,392 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { Search, TrendingUp, Activity, Calendar, Flag } from 'lucide-react';
+import { TeamListItem, TeamProfileResponse } from '../api/types';
+import { TeamLogo } from '../components/common/TeamLogo';
+import { LeagueLogo } from '../components/common/LeagueLogo';
+import { LoadingSpinner } from '../components/common/LoadingSpinner';
+
+const LEAGUE_TABS = [
+  { code: '', label: 'All Clubs' },
+  { code: 'EPL', label: 'Premier League' },
+  { code: 'LA_LIGA', label: 'La Liga' },
+  { code: 'SERIE_A', label: 'Serie A' },
+  { code: 'BUNDESLIGA', label: 'Bundesliga' },
+  { code: 'LIGUE_1', label: 'Ligue 1' },
+  { code: 'UCL', label: 'Champions League' },
+  { code: 'UEL', label: 'Europa League' },
+  { code: 'ISL', label: 'ISL' },
+  { code: 'BRA_SERIE_A', label: 'Brasileirão' },
+];
+
+export const TeamsPage: React.FC = () => {
+  const { teamId } = useParams<{ teamId?: string }>();
+  const navigate = useNavigate();
+
+  const [selectedLeague, setSelectedLeague] = useState<string>('EPL');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activeTeamId, setActiveTeamId] = useState<number | null>(
+    teamId ? Number(teamId) : null
+  );
+
+  useEffect(() => {
+    if (teamId) setActiveTeamId(Number(teamId));
+  }, [teamId]);
+
+  const { data: teamsData, isLoading: loadingList } = useQuery<{ data: TeamListItem[]; total: number }>({
+    queryKey: ['teams-list', selectedLeague, searchQuery],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (selectedLeague) params.set('league', selectedLeague);
+      if (searchQuery.trim()) params.set('q', searchQuery.trim());
+      params.set('limit', '100');
+      const res = await fetch(`/api/v1/teams?${params.toString()}`);
+      if (!res.ok) throw new Error('Failed to load teams');
+      return res.json();
+    },
+  });
+
+  const clubs = useMemo(() => teamsData?.data || [], [teamsData]);
+
+  useEffect(() => {
+    if (!activeTeamId && clubs.length > 0) {
+      setActiveTeamId(clubs[0].id);
+    }
+  }, [clubs, activeTeamId]);
+
+  const { data: profile, isLoading: loadingProfile } = useQuery<TeamProfileResponse>({
+    queryKey: ['team-profile', activeTeamId],
+    enabled: Boolean(activeTeamId),
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/teams/${activeTeamId}/profile?max_recent=15`);
+      if (!res.ok) throw new Error('Failed to load team dossier');
+      return res.json();
+    },
+  });
+
+  const handleSelectClub = (id: number) => {
+    setActiveTeamId(id);
+    navigate(`/teams/${id}`, { replace: true });
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      {/* Header */}
+      <div className="bg-[#161922] border border-[#242938] rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-[#21e786] text-xs font-mono uppercase tracking-wider mb-1">
+            <Activity className="w-4 h-4" />
+            <span>Team-Wise Game Analysis & Dossier</span>
+          </div>
+          <h1 className="text-xl font-bold text-white">Club Intelligence & Match Trends</h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Home vs Away goal splits, 1st-half timing, Over/Under frequencies, corners, cards, and full game-by-game history.
+          </p>
+        </div>
+        <div className="relative w-full md:w-72">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search any club (e.g. Liverpool)..."
+            className="w-full pl-9 pr-3 py-2 text-xs bg-[#0f131d] border border-[#242938] rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-[#21e786]"
+          />
+        </div>
+      </div>
+
+      {/* League Tabs */}
+      <div className="flex flex-wrap gap-1.5">
+        {LEAGUE_TABS.map((tab) => (
+          <button
+            key={tab.code}
+            onClick={() => {
+              setSelectedLeague(tab.code);
+              setActiveTeamId(null);
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
+              selectedLeague === tab.code
+                ? 'bg-[#21e786]/15 text-[#21e786] border-[#21e786]/40 font-semibold'
+                : 'bg-[#161922] text-slate-400 border-[#242938] hover:text-white'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Club Selector List */}
+        <div className="lg:col-span-4 bg-[#161922] border border-[#242938] rounded-xl overflow-hidden flex flex-col max-h-[760px]">
+          <div className="px-4 py-3 border-b border-[#242938] flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>Clubs ({clubs.length})</span>
+            <span>PPG • Goals</span>
+          </div>
+          <div className="overflow-y-auto divide-y divide-[#1e2434] flex-1">
+            {loadingList ? (
+              <div className="p-8 flex justify-center">
+                <LoadingSpinner />
+              </div>
+            ) : clubs.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-400">No matching clubs found.</div>
+            ) : (
+              clubs.map((c) => {
+                const isSelected = c.id === activeTeamId;
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => handleSelectClub(c.id)}
+                    className={`w-full px-4 py-3 flex items-center justify-between text-left transition-colors ${
+                      isSelected ? 'bg-[#1e2536] border-l-2 border-l-[#21e786]' : 'hover:bg-[#1a1f2c]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <TeamLogo teamName={c.name} logoUrl={c.logo_url} size="sm" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-white truncate">{c.name}</div>
+                        <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
+                          <span>{c.league_code}</span>
+                          <span>•</span>
+                          <span>{c.played}P</span>
+                          <span className="flex gap-0.5 ml-1">
+                            {c.form.slice(0, 5).map((f, i) => (
+                              <span
+                                key={i}
+                                className={`px-1 rounded text-[9px] font-bold ${
+                                  f === 'W'
+                                    ? 'bg-[#21e786]/20 text-[#21e786]'
+                                    : f === 'D'
+                                    ? 'bg-amber-400/20 text-amber-300'
+                                    : 'bg-rose-500/20 text-rose-400'
+                                }`}
+                              >
+                                {f}
+                              </span>
+                            ))}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right font-mono shrink-0 ml-2">
+                      <div className="text-xs font-bold text-[#21e786]">{c.ppg.toFixed(2)}</div>
+                      <div className="text-[10px] text-slate-400">
+                        {c.avg_scored}/{c.avg_conceded}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Full Team Dossier Detail */}
+        <div className="lg:col-span-8 space-y-5">
+          {loadingProfile || !profile ? (
+            <div className="bg-[#161922] border border-[#242938] rounded-xl p-12 flex justify-center">
+              <LoadingSpinner />
+            </div>
+          ) : (
+            <>
+              {/* Team Summary Card */}
+              <div className="bg-[#161922] border border-[#242938] rounded-xl p-5">
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#242938]">
+                  <div className="flex items-center gap-3">
+                    <TeamLogo teamName={profile.team.name} logoUrl={profile.team.logo_url} size="lg" />
+                    <div>
+                      <h2 className="text-lg font-bold text-white">{profile.team.name}</h2>
+                      <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
+                        <LeagueLogo league={profile.team.league_code} size="xs" />
+                        <span>{profile.team.league_name}</span>
+                        <span>•</span>
+                        <span>
+                          {profile.summary.wins}W-{profile.summary.draws}D-{profile.summary.losses}L ({profile.summary.points} pts)
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 font-mono">
+                    {profile.summary.form.map((f, idx) => (
+                      <span
+                        key={idx}
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold border ${
+                          f === 'W'
+                            ? 'bg-[#21e786]/15 text-[#21e786] border-[#21e786]/40'
+                            : f === 'D'
+                            ? 'bg-amber-400/15 text-amber-300 border-amber-400/40'
+                            : 'bg-rose-500/15 text-rose-400 border-rose-500/40'
+                        }`}
+                      >
+                        {f}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Home vs Away Splits */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+                  <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
+                    <div className="text-[10px] font-mono text-slate-400 uppercase">Home Scoring</div>
+                    <div className="text-base font-bold text-white font-mono mt-1">
+                      {profile.splits.home.avg_scored} <span className="text-xs text-slate-400">/ {profile.splits.home.avg_conceded} con</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 font-mono">{profile.splits.home.played} matches</div>
+                  </div>
+                  <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
+                    <div className="text-[10px] font-mono text-slate-400 uppercase">Away Scoring</div>
+                    <div className="text-base font-bold text-white font-mono mt-1">
+                      {profile.splits.away.avg_scored} <span className="text-xs text-slate-400">/ {profile.splits.away.avg_conceded} con</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 font-mono">{profile.splits.away.played} matches</div>
+                  </div>
+                  <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
+                    <div className="text-[10px] font-mono text-slate-400 uppercase">Avg Corners</div>
+                    <div className="text-base font-bold text-[#21e786] font-mono mt-1">
+                      {profile.situational_stats.avg_corners_for ?? '—'}{' '}
+                      <span className="text-xs text-slate-400">/ {profile.situational_stats.avg_corners_against ?? '—'} ag</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 font-mono">
+                      SoT: {profile.situational_stats.avg_shots_on_target ?? '—'} • Poss: {profile.situational_stats.avg_possession ? `${profile.situational_stats.avg_possession}%` : '—'}
+                    </div>
+                  </div>
+                  <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
+                    <div className="text-[10px] font-mono text-slate-400 uppercase">Discipline</div>
+                    <div className="text-base font-bold text-amber-300 font-mono mt-1">
+                      {profile.situational_stats.avg_yellow_cards ?? '—'} <span className="text-xs text-slate-400">YC/game</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 font-mono">
+                      Fouls: {profile.situational_stats.avg_fouls ?? '—'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Game Patterns & Market Tendency Rates */}
+              <div className="bg-[#161922] border border-[#242938] rounded-xl p-5">
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300 mb-3">
+                  <TrendingUp className="w-4 h-4 text-[#21e786]" />
+                  <span>Most Frequent Team Game Patterns</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 font-mono">
+                  {[
+                    { label: 'Over 1.5 Goals', val: `${profile.probabilities_and_trends.over_1_5_pct}%` },
+                    { label: 'Over 2.5 Goals', val: `${profile.probabilities_and_trends.over_2_5_pct}%` },
+                    { label: 'BTTS (Yes)', val: `${profile.probabilities_and_trends.btts_pct}%` },
+                    { label: 'Clean Sheet', val: `${profile.probabilities_and_trends.clean_sheet_pct}%` },
+                    { label: '1st Half Goal', val: profile.probabilities_and_trends.first_half_goal_pct != null ? `${profile.probabilities_and_trends.first_half_goal_pct}%` : '—' },
+                  ].map((item, i) => (
+                    <div key={i} className="bg-[#0f131d] border border-[#242938] rounded-lg p-2.5 text-center">
+                      <div className="text-[10px] text-slate-400">{item.label}</div>
+                      <div className="text-sm font-bold text-[#21e786] mt-0.5">{item.val}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Game-by-Game Match History Log */}
+              <div className="bg-[#161922] border border-[#242938] rounded-xl overflow-hidden">
+                <div className="px-5 py-3 border-b border-[#242938] flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300">
+                    <Flag className="w-4 h-4 text-[#21e786]" />
+                    <span>Game-by-Game Boxscore History</span>
+                  </div>
+                  <span className="text-[11px] font-mono text-slate-400">
+                    Last {profile.recent_matches.length} finished matches
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs font-mono">
+                    <thead className="bg-[#121620] text-slate-400 text-[10px] uppercase">
+                      <tr>
+                        <th className="py-2.5 px-4 text-left">Res</th>
+                        <th className="py-2.5 px-3 text-left">Venue</th>
+                        <th className="py-2.5 px-3 text-left">Opponent</th>
+                        <th className="py-2.5 px-3 text-center">Score</th>
+                        <th className="py-2.5 px-3 text-center">Corners</th>
+                        <th className="py-2.5 px-3 text-center">Shots (SoT)</th>
+                        <th className="py-2.5 px-3 text-center">Poss</th>
+                        <th className="py-2.5 px-3 text-center">Cards</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1e2434]">
+                      {profile.recent_matches.map((rm) => (
+                        <tr
+                          key={rm.match_id}
+                          onClick={() => navigate(`/matches/${rm.match_id}`)}
+                          className="hover:bg-[#1a1f2c] cursor-pointer transition-colors"
+                        >
+                          <td className="py-2.5 px-4">
+                            <span
+                              className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
+                                rm.result === 'W'
+                                  ? 'bg-[#21e786]/15 text-[#21e786]'
+                                  : rm.result === 'D'
+                                  ? 'bg-amber-400/15 text-amber-300'
+                                  : 'bg-rose-500/15 text-rose-400'
+                              }`}
+                            >
+                              {rm.result}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 text-slate-400">{rm.venue === 'HOME' ? 'H' : 'A'}</td>
+                          <td className="py-2.5 px-3 text-white font-sans font-medium">{rm.opponent_name}</td>
+                          <td className="py-2.5 px-3 text-center font-bold text-white">
+                            {rm.team_goals}-{rm.opponent_goals}
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-slate-300">
+                            {rm.corners_for != null ? `${rm.corners_for}-${rm.corners_against ?? '?'}` : '—'}
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-slate-300">
+                            {rm.shots_total != null ? `${rm.shots_total} (${rm.shots_on_target ?? 0})` : '—'}
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-slate-300">
+                            {rm.possession != null ? `${rm.possession}%` : '—'}
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-amber-300">
+                            {rm.yellow_cards != null ? rm.yellow_cards : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Upcoming Schedule */}
+              {profile.upcoming_matches.length > 0 && (
+                <div className="bg-[#161922] border border-[#242938] rounded-xl p-5">
+                  <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300 mb-3">
+                    <Calendar className="w-4 h-4 text-[#21e786]" />
+                    <span>Upcoming Schedule</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {profile.upcoming_matches.map((um) => (
+                      <div
+                        key={um.match_id}
+                        onClick={() => navigate(`/matches/${um.match_id}`)}
+                        className="bg-[#0f131d] border border-[#242938] hover:border-[#21e786]/40 rounded-lg p-3 flex items-center justify-between cursor-pointer transition-colors"
+                      >
+                        <div>
+                          <div className="text-xs font-semibold text-white">
+                            {um.venue === 'HOME' ? 'vs' : '@'} {um.opponent_name}
+                          </div>
+                          <div className="text-[10px] font-mono text-slate-400">
+                            {um.league_code} • {um.kickoff_at ? um.kickoff_at.slice(0, 16).replace('T', ' ') + ' UTC' : 'TBD'}
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#21e786]/10 text-[#21e786] border border-[#21e786]/20">
+                          Analyze →
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

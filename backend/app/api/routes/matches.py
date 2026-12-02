@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import get_db
 from app.db.models.core import League, Match, MatchEvent, MatchStatistic, Team
 from app.db.models.enums import MatchStatus
+from app.db.models.odds import OddsSelection, OddsSnapshot
 from app.schemas.schemas import EventOut, MatchOut, PaginatedMeta, StatOut
 
 router = APIRouter(prefix="/matches", tags=["matches"])
@@ -463,6 +464,15 @@ def get_daily_slips(
             lg_code = league.code if league else "LEAGUE"
             lg_name = league.name if league else "Football"
 
+            # Load stored real DraftKings/market odds when present for Bayesian strength prior & EV calculation
+            real_odds: Dict[str, float] = {}
+            snaps = db.query(OddsSnapshot).filter_by(match_id=m.id).all()
+            if snaps:
+                snap_ids = [sp.id for sp in snaps]
+                for sel in db.query(OddsSelection).filter(OddsSelection.snapshot_id.in_(snap_ids)).all():
+                    if sel.odds and sel.odds > 1.01:
+                        real_odds[sel.selection] = float(sel.odds)
+
             # Check per-match cache (10 min TTL or status change)
             cached_m = _PRED_MATCH_CACHE.get(m.id)
             if cached_m and cached_m.get("status") == m.status and (time.time() - cached_m.get("ts", 0) < 600):
@@ -472,7 +482,12 @@ def get_daily_slips(
                 p_a = cached_m["p_a"]
                 p_o15 = cached_m["p_o15"]
                 p_o25 = cached_m["p_o25"]
+                p_u25 = cached_m.get("p_u25", round(1.0 - p_o25, 4))
                 p_btts = cached_m["p_btts"]
+                p_h_o05 = cached_m.get("p_h_o05", 0.72)
+                p_a_o05 = cached_m.get("p_a_o05", 0.65)
+                p_1h_o05 = cached_m.get("p_1h_o05", 0.68)
+                top_scorelines = cached_m.get("top_scorelines", [])
                 lam_h = cached_m["lam_h"]
                 lam_a = cached_m["lam_a"]
                 proj_data = cached_m.get("proj_data", {})
@@ -509,6 +524,25 @@ def get_daily_slips(
                     base_lam_h = max(0.6, min(3.2, h_sot * 0.32))
                     base_lam_a = max(0.5, min(2.8, a_sot * 0.30))
 
+                # Blend market-implied strength prior when real odds exist (vital for cup ties & unequal tiers)
+                if "home" in real_odds and "away" in real_odds:
+                    import math as _math
+                    inv_h = 1.0 / real_odds["home"]
+                    inv_a = 1.0 / real_odds["away"]
+                    inv_d = (1.0 / real_odds["draw"]) if "draw" in real_odds else 0.25
+                    mkt_sum = inv_h + inv_d + inv_a
+                    if mkt_sum > 0:
+                        mp_h = max(0.05, inv_h / mkt_sum)
+                        mp_a = max(0.05, inv_a / mkt_sum)
+                        log_ratio = _math.log(mp_h / mp_a)
+                        # Scale base lambdas toward market-implied superiority (anchored around total goals)
+                        tot_base = base_lam_h + base_lam_a
+                        share_h = 1.0 / (1.0 + _math.exp(-0.55 * log_ratio))
+                        mkt_lam_h = max(0.35, min(3.4, tot_base * share_h))
+                        mkt_lam_a = max(0.35, min(3.4, tot_base * (1.0 - share_h)))
+                        base_lam_h = round(0.45 * base_lam_h + 0.55 * mkt_lam_h, 2)
+                        base_lam_a = round(0.45 * base_lam_a + 0.55 * mkt_lam_a, 2)
+
                 # 2. ProphitBet-inspired rolling form and H2H feature calibration
                 from app.services.features.prophitbet import ProphitBetFeatureEngine
                 pb_engine = ProphitBetFeatureEngine()
@@ -523,7 +557,12 @@ def get_daily_slips(
                 p_a = calib["p_a"]
                 p_o15 = calib["p_o15"]
                 p_o25 = calib["p_o25"]
+                p_u25 = calib.get("p_u25", round(1.0 - p_o25, 4))
                 p_btts = calib["p_btts"]
+                p_h_o05 = calib.get("p_h_o05", 0.72)
+                p_a_o05 = calib.get("p_a_o05", 0.65)
+                p_1h_o05 = calib.get("p_1h_o05", 0.68)
+                top_scorelines = calib.get("top_scorelines", [])
                 lam_h = calib["lam_h"]
                 lam_a = calib["lam_a"]
 
@@ -536,11 +575,27 @@ def get_daily_slips(
                     "p_a": p_a,
                     "p_o15": p_o15,
                     "p_o25": p_o25,
+                    "p_u25": p_u25,
                     "p_btts": p_btts,
+                    "p_h_o05": p_h_o05,
+                    "p_a_o05": p_a_o05,
+                    "p_1h_o05": p_1h_o05,
+                    "top_scorelines": top_scorelines,
                     "lam_h": lam_h,
                     "lam_a": lam_a,
                     "proj_data": proj_data,
                 }
+
+            def _get_market_odds(key: str, fair_p: float) -> float:
+                if key in real_odds:
+                    return round(real_odds[key], 2)
+                if key == "1x" and "home" in real_odds and "draw" in real_odds:
+                    imp = (1.0 / real_odds["home"]) + (1.0 / real_odds["draw"])
+                    return round(max(1.04, 1.0 / min(0.96, imp)), 2)
+                if key == "x2" and "away" in real_odds and "draw" in real_odds:
+                    imp = (1.0 / real_odds["away"]) + (1.0 / real_odds["draw"])
+                    return round(max(1.04, 1.0 / min(0.96, imp)), 2)
+                return _calc_odds(fair_p)
 
             proj_score = f"{int(round(lam_h))} - {int(round(lam_a))}"
 
@@ -741,9 +796,9 @@ def get_daily_slips(
                 return f"{k['recommended_units']}u" if k['recommended_units'] > 0 else "0.5u"
 
             # 1. Home Win
-            p_h_ev = round(((p_h * _calc_odds(p_h)) - 1.0) * 100, 1)
+            p_h_odds = _get_market_odds("home", p_h)
+            p_h_ev = round(((p_h * p_h_odds) - 1.0) * 100, 1)
             p_h_pct = round(p_h * 100, 1)
-            p_h_odds = _calc_odds(p_h)
             match_candidates.append({
                 "pick": f"{h_name} to Win",
                 "market": "1X2 (Match Winner)",
@@ -759,9 +814,9 @@ def get_daily_slips(
             })
 
             # 2. Away Win
-            p_a_ev = round(((p_a * _calc_odds(p_a)) - 1.0) * 100, 1)
+            p_a_odds = _get_market_odds("away", p_a)
+            p_a_ev = round(((p_a * p_a_odds) - 1.0) * 100, 1)
             p_a_pct = round(p_a * 100, 1)
-            p_a_odds = _calc_odds(p_a)
             match_candidates.append({
                 "pick": f"{a_name} to Win",
                 "market": "1X2 (Match Winner)",
@@ -778,9 +833,9 @@ def get_daily_slips(
 
             # 3. Double Chance (1X)
             p_1x = min(0.98, p_h + p_d)
-            p_1x_ev = round(((p_1x * _calc_odds(p_1x)) - 1.0) * 100, 1)
+            p_1x_odds = _get_market_odds("1x", p_1x)
+            p_1x_ev = round(((p_1x * p_1x_odds) - 1.0) * 100, 1)
             p_1x_pct = round(p_1x * 100, 1)
-            p_1x_odds = _calc_odds(p_1x)
             match_candidates.append({
                 "pick": f"{h_name} or Draw (1X)",
                 "market": "Double Chance",
@@ -797,9 +852,9 @@ def get_daily_slips(
 
             # 4. Double Chance (X2)
             p_x2 = min(0.98, p_d + p_a)
-            p_x2_ev = round(((p_x2 * _calc_odds(p_x2)) - 1.0) * 100, 1)
+            p_x2_odds = _get_market_odds("x2", p_x2)
+            p_x2_ev = round(((p_x2 * p_x2_odds) - 1.0) * 100, 1)
             p_x2_pct = round(p_x2 * 100, 1)
-            p_x2_odds = _calc_odds(p_x2)
             match_candidates.append({
                 "pick": f"{a_name} or Draw (X2)",
                 "market": "Double Chance",
@@ -815,9 +870,9 @@ def get_daily_slips(
             })
 
             # 5. Over 1.5 Goals
-            p_o15_ev = round(((p_o15 * _calc_odds(p_o15)) - 1.0) * 100, 1)
-            p_o15_pct = round(p_o15 * 100, 1)
             p_o15_odds = _calc_odds(p_o15)
+            p_o15_ev = round(((p_o15 * p_o15_odds) - 1.0) * 100, 1)
+            p_o15_pct = round(p_o15 * 100, 1)
             match_candidates.append({
                 "pick": "Over 1.5 Total Goals",
                 "market": "Totals",
@@ -833,9 +888,9 @@ def get_daily_slips(
             })
 
             # 6. Over 2.5 Goals
-            p_o25_ev = round(((p_o25 * _calc_odds(p_o25)) - 1.0) * 100, 1)
+            p_o25_odds = _get_market_odds("over_2.5", p_o25)
+            p_o25_ev = round(((p_o25 * p_o25_odds) - 1.0) * 100, 1)
             p_o25_pct = round(p_o25 * 100, 1)
-            p_o25_odds = _calc_odds(p_o25)
             match_candidates.append({
                 "pick": "Over 2.5 Total Goals",
                 "market": "Totals",
@@ -848,6 +903,24 @@ def get_daily_slips(
                 "ai_score": _score_outcome(p_o25_pct, p_o25_odds, p_o25_ev),
                 "recommended_stake": _kelly_unit(p_o25_pct, p_o25_odds),
                 "status": _get_pick_status("Over 2.5 Goals"),
+            })
+
+            # 6b. Under 2.5 Goals
+            p_u25_odds = _get_market_odds("under_2.5", p_u25)
+            p_u25_ev = round(((p_u25 * p_u25_odds) - 1.0) * 100, 1)
+            p_u25_pct = round(p_u25 * 100, 1)
+            match_candidates.append({
+                "pick": "Under 2.5 Total Goals",
+                "market": "Totals",
+                "probability": p_u25_pct,
+                "odds": p_u25_odds,
+                "confidence": "HIGH" if p_u25 >= 0.62 else "MEDIUM",
+                "category": "SAFETY" if p_u25 >= 0.60 else "GOALS",
+                "badge": "Low-Scoring Edge",
+                "ev_edge": f"+{p_u25_ev}% Edge" if p_u25_ev > 0 else f"{p_u25_ev}% Edge",
+                "ai_score": _score_outcome(p_u25_pct, p_u25_odds, p_u25_ev),
+                "recommended_stake": _kelly_unit(p_u25_pct, p_u25_odds),
+                "status": "WON" if (m_status == "FINISHED" and h_score is not None and (h_score + a_score) <= 2) else ("LOST" if (m_status == "FINISHED" and h_score is not None) else ("LIVE" if m_status in ("IN_PLAY", "LIVE", "HALFTIME") else "PENDING")),
             })
 
             # 7. BTTS Yes
@@ -867,6 +940,25 @@ def get_daily_slips(
                 "recommended_stake": _kelly_unit(p_btts_pct, p_btts_odds),
                 "status": _get_pick_status("Both Teams to Score (Yes)"),
             })
+
+            # Game-by-Game Top Most Probable Concrete Events Sheet (5 high-signal events)
+            corn_tot = projected_stats_payload.get("corners_total", 9.5)
+            cards_tot = projected_stats_payload.get("cards_total", 3.5)
+            p_c85 = round(min(0.88, max(0.35, 0.50 + (corn_tot - 8.5) * 0.08)) * 100, 1)
+            p_y35 = round(min(0.86, max(0.35, 0.50 + (cards_tot - 3.5) * 0.10)) * 100, 1)
+            event_pool = [
+                {"event": f"{h_name} Over 0.5 Goals", "market": "Team Goals", "probability": round(p_h_o05 * 100, 1)},
+                {"event": f"{a_name} Over 0.5 Goals", "market": "Team Goals", "probability": round(p_a_o05 * 100, 1)},
+                {"event": f"{h_name} or Draw (1X)", "market": "Double Chance", "probability": p_1x_pct},
+                {"event": f"{a_name} or Draw (X2)", "market": "Double Chance", "probability": p_x2_pct},
+                {"event": "Over 1.5 Total Goals", "market": "Totals", "probability": p_o15_pct},
+                {"event": "Under 2.5 Total Goals", "market": "Totals", "probability": p_u25_pct},
+                {"event": "1st Half Over 0.5 Goals", "market": "Half-Time", "probability": round(p_1h_o05 * 100, 1)},
+                {"event": "Over 8.5 Corners", "market": "Corners", "probability": p_c85},
+                {"event": "Over 3.5 Yellow Cards", "market": "Cards", "probability": p_y35},
+            ]
+            event_pool.sort(key=lambda x: x["probability"], reverse=True)
+            top_probable_events = event_pool[:5]
 
             # Sort match candidates to prioritize the highest mathematical viability and win probability
             match_candidates.sort(key=lambda x: (x["probability"] * 0.70) + (x["ai_score"] * 0.30), reverse=True)
@@ -909,6 +1001,8 @@ def get_daily_slips(
                 "away_score": a_score,
                 "best_outcome": best_outcome,
                 "alternative_outcomes": alt_picks,
+                "top_probable_events": top_probable_events,
+                "top_scorelines": top_scorelines,
                 "projected_score": proj_score,
                 "projected_stats": projected_stats_payload,
                 "ai_insight": ai_insight,

@@ -7,6 +7,7 @@ import { ApplicationErrorBoundary } from './components/common/ApplicationErrorBo
 import { DashboardPage } from './pages/DashboardPage';
 import { MatchExplorerPage } from './pages/MatchExplorerPage';
 import { MatchIntelligencePage } from './pages/MatchIntelligencePage';
+import { TeamsPage } from './pages/TeamsPage';
 import { SystemStatusPage } from './pages/SystemStatusPage';
 import { MonitoringPage } from './pages/MonitoringPage';
 import { ResearchPage } from './pages/ResearchPage';
@@ -37,6 +38,8 @@ export const App: React.FC = () => {
               <Route path="/" element={<DashboardPage />} />
               <Route path="/matches" element={<MatchExplorerPage />} />
               <Route path="/matches/:matchId" element={<MatchIntelligencePage />} />
+              <Route path="/teams" element={<TeamsPage />} />
+              <Route path="/teams/:teamId" element={<TeamsPage />} />
               <Route path="/system" element={<SystemStatusPage />} />
               <Route path="/monitoring" element={<MonitoringPage />} />
               <Route path="/research" element={<ResearchPage />} />

@@ -94,6 +94,17 @@ export interface RankedPredictionOutcome {
   status: 'WON' | 'LOST' | 'LIVE' | 'PENDING';
 }
 
+export interface ProbableMatchEvent {
+  event: string;
+  market: string;
+  probability: number;
+}
+
+export interface TopScorelineItem {
+  score: string;
+  probability: number;
+}
+
 export interface DailyRankedPrediction {
   rank: number;
   is_nap_of_the_day?: boolean;
@@ -112,10 +123,123 @@ export interface DailyRankedPrediction {
   away_score?: number | null;
   best_outcome: RankedPredictionOutcome;
   alternative_outcomes: RankedPredictionOutcome[];
+  top_probable_events?: ProbableMatchEvent[];
+  top_scorelines?: TopScorelineItem[];
   projected_score: string;
   projected_stats?: DailyProjectedStats;
   ai_insight: string;
   sort_score: number;
+}
+
+export interface TeamListItem {
+  id: number;
+  name: string;
+  short_name?: string | null;
+  logo_url?: string | null;
+  league_code: string;
+  league_name: string;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  ppg: number;
+  avg_scored: number;
+  avg_conceded: number;
+  form: string[];
+  over_2_5_pct: number;
+  btts_pct: number;
+  clean_sheet_pct: number;
+  avg_corners_for?: number | null;
+  avg_yellow_cards?: number | null;
+  next_match?: {
+    match_id: number;
+    kickoff_at?: string | null;
+    league_code: string;
+    league_name: string;
+    venue: string;
+    opponent_name: string;
+    status: string;
+  } | null;
+}
+
+export interface TeamProfileResponse {
+  team: {
+    id: number;
+    name: string;
+    short_name?: string | null;
+    logo_url?: string | null;
+    league_code: string;
+    league_name: string;
+  };
+  summary: {
+    played: number;
+    wins: number;
+    draws: number;
+    losses: number;
+    points: number;
+    ppg: number;
+    goals_for: number;
+    goals_against: number;
+    avg_scored: number;
+    avg_conceded: number;
+    form: string[];
+  };
+  splits: {
+    home: { played: number; wins: number; avg_scored: number; avg_conceded: number };
+    away: { played: number; wins: number; avg_scored: number; avg_conceded: number };
+  };
+  probabilities_and_trends: {
+    clean_sheet_pct: number;
+    failed_to_score_pct: number;
+    btts_pct: number;
+    over_1_5_pct: number;
+    over_2_5_pct: number;
+    under_2_5_pct: number;
+    first_half_goal_pct?: number | null;
+    second_half_goal_pct?: number | null;
+    late_goal_75_pct?: number | null;
+  };
+  situational_stats: {
+    avg_corners_for?: number | null;
+    avg_corners_against?: number | null;
+    avg_shots?: number | null;
+    avg_shots_on_target?: number | null;
+    avg_possession?: number | null;
+    avg_yellow_cards?: number | null;
+    avg_fouls?: number | null;
+    stats_sample_size: number;
+  };
+  recent_matches: Array<{
+    match_id: number;
+    kickoff_at?: string | null;
+    league_code: string;
+    league_name: string;
+    venue: 'HOME' | 'AWAY';
+    opponent_id?: number | null;
+    opponent_name: string;
+    opponent_logo?: string | null;
+    team_goals: number;
+    opponent_goals: number;
+    scoreline: string;
+    result: 'W' | 'D' | 'L';
+    corners_for?: number | null;
+    corners_against?: number | null;
+    shots_total?: number | null;
+    shots_on_target?: number | null;
+    possession?: number | null;
+    yellow_cards?: number | null;
+  }>;
+  upcoming_matches: Array<{
+    match_id: number;
+    kickoff_at?: string | null;
+    league_code: string;
+    league_name: string;
+    venue: 'HOME' | 'AWAY';
+    opponent_id?: number | null;
+    opponent_name: string;
+    opponent_logo?: string | null;
+    status: string;
+  }>;
 }
 
 export interface DailySlipsResponse {

@@ -1,0 +1,83 @@
+"""Team Intelligence & Dossier API routes."""
+from __future__ import annotations
+
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from app.api.dependencies import get_db
+from app.db.models.core import League, Match, Team
+from app.db.models.enums import MatchStatus
+from app.services.features.team_dossier import compute_team_profile
+
+router = APIRouter(prefix="/teams", tags=["teams"])
+
+
+@router.get("", summary="List clubs with rolling form, goal averages, and trend rates")
+def list_teams(
+    league: Optional[str] = Query(None, description="League code filter, e.g. EPL, LA_LIGA"),
+    q: Optional[str] = Query(None, description="Search club name"),
+    min_played: int = Query(1, ge=0),
+    limit: int = Query(80, ge=1, le=400),
+    db: Session = Depends(get_db),
+):
+    query = db.query(Team)
+    if league:
+        lg = db.query(League).filter(
+            (League.code.ilike(league.strip())) | (League.name.ilike(f"%{league.strip()}%"))
+        ).first()
+        if lg:
+            # Include both primary-league teams and clubs playing in this competition (e.g. UCL clubs in EPL)
+            match_team_ids = {
+                tid
+                for m in db.query(Match.home_team_id, Match.away_team_id).filter(Match.league_id == lg.id).all()
+                for tid in (m[0], m[1])
+                if tid
+            }
+            if match_team_ids:
+                query = query.filter((Team.league_id == lg.id) | (Team.id.in_(list(match_team_ids))))
+            else:
+                query = query.filter(Team.league_id == lg.id)
+    if q:
+        query = query.filter(Team.name.ilike(f"%{q.strip()}%"))
+
+    teams = query.order_by(Team.name.asc()).all()
+    items = []
+    for t in teams:
+        prof = compute_team_profile(db, t.id, max_recent=15)
+        summ = prof.get("summary") or {}
+        if (summ.get("played") or 0) < min_played:
+            continue
+        items.append({
+            **prof["team"],
+            "played": summ["played"],
+            "wins": summ["wins"],
+            "draws": summ["draws"],
+            "losses": summ["losses"],
+            "ppg": summ["ppg"],
+            "avg_scored": summ["avg_scored"],
+            "avg_conceded": summ["avg_conceded"],
+            "form": summ["form"],
+            "over_2_5_pct": prof["probabilities_and_trends"]["over_2_5_pct"],
+            "btts_pct": prof["probabilities_and_trends"]["btts_pct"],
+            "clean_sheet_pct": prof["probabilities_and_trends"]["clean_sheet_pct"],
+            "avg_corners_for": prof["situational_stats"]["avg_corners_for"],
+            "avg_yellow_cards": prof["situational_stats"]["avg_yellow_cards"],
+            "next_match": prof["upcoming_matches"][0] if prof["upcoming_matches"] else None,
+        })
+
+    items.sort(key=lambda x: (x["ppg"], x["played"]), reverse=True)
+    total_matching = len(items)
+    return {"data": items[:limit], "total": total_matching}
+
+
+@router.get("/{team_id}/profile", summary="Full team-wise tactical dossier & game-by-game patterns")
+def get_team_profile(
+    team_id: int,
+    max_recent: int = Query(15, ge=3, le=30),
+    db: Session = Depends(get_db),
+):
+    if not db.get(Team, team_id):
+        raise HTTPException(404, "team not found")
+    return compute_team_profile(db, team_id, max_recent=max_recent)

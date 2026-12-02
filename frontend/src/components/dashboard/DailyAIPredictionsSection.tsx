@@ -1131,6 +1131,43 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       {pred.ai_insight}
                     </p>
 
+                    {/* Most Probable Match Events & Top 3 Scorelines */}
+                    {((pred.top_probable_events && pred.top_probable_events.length > 0) || (pred.top_scorelines && pred.top_scorelines.length > 0)) && (
+                      <div className="pt-2 border-t border-[#1e2434] space-y-2">
+                        {pred.top_probable_events && pred.top_probable_events.length > 0 && (
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                              Most Probable Events
+                            </span>
+                            <div className="flex flex-wrap gap-1.5 text-[10px] font-mono">
+                              {pred.top_probable_events.slice(0, 4).map((ev, idx) => (
+                                <span
+                                  key={idx}
+                                  className="px-2 py-0.5 rounded bg-[#141925] text-slate-200 border border-[#242c3e]"
+                                  title={ev.market}
+                                >
+                                  {ev.event} <span className="text-[#21e786] font-bold">{ev.probability}%</span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {pred.top_scorelines && pred.top_scorelines.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                            <span className="text-slate-500">Top Scores:</span>
+                            {pred.top_scorelines.map((sc, idx) => (
+                              <span
+                                key={idx}
+                                className="px-1.5 py-0.5 rounded bg-[#181d2a] text-slate-300 border border-[#242938]"
+                              >
+                                {sc.score} ({sc.probability}%)
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {/* Alternative Viable Outcomes */}
                     {pred.alternative_outcomes && pred.alternative_outcomes.length > 0 && (
                       <div className="pt-2 border-t border-[#1e2434] flex flex-wrap items-center gap-1.5 text-[11px] font-mono">

@@ -37,6 +37,7 @@ export const Navbar: React.FC = () => {
   const primaryNavItems = [
     { to: '/', label: 'Matches', icon: Database },
     { to: '/matches', label: 'Explorer', icon: BarChart2 },
+    { to: '/teams', label: 'Clubs', icon: Activity },
   ];
 
   const platformTools = [

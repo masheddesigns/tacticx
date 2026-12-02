@@ -2131,13 +2131,6 @@
       "league_id": 11
     },
     {
-      "id": 289,
-      "provider_team_id": "team_289",
-      "name": "Atl\u00e9tico-MG",
-      "short_name": "Atl\u00e9tico-MG",
-      "league_id": 11
-    },
-    {
       "id": 290,
       "provider_team_id": "espn-9318",
       "name": "Chapecoense",
@@ -2173,25 +2166,11 @@
       "league_id": 11
     },
     {
-      "id": 295,
-      "provider_team_id": "team_295",
-      "name": "Athletico-PR",
-      "short_name": "Athletico-PR",
-      "league_id": 11
-    },
-    {
       "id": 296,
       "provider_team_id": "espn-1936",
       "name": "Internacional",
       "short_name": "Internacional",
       "league_id": 11
-    },
-    {
-      "id": 297,
-      "provider_team_id": "team_297",
-      "name": "Seattle Sounders FC",
-      "short_name": "Seattle Sounders FC",
-      "league_id": 9
     },
     {
       "id": 298,
@@ -2201,27 +2180,6 @@
       "league_id": 12
     },
     {
-      "id": 299,
-      "provider_team_id": "team_299",
-      "name": "Le Havre AC",
-      "short_name": "Le Havre AC",
-      "league_id": 5
-    },
-    {
-      "id": 300,
-      "provider_team_id": "team_300",
-      "name": "Athletic Club",
-      "short_name": "Athletic Club",
-      "league_id": 2
-    },
-    {
-      "id": 301,
-      "provider_team_id": "team_301",
-      "name": "Belgrano (C\u00f3rdoba)",
-      "short_name": "Belgrano (C\u00f3rdoba)",
-      "league_id": 10
-    },
-    {
       "id": 302,
       "provider_team_id": "espn-18894",
       "name": "Punjab FC",
@@ -2229,186 +2187,11 @@
       "league_id": 12
     },
     {
-      "id": 303,
-      "provider_team_id": "team_303",
-      "name": "Manchester City",
-      "short_name": "Manchester City",
-      "league_id": 1
-    },
-    {
-      "id": 304,
-      "provider_team_id": "team_304",
-      "name": "Alav\u00e9s",
-      "short_name": "Alav\u00e9s",
-      "league_id": 2
-    },
-    {
-      "id": 305,
-      "provider_team_id": "team_305",
-      "name": "Deportivo",
-      "short_name": "Deportivo",
-      "league_id": 2
-    },
-    {
-      "id": 306,
-      "provider_team_id": "team_306",
-      "name": "FC GOA",
-      "short_name": "FC GOA",
-      "league_id": 12
-    },
-    {
-      "id": 307,
-      "provider_team_id": "team_307",
-      "name": "1. FC Union Berlin",
-      "short_name": "1. FC Union Berlin",
-      "league_id": 4
-    },
-    {
-      "id": 308,
-      "provider_team_id": "team_308",
-      "name": "Bayer Leverkusen",
-      "short_name": "Bayer Leverkusen",
-      "league_id": 4
-    },
-    {
-      "id": 309,
-      "provider_team_id": "team_309",
-      "name": "Borussia M\u00f6nchengladbach",
-      "short_name": "Borussia M\u00f6nchenglad",
-      "league_id": 4
-    },
-    {
-      "id": 310,
-      "provider_team_id": "team_310",
-      "name": "Borussia Dortmund",
-      "short_name": "Borussia Dortmund",
-      "league_id": 4
-    },
-    {
-      "id": 311,
-      "provider_team_id": "team_311",
-      "name": "Eintracht Frankfurt",
-      "short_name": "Eintracht Frankfurt",
-      "league_id": 4
-    },
-    {
-      "id": 312,
-      "provider_team_id": "team_312",
-      "name": "TSG Hoffenheim",
-      "short_name": "TSG Hoffenheim",
-      "league_id": 4
-    },
-    {
-      "id": 313,
-      "provider_team_id": "team_313",
-      "name": "SC Freiburg",
-      "short_name": "SC Freiburg",
-      "league_id": 4
-    },
-    {
-      "id": 314,
-      "provider_team_id": "team_314",
-      "name": "AFC Bournemouth",
-      "short_name": "AFC Bournemouth",
-      "league_id": 1
-    },
-    {
-      "id": 315,
-      "provider_team_id": "team_315",
-      "name": "Nottingham Forest",
-      "short_name": "Nottingham Forest",
-      "league_id": 1
-    },
-    {
-      "id": 316,
-      "provider_team_id": "team_316",
-      "name": "Coventry City",
-      "short_name": "Coventry City",
-      "league_id": 1
-    },
-    {
-      "id": 317,
-      "provider_team_id": "team_317",
-      "name": "Tottenham Hotspur",
-      "short_name": "Tottenham Hotspur",
-      "league_id": 1
-    },
-    {
-      "id": 318,
-      "provider_team_id": "team_318",
-      "name": "Ipswich Town",
-      "short_name": "Ipswich Town",
-      "league_id": 1
-    },
-    {
-      "id": 319,
-      "provider_team_id": "team_319",
-      "name": "Rayo Vallecano",
-      "short_name": "Rayo Vallecano",
-      "league_id": 2
-    },
-    {
-      "id": 320,
-      "provider_team_id": "team_320",
-      "name": "Paris Saint-Germain",
-      "short_name": "Paris Saint-Germain",
-      "league_id": 5
-    },
-    {
-      "id": 321,
-      "provider_team_id": "team_321",
-      "name": "AS Roma",
-      "short_name": "AS Roma",
-      "league_id": 3
-    },
-    {
-      "id": 322,
-      "provider_team_id": "team_322",
-      "name": "Newcastle United",
-      "short_name": "Newcastle United",
-      "league_id": 1
-    },
-    {
-      "id": 323,
-      "provider_team_id": "team_323",
-      "name": "Real Betis",
-      "short_name": "Real Betis",
-      "league_id": 2
-    },
-    {
-      "id": 324,
-      "provider_team_id": "team_324",
-      "name": "VfB Stuttgart",
-      "short_name": "VfB Stuttgart",
-      "league_id": 4
-    },
-    {
       "id": 325,
       "provider_team_id": "espn-189",
       "name": "New England Revolution",
       "short_name": "New England Revoluti",
       "league_id": 9
-    },
-    {
-      "id": 326,
-      "provider_team_id": "team_326",
-      "name": "AS Monaco",
-      "short_name": "AS Monaco",
-      "league_id": 5
-    },
-    {
-      "id": 327,
-      "provider_team_id": "team_327",
-      "name": "AJ Auxerre",
-      "short_name": "AJ Auxerre",
-      "league_id": 5
-    },
-    {
-      "id": 328,
-      "provider_team_id": "team_328",
-      "name": "Celta Vigo",
-      "short_name": "Celta Vigo",
-      "league_id": 2
     },
     {
       "id": 329,
@@ -2425,62 +2208,6 @@
       "league_id": 9
     },
     {
-      "id": 331,
-      "provider_team_id": "team_331",
-      "name": "Hull City",
-      "short_name": "Hull City",
-      "league_id": 1
-    },
-    {
-      "id": 332,
-      "provider_team_id": "team_332",
-      "name": "Brighton & Hove Albion",
-      "short_name": "Brighton & Hove Albi",
-      "league_id": 1
-    },
-    {
-      "id": 333,
-      "provider_team_id": "team_333",
-      "name": "Churchill Brothers",
-      "short_name": "Churchill Brothers",
-      "league_id": 12
-    },
-    {
-      "id": 334,
-      "provider_team_id": "team_334",
-      "name": "FC Augsburg",
-      "short_name": "FC Augsburg",
-      "league_id": 4
-    },
-    {
-      "id": 335,
-      "provider_team_id": "team_335",
-      "name": "Real Sociedad",
-      "short_name": "Real Sociedad",
-      "league_id": 2
-    },
-    {
-      "id": 336,
-      "provider_team_id": "team_336",
-      "name": "Stade Rennais",
-      "short_name": "Stade Rennais",
-      "league_id": 5
-    },
-    {
-      "id": 337,
-      "provider_team_id": "team_337",
-      "name": "Manchester United",
-      "short_name": "Manchester United",
-      "league_id": 1
-    },
-    {
-      "id": 338,
-      "provider_team_id": "team_338",
-      "name": "AC Milan",
-      "short_name": "AC Milan",
-      "league_id": 3
-    },
-    {
       "id": 339,
       "provider_team_id": "team_339",
       "name": "Gimnasia (Mendoza)",
@@ -2488,38 +2215,10 @@
       "league_id": 10
     },
     {
-      "id": 340,
-      "provider_team_id": "team_340",
-      "name": "Internazionale",
-      "short_name": "Internazionale",
-      "league_id": 3
-    },
-    {
-      "id": 341,
-      "provider_team_id": "team_341",
-      "name": "Atl\u00e9tico Madrid",
-      "short_name": "Atl\u00e9tico Madrid",
-      "league_id": 2
-    },
-    {
       "id": 342,
       "provider_team_id": "espn-131554",
       "name": "TBD Away",
       "short_name": "TBD Away",
-      "league_id": 9
-    },
-    {
-      "id": 343,
-      "provider_team_id": "team_343",
-      "name": "Chicago Fire FC",
-      "short_name": "Chicago Fire FC",
-      "league_id": 9
-    },
-    {
-      "id": 344,
-      "provider_team_id": "team_344",
-      "name": "LAFC",
-      "short_name": "LAFC",
       "league_id": 9
     },
     {
@@ -2556,13 +2255,6 @@
       "name": "Slovan Bratislava",
       "short_name": "Slovan Bratislava",
       "league_id": 6
-    },
-    {
-      "id": 350,
-      "provider_team_id": "team_350",
-      "name": "Houston Dynamo FC",
-      "short_name": "Houston Dynamo FC",
-      "league_id": 9
     },
     {
       "id": 351,
@@ -5090,7 +4782,7 @@
       "provider_match_id": "espn_401841311",
       "league_id": 11,
       "home_team_id": 288,
-      "away_team_id": 289,
+      "away_team_id": 30,
       "kickoff_at": "2026-11-14T21:30:00",
       "status": "FINISHED",
       "home_score": 0,
@@ -5493,7 +5185,7 @@
       "provider_match_id": "espn_401841313",
       "league_id": 11,
       "home_team_id": 27,
-      "away_team_id": 295,
+      "away_team_id": 25,
       "kickoff_at": "2026-11-18T23:30:00",
       "status": "SCHEDULED",
       "home_score": 0,
@@ -5583,7 +5275,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401933555",
       "league_id": 9,
-      "home_team_id": 297,
+      "home_team_id": 207,
       "away_team_id": 203,
       "kickoff_at": "2026-11-20T03:00:00",
       "status": "FINISHED",
@@ -5623,7 +5315,7 @@
       "provider_match_id": "espn_401876395",
       "league_id": 5,
       "home_team_id": 175,
-      "away_team_id": 299,
+      "away_team_id": 223,
       "kickoff_at": "2026-11-20T19:45:00",
       "status": "FINISHED",
       "home_score": 3,
@@ -5635,7 +5327,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401882805",
       "league_id": 2,
-      "home_team_id": 300,
+      "home_team_id": 164,
       "away_team_id": 158,
       "kickoff_at": "2026-11-20T20:00:00",
       "status": "FINISHED",
@@ -5649,7 +5341,7 @@
       "provider_match_id": "espn_401933760",
       "league_id": 10,
       "home_team_id": 132,
-      "away_team_id": 301,
+      "away_team_id": 110,
       "kickoff_at": "2026-11-20T23:00:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -5674,7 +5366,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401879233",
       "league_id": 1,
-      "home_team_id": 303,
+      "home_team_id": 20,
       "away_team_id": 156,
       "kickoff_at": "2026-11-21T12:30:00",
       "status": "FINISHED",
@@ -5687,8 +5379,8 @@
       "provider": "espn",
       "provider_match_id": "espn_401882806",
       "league_id": 2,
-      "home_team_id": 304,
-      "away_team_id": 305,
+      "home_team_id": 128,
+      "away_team_id": 159,
       "kickoff_at": "2026-11-21T13:00:00",
       "status": "FINISHED",
       "home_score": 3,
@@ -5727,7 +5419,7 @@
       "provider_match_id": "espn_401925409",
       "league_id": 12,
       "home_team_id": 34,
-      "away_team_id": 306,
+      "away_team_id": 115,
       "kickoff_at": "2026-11-21T14:00:00",
       "status": "FINISHED",
       "home_score": 0,
@@ -5739,7 +5431,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401884732",
       "league_id": 4,
-      "home_team_id": 307,
+      "home_team_id": 228,
       "away_team_id": 19,
       "kickoff_at": "2026-11-21T14:30:00",
       "status": "FINISHED",
@@ -5752,7 +5444,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401884735",
       "league_id": 4,
-      "home_team_id": 308,
+      "home_team_id": 83,
       "away_team_id": 153,
       "kickoff_at": "2026-11-21T14:30:00",
       "status": "FINISHED",
@@ -5765,8 +5457,8 @@
       "provider": "espn",
       "provider_match_id": "espn_401884731",
       "league_id": 4,
-      "home_team_id": 309,
-      "away_team_id": 310,
+      "home_team_id": 120,
+      "away_team_id": 11,
       "kickoff_at": "2026-11-21T14:30:00",
       "status": "FINISHED",
       "home_score": 0,
@@ -5778,8 +5470,8 @@
       "provider": "espn",
       "provider_match_id": "espn_401884734",
       "league_id": 4,
-      "home_team_id": 311,
-      "away_team_id": 312,
+      "home_team_id": 154,
+      "away_team_id": 40,
       "kickoff_at": "2026-11-21T14:30:00",
       "status": "FINISHED",
       "home_score": 1,
@@ -5792,7 +5484,7 @@
       "provider_match_id": "espn_401884728",
       "league_id": 4,
       "home_team_id": 149,
-      "away_team_id": 313,
+      "away_team_id": 70,
       "kickoff_at": "2026-11-21T14:30:00",
       "status": "FINISHED",
       "home_score": 0,
@@ -5804,8 +5496,8 @@
       "provider": "espn",
       "provider_match_id": "espn_401879238",
       "league_id": 1,
-      "home_team_id": 314,
-      "away_team_id": 315,
+      "home_team_id": 52,
+      "away_team_id": 162,
       "kickoff_at": "2026-11-21T15:00:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -5843,7 +5535,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401879235",
       "league_id": 1,
-      "home_team_id": 316,
+      "home_team_id": 126,
       "away_team_id": 39,
       "kickoff_at": "2026-11-21T15:00:00",
       "status": "FINISHED",
@@ -5856,8 +5548,8 @@
       "provider": "espn",
       "provider_match_id": "espn_401878754",
       "league_id": 1,
-      "home_team_id": 317,
-      "away_team_id": 318,
+      "home_team_id": 140,
+      "away_team_id": 214,
       "kickoff_at": "2026-11-21T15:00:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -5869,7 +5561,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401882799",
       "league_id": 2,
-      "home_team_id": 319,
+      "home_team_id": 219,
       "away_team_id": 173,
       "kickoff_at": "2026-11-21T15:15:00",
       "status": "FINISHED",
@@ -5883,7 +5575,7 @@
       "provider_match_id": "espn_401876398",
       "league_id": 5,
       "home_team_id": 221,
-      "away_team_id": 320,
+      "away_team_id": 174,
       "kickoff_at": "2026-11-21T16:15:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -5896,7 +5588,7 @@
       "provider_match_id": "espn_401874967",
       "league_id": 3,
       "home_team_id": 160,
-      "away_team_id": 321,
+      "away_team_id": 171,
       "kickoff_at": "2026-11-21T17:00:00",
       "status": "FINISHED",
       "home_score": 1,
@@ -5908,7 +5600,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401879232",
       "league_id": 1,
-      "home_team_id": 322,
+      "home_team_id": 157,
       "away_team_id": 22,
       "kickoff_at": "2026-11-21T17:30:00",
       "status": "FINISHED",
@@ -5922,7 +5614,7 @@
       "provider_match_id": "espn_401882797",
       "league_id": 2,
       "home_team_id": 127,
-      "away_team_id": 323,
+      "away_team_id": 12,
       "kickoff_at": "2026-11-21T17:30:00",
       "status": "FINISHED",
       "home_score": 1,
@@ -5935,7 +5627,7 @@
       "provider_match_id": "espn_401884729",
       "league_id": 4,
       "home_team_id": 231,
-      "away_team_id": 324,
+      "away_team_id": 165,
       "kickoff_at": "2026-11-21T17:30:00",
       "status": "FINISHED",
       "home_score": 0,
@@ -5999,8 +5691,8 @@
       "provider": "espn",
       "provider_match_id": "espn_401876399",
       "league_id": 5,
-      "home_team_id": 326,
-      "away_team_id": 327,
+      "home_team_id": 101,
+      "away_team_id": 167,
       "kickoff_at": "2026-11-21T19:45:00",
       "status": "FINISHED",
       "home_score": 1,
@@ -6052,7 +5744,7 @@
       "provider_match_id": "espn_401882798",
       "league_id": 2,
       "home_team_id": 8,
-      "away_team_id": 328,
+      "away_team_id": 77,
       "kickoff_at": "2026-11-21T20:00:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -6155,8 +5847,8 @@
       "provider": "espn",
       "provider_match_id": "espn_401879234",
       "league_id": 1,
-      "home_team_id": 331,
-      "away_team_id": 332,
+      "home_team_id": 155,
+      "away_team_id": 100,
       "kickoff_at": "2026-11-22T14:00:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -6207,7 +5899,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401925408",
       "league_id": 12,
-      "home_team_id": 333,
+      "home_team_id": 33,
       "away_team_id": 35,
       "kickoff_at": "2026-11-22T14:00:00",
       "status": "FINISHED",
@@ -6220,7 +5912,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401884733",
       "league_id": 4,
-      "home_team_id": 334,
+      "home_team_id": 152,
       "away_team_id": 150,
       "kickoff_at": "2026-11-22T14:30:00",
       "status": "FINISHED",
@@ -6234,7 +5926,7 @@
       "provider_match_id": "espn_401882800",
       "league_id": 2,
       "home_team_id": 142,
-      "away_team_id": 335,
+      "away_team_id": 49,
       "kickoff_at": "2026-11-22T15:15:00",
       "status": "FINISHED",
       "home_score": 3,
@@ -6247,7 +5939,7 @@
       "provider_match_id": "espn_401876401",
       "league_id": 5,
       "home_team_id": 224,
-      "away_team_id": 336,
+      "away_team_id": 5,
       "kickoff_at": "2026-11-22T16:15:00",
       "status": "FINISHED",
       "home_score": 1,
@@ -6260,7 +5952,7 @@
       "provider_match_id": "espn_401878755",
       "league_id": 1,
       "home_team_id": 10,
-      "away_team_id": 337,
+      "away_team_id": 226,
       "kickoff_at": "2026-11-22T16:30:00",
       "status": "FINISHED",
       "home_score": 4,
@@ -6285,7 +5977,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401874989",
       "league_id": 3,
-      "home_team_id": 338,
+      "home_team_id": 45,
       "away_team_id": 144,
       "kickoff_at": "2026-11-22T17:00:00",
       "status": "FINISHED",
@@ -6324,7 +6016,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401841318",
       "league_id": 11,
-      "home_team_id": 295,
+      "home_team_id": 25,
       "away_team_id": 112,
       "kickoff_at": "2026-11-22T19:00:00",
       "status": "FINISHED",
@@ -6338,7 +6030,7 @@
       "provider_match_id": "espn_401875001",
       "league_id": 3,
       "home_team_id": 55,
-      "away_team_id": 340,
+      "away_team_id": 68,
       "kickoff_at": "2026-11-22T19:45:00",
       "status": "FINISHED",
       "home_score": 4,
@@ -6364,7 +6056,7 @@
       "provider_match_id": "espn_401882803",
       "league_id": 2,
       "home_team_id": 99,
-      "away_team_id": 341,
+      "away_team_id": 233,
       "kickoff_at": "2026-11-22T20:00:00",
       "status": "FINISHED",
       "home_score": 0,
@@ -6428,7 +6120,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401933730",
       "league_id": 9,
-      "home_team_id": 343,
+      "home_team_id": 182,
       "away_team_id": 188,
       "kickoff_at": "2026-11-22T23:30:00",
       "status": "FINISHED",
@@ -6507,7 +6199,7 @@
       "provider_match_id": "espn_401915295",
       "league_id": 6,
       "home_team_id": 22,
-      "away_team_id": 310,
+      "away_team_id": 11,
       "kickoff_at": "2026-11-24T20:00:00",
       "status": "FINISHED",
       "home_score": 1,
@@ -6545,7 +6237,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401915379",
       "league_id": 6,
-      "home_team_id": 303,
+      "home_team_id": 20,
       "away_team_id": 14,
       "kickoff_at": "2026-11-24T20:00:00",
       "status": "FINISHED",
@@ -6585,7 +6277,7 @@
       "provider_match_id": "espn_401915297",
       "league_id": 6,
       "home_team_id": 349,
-      "away_team_id": 323,
+      "away_team_id": 12,
       "kickoff_at": "2026-11-24T20:00:00",
       "status": "FINISHED",
       "home_score": 0,
@@ -6611,7 +6303,7 @@
       "provider_match_id": "espn_401933738",
       "league_id": 9,
       "home_team_id": 202,
-      "away_team_id": 350,
+      "away_team_id": 199,
       "kickoff_at": "2026-11-25T03:00:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -6649,7 +6341,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401915291",
       "league_id": 6,
-      "home_team_id": 341,
+      "home_team_id": 233,
       "away_team_id": 23,
       "kickoff_at": "2026-11-25T20:00:00",
       "status": "FINISHED",
@@ -6675,8 +6367,8 @@
       "provider": "espn",
       "provider_match_id": "espn_401915376",
       "league_id": 6,
-      "home_team_id": 340,
-      "away_team_id": 324,
+      "home_team_id": 68,
+      "away_team_id": 165,
       "kickoff_at": "2026-11-25T20:00:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -6701,8 +6393,8 @@
       "provider": "espn",
       "provider_match_id": "espn_401915374",
       "league_id": 6,
-      "home_team_id": 320,
-      "away_team_id": 321,
+      "home_team_id": 174,
+      "away_team_id": 171,
       "kickoff_at": "2026-11-25T20:00:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -6728,7 +6420,7 @@
       "provider_match_id": "espn_401915373",
       "league_id": 6,
       "home_team_id": 352,
-      "away_team_id": 337,
+      "away_team_id": 226,
       "kickoff_at": "2026-11-25T20:00:00",
       "status": "FINISHED",
       "home_score": 2,
@@ -6740,7 +6432,7 @@
       "provider": "espn",
       "provider_match_id": "espn_401841319",
       "league_id": 11,
-      "home_team_id": 289,
+      "home_team_id": 30,
       "away_team_id": 32,
       "kickoff_at": "2026-11-25T23:00:00",
       "status": "FINISHED",
