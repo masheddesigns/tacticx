@@ -6,7 +6,7 @@ MatchStatistic + MatchEvent, and materializes TeamStatistic + Standing rows.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
@@ -59,6 +59,7 @@ def compute_team_profile(
         db.query(Match)
         .filter((Match.home_team_id == team_id) | (Match.away_team_id == team_id))
         .filter(Match.status.in_([MatchStatus.SCHEDULED.value, MatchStatus.PRE_MATCH.value, MatchStatus.LIVE.value, MatchStatus.HALFTIME.value]))
+        .filter(Match.kickoff_at >= cutoff - timedelta(hours=3))
         .order_by(Match.kickoff_at.asc())
         .limit(8)
         .all()

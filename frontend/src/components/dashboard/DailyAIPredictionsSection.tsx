@@ -1032,7 +1032,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       <div className="flex items-center gap-2">
                         {ko && (
                           <span className="text-[11px] font-mono text-slate-400 bg-[#0f121a] px-2 py-0.5 rounded border border-[#222838]">
-                            {ko.time} IST
+                            {ko.time}
                           </span>
                         )}
 

@@ -231,14 +231,18 @@ export const TeamsPage: React.FC = () => {
                     <div className="text-base font-bold text-white font-mono mt-1">
                       {profile.splits.home.avg_scored} <span className="text-xs text-slate-400">/ {profile.splits.home.avg_conceded} con</span>
                     </div>
-                    <div className="text-[10px] text-slate-500 font-mono">{profile.splits.home.played} matches</div>
+                    <div className="text-[10px] text-slate-500 font-mono">
+                      {profile.splits.home.played} {profile.splits.home.played === 1 ? 'match' : 'matches'}
+                    </div>
                   </div>
                   <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
                     <div className="text-[10px] font-mono text-slate-400 uppercase">Away Scoring</div>
                     <div className="text-base font-bold text-white font-mono mt-1">
                       {profile.splits.away.avg_scored} <span className="text-xs text-slate-400">/ {profile.splits.away.avg_conceded} con</span>
                     </div>
-                    <div className="text-[10px] text-slate-500 font-mono">{profile.splits.away.played} matches</div>
+                    <div className="text-[10px] text-slate-500 font-mono">
+                      {profile.splits.away.played} {profile.splits.away.played === 1 ? 'match' : 'matches'}
+                    </div>
                   </div>
                   <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
                     <div className="text-[10px] font-mono text-slate-400 uppercase">Avg Corners</div>

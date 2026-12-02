@@ -138,6 +138,24 @@ class EnsembleModel:
                 grid[key] = sum(p.score_probabilities.get(key, 0.0) * w
                                 for p, w in grid_members) / grid_w
             markets = markets_from_grid(grid)
+        elif not exp_home_vals or not grid_members:
+            # Fallback to ProphitBet + Dixon-Coles matrix when strict Poisson sample threshold isn't met
+            try:
+                from app.db.models.core import Match
+                from app.services.features.prophitbet import ProphitBetFeatureEngine
+                from app.services.predictions.math_utils import score_grid
+
+                m_row = db.get(Match, match_id)
+                if m_row and m_row.home_team_id and m_row.away_team_id:
+                    calib = ProphitBetFeatureEngine().calibrate_lambdas_and_probabilities(
+                        db, m_row.home_team_id, m_row.away_team_id, cutoff=cutoff
+                    )
+                    exp_home_vals = [calib["lam_h"]]
+                    exp_away_vals = [calib["lam_a"]]
+                    grid = score_grid(calib["lam_h"], calib["lam_a"], max_goals=9, dixon_coles_rho=-0.13)
+                    markets = markets_from_grid(grid)
+            except Exception:
+                pass
         xg_used = any(p.xg_used for p, _ in member_preds)
         member_names = ", ".join(f"{p.model_name}({p.model_version})" for p, _ in member_preds)
         home_vals = [p.home_win_probability for p, _ in member_preds]

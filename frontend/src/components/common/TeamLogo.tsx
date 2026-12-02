@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getTeamMeta } from '../../lib/teamLogos';
 
 export interface TeamLogoProps {
@@ -37,6 +37,10 @@ export const TeamLogo: React.FC<TeamLogoProps> = ({
   const sizeConfig = SIZE_MAP[size] || SIZE_MAP.md;
   const logoUrl = logoUrlProp || meta.logoUrl;
 
+  useEffect(() => {
+    setHasError(false);
+  }, [logoUrl]);
+
   if (logoUrl && !hasError) {
     return (
       <div
@@ -48,7 +52,6 @@ export const TeamLogo: React.FC<TeamLogoProps> = ({
           alt={teamName || 'Team Crest'}
           className={`w-full h-full object-contain p-0.5 transition-transform duration-200 group-hover:scale-105 ${imgClassName}`}
           loading="lazy"
-          crossOrigin="anonymous"
           referrerPolicy="no-referrer"
           onError={() => setHasError(true)}
         />
