@@ -11,7 +11,7 @@ from app.db.models.core import League, Match, Team
 from app.db.models.enums import MatchStatus
 from app.services.features.team_dossier import compute_team_profile
 
-router = APIRouter(prefix="/teams", tags=["teams"])
+router = APIRouter(prefix="/clubs", tags=["clubs"])
 
 
 @router.get("", summary="List clubs with rolling form, goal averages, and trend rates")

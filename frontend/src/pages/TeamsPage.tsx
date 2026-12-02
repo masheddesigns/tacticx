@@ -41,7 +41,7 @@ export const TeamsPage: React.FC = () => {
       if (selectedLeague) params.set('league', selectedLeague);
       if (searchQuery.trim()) params.set('q', searchQuery.trim());
       params.set('limit', '100');
-      const res = await fetch(`/api/v1/teams?${params.toString()}`);
+      const res = await fetch(`/api/v1/clubs?${params.toString()}`);
       if (!res.ok) throw new Error('Failed to load teams');
       return res.json();
     },
@@ -59,7 +59,7 @@ export const TeamsPage: React.FC = () => {
     queryKey: ['team-profile', activeTeamId],
     enabled: Boolean(activeTeamId),
     queryFn: async () => {
-      const res = await fetch(`/api/v1/teams/${activeTeamId}/profile?max_recent=15`);
+      const res = await fetch(`/api/v1/clubs/${activeTeamId}/profile?max_recent=15`);
       if (!res.ok) throw new Error('Failed to load team dossier');
       return res.json();
     },

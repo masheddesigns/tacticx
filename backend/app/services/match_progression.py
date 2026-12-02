@@ -369,7 +369,7 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
         _last_espn_sync_ts = now_ts
         dates_to_check = [
             (now_utc + timedelta(days=delta)).strftime("%Y%m%d")
-            for delta in range(-2, 7)
+            for delta in range(-1, 2)
         ]
         tasks = []
         for d_str in dates_to_check:
