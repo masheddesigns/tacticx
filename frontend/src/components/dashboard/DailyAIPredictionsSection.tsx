@@ -26,6 +26,11 @@ import {
   BarChart3,
   RotateCcw,
   Ticket,
+  Wallet,
+  Bell,
+  BellOff,
+  Trash2,
+  Plus,
 } from 'lucide-react';
 import {
   DailyRankedPrediction,
@@ -52,7 +57,7 @@ export interface DailyAIPredictionsSectionProps {
 
 export type RankingFilterMode = 'ALL' | 'BANKERS' | 'VALUE' | 'GOALS' | 'SAFETY';
 export type RankingSortMode = 'RANK' | 'PROB_DESC' | 'ODDS_DESC' | 'EV_DESC';
-export type ViewTabMode = 'RANKED_MATCHES' | 'SHARP_EV' | 'LIVE_INPLAY' | 'COMBO_SLIPS' | 'PREDICTION_HISTORY';
+export type ViewTabMode = 'RANKED_MATCHES' | 'SHARP_EV' | 'LIVE_INPLAY' | 'COMBO_SLIPS' | 'PREDICTION_HISTORY' | 'MY_LEDGER';
 
 interface SharpEVPick {
   match_id: number;
@@ -68,10 +73,13 @@ interface SharpEVPick {
   market: string;
   model_probability: number;
   market_implied_prob: number;
+  devigged_implied_prob?: number;
+  overround_pct?: number;
+  is_derived_quote?: boolean;
   bookmaker_odds: number;
   fair_odds: number;
   ev_pct: number;
-  ev_edge: number;
+  ev_edge: string | number;
   recommended_units: number;
   recommended_stake: string;
   rest_days?: {
@@ -87,6 +95,8 @@ interface SharpEVResponse {
   matches_scanned: number;
   min_ev_threshold_pct: number;
   total_sharp_picks: number;
+  leagues?: Array<{ code: string; name: string }>;
+  markets?: string[];
   picks: SharpEVPick[];
 }
 
@@ -108,6 +118,7 @@ interface LiveOpportunity {
     shots?: string;
     shots_on_target?: string;
     corners?: string;
+    red_cards?: string;
     possession?: string;
   };
   remaining_expected_goals: number;
@@ -115,12 +126,55 @@ interface LiveOpportunity {
   two_more_goals_prob: number;
   recommended_live_pick: string;
   recommended_probability: number;
+  alert_level?: 'HIGH' | 'NORMAL';
   signals: string[];
 }
 
 interface LiveOpportunitiesResponse {
   live_count: number;
   opportunities: LiveOpportunity[];
+}
+
+interface UserBetItem {
+  id: number;
+  match_id?: number | null;
+  fixture: string;
+  home_team: string;
+  away_team: string;
+  league_code: string;
+  league_name: string;
+  kickoff_at?: string | null;
+  source_tab: string;
+  market: string;
+  pick: string;
+  model_probability: number;
+  odds_taken: number;
+  closing_odds?: number | null;
+  clv_pct?: number | null;
+  stake_units: number;
+  status: 'PENDING' | 'WON' | 'LOST' | 'VOID';
+  unit_pnl: number;
+  notes?: string;
+  created_at?: string | null;
+}
+
+interface BetLedgerResponse {
+  starting_bankroll: number;
+  current_bankroll: number;
+  net_units: number;
+  roi_pct: number;
+  total_bets: number;
+  won: number;
+  lost: number;
+  void: number;
+  pending: number;
+  win_rate_pct: number;
+  avg_clv_pct?: number | null;
+  clv_sample_count: number;
+  today_exposure_units: number;
+  daily_exposure_cap: number;
+  exposure_warning: boolean;
+  bets: UserBetItem[];
 }
 
 interface LeagueCalibrationRow {
@@ -221,14 +275,31 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
   });
 
   const [minEvFilter, setMinEvFilter] = useState<number>(2.0);
+  const [sharpLeague, setSharpLeague] = useState<string>('ALL');
+  const [sharpMarket, setSharpMarket] = useState<string>('ALL');
+  const [sharpBestPerMatch, setSharpBestPerMatch] = useState<boolean>(false);
+  const [sharpSortBy, setSharpSortBy] = useState<'ev_pct' | 'prob_desc' | 'kelly_desc'>('ev_pct');
+  const [selectedSharpKeys, setSelectedSharpKeys] = useState<string[]>([]);
+  const [liveAlertsEnabled, setLiveAlertsEnabled] = useState<boolean>(false);
+  const [ledgerFilterStatus, setLedgerFilterStatus] = useState<'ALL' | 'PENDING' | 'WON' | 'LOST'>('ALL');
+  const [ledgerToast, setLedgerToast] = useState<string | null>(null);
+  const [seenHighAlerts, setSeenHighAlerts] = useState<Set<number>>(new Set());
+
   const {
     data: sharpData,
     isLoading: isSharpLoading,
     refetch: refetchSharp,
   } = useQuery<SharpEVResponse>({
-    queryKey: ['sharp-ev', minEvFilter],
+    queryKey: ['sharp-ev', minEvFilter, sharpLeague, sharpMarket, sharpBestPerMatch, sharpSortBy],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/matches/sharp-ev?min_ev_pct=${minEvFilter}`);
+      const qs = new URLSearchParams({
+        min_ev_pct: String(minEvFilter),
+        best_per_match: String(sharpBestPerMatch),
+        sort_by: sharpSortBy,
+      });
+      if (sharpLeague !== 'ALL') qs.set('league', sharpLeague);
+      if (sharpMarket !== 'ALL') qs.set('market', sharpMarket);
+      const res = await fetch(`/api/v1/matches/sharp-ev?${qs.toString()}`);
       if (!res.ok) throw new Error('Failed to load Sharp +EV board');
       return res.json();
     },
@@ -259,6 +330,127 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
     },
     staleTime: 120_000,
   });
+
+  const {
+    data: ledgerData,
+    isLoading: isLedgerLoading,
+    refetch: refetchLedger,
+  } = useQuery<BetLedgerResponse>({
+    queryKey: ['user-bets-ledger'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/bets');
+      if (!res.ok) throw new Error('Failed to load Personal Bet Ledger');
+      return res.json();
+    },
+    staleTime: 30_000,
+  });
+
+  // Live alert notification chime + banner when enabled
+  useEffect(() => {
+    if (!liveAlertsEnabled || !liveData?.opportunities?.length) return;
+    const highAlerts = liveData.opportunities.filter(
+      (o) => o.alert_level === 'HIGH' && !seenHighAlerts.has(o.match_id)
+    );
+    if (highAlerts.length === 0) return;
+    setSeenHighAlerts((prev) => {
+      const next = new Set(prev);
+      highAlerts.forEach((h) => next.add(h.match_id));
+      return next;
+    });
+    const top = highAlerts[0];
+    setLedgerToast(`Live Alert: ${top.fixture} (${top.score}, ${top.minute}') • ${top.recommended_live_pick} (${top.recommended_probability.toFixed(0)}%)`);
+    setTimeout(() => setLedgerToast(null), 6000);
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      }
+    } catch {
+      // Audio autoplay blocked cleanly ignored
+    }
+  }, [liveAlertsEnabled, liveData, seenHighAlerts]);
+
+  const showToast = (msg: string) => {
+    setLedgerToast(msg);
+    setTimeout(() => setLedgerToast(null), 4000);
+  };
+
+  const handleLogBet = async (payload: {
+    match_id?: number | null;
+    fixture: string;
+    home_team?: string;
+    away_team?: string;
+    league_code?: string;
+    league_name?: string;
+    kickoff_at?: string | null;
+    source_tab: string;
+    market: string;
+    pick: string;
+    model_probability: number;
+    odds_taken: number;
+    stake_units: number;
+    notes?: string;
+  }) => {
+    try {
+      const res = await fetch('/api/v1/bets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error('Failed to log bet');
+      const data = await res.json();
+      await refetchLedger();
+      const warn = data.exposure_warning
+        ? ` (Daily exposure ${data.today_exposure_units}u exceeds ${data.daily_exposure_cap}u cap!)`
+        : ` (Today exposure: ${data.today_exposure_units}u / ${data.daily_exposure_cap}u)`;
+      showToast(`Logged ${payload.pick} @ ${payload.odds_taken.toFixed(2)} (${payload.stake_units}u)${warn}`);
+    } catch {
+      showToast('Could not log bet to ledger');
+    }
+  };
+
+  const handleSettleAndRefreshClv = async () => {
+    try {
+      const res = await fetch('/api/v1/bets/settle', { method: 'POST' });
+      const data = await res.json();
+      await refetchLedger();
+      showToast(`Settled ${data.settled ?? 0} bets & updated ${data.clv_updated ?? 0} CLV lines.`);
+    } catch {
+      showToast('Failed to settle bets');
+    }
+  };
+
+  const handleSyncPrekickoff = async () => {
+    try {
+      const res = await fetch('/api/v1/bets/sync-prekickoff', { method: 'POST' });
+      const data = await res.json();
+      await Promise.all([refetchSharp(), refetchLedger()]);
+      showToast(`Pre-kickoff sync: ${data.synced_matches ?? 0} games, +${data.lineups_added ?? 0} starters, +${data.odds_updated ?? 0} odds.`);
+    } catch {
+      showToast('Pre-kickoff sync failed');
+    }
+  };
+
+  const handleDeleteBet = async (betId: number) => {
+    try {
+      const res = await fetch(`/api/v1/bets/${betId}`, { method: 'DELETE' });
+      if (res.ok) {
+        await refetchLedger();
+        showToast('Removed bet from ledger.');
+      }
+    } catch {
+      showToast('Delete failed');
+    }
+  };
 
   // Effective Historical Slips (uses backend payload with robust client derivation fallback)
   const effectiveHistoricalSlips = useMemo(() => {
@@ -693,6 +885,8 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
       win_probability: hs.win_probability,
       selections_count: hs.selections_count,
       outcome_status: (hs.outcome_status === 'WON' || hs.outcome_status === 'LOST') ? hs.outcome_status : 'PENDING',
+      unit_pnl: hs.unit_return,
+      source_tag: 'Settled Audit',
       risk_level: hs.type === 'banker' ? 'LOW' : 'BALANCED',
       picks: hs.picks.map((p) => ({
         match_id: p.match_id,
@@ -708,6 +902,190 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
       })),
     };
     setSelectedSlipForShare(modalSlip);
+  };
+
+  const handleShareSharpPick = (p: SharpEVPick) => {
+    setSelectedSlipForShare({
+      title: `${p.fixture} (+${p.ev_pct.toFixed(1)}% EV)`,
+      type: 'value',
+      badge: p.market,
+      description: `DraftKings @${p.bookmaker_odds.toFixed(2)} vs Fair @${p.fair_odds.toFixed(2)}`,
+      total_odds: p.bookmaker_odds,
+      win_probability: p.model_probability,
+      selections_count: 1,
+      ev_edge: p.ev_edge ? String(p.ev_edge) : `+${p.ev_pct.toFixed(1)}% EV`,
+      recommended_stake: p.recommended_stake,
+      source_tag: 'Sharp +EV Single',
+      is_single_match: true,
+      picks: [
+        {
+          match_id: p.match_id,
+          fixture: p.fixture,
+          home_team_logo: p.home_team_logo,
+          away_team_logo: p.away_team_logo,
+          league: p.league_name,
+          league_code: p.league_code,
+          pick: p.pick,
+          market: p.market,
+          probability: p.model_probability / 100,
+          odds: p.bookmaker_odds,
+          confidence: p.ev_pct >= 8 ? 'VERY HIGH' : 'HIGH',
+          kickoff_at: p.kickoff_at,
+          ev_edge: `+${p.ev_pct.toFixed(1)}% EV`,
+        },
+      ],
+    });
+  };
+
+  const handleShareSharpComboSlip = (picksList: SharpEVPick[]) => {
+    if (!picksList.length) return;
+    let totalOdds = 1.0;
+    let combinedProb = 1.0;
+    picksList.forEach((p) => {
+      totalOdds *= p.bookmaker_odds;
+      combinedProb *= Math.max(0.1, p.model_probability / 100);
+    });
+    const avgEv = picksList.reduce((acc, p) => acc + p.ev_pct, 0) / picksList.length;
+    setSelectedSlipForShare({
+      title: `Sharp +EV ${picksList.length}-Fold Value Slip`,
+      type: 'value',
+      badge: 'CUSTOM +EV COMBO',
+      description: 'Combined positive expected-value edges vs DraftKings',
+      total_odds: Math.round(totalOdds * 100) / 100,
+      win_probability: Math.round(combinedProb * 1000) / 10,
+      selections_count: picksList.length,
+      ev_edge: `+${avgEv.toFixed(1)}% Avg EV`,
+      source_tag: 'Sharp +EV Slip',
+      is_single_match: picksList.length === 1,
+      picks: picksList.map((p) => ({
+        match_id: p.match_id,
+        fixture: p.fixture,
+        home_team_logo: p.home_team_logo,
+        away_team_logo: p.away_team_logo,
+        league: p.league_name,
+        league_code: p.league_code,
+        pick: p.pick,
+        market: p.market,
+        probability: p.model_probability / 100,
+        odds: p.bookmaker_odds,
+        confidence: 'HIGH',
+        kickoff_at: p.kickoff_at,
+        ev_edge: `+${p.ev_pct.toFixed(1)}% EV`,
+      })),
+    });
+  };
+
+  const handleShareLiveOpp = (opp: LiveOpportunity) => {
+    const impliedFair = Math.round(Math.max(1.05, 100 / Math.max(10, opp.recommended_probability)) * 100) / 100;
+    setSelectedSlipForShare({
+      title: `LIVE ${opp.score} (${opp.minute}'): ${opp.fixture}`,
+      type: 'goals',
+      badge: 'LIVE IN-PLAY SIGNAL',
+      description: `Remaining xG: ${opp.remaining_expected_goals.toFixed(2)}`,
+      total_odds: impliedFair,
+      win_probability: opp.recommended_probability,
+      selections_count: 1,
+      outcome_status: 'LIVE',
+      source_tag: 'Live Pace Scanner',
+      signals: opp.signals,
+      is_single_match: true,
+      picks: [
+        {
+          match_id: opp.match_id,
+          fixture: opp.fixture,
+          home_team_logo: opp.home_team_logo,
+          away_team_logo: opp.away_team_logo,
+          league: opp.league_name,
+          league_code: opp.league_code,
+          pick: opp.recommended_live_pick,
+          market: 'Live Totals',
+          probability: opp.recommended_probability / 100,
+          odds: impliedFair,
+          confidence: opp.alert_level === 'HIGH' ? 'VERY HIGH' : 'HIGH',
+          status: 'LIVE',
+        },
+      ],
+    });
+  };
+
+  const handleShareHistoricalMatchItem = (item: {
+    match_id: number;
+    fixture: string;
+    home_team_logo?: string | null;
+    away_team_logo?: string | null;
+    league_name: string;
+    league_code: string;
+    pick: string;
+    market: string;
+    probability: number;
+    odds: number;
+    outcome_status: string;
+    final_score: string;
+    unit_return: string;
+    audit_note: string;
+  }) => {
+    setSelectedSlipForShare({
+      title: `${item.fixture} (${item.final_score})`,
+      type: 'single_match',
+      badge: item.market,
+      description: item.audit_note,
+      total_odds: item.odds,
+      win_probability: item.probability,
+      selections_count: 1,
+      outcome_status: item.outcome_status === 'WON' ? 'WON' : 'LOST',
+      unit_pnl: item.unit_return,
+      source_tag: 'Settled Match Audit',
+      is_single_match: true,
+      picks: [
+        {
+          match_id: item.match_id,
+          fixture: item.fixture,
+          home_team_logo: item.home_team_logo,
+          away_team_logo: item.away_team_logo,
+          league: item.league_name,
+          league_code: item.league_code,
+          pick: item.pick,
+          market: item.market,
+          probability: item.probability / 100,
+          odds: item.odds,
+          confidence: 'HIGH',
+          status: item.outcome_status === 'WON' ? 'WON' : 'LOST',
+        },
+      ],
+    });
+  };
+
+  const handleShareLedgerBet = (b: UserBetItem) => {
+    setSelectedSlipForShare({
+      title: b.fixture,
+      type: 'single_match',
+      badge: b.market,
+      description: b.notes || `${b.source_tab} tracked bet`,
+      total_odds: b.odds_taken,
+      win_probability: b.model_probability,
+      selections_count: 1,
+      outcome_status: b.status,
+      unit_pnl: b.status === 'PENDING' ? undefined : `${b.unit_pnl >= 0 ? '+' : ''}${b.unit_pnl}u`,
+      recommended_stake: `${b.stake_units}u`,
+      clv_pct: b.clv_pct,
+      source_tag: 'Personal Bet Ledger',
+      is_single_match: true,
+      picks: [
+        {
+          match_id: b.match_id || 0,
+          fixture: b.fixture,
+          league: b.league_name || b.league_code || 'Football',
+          league_code: b.league_code || 'LEAGUE',
+          pick: b.pick,
+          market: b.market,
+          probability: b.model_probability / 100,
+          odds: b.odds_taken,
+          confidence: 'HIGH',
+          kickoff_at: b.kickoff_at,
+          status: b.status,
+        },
+      ],
+    });
   };
 
   const handleCopyHistoricalSlip = (hs: HistoricalSlipItem) => {
@@ -876,6 +1254,25 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 </span>
               )}
             </button>
+
+            <button
+              onClick={() => setActiveTab('MY_LEDGER')}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all ${
+                activeTab === 'MY_LEDGER'
+                  ? 'bg-[#21e786] text-[#0a0d14] shadow-md shadow-[#21e786]/20 font-bold'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Wallet className="w-3.5 h-3.5 text-cyan-400" />
+              <span>My Bet Ledger &amp; CLV</span>
+              <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
+                activeTab === 'MY_LEDGER'
+                  ? 'bg-[#0a0d14]/20 text-[#0a0d14]'
+                  : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+              }`}>
+                {isLedgerLoading ? '…' : `${(ledgerData?.current_bankroll ?? 100).toFixed(1)}u`}
+              </span>
+            </button>
           </div>
 
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
@@ -884,6 +1281,15 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             <span className="text-fotmob-green font-bold">{timeZone === 'IST' ? 'IST (UTC+5:30)' : timeZone}</span>
           </div>
         </div>
+
+        {ledgerToast && (
+          <div className="mt-3 rounded-xl border border-[#21e786]/40 bg-[#21e786]/10 px-4 py-2 text-xs font-mono text-[#21e786] flex items-center justify-between gap-2">
+            <span>{ledgerToast}</span>
+            <button onClick={() => setLedgerToast(null)} className="text-slate-300 hover:text-white text-[10px]">
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {/* Finished Matches Notification Banner (Eliminated from Active Slips) */}
         {finishedPredictionsToday.length > 0 && activeTab !== 'PREDICTION_HISTORY' && (
@@ -1375,7 +1781,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30 transition-colors"
                       >
                         <Share2 className="w-3 h-3" />
-                        <span>Share Slip</span>
+                        <span>Share &amp; Copy Image</span>
                       </button>
                     </div>
                   </div>
@@ -1569,13 +1975,13 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         Prob: <span className="text-white font-bold">{slip.win_probability}%</span>
                       </span>
 
-                      <button
-                        onClick={() => setSelectedSlipForShare(slip)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30 transition-colors"
-                      >
-                        <Share2 className="w-3 h-3" />
-                        <span>Share Slip</span>
-                      </button>
+                        <button
+                          onClick={() => setSelectedSlipForShare(slip)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30 transition-colors"
+                        >
+                          <Share2 className="w-3 h-3" />
+                          <span>Share &amp; Copy Image</span>
+                        </button>
                     </div>
                   </div>
                 );
@@ -1588,7 +1994,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
       {/* 3B. TAB SHARP_EV: STRICT +EV BOARD VS BOOKMAKER ODDS + QUARTER-KELLY STAKES */}
       {activeTab === 'SHARP_EV' && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-[#141824] via-[#10141f] to-[#0c0f18] p-4 sm:p-5 shadow-lg">
+          <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-[#141824] via-[#10141f] to-[#0c0f18] p-4 sm:p-5 shadow-lg space-y-3">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -1600,7 +2006,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   </h3>
                 </div>
                 <p className="text-xs text-slate-400 font-sans mt-1">
-                  Positive expected-value edges only (Model Prob × Real Odds &gt; 1.0), priced with Rest-Days Fatigue, Key Scorer Lineup checks, DNB, Asian Handicap (-1.5) &amp; Quarter-Kelly unit stakes.
+                  Vig-free market implied edge, league calibration, Rest-Days Fatigue, Key Scorer Lineup checks, Quarter-Kelly stakes, and 1-click slip building / ledger logging.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1618,12 +2024,101 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   </button>
                 ))}
                 <button
+                  onClick={handleSyncPrekickoff}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/20"
+                  title="Sync ESPN 60-minute pre-kickoff Starting XIs & latest closing odds"
+                >
+                  <Zap className="w-3 h-3" />
+                  <span>Sync 60m Lineups</span>
+                </button>
+                <button
                   onClick={() => refetchSharp()}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#0b0e14] text-slate-300 border border-[#232b3d] hover:text-white"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Scan ({sharpData?.matches_scanned ?? 0})</span>
                 </button>
+              </div>
+            </div>
+
+            {/* Secondary Filter Bar: League, Market, Best/Match, Sort, Custom Combo Share */}
+            <div className="pt-2 border-t border-[#1e2534] flex flex-wrap items-center justify-between gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Sharp League Filter"
+                  value={sharpLeague}
+                  onChange={(e) => setSharpLeague(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#0b0e14] border border-[#232b3d] text-slate-200 font-sans text-xs"
+                >
+                  <option value="ALL">All Leagues</option>
+                  {(sharpData?.leagues || []).map((lg) => (
+                    <option key={lg.code} value={lg.code}>
+                      {lg.name}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Sharp Market Filter"
+                  value={sharpMarket}
+                  onChange={(e) => setSharpMarket(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#0b0e14] border border-[#232b3d] text-slate-200 font-sans text-xs"
+                >
+                  <option value="ALL">All Markets</option>
+                  {(sharpData?.markets || ['1X2', 'Double Chance', 'Totals', 'Draw No Bet']).map((mk) => (
+                    <option key={mk} value={mk}>
+                      {mk}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Sharp Sort Order"
+                  value={sharpSortBy}
+                  onChange={(e) => setSharpSortBy(e.target.value as 'ev_pct' | 'prob_desc' | 'kelly_desc')}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#0b0e14] border border-[#232b3d] text-slate-200 font-mono text-xs"
+                >
+                  <option value="ev_pct">Sort: Highest +EV%</option>
+                  <option value="prob_desc">Sort: Highest Model Prob</option>
+                  <option value="kelly_desc">Sort: Highest Kelly Units</option>
+                </select>
+
+                <button
+                  onClick={() => setSharpBestPerMatch((v) => !v)}
+                  className={`px-2.5 py-1.5 rounded-lg font-mono text-xs border transition-colors ${
+                    sharpBestPerMatch
+                      ? 'bg-[#21e786]/15 text-[#21e786] border-[#21e786]/40 font-bold'
+                      : 'bg-[#0b0e14] text-slate-300 border-[#232b3d]'
+                  }`}
+                >
+                  {sharpBestPerMatch ? '✓ 1 Best Pick / Match' : '1 Best Pick / Match'}
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedSharpKeys.length > 0 && (
+                  <button
+                    onClick={() => {
+                      const picked = (sharpData?.picks || []).filter((sp) =>
+                        selectedSharpKeys.includes(`${sp.match_id}:${sp.pick}`)
+                      );
+                      handleShareSharpComboSlip(picked);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#21e786] text-[#0a0d14] font-bold text-xs shadow-sm"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Share {selectedSharpKeys.length}-Leg Sharp Slip (Copy Image)</span>
+                  </button>
+                )}
+                {(sharpData?.picks?.length ?? 0) >= 2 && selectedSharpKeys.length === 0 && (
+                  <button
+                    onClick={() => handleShareSharpComboSlip((sharpData?.picks || []).slice(0, 3))}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 font-mono font-bold text-xs hover:bg-[#21e786]/25"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Share Top 3 +EV Slip</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -1634,21 +2129,38 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             </div>
           ) : (sharpData?.picks?.length ?? 0) === 0 ? (
             <div className="p-8 rounded-2xl border border-[#202738] bg-[#10141f] text-center text-sm text-slate-400 font-sans">
-              No fixtures currently exceed +{minEvFilter}% EV against live DraftKings prices. Try lowering the EV filter or refreshing odds.
+              No fixtures currently exceed +{minEvFilter}% EV for the active filters. Try lowering the EV filter or clearing league/market filters.
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
               {(sharpData?.picks || []).slice(0, 24).map((p, idx) => {
                 const homeCongested = Boolean(p.rest_days?.home?.congested);
                 const awayCongested = Boolean(p.rest_days?.away?.congested);
+                const sKey = `${p.match_id}:${p.pick}`;
+                const isSelected = selectedSharpKeys.includes(sKey);
                 return (
                   <div
                     key={`${p.match_id}-${p.market}-${idx}`}
-                    className="rounded-2xl border border-[#232b3d] bg-[#111520] hover:border-amber-500/40 transition-all p-4 space-y-3"
+                    className={`rounded-2xl border transition-all p-4 space-y-3 ${
+                      isSelected
+                        ? 'border-[#21e786]/60 bg-[#121a20]'
+                        : 'border-[#232b3d] bg-[#111520] hover:border-amber-500/40'
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-sans">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() =>
+                              setSelectedSharpKeys((prev) =>
+                                prev.includes(sKey) ? prev.filter((k) => k !== sKey) : [...prev, sKey]
+                              )
+                            }
+                            aria-label={`Select ${p.fixture} ${p.pick} for combo slip`}
+                            className="rounded border-slate-600 bg-[#0b0e14] text-[#21e786]"
+                          />
                           <LeagueLogo league={p.league_code} size="xs" />
                           <span>{p.league_name}</span>
                           <span>•</span>
@@ -1673,7 +2185,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
                     <div className="grid grid-cols-4 gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#1d2332] text-center">
                       <div>
-                        <div className="text-[10px] font-mono text-slate-400 uppercase">Pick</div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">{p.market}</div>
                         <div className="text-xs font-bold text-amber-300 font-sans truncate" title={p.pick}>
                           {p.pick}
                         </div>
@@ -1685,9 +2197,11 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] font-mono text-slate-400 uppercase">Book Odds</div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">
+                          Book / Vig-Free
+                        </div>
                         <div className="text-xs font-bold text-[#21e786] font-mono">
-                          @{p.bookmaker_odds.toFixed(2)} ({p.market_implied_prob.toFixed(1)}%)
+                          @{p.bookmaker_odds.toFixed(2)} ({(p.devigged_implied_prob ?? p.market_implied_prob).toFixed(1)}%)
                         </div>
                       </div>
                       <div>
@@ -1731,6 +2245,41 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         ))}
                       </div>
                     )}
+
+                    <div className="pt-1 flex items-center justify-end gap-2">
+                      <button
+                        onClick={() =>
+                          handleLogBet({
+                            match_id: p.match_id,
+                            fixture: p.fixture,
+                            home_team: p.home_team,
+                            away_team: p.away_team,
+                            league_code: p.league_code,
+                            league_name: p.league_name,
+                            kickoff_at: p.kickoff_at,
+                            source_tab: 'SHARP_EV',
+                            market: p.market,
+                            pick: p.pick,
+                            model_probability: p.model_probability,
+                            odds_taken: p.bookmaker_odds,
+                            stake_units: p.recommended_units || 1.0,
+                            notes: `+${p.ev_pct.toFixed(1)}% EV vs Fair @${p.fair_odds.toFixed(2)}`,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 transition-colors"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Log Bet ({p.recommended_stake})</span>
+                      </button>
+
+                      <button
+                        onClick={() => handleShareSharpPick(p)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30 transition-colors"
+                      >
+                        <Share2 className="w-3 h-3" />
+                        <span>Share &amp; Copy Image</span>
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -1754,16 +2303,29 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   </h3>
                 </div>
                 <p className="text-xs text-slate-400 font-sans mt-1">
-                  Auto-refreshes every 30s. Re-computes remaining-minutes Poisson xG from live ESPN shots on target, corners &amp; match state.
+                  Auto-refreshes every 30s with non-linear second-half decay, Red Card xG multiplier, shots on target &amp; corner surges.
                 </p>
               </div>
-              <button
-                onClick={() => refetchLive()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#0b0e14] text-slate-200 border border-[#232b3d] hover:border-rose-500/40 self-start"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Refresh Live ({liveData?.live_count ?? 0})</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 self-start">
+                <button
+                  onClick={() => setLiveAlertsEnabled((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
+                    liveAlertsEnabled
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 font-bold'
+                      : 'bg-[#0b0e14] text-slate-300 border-[#232b3d]'
+                  }`}
+                >
+                  {liveAlertsEnabled ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
+                  <span>{liveAlertsEnabled ? 'Live Alerts On' : 'Live Alerts Off'}</span>
+                </button>
+                <button
+                  onClick={() => refetchLive()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#0b0e14] text-slate-200 border border-[#232b3d] hover:border-rose-500/40"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Refresh Live ({liveData?.live_count ?? 0})</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1780,7 +2342,11 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               {(liveData?.opportunities || []).map((opp) => (
                 <div
                   key={opp.match_id}
-                  className="rounded-2xl border border-[#232b3d] bg-[#111520] hover:border-rose-500/40 transition-all p-4 space-y-3"
+                  className={`rounded-2xl border transition-all p-4 space-y-3 ${
+                    opp.alert_level === 'HIGH'
+                      ? 'border-rose-500/50 bg-[#151220]'
+                      : 'border-[#232b3d] bg-[#111520] hover:border-rose-500/40'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-1">
@@ -1791,6 +2357,11 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono font-bold">
                           {opp.status} {typeof opp.minute === 'number' ? `${opp.minute}'` : opp.minute}
                         </span>
+                        {opp.alert_level === 'HIGH' && (
+                          <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">
+                            HIGH EDGE
+                          </span>
+                        )}
                       </div>
                       <div className="flex items-center gap-2 text-sm font-bold text-white font-sans flex-wrap">
                         <span className="inline-flex items-center gap-1.5">
@@ -1811,9 +2382,9 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-4 gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#1d2332] text-center">
+                  <div className="grid grid-cols-5 gap-1.5 p-2.5 rounded-xl bg-[#0b0e14] border border-[#1d2332] text-center">
                     <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase">Shots on Target</div>
+                      <div className="text-[10px] font-mono text-slate-400 uppercase">SoT</div>
                       <div className="text-xs font-bold text-white font-mono">
                         {opp.live_stats?.shots_on_target || '0 - 0'}
                       </div>
@@ -1825,13 +2396,19 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       </div>
                     </div>
                     <div>
+                      <div className="text-[10px] font-mono text-slate-400 uppercase">Reds</div>
+                      <div className="text-xs font-bold text-rose-400 font-mono">
+                        {opp.live_stats?.red_cards || '0 - 0'}
+                      </div>
+                    </div>
+                    <div>
                       <div className="text-[10px] font-mono text-slate-400 uppercase">Rem. xG</div>
                       <div className="text-xs font-bold text-cyan-300 font-mono">
                         {opp.remaining_expected_goals.toFixed(2)}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase">2+ Rem Goals</div>
+                      <div className="text-[10px] font-mono text-slate-400 uppercase">2+ Goals</div>
                       <div className="text-xs font-bold text-amber-300 font-mono">
                         {opp.two_more_goals_prob.toFixed(1)}%
                       </div>
@@ -1852,6 +2429,40 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         </span>
                       ))}
                     </div>
+                  </div>
+
+                  <div className="pt-1 flex items-center justify-end gap-2">
+                    <button
+                      onClick={() =>
+                        handleLogBet({
+                          match_id: opp.match_id,
+                          fixture: opp.fixture,
+                          home_team: opp.home_team,
+                          away_team: opp.away_team,
+                          league_code: opp.league_code,
+                          league_name: opp.league_name,
+                          source_tab: 'LIVE_INPLAY',
+                          market: 'Live Totals',
+                          pick: opp.recommended_live_pick,
+                          model_probability: opp.recommended_probability,
+                          odds_taken: Math.round(Math.max(1.2, 100 / Math.max(15, opp.recommended_probability)) * 100) / 100,
+                          stake_units: 1.0,
+                          notes: `Live ${opp.score} @ ${opp.minute}'`,
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 transition-colors"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Log Live Bet</span>
+                    </button>
+
+                    <button
+                      onClick={() => handleShareLiveOpp(opp)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30 transition-colors"
+                    >
+                      <Share2 className="w-3 h-3" />
+                      <span>Share &amp; Copy Image</span>
+                    </button>
                   </div>
                 </div>
               ))}
@@ -2307,7 +2918,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30 transition-colors"
                             >
                               <Share2 className="w-3 h-3" />
-                              <span>Share Slip</span>
+                              <span>Share &amp; Copy Image</span>
                             </button>
                           </div>
                         </div>
@@ -2445,17 +3056,225 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           </div>
                         </div>
 
-                        {/* Post-Match Settlement Note */}
-                        <div className="pt-2 border-t border-[#1c2230] text-xs font-sans text-slate-300">
-                          <p className="text-[11px] leading-relaxed text-slate-300">
+                        {/* Post-Match Settlement Note & Share Button */}
+                        <div className="pt-2 border-t border-[#1c2230] flex items-center justify-between gap-2 text-xs font-sans text-slate-300">
+                          <p className="text-[11px] leading-relaxed text-slate-300 flex-1">
                             {item.audit_note}
                           </p>
+                          <button
+                            onClick={() => handleShareHistoricalMatchItem(item)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30 shrink-0"
+                          >
+                            <Share2 className="w-3 h-3" />
+                            <span>Share &amp; Copy Image</span>
+                          </button>
                         </div>
                       </div>
                     );
                   })}
                 </div>
               )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 5. TAB MY_LEDGER: PERSONAL BET LEDGER, DAILY EXPOSURE GUARD & CLV */}
+      {activeTab === 'MY_LEDGER' && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-[#121824] via-[#10141f] to-[#0c0f18] p-4 sm:p-5 shadow-lg space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    <Wallet className="w-4 h-4" />
+                  </span>
+                  <h3 className="font-bold text-white text-base font-sans">
+                    Personal Bet Ledger &amp; Closing Line Value (CLV)
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-400 font-sans mt-1">
+                  Track every logged bet in local SQLite, enforce the 8.0u daily exposure guard, auto-settle finished fixtures, and measure CLV% vs kickoff closing prices.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={handleSyncPrekickoff}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#0b0e14] text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/15"
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Sync Closing Odds</span>
+                </button>
+                <button
+                  onClick={handleSettleAndRefreshClv}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-[#21e786] text-[#0a0d14] hover:bg-[#1cd378]"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Settle &amp; Refresh CLV</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div className="p-3 rounded-xl bg-[#0e121a] border border-[#202738]">
+                <div className="text-[10px] font-mono text-slate-400 uppercase">Bankroll</div>
+                <div className="text-lg font-bold font-mono text-white">
+                  {(ledgerData?.current_bankroll ?? 100).toFixed(2)}u
+                </div>
+                <div className="text-[10px] font-sans text-slate-400">Start: 100.0u</div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#0e121a] border border-[#202738]">
+                <div className="text-[10px] font-mono text-slate-400 uppercase">Realized PnL</div>
+                <div className={`text-lg font-bold font-mono ${(ledgerData?.net_units ?? 0) >= 0 ? 'text-[#21e786]' : 'text-rose-400'}`}>
+                  {(ledgerData?.net_units ?? 0) >= 0 ? '+' : ''}{(ledgerData?.net_units ?? 0).toFixed(2)}u
+                </div>
+                <div className="text-[10px] font-sans text-slate-400">ROI: {ledgerData?.roi_pct ?? 0}%</div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#0e121a] border border-[#202738]">
+                <div className="text-[10px] font-mono text-slate-400 uppercase">Record</div>
+                <div className="text-lg font-bold font-mono text-white">
+                  {ledgerData?.won ?? 0}W / {ledgerData?.lost ?? 0}L
+                </div>
+                <div className="text-[10px] font-sans text-slate-400">
+                  Win Rate: {ledgerData?.win_rate_pct ?? 0}% • {ledgerData?.pending ?? 0} Open
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#0e121a] border border-[#202738]">
+                <div className="text-[10px] font-mono text-slate-400 uppercase">Avg CLV</div>
+                <div className={`text-lg font-bold font-mono ${(ledgerData?.avg_clv_pct ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-400'}`}>
+                  {ledgerData?.avg_clv_pct !== null && ledgerData?.avg_clv_pct !== undefined
+                    ? `${ledgerData.avg_clv_pct >= 0 ? '+' : ''}${ledgerData.avg_clv_pct}%`
+                    : '—'}
+                </div>
+                <div className="text-[10px] font-sans text-slate-400">{ledgerData?.clv_sample_count ?? 0} closing lines</div>
+              </div>
+              <div className="p-3 rounded-xl bg-[#0e121a] border border-[#202738] col-span-2">
+                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 uppercase">
+                  <span>Daily Exposure Guard</span>
+                  <span className={ledgerData?.exposure_warning ? 'text-rose-400 font-bold' : 'text-cyan-300'}>
+                    {ledgerData?.today_exposure_units ?? 0}u / {ledgerData?.daily_exposure_cap ?? 8.0}u cap
+                  </span>
+                </div>
+                <div className="mt-2 h-2 rounded-full bg-[#1a2234] overflow-hidden">
+                  <div
+                    className={`h-full transition-all ${ledgerData?.exposure_warning ? 'bg-rose-500' : 'bg-[#21e786]'}`}
+                    style={{
+                      width: `${Math.min(100, ((ledgerData?.today_exposure_units ?? 0) / (ledgerData?.daily_exposure_cap || 8.0)) * 100)}%`,
+                    }}
+                  />
+                </div>
+                <div className="text-[10px] font-sans text-slate-400 mt-1">
+                  {ledgerData?.exposure_warning
+                    ? 'Over daily risk cap — consider trimming correlated exposure.'
+                    : 'Healthy daily exposure headroom remaining.'}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#1e2534] text-xs">
+              {(['ALL', 'PENDING', 'WON', 'LOST'] as const).map((st) => (
+                <button
+                  key={st}
+                  onClick={() => setLedgerFilterStatus(st)}
+                  className={`px-3 py-1 rounded-lg font-mono font-semibold ${
+                    ledgerFilterStatus === st
+                      ? 'bg-[#21e786] text-[#0a0d14] font-bold'
+                      : 'bg-[#0b0e14] text-slate-300 border border-[#232b3d]'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {isLedgerLoading ? (
+            <div className="p-8 rounded-2xl border border-[#202738] bg-[#10141f] text-center text-sm text-slate-400">
+              Loading Personal Bet Ledger…
+            </div>
+          ) : (ledgerData?.bets || []).filter((b) => ledgerFilterStatus === 'ALL' || b.status === ledgerFilterStatus).length === 0 ? (
+            <div className="p-8 rounded-2xl border border-[#202738] bg-[#10141f] text-center text-sm text-slate-400">
+              No bets logged yet for this filter. Click <strong>Log Bet</strong> on any Sharp +EV or Live In-Play card to track stakes &amp; CLV.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+              {(ledgerData?.bets || [])
+                .filter((b) => ledgerFilterStatus === 'ALL' || b.status === ledgerFilterStatus)
+                .map((b) => (
+                  <div key={b.id} className="rounded-2xl border border-[#232b3d] bg-[#111520] p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+                          <span className="px-1.5 py-0.5 rounded bg-[#161c2c] text-cyan-300 border border-[#27314a]">{b.source_tab}</span>
+                          <span>{b.league_name || b.league_code}</span>
+                          <span>•</span>
+                          <span>{b.market}</span>
+                        </div>
+                        <div className="text-sm font-bold text-white font-sans mt-0.5">{b.fixture}</div>
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border ${
+                          b.status === 'WON'
+                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                            : b.status === 'LOST'
+                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                            : b.status === 'VOID'
+                            ? 'bg-slate-700/40 text-slate-300 border-slate-600'
+                            : 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                        }`}
+                      >
+                        {b.status}{b.status !== 'PENDING' ? ` (${b.unit_pnl >= 0 ? '+' : ''}${b.unit_pnl}u)` : ''}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#1d2332] text-center">
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Pick</div>
+                        <div className="text-xs font-bold text-[#21e786] truncate" title={b.pick}>{b.pick}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Taken @</div>
+                        <div className="text-xs font-bold text-white font-mono">@{b.odds_taken.toFixed(2)}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Stake</div>
+                        <div className="text-xs font-bold text-cyan-300 font-mono">{b.stake_units}u</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">CLV</div>
+                        <div className={`text-xs font-bold font-mono ${
+                          b.clv_pct === null || b.clv_pct === undefined
+                            ? 'text-slate-500'
+                            : b.clv_pct >= 0
+                            ? 'text-emerald-300'
+                            : 'text-rose-400'
+                        }`}>
+                          {b.clv_pct !== null && b.clv_pct !== undefined ? `${b.clv_pct >= 0 ? '+' : ''}${b.clv_pct}%` : 'Pending'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+                      <span className="truncate">{b.notes || 'Tracked local bet'}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          onClick={() => handleShareLedgerBet(b)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30"
+                        >
+                          <Share2 className="w-3 h-3" />
+                          <span>Share &amp; Copy Image</span>
+                        </button>
+                        <button
+                          onClick={() => handleDeleteBet(b.id)}
+                          className="p-1.5 rounded-lg bg-[#0b0e14] hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-[#232b3d]"
+                          aria-label={`Delete bet ${b.id}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
             </div>
           )}
         </div>

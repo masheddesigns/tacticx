@@ -58,7 +58,10 @@ export interface DailyPredictionPick {
   confidence: 'VERY HIGH' | 'HIGH' | 'MEDIUM';
   kickoff_at?: string | null;
   projected_stats?: DailyProjectedStats;
-  status?: 'WON' | 'LOST' | 'LIVE' | 'PENDING';
+  status?: 'WON' | 'LOST' | 'VOID' | 'LIVE' | 'PENDING';
+  ev_edge?: string;
+  devig_prob?: number;
+  notes?: string;
 }
 
 export interface DailyPredictionSlip {
@@ -68,7 +71,12 @@ export interface DailyPredictionSlip {
   recommended_stake?: string;
   kelly_fraction?: number;
   risk_level?: 'LOW' | 'BALANCED' | 'HIGH_YIELD';
-  outcome_status?: 'WON' | 'LOST' | 'LIVE' | 'PENDING';
+  outcome_status?: 'WON' | 'LOST' | 'VOID' | 'LIVE' | 'PENDING';
+  unit_pnl?: string;
+  stake_units?: number;
+  clv_pct?: number | null;
+  source_tag?: string;
+  signals?: string[];
   is_single_match?: boolean;
   title: string;
   type: 'banker' | 'accumulator' | 'corners_cards' | 'goals' | 'value' | 'mega' | 'single_match' | string;
@@ -91,7 +99,7 @@ export interface RankedPredictionOutcome {
   ev_edge: string;
   ai_score: number;
   recommended_stake?: string;
-  status: 'WON' | 'LOST' | 'LIVE' | 'PENDING';
+  status: 'WON' | 'LOST' | 'VOID' | 'LIVE' | 'PENDING';
 }
 
 export interface ProbableMatchEvent {

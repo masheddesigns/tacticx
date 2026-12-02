@@ -23,7 +23,13 @@ from sqlalchemy.orm import Session
 from app.db.models.core import League, Match, Team
 from app.db.models.enums import MatchStatus
 from app.db.models.odds import OddsSelection, OddsSnapshot
-from app.services.features.prophitbet import ProphitBetFeatureEngine, _as_utc, compute_kelly_stake
+from app.services.features.prophitbet import (
+    ProphitBetFeatureEngine,
+    _as_utc,
+    compute_kelly_stake,
+    devig_1x2,
+    devig_two_way,
+)
 
 
 def _load_real_odds(db: Session, match_id: int) -> Dict[str, Any]:
@@ -44,6 +50,10 @@ def compute_sharp_ev_board(
     db: Session,
     min_ev_pct: float = 2.0,
     hours_ahead: int = 96,
+    league: Optional[str] = None,
+    market: Optional[str] = None,
+    best_per_match: bool = False,
+    sort_by: str = "ev_pct",
 ) -> Dict[str, Any]:
     """Scan upcoming matches with real DraftKings odds and surface positive-EV singles."""
     now_utc = datetime.now(timezone.utc)
@@ -63,12 +73,13 @@ def compute_sharp_ev_board(
 
     sharp_picks: List[Dict[str, Any]] = []
     scanned = 0
+    seen_leagues: Dict[str, str] = {}
+    seen_markets: set[str] = set()
 
     for m in upcoming:
         real_odds = _load_real_odds(db, m.id)
         if not real_odds or ("home" not in real_odds or "away" not in real_odds):
             continue
-        scanned += 1
 
         ht = teams_map.get(m.home_team_id)
         at = teams_map.get(m.away_team_id)
@@ -78,13 +89,16 @@ def compute_sharp_ev_board(
         lg_code = lg.code if lg else "LEAGUE"
         lg_name = lg.name if lg else "Football"
 
-        # Market-implied strength anchor (keeps low-sample cup matches realistic)
-        inv_h = 1.0 / real_odds["home"]
-        inv_a = 1.0 / real_odds["away"]
-        inv_d = (1.0 / real_odds["draw"]) if "draw" in real_odds else 0.25
-        tot_inv = inv_h + inv_d + inv_a
-        mp_h = max(0.05, inv_h / tot_inv)
-        mp_a = max(0.05, inv_a / tot_inv)
+        scanned += 1
+        seen_leagues[lg_code] = lg_name
+        if league and league != "ALL" and lg_code.upper() != league.upper():
+            continue
+
+        # Vig-free market-implied strength anchor (keeps low-sample cup matches realistic)
+        dv_1x2 = devig_1x2(real_odds["home"], real_odds.get("draw", 3.6), real_odds["away"])
+        mp_h = max(0.05, dv_1x2["p_h"] or (1.0 / real_odds["home"]) / 1.07)
+        mp_a = max(0.05, dv_1x2["p_a"] or (1.0 / real_odds["away"]) / 1.07)
+        overround_1x2 = dv_1x2["overround_pct"]
         log_ratio = math.log(mp_h / mp_a)
 
         h_form_pre = pb.compute_team_rolling_form(db, m.home_team_id, cutoff=m.kickoff_at or now_utc)
@@ -98,7 +112,6 @@ def compute_sharp_ev_board(
         tot_base = 2.60
         mkt_lam_h = max(0.40, min(3.3, tot_base * share_h))
         mkt_lam_a = max(0.40, min(3.3, tot_base * (1.0 - share_h)))
-        # Stronger anchor weight when sample is thin
         anchor_w = 0.72 if min_samp < 3 else 0.50
         base_lam_h = round((1.0 - anchor_w) * 1.45 + anchor_w * mkt_lam_h, 2)
         base_lam_a = round((1.0 - anchor_w) * 1.15 + anchor_w * mkt_lam_a, 2)
@@ -111,51 +124,71 @@ def compute_sharp_ev_board(
             base_lam_a=base_lam_a,
             cutoff=m.kickoff_at or now_utc,
             match_id=m.id,
+            league_id=m.league_id,
         )
 
-        # Evaluate candidate markets against real DraftKings prices
+        # Evaluate candidate markets against real DraftKings prices + devigged implied probabilities
         candidates: List[Dict[str, Any]] = []
 
         # 1. H2H Markets
-        candidates.append({"pick": f"{h_name} to Win", "market": "1X2", "prob": calib["p_h"], "odds": real_odds["home"], "fair_odds": round(1.0 / max(0.02, calib["p_h"]), 2)})
-        candidates.append({"pick": f"{a_name} to Win", "market": "1X2", "prob": calib["p_a"], "odds": real_odds["away"], "fair_odds": round(1.0 / max(0.02, calib["p_a"]), 2)})
+        candidates.append({"pick": f"{h_name} to Win", "market": "1X2", "prob": calib["p_h"], "odds": real_odds["home"], "fair_odds": round(1.0 / max(0.02, calib["p_h"]), 2), "devig_prob": dv_1x2["p_h"], "overround": overround_1x2, "derived": False})
+        candidates.append({"pick": f"{a_name} to Win", "market": "1X2", "prob": calib["p_a"], "odds": real_odds["away"], "fair_odds": round(1.0 / max(0.02, calib["p_a"]), 2), "devig_prob": dv_1x2["p_a"], "overround": overround_1x2, "derived": False})
         if "draw" in real_odds:
-            candidates.append({"pick": "Draw", "market": "1X2", "prob": calib["p_d"], "odds": real_odds["draw"], "fair_odds": round(1.0 / max(0.02, calib["p_d"]), 2)})
+            candidates.append({"pick": "Draw", "market": "1X2", "prob": calib["p_d"], "odds": real_odds["draw"], "fair_odds": round(1.0 / max(0.02, calib["p_d"]), 2), "devig_prob": dv_1x2["p_d"], "overround": overround_1x2, "derived": False})
 
-            # Draw No Bet derived from H2H prices (~3% margin)
-            dnb_h_odds = round(max(1.05, ((1.0 / real_odds["home"]) / ((1.0 / real_odds["home"]) + (1.0 / real_odds["away"]))) ** -1 * 0.96), 2)
-            dnb_a_odds = round(max(1.05, ((1.0 / real_odds["away"]) / ((1.0 / real_odds["home"]) + (1.0 / real_odds["away"]))) ** -1 * 0.96), 2)
-            candidates.append({"pick": f"{h_name} (Draw No Bet)", "market": "Draw No Bet", "prob": calib["p_dnb_h"], "odds": dnb_h_odds, "fair_odds": round(1.0 / max(0.02, calib["p_dnb_h"]), 2)})
-            candidates.append({"pick": f"{a_name} (Draw No Bet)", "market": "Draw No Bet", "prob": calib["p_dnb_a"], "odds": dnb_a_odds, "fair_odds": round(1.0 / max(0.02, calib["p_dnb_a"]), 2)})
+            # Draw No Bet (direct if present, otherwise derived from H2H)
+            dnb_h_odds = real_odds.get("dnb_home") or round(max(1.05, ((1.0 / real_odds["home"]) / ((1.0 / real_odds["home"]) + (1.0 / real_odds["away"]))) ** -1 * 0.96), 2)
+            dnb_a_odds = real_odds.get("dnb_away") or round(max(1.05, ((1.0 / real_odds["away"]) / ((1.0 / real_odds["home"]) + (1.0 / real_odds["away"]))) ** -1 * 0.96), 2)
+            dv_dnb = devig_two_way(dnb_h_odds, dnb_a_odds)
+            candidates.append({"pick": f"{h_name} (Draw No Bet)", "market": "Draw No Bet", "prob": calib["p_dnb_h"], "odds": dnb_h_odds, "fair_odds": round(1.0 / max(0.02, calib["p_dnb_h"]), 2), "devig_prob": dv_dnb["p_a"], "overround": dv_dnb["overround_pct"], "derived": "dnb_home" not in real_odds})
+            candidates.append({"pick": f"{a_name} (Draw No Bet)", "market": "Draw No Bet", "prob": calib["p_dnb_a"], "odds": dnb_a_odds, "fair_odds": round(1.0 / max(0.02, calib["p_dnb_a"]), 2), "devig_prob": dv_dnb["p_b"], "overround": dv_dnb["overround_pct"], "derived": "dnb_away" not in real_odds})
 
             # Double Chance derived
             imp_1x = (1.0 / real_odds["home"]) + (1.0 / real_odds["draw"])
             imp_x2 = (1.0 / real_odds["away"]) + (1.0 / real_odds["draw"])
             dc_1x_odds = round(max(1.04, 1.0 / min(0.96, imp_1x)), 2)
             dc_x2_odds = round(max(1.04, 1.0 / min(0.96, imp_x2)), 2)
-            candidates.append({"pick": f"{h_name} or Draw (1X)", "market": "Double Chance", "prob": min(0.97, calib["p_h"] + calib["p_d"]), "odds": dc_1x_odds, "fair_odds": round(1.0 / max(0.02, calib["p_h"] + calib["p_d"]), 2)})
-            candidates.append({"pick": f"{a_name} or Draw (X2)", "market": "Double Chance", "prob": min(0.97, calib["p_a"] + calib["p_d"]), "odds": dc_x2_odds, "fair_odds": round(1.0 / max(0.02, calib["p_a"] + calib["p_d"]), 2)})
+            candidates.append({"pick": f"{h_name} or Draw (1X)", "market": "Double Chance", "prob": min(0.97, calib["p_h"] + calib["p_d"]), "odds": dc_1x_odds, "fair_odds": round(1.0 / max(0.02, calib["p_h"] + calib["p_d"]), 2), "devig_prob": round(dv_1x2["p_h"] + dv_1x2["p_d"], 4), "overround": overround_1x2, "derived": True})
+            candidates.append({"pick": f"{a_name} or Draw (X2)", "market": "Double Chance", "prob": min(0.97, calib["p_a"] + calib["p_d"]), "odds": dc_x2_odds, "fair_odds": round(1.0 / max(0.02, calib["p_a"] + calib["p_d"]), 2), "devig_prob": round(dv_1x2["p_a"] + dv_1x2["p_d"], 4), "overround": overround_1x2, "derived": True})
 
-        # 2. Stored Totals Line (2.5 / 3.5)
+        # 2. Stored Totals Line (2.5 / 3.5) with vig removal when both sides exist
         for pt in (2.5, 3.5):
             ok = f"over_{pt}"
             uk = f"under_{pt}"
+            alt_ok = f"over_{str(pt).replace('.', '_')}"
+            alt_uk = f"under_{str(pt).replace('.', '_')}"
+            o_val = real_odds.get(ok) or real_odds.get(alt_ok)
+            u_val = real_odds.get(uk) or real_odds.get(alt_uk)
             p_over = calib["p_o25"] if pt == 2.5 else calib["p_o35"]
             p_under = calib["p_u25"] if pt == 2.5 else calib["p_u35"]
-            if ok in real_odds:
-                candidates.append({"pick": f"Over {pt} Goals", "market": "Totals", "prob": p_over, "odds": real_odds[ok], "fair_odds": round(1.0 / max(0.02, p_over), 2)})
-            if uk in real_odds:
-                candidates.append({"pick": f"Under {pt} Goals", "market": "Totals", "prob": p_under, "odds": real_odds[uk], "fair_odds": round(1.0 / max(0.02, p_under), 2)})
+            dv_tot = devig_two_way(o_val, u_val) if (o_val and u_val) else {"p_a": 0.0, "p_b": 0.0, "overround_pct": 0.0}
+            if o_val:
+                candidates.append({"pick": f"Over {pt} Goals", "market": "Totals", "prob": p_over, "odds": o_val, "fair_odds": round(1.0 / max(0.02, p_over), 2), "devig_prob": dv_tot["p_a"] or round(1.0 / o_val, 4), "overround": dv_tot["overround_pct"], "derived": False})
+            if u_val:
+                candidates.append({"pick": f"Under {pt} Goals", "market": "Totals", "prob": p_under, "odds": u_val, "fair_odds": round(1.0 / max(0.02, p_under), 2), "devig_prob": dv_tot["p_b"] or round(1.0 / u_val, 4), "overround": dv_tot["overround_pct"], "derived": False})
+
+        # 3. Direct BTTS if present in DraftKings snapshot
+        if "btts_yes" in real_odds or "btts_no" in real_odds:
+            by = real_odds.get("btts_yes")
+            bn = real_odds.get("btts_no")
+            dv_btts = devig_two_way(by, bn) if (by and bn) else {"p_a": 0.0, "p_b": 0.0, "overround_pct": 0.0}
+            if by:
+                candidates.append({"pick": "BTTS Yes", "market": "BTTS", "prob": calib["p_btts"], "odds": by, "fair_odds": round(1.0 / max(0.02, calib["p_btts"]), 2), "devig_prob": dv_btts["p_a"] or round(1.0 / by, 4), "overround": dv_btts["overround_pct"], "derived": False})
+            if bn:
+                p_bn = max(0.02, 1.0 - calib["p_btts"])
+                candidates.append({"pick": "BTTS No", "market": "BTTS", "prob": p_bn, "odds": bn, "fair_odds": round(1.0 / p_bn, 2), "devig_prob": dv_btts["p_b"] or round(1.0 / bn, 4), "overround": dv_btts["overround_pct"], "derived": False})
 
         for cand in candidates:
             odds_v = round(float(cand["odds"]), 2)
             prob_v = float(cand["prob"])
             if odds_v < 1.25 or odds_v > 5.50:
-                continue  # focus on liquid, high-signal @1.25–@5.50 range
+                continue
             kelly = compute_kelly_stake(prob_v, odds_v, bankroll_fraction=0.25)
             ev = kelly["ev_pct"]
-            # Realistic statistical edge cap (filters noisy outliers)
             if ev >= min_ev_pct and ev <= 35.0:
+                seen_markets.add(cand["market"])
+                if market and market != "ALL" and cand["market"].lower() != market.lower():
+                    continue
                 sharp_picks.append({
                     "match_id": m.id,
                     "fixture": f"{h_name} vs {a_name}",
@@ -170,6 +203,9 @@ def compute_sharp_ev_board(
                     "market": cand["market"],
                     "model_probability": round(prob_v * 100.0, 1),
                     "market_implied_prob": round((1.0 / odds_v) * 100.0, 1),
+                    "devigged_implied_prob": round((cand["devig_prob"] or (1.0 / odds_v)) * 100.0, 1),
+                    "overround_pct": cand.get("overround", 0.0),
+                    "is_derived_quote": bool(cand.get("derived")),
                     "bookmaker_odds": odds_v,
                     "fair_odds": cand["fair_odds"],
                     "ev_pct": ev,
@@ -178,6 +214,7 @@ def compute_sharp_ev_board(
                     "recommended_stake": f"{kelly['recommended_units']}u",
                     "rest_days": calib.get("rest"),
                     "lineup_notes": calib.get("lineup_notes") or [],
+                    "league_profile": calib.get("league_profile"),
                     "top_scorelines": calib.get("top_scorelines") or [],
                     "correlated_builders": [
                         {"label": "BTTS Yes & Over 2.5 Goals", "probability": round(calib["p_btts_o25"] * 100, 1)},
@@ -187,13 +224,19 @@ def compute_sharp_ev_board(
                     ],
                 })
 
-    sharp_picks.sort(key=lambda x: (x["ev_pct"], x["model_probability"]), reverse=True)
-    # Keep max 2 distinct sharp picks per fixture so board covers diverse matches
+    if sort_by == "prob_desc":
+        sharp_picks.sort(key=lambda x: (x["model_probability"], x["ev_pct"]), reverse=True)
+    elif sort_by == "kelly_desc":
+        sharp_picks.sort(key=lambda x: (x["recommended_units"], x["ev_pct"]), reverse=True)
+    else:
+        sharp_picks.sort(key=lambda x: (x["ev_pct"], x["model_probability"]), reverse=True)
+
+    max_per_match = 1 if best_per_match else 2
     final_picks = []
     per_match_cnt: Dict[int, int] = {}
     for sp in sharp_picks:
         cnt = per_match_cnt.get(sp["match_id"], 0)
-        if cnt >= 2:
+        if cnt >= max_per_match:
             continue
         per_match_cnt[sp["match_id"]] = cnt + 1
         final_picks.append(sp)
@@ -202,6 +245,8 @@ def compute_sharp_ev_board(
         "matches_scanned": scanned,
         "min_ev_threshold_pct": min_ev_pct,
         "total_sharp_picks": len(final_picks),
+        "leagues": sorted([{"code": k, "name": v} for k, v in seen_leagues.items()], key=lambda x: x["name"]),
+        "markets": sorted(seen_markets),
         "picks": final_picks[:40],
     }
 
@@ -276,7 +321,8 @@ def compute_live_inplay_opportunities(db: Session) -> Dict[str, Any]:
         pre_tot_lam = calib["lam_h"] + calib["lam_a"]
         minute = max(1, min(89, int(m.minute or 45)))
         elapsed_frac = max(0.10, minute / 90.0)
-        rem_frac = max(0.06, (90.0 - minute) / 90.0)
+        # Second half typically carries slightly higher goal density than uniform clock decay
+        rem_frac = max(0.06, ((90.0 - minute) / 90.0) ** 0.92)
 
         cur_h = int(m.home_score or 0)
         cur_a = int(m.away_score or 0)
@@ -294,12 +340,13 @@ def compute_live_inplay_opportunities(db: Session) -> Dict[str, Any]:
         a_corn = a_st.get("wonCorners", 0.0)
         h_red = h_st.get("redCards", 0.0)
         a_red = a_st.get("redCards", 0.0)
+        tot_red = int(h_red + a_red)
 
         # Live Bayesian Pace Multiplier using shots on target rate (~9.0 expected per 90 mins baseline)
         exp_sot_so_far = max(1.0, 9.0 * elapsed_frac)
         pace_ratio = (tot_sot / exp_sot_so_far) if tot_sot > 0 else 1.0
         pace_mult = max(0.82, min(1.45, 0.70 + 0.30 * pace_ratio))
-        red_boost = 1.15 if (h_red + a_red) >= 1 else 1.0
+        red_boost = 1.32 if tot_red >= 2 else (1.22 if tot_red == 1 else 1.0)
 
         lam_rem_total = round(pre_tot_lam * rem_frac * pace_mult * red_boost, 2)
         p_next_goal = round((1.0 - math.exp(-lam_rem_total)) * 100.0, 1)
@@ -312,10 +359,12 @@ def compute_live_inplay_opportunities(db: Session) -> Dict[str, Any]:
             signals.append(f"⚡ High Shot Pace ({int(tot_sot)} SoT in {minute}')")
         if (h_corn + a_corn) >= max(5, int(11 * elapsed_frac)):
             signals.append(f"🚩 Corner Surge ({int(h_corn + a_corn)} corners)")
-        if (h_red + a_red) >= 1:
-            signals.append("🟥 Red Card Open Game")
+        if tot_red >= 1:
+            signals.append(f"🟥 Red Card Open Game ({int(h_red)}-{int(a_red)})")
         if not signals:
             signals.append("📊 Active Live Pace Model")
+
+        alert_level = "HIGH" if (p_next_goal >= 78.0 or tot_red >= 1 or (m.status == "HALFTIME" and tot_sot >= 4)) else "NORMAL"
 
         next_line = cur_tot + 0.5
         rec_pick = f"Over {next_line} Match Goals" if p_next_goal >= 62.0 else f"Under {cur_tot + 1.5} Match Goals"
@@ -339,6 +388,7 @@ def compute_live_inplay_opportunities(db: Session) -> Dict[str, Any]:
                 "shots": f"{int(h_shots)} - {int(a_shots)}",
                 "shots_on_target": f"{int(h_sot)} - {int(a_sot)}",
                 "corners": f"{int(h_corn)} - {int(a_corn)}",
+                "red_cards": f"{int(h_red)} - {int(a_red)}",
                 "possession": f"{h_st.get('possessionPct', 50):.0f}% - {a_st.get('possessionPct', 50):.0f}%",
             },
             "remaining_expected_goals": lam_rem_total,
@@ -346,6 +396,7 @@ def compute_live_inplay_opportunities(db: Session) -> Dict[str, Any]:
             "two_more_goals_prob": p_2_plus_rem,
             "recommended_live_pick": rec_pick,
             "recommended_probability": rec_prob,
+            "alert_level": alert_level,
             "signals": signals,
         })
 

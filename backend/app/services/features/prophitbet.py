@@ -13,7 +13,7 @@ import math
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy.orm import Session
-from app.db.models.core import Lineup, Match, MatchEvent, Team, MatchStatistic
+from app.db.models.core import League, Lineup, Match, MatchEvent, Team, MatchStatistic
 from app.db.models.enums import MatchStatus
 from app.services.predictions.math_utils import score_grid, markets_from_grid
 
@@ -52,6 +52,40 @@ def compute_kelly_stake(probability: float, decimal_odds: float, bankroll_fracti
         "full_kelly": round(full_kelly, 4),
         "kelly_fraction": round(fractional_kelly, 4),
         "recommended_units": recommended_units,
+    }
+
+
+def devig_1x2(home_odds: float, draw_odds: float, away_odds: float) -> Dict[str, float]:
+    """Remove bookmaker overround (vig) from 1X2 decimal odds using multiplicative normalization."""
+    if min(home_odds, draw_odds, away_odds) <= 1.01:
+        return {"p_h": 0.0, "p_d": 0.0, "p_a": 0.0, "overround_pct": 0.0}
+    inv_h = 1.0 / home_odds
+    inv_d = 1.0 / draw_odds
+    inv_a = 1.0 / away_odds
+    tot = inv_h + inv_d + inv_a
+    if tot <= 0.0:
+        return {"p_h": 0.0, "p_d": 0.0, "p_a": 0.0, "overround_pct": 0.0}
+    return {
+        "p_h": round(inv_h / tot, 4),
+        "p_d": round(inv_d / tot, 4),
+        "p_a": round(inv_a / tot, 4),
+        "overround_pct": round((tot - 1.0) * 100.0, 2),
+    }
+
+
+def devig_two_way(odds_a: float, odds_b: float) -> Dict[str, float]:
+    """Remove vig from a two-way market (Totals O/U, BTTS Y/N, DNB, AH)."""
+    if min(odds_a, odds_b) <= 1.01:
+        return {"p_a": 0.0, "p_b": 0.0, "overround_pct": 0.0}
+    inv_a = 1.0 / odds_a
+    inv_b = 1.0 / odds_b
+    tot = inv_a + inv_b
+    if tot <= 0.0:
+        return {"p_a": 0.0, "p_b": 0.0, "overround_pct": 0.0}
+    return {
+        "p_a": round(inv_a / tot, 4),
+        "p_b": round(inv_b / tot, 4),
+        "overround_pct": round((tot - 1.0) * 100.0, 2),
     }
 
 
@@ -271,6 +305,62 @@ class ProphitBetFeatureEngine:
 
         return {"home_factor": factors["home"], "away_factor": factors["away"], "notes": notes}
 
+    def get_league_calibration_profile(
+        self,
+        db: Session,
+        league_id: Optional[int],
+        cutoff: Optional[datetime] = None,
+    ) -> Dict[str, Any]:
+        """Compute empirical competition goal tempo, draw rate (Dixon-Coles rho), and cup dampening."""
+        if not league_id:
+            return {"tempo_scale": 1.0, "home_scale": 1.0, "dixon_coles_rho": -0.13, "is_cup": False}
+
+        lg = db.query(League).filter_by(id=league_id).first()
+        lg_code = (lg.code if lg else "").upper()
+        is_cup = lg_code in {"COPA_DEL_REY", "DFB_POKAL", "COPPA_ITALIA", "UCL", "UEL", "UECL", "UNL"}
+
+        cutoff_utc = _as_utc(cutoff) or datetime.now(timezone.utc)
+        recent = (
+            db.query(Match)
+            .filter(Match.league_id == league_id, Match.status == MatchStatus.FINISHED.value)
+            .filter(Match.home_score.isnot(None), Match.away_score.isnot(None))
+            .filter(Match.kickoff_at < cutoff_utc)
+            .order_by(Match.kickoff_at.desc())
+            .limit(40)
+            .all()
+        )
+        if len(recent) < 6:
+            return {
+                "tempo_scale": 0.96 if is_cup else 1.0,
+                "home_scale": 0.96 if is_cup else 1.0,
+                "dixon_coles_rho": -0.12,
+                "is_cup": is_cup,
+            }
+
+        tot_goals = sum((m.home_score or 0) + (m.away_score or 0) for m in recent)
+        tot_h = sum(m.home_score or 0 for m in recent)
+        tot_a = sum(m.away_score or 0 for m in recent)
+        draws = sum(1 for m in recent if m.home_score == m.away_score)
+        n = len(recent)
+        avg_total = tot_goals / n
+        draw_rate = draws / n
+
+        # Baseline European league average ~ 2.65 goals/match; clamp scaling cleanly
+        tempo_scale = round(max(0.88, min(1.14, avg_total / 2.65)), 3)
+        home_ratio = tot_h / max(1.0, tot_a)
+        home_scale = round(max(0.92, min(1.10, home_ratio / 1.25)), 3)
+        if is_cup:
+            home_scale = round(min(home_scale, 0.98), 3)
+        # Higher draw rate -> slightly stronger low-score draw correlation (rho more negative)
+        rho = round(max(-0.16, min(-0.08, -0.10 - 0.14 * max(0.0, draw_rate - 0.22))), 3)
+        return {
+            "tempo_scale": tempo_scale,
+            "home_scale": home_scale,
+            "dixon_coles_rho": rho,
+            "is_cup": is_cup,
+            "avg_goals": round(avg_total, 2),
+        }
+
     def calibrate_lambdas_and_probabilities(
         self,
         db: Session,
@@ -280,8 +370,15 @@ class ProphitBetFeatureEngine:
         base_lam_a: float = 1.15,
         cutoff: Optional[datetime] = None,
         match_id: Optional[int] = None,
+        league_id: Optional[int] = None,
     ) -> Dict[str, Any]:
-        """Apply ProphitBet rolling form, H2H, rest days, and lineup weights to calibrate Poisson lambdas."""
+        """Apply ProphitBet rolling form, H2H, rest days, lineup, and league calibration weights."""
+        if not league_id and match_id:
+            m_obj = db.query(Match).filter_by(id=match_id).first()
+            if m_obj:
+                league_id = m_obj.league_id
+
+        league_profile = self.get_league_calibration_profile(db, league_id, cutoff=cutoff)
         home_form = self.compute_team_rolling_form(db, home_id, cutoff=cutoff)
         away_form = self.compute_team_rolling_form(db, away_id, cutoff=cutoff)
         h2h = self.compute_head_to_head_bias(db, home_id, away_id, cutoff=cutoff)
@@ -294,11 +391,15 @@ class ProphitBetFeatureEngine:
         a_mom = away_form["momentum_index"]
         h2h_edge = h2h["h2h_home_edge"]
 
-        # Attack strength vs opponent defense resistance + opponent weighted conceded + rest/lineup factors
+        # Attack strength vs opponent defense resistance + opponent weighted conceded + rest/lineup/league factors
         h_conceded_factor = 1.0 + 0.08 * (away_form["weighted_conceded"] - 1.2)
         a_conceded_factor = 1.0 + 0.08 * (home_form["weighted_conceded"] - 1.2)
+        tempo = league_profile["tempo_scale"]
+        h_venue = league_profile["home_scale"]
         lam_h_adj = (
             base_lam_h
+            * tempo
+            * h_venue
             * h_conceded_factor
             * home_rest["fatigue_factor"]
             * lineup_adj["home_factor"]
@@ -306,6 +407,7 @@ class ProphitBetFeatureEngine:
         )
         lam_a_adj = (
             base_lam_a
+            * tempo
             * a_conceded_factor
             * away_rest["fatigue_factor"]
             * lineup_adj["away_factor"]
@@ -316,8 +418,8 @@ class ProphitBetFeatureEngine:
         lam_h = round(max(0.45, min(4.2, lam_h_adj)), 2)
         lam_a = round(max(0.35, min(3.8, lam_a_adj)), 2)
 
-        # Generate bivariate Poisson probability grid with Dixon-Coles low-score correction (rho=-0.13)
-        grid = score_grid(lam_h, lam_a, max_goals=9, dixon_coles_rho=-0.13)
+        # Generate bivariate Poisson probability grid with league-calibrated Dixon-Coles low-score correction
+        grid = score_grid(lam_h, lam_a, max_goals=9, dixon_coles_rho=league_profile["dixon_coles_rho"])
         mkts = markets_from_grid(grid)
 
         p_h = mkts["home_win_probability"]
@@ -417,4 +519,5 @@ class ProphitBetFeatureEngine:
             "h2h": h2h,
             "rest": {"home": home_rest, "away": away_rest},
             "lineup_notes": lineup_adj["notes"],
+            "league_profile": league_profile,
         }

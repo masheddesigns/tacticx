@@ -138,6 +138,7 @@ def _seed_from_cache(db, cache_path: str):
 
 def _ensure_sqlite_ready(engine):
     from app.db.base import Base
+    import app.db.models  # noqa: F401
     from app.db.models.core import Match
 
     Base.metadata.create_all(bind=engine)

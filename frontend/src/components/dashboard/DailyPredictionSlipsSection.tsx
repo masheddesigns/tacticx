@@ -610,7 +610,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                   className="w-full py-1.5 px-3 rounded-lg text-xs font-sans font-semibold bg-[#1e222e] hover:bg-[#242938] text-slate-200 hover:text-white border border-[#242938] transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   <Share2 className="w-3.5 h-3.5 text-[#21e786]" />
-                  <span>Share Slip Screenshot</span>
+                  <span>Share &amp; Copy Image</span>
                 </button>
               </div>
             </div>

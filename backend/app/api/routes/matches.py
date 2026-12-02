@@ -142,10 +142,22 @@ def live_matches(db: Session = Depends(get_db)):
 def get_sharp_ev_board(
     min_ev_pct: float = Query(2.0, ge=0.0, le=25.0),
     hours_ahead: int = Query(96, ge=6, le=240),
+    league: Optional[str] = Query(None),
+    market: Optional[str] = Query(None),
+    best_per_match: bool = Query(False),
+    sort_by: str = Query("ev_pct"),
     db: Session = Depends(get_db),
 ):
     from app.services.predictions.sharp_and_live import compute_sharp_ev_board
-    return compute_sharp_ev_board(db, min_ev_pct=min_ev_pct, hours_ahead=hours_ahead)
+    return compute_sharp_ev_board(
+        db,
+        min_ev_pct=min_ev_pct,
+        hours_ahead=hours_ahead,
+        league=league,
+        market=market,
+        best_per_match=best_per_match,
+        sort_by=sort_by,
+    )
 
 
 @router.get("/live-opportunities", summary="Live In-Play remaining-time Poisson & pace scanner")

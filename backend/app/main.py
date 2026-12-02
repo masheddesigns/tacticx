@@ -1,6 +1,10 @@
 """FastAPI application entrypoint with production middleware and observability."""
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+import asyncio
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -12,6 +16,7 @@ from app.api.middleware import (
 )
 from app.api.routes import (
     acquisition,
+    bets,
     candidate_validation,
     catalog,
     evidence,
@@ -48,11 +53,48 @@ from app.version import get_version_info
 settings = get_settings()
 settings.validate_production()
 configure_logging(settings.LOG_LEVEL, settings.LOG_FORMAT)
+_bg_logger = logging.getLogger(__name__)
+
+
+async def _prekickoff_sync_loop() -> None:
+    """Refresh lineups & closing odds every 10 minutes for fixtures in the [-90m, +75m] window."""
+    await asyncio.sleep(20)
+    while True:
+        try:
+            from app.db.session import get_session_local
+            from app.services.bet_ledger import sync_prekickoff_lineups_and_odds
+
+            def _run_sync():
+                db = get_session_local()()
+                try:
+                    return sync_prekickoff_lineups_and_odds(db)
+                finally:
+                    db.close()
+
+            res = await asyncio.to_thread(_run_sync)
+            _bg_logger.info("Pre-kickoff lineup/odds sync complete: %s", res)
+        except Exception as exc:
+            _bg_logger.warning("Pre-kickoff sync iteration failed: %s", exc)
+        await asyncio.sleep(600)
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    task = None
+    if settings.ENVIRONMENT.lower() in ("development", "local"):
+        task = asyncio.create_task(_prekickoff_sync_loop())
+    try:
+        yield
+    finally:
+        if task:
+            task.cancel()
+
 
 app = FastAPI(
     title="Football Prediction & Market Intelligence Engine",
     version="0.1.0",
     description="TacticX Phase 22: Production-deployable and observable analytical intelligence engine.",
+    lifespan=_lifespan,
 )
 
 # Middleware registration:
@@ -84,6 +126,7 @@ prefix = settings.API_V1_PREFIX
 app.include_router(health.router, prefix=prefix)
 app.include_router(version_route.router, prefix=prefix)
 app.include_router(matches.router, prefix=prefix)
+app.include_router(bets.router, prefix=prefix)
 app.include_router(teams.router, prefix=prefix)
 app.include_router(evidence.router, prefix=prefix)
 app.include_router(candidate_validation.router, prefix=prefix)

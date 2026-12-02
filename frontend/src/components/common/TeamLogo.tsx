@@ -25,6 +25,9 @@ const SIZE_MAP = {
  * - Renders official club crest from FotMob / API-Sports CDN.
  * - Gracefully falls back to a sleek, circular team monogram avatar with official club colors on network error or missing crest.
  */
+// Remember URLs that returned 404 / network errors in this session so tab switches don't re-request them.
+const FAILED_LOGO_URLS = new Set<string>();
+
 export const TeamLogo: React.FC<TeamLogoProps> = ({
   teamName,
   logoUrl: logoUrlProp,
@@ -32,13 +35,13 @@ export const TeamLogo: React.FC<TeamLogoProps> = ({
   className = '',
   imgClassName = '',
 }) => {
-  const [hasError, setHasError] = useState(false);
   const meta = getTeamMeta(teamName);
   const sizeConfig = SIZE_MAP[size] || SIZE_MAP.md;
   const logoUrl = logoUrlProp || meta.logoUrl;
+  const [hasError, setHasError] = useState<boolean>(() => Boolean(logoUrl && FAILED_LOGO_URLS.has(logoUrl)));
 
   useEffect(() => {
-    setHasError(false);
+    setHasError(Boolean(logoUrl && FAILED_LOGO_URLS.has(logoUrl)));
   }, [logoUrl]);
 
   if (logoUrl && !hasError) {
@@ -53,7 +56,10 @@ export const TeamLogo: React.FC<TeamLogoProps> = ({
           className={`w-full h-full object-contain p-0.5 transition-transform duration-200 group-hover:scale-105 ${imgClassName}`}
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={() => setHasError(true)}
+          onError={() => {
+            if (logoUrl) FAILED_LOGO_URLS.add(logoUrl);
+            setHasError(true);
+          }}
         />
       </div>
     );

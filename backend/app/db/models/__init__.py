@@ -96,3 +96,4 @@ from app.db.models.scheduler import (  # noqa: F401
     AcquisitionJobLock,
     AcquisitionJobRecord,
 )
+from app.db.models.user_bets import UserBet  # noqa: F401
