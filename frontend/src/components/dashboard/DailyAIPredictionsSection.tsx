@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Sparkles,
   Trophy,
@@ -51,7 +52,93 @@ export interface DailyAIPredictionsSectionProps {
 
 export type RankingFilterMode = 'ALL' | 'BANKERS' | 'VALUE' | 'GOALS' | 'SAFETY';
 export type RankingSortMode = 'RANK' | 'PROB_DESC' | 'ODDS_DESC' | 'EV_DESC';
-export type ViewTabMode = 'RANKED_MATCHES' | 'COMBO_SLIPS' | 'PREDICTION_HISTORY';
+export type ViewTabMode = 'RANKED_MATCHES' | 'SHARP_EV' | 'LIVE_INPLAY' | 'COMBO_SLIPS' | 'PREDICTION_HISTORY';
+
+interface SharpEVPick {
+  match_id: number;
+  fixture: string;
+  home_team: string;
+  away_team: string;
+  home_team_logo?: string | null;
+  away_team_logo?: string | null;
+  league_code: string;
+  league_name: string;
+  kickoff_at: string;
+  pick: string;
+  market: string;
+  model_probability: number;
+  market_implied_prob: number;
+  bookmaker_odds: number;
+  fair_odds: number;
+  ev_pct: number;
+  ev_edge: number;
+  recommended_units: number;
+  recommended_stake: string;
+  rest_days?: {
+    home?: { rest_days?: number; fatigue_factor?: number; congested?: boolean };
+    away?: { rest_days?: number; fatigue_factor?: number; congested?: boolean };
+  };
+  lineup_notes?: string[];
+  top_scorelines?: Array<{ score: string; probability: number }>;
+  correlated_builders?: Array<{ label: string; probability: number }>;
+}
+
+interface SharpEVResponse {
+  matches_scanned: number;
+  min_ev_threshold_pct: number;
+  total_sharp_picks: number;
+  picks: SharpEVPick[];
+}
+
+interface LiveOpportunity {
+  match_id: number;
+  fixture: string;
+  home_team: string;
+  away_team: string;
+  home_team_logo?: string | null;
+  away_team_logo?: string | null;
+  league_code: string;
+  league_name: string;
+  status: string;
+  minute: number | string;
+  score: string;
+  home_score: number;
+  away_score: number;
+  live_stats: {
+    shots?: string;
+    shots_on_target?: string;
+    corners?: string;
+    possession?: string;
+  };
+  remaining_expected_goals: number;
+  next_goal_probability: number;
+  two_more_goals_prob: number;
+  recommended_live_pick: string;
+  recommended_probability: number;
+  signals: string[];
+}
+
+interface LiveOpportunitiesResponse {
+  live_count: number;
+  opportunities: LiveOpportunity[];
+}
+
+interface LeagueCalibrationRow {
+  league_code: string;
+  league_name: string;
+  matches: number;
+  won: number;
+  win_rate_pct: number;
+  avg_brier_score: number;
+  net_units: number;
+  roi_pct: number;
+}
+
+interface LeagueCalibrationResponse {
+  days: number;
+  total_evaluated: number;
+  leagues: LeagueCalibrationRow[];
+}
 
 export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps> = ({
   rankedPredictions = [],
@@ -131,6 +218,46 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
     outcome: historyOutcome,
     limit: 100,
     tz: timeZone,
+  });
+
+  const [minEvFilter, setMinEvFilter] = useState<number>(2.0);
+  const {
+    data: sharpData,
+    isLoading: isSharpLoading,
+    refetch: refetchSharp,
+  } = useQuery<SharpEVResponse>({
+    queryKey: ['sharp-ev', minEvFilter],
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/matches/sharp-ev?min_ev_pct=${minEvFilter}`);
+      if (!res.ok) throw new Error('Failed to load Sharp +EV board');
+      return res.json();
+    },
+    staleTime: 60_000,
+  });
+
+  const {
+    data: liveData,
+    isLoading: isLiveLoading,
+    refetch: refetchLive,
+  } = useQuery<LiveOpportunitiesResponse>({
+    queryKey: ['live-opportunities'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/matches/live-opportunities');
+      if (!res.ok) throw new Error('Failed to load live opportunities');
+      return res.json();
+    },
+    refetchInterval: 30_000,
+    staleTime: 15_000,
+  });
+
+  const { data: leagueCalibrationData, isLoading: isCalibrationLoading } = useQuery<LeagueCalibrationResponse>({
+    queryKey: ['league-calibration'],
+    queryFn: async () => {
+      const res = await fetch('/api/v1/matches/league-calibration?days=30');
+      if (!res.ok) throw new Error('Failed to load league calibration');
+      return res.json();
+    },
+    staleTime: 120_000,
   });
 
   // Effective Historical Slips (uses backend payload with robust client derivation fallback)
@@ -675,6 +802,46 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             >
               <Trophy className="w-3.5 h-3.5" />
               <span>Active AI Picks {isLoading ? '…' : `(${activePredictions.length})`}</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('SHARP_EV')}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all ${
+                activeTab === 'SHARP_EV'
+                  ? 'bg-[#21e786] text-[#0a0d14] shadow-md shadow-[#21e786]/20 font-bold'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5 text-amber-400" />
+              <span>Sharp +EV Board</span>
+              <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
+                activeTab === 'SHARP_EV'
+                  ? 'bg-[#0a0d14]/20 text-[#0a0d14]'
+                  : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+              }`}>
+                {isSharpLoading ? '…' : (sharpData?.total_sharp_picks ?? 0)}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('LIVE_INPLAY')}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all ${
+                activeTab === 'LIVE_INPLAY'
+                  ? 'bg-[#21e786] text-[#0a0d14] shadow-md shadow-[#21e786]/20 font-bold'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5 text-rose-400" />
+              <span>Live In-Play Edge</span>
+              <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
+                activeTab === 'LIVE_INPLAY'
+                  ? 'bg-[#0a0d14]/20 text-[#0a0d14]'
+                  : (liveData?.live_count ?? 0) > 0
+                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                  : 'bg-slate-800 text-slate-400'
+              }`}>
+                {isLiveLoading ? '…' : (liveData?.live_count ?? 0)}
+              </span>
             </button>
 
             <button
@@ -1418,6 +1585,281 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
         </div>
       )}
 
+      {/* 3B. TAB SHARP_EV: STRICT +EV BOARD VS BOOKMAKER ODDS + QUARTER-KELLY STAKES */}
+      {activeTab === 'SHARP_EV' && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-[#141824] via-[#10141f] to-[#0c0f18] p-4 sm:p-5 shadow-lg">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    <Flame className="w-4 h-4" />
+                  </span>
+                  <h3 className="font-bold text-white text-base font-sans">
+                    Sharp +EV Value Board vs DraftKings Odds
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-400 font-sans mt-1">
+                  Positive expected-value edges only (Model Prob × Real Odds &gt; 1.0), priced with Rest-Days Fatigue, Key Scorer Lineup checks, DNB, Asian Handicap (-1.5) &amp; Quarter-Kelly unit stakes.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {[2.0, 5.0, 8.0].map((thr) => (
+                  <button
+                    key={thr}
+                    onClick={() => setMinEvFilter(thr)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-all ${
+                      minEvFilter === thr
+                        ? 'bg-amber-400 text-[#0a0d14] font-bold'
+                        : 'bg-[#0b0e14] text-slate-300 border border-[#232b3d] hover:border-amber-500/40'
+                    }`}
+                  >
+                    +{thr}% EV min
+                  </button>
+                ))}
+                <button
+                  onClick={() => refetchSharp()}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#0b0e14] text-slate-300 border border-[#232b3d] hover:text-white"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Scan ({sharpData?.matches_scanned ?? 0})</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {isSharpLoading ? (
+            <div className="p-8 rounded-2xl border border-[#202738] bg-[#10141f] text-center text-sm text-slate-400 font-sans">
+              Scanning bookmaker odds vs Dixon-Coles Poisson probabilities…
+            </div>
+          ) : (sharpData?.picks?.length ?? 0) === 0 ? (
+            <div className="p-8 rounded-2xl border border-[#202738] bg-[#10141f] text-center text-sm text-slate-400 font-sans">
+              No fixtures currently exceed +{minEvFilter}% EV against live DraftKings prices. Try lowering the EV filter or refreshing odds.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+              {(sharpData?.picks || []).slice(0, 24).map((p, idx) => {
+                const homeCongested = Boolean(p.rest_days?.home?.congested);
+                const awayCongested = Boolean(p.rest_days?.away?.congested);
+                return (
+                  <div
+                    key={`${p.match_id}-${p.market}-${idx}`}
+                    className="rounded-2xl border border-[#232b3d] bg-[#111520] hover:border-amber-500/40 transition-all p-4 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-sans">
+                          <LeagueLogo league={p.league_code} size="xs" />
+                          <span>{p.league_name}</span>
+                          <span>•</span>
+                          <span className="font-mono">{formatDateTime(p.kickoff_at, timeZone).full}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm font-bold text-white font-sans flex-wrap">
+                          <span className="inline-flex items-center gap-1.5">
+                            <TeamLogo teamName={p.home_team} logoUrl={p.home_team_logo ?? undefined} size="xs" />
+                            <span>{p.home_team}</span>
+                          </span>
+                          <span className="text-slate-500 text-xs font-mono">vs</span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <TeamLogo teamName={p.away_team} logoUrl={p.away_team_logo ?? undefined} size="xs" />
+                            <span>{p.away_team}</span>
+                          </span>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 text-xs font-mono font-bold shrink-0">
+                        +{p.ev_pct.toFixed(1)}% EV
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#1d2332] text-center">
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Pick</div>
+                        <div className="text-xs font-bold text-amber-300 font-sans truncate" title={p.pick}>
+                          {p.pick}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Model / Fair</div>
+                        <div className="text-xs font-bold text-white font-mono">
+                          {p.model_probability.toFixed(1)}% (@{p.fair_odds.toFixed(2)})
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Book Odds</div>
+                        <div className="text-xs font-bold text-[#21e786] font-mono">
+                          @{p.bookmaker_odds.toFixed(2)} ({p.market_implied_prob.toFixed(1)}%)
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Kelly Stake</div>
+                        <div className="text-xs font-bold text-cyan-300 font-mono">
+                          {p.recommended_stake}
+                        </div>
+                      </div>
+                    </div>
+
+                    {(homeCongested || awayCongested || (p.lineup_notes && p.lineup_notes.length > 0)) && (
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-sans">
+                        {homeCongested && (
+                          <span className="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono">
+                            Home Rest: {p.rest_days?.home?.rest_days}d (Fatigue)
+                          </span>
+                        )}
+                        {awayCongested && (
+                          <span className="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono">
+                            Away Rest: {p.rest_days?.away?.rest_days}d (Fatigue)
+                          </span>
+                        )}
+                        {(p.lineup_notes || []).map((note, nIdx) => (
+                          <span key={nIdx} className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/25">
+                            {note}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {p.correlated_builders && p.correlated_builders.length > 0 && (
+                      <div className="pt-2 border-t border-[#1e2534] flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-mono text-slate-400 uppercase mr-1">Same-Game Builders:</span>
+                        {p.correlated_builders.map((b, bIdx) => (
+                          <span
+                            key={bIdx}
+                            className="px-2 py-0.5 rounded-md bg-[#161c2c] text-slate-200 border border-[#27314a] text-[11px] font-mono"
+                          >
+                            {b.label}: <strong className="text-[#21e786]">{b.probability}%</strong>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 3C. TAB LIVE_INPLAY: LIVE HALFTIME / PACE POISSON SCANNER */}
+      {activeTab === 'LIVE_INPLAY' && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-rose-500/25 bg-gradient-to-br from-[#161320] via-[#10141f] to-[#0c0f18] p-4 sm:p-5 shadow-lg">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                    <Zap className="w-4 h-4" />
+                  </span>
+                  <h3 className="font-bold text-white text-base font-sans">
+                    Live In-Play Halftime &amp; Pace Scanner
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-400 font-sans mt-1">
+                  Auto-refreshes every 30s. Re-computes remaining-minutes Poisson xG from live ESPN shots on target, corners &amp; match state.
+                </p>
+              </div>
+              <button
+                onClick={() => refetchLive()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#0b0e14] text-slate-200 border border-[#232b3d] hover:border-rose-500/40 self-start"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Refresh Live ({liveData?.live_count ?? 0})</span>
+              </button>
+            </div>
+          </div>
+
+          {isLiveLoading ? (
+            <div className="p-8 rounded-2xl border border-[#202738] bg-[#10141f] text-center text-sm text-slate-400 font-sans">
+              Scanning live ESPN boxscores &amp; in-play pace…
+            </div>
+          ) : (liveData?.opportunities?.length ?? 0) === 0 ? (
+            <div className="p-8 rounded-2xl border border-[#202738] bg-[#10141f] text-center text-sm text-slate-400 font-sans">
+              No matches are currently LIVE or at HALFTIME across tracked leagues.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+              {(liveData?.opportunities || []).map((opp) => (
+                <div
+                  key={opp.match_id}
+                  className="rounded-2xl border border-[#232b3d] bg-[#111520] hover:border-rose-500/40 transition-all p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-sans">
+                        <LeagueLogo league={opp.league_code} size="xs" />
+                        <span>{opp.league_name}</span>
+                        <span>•</span>
+                        <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono font-bold">
+                          {opp.status} {typeof opp.minute === 'number' ? `${opp.minute}'` : opp.minute}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm font-bold text-white font-sans flex-wrap">
+                        <span className="inline-flex items-center gap-1.5">
+                          <TeamLogo teamName={opp.home_team} logoUrl={opp.home_team_logo ?? undefined} size="xs" />
+                          <span>{opp.home_team}</span>
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-[#0b0e14] border border-[#232b3d] font-mono text-amber-300">
+                          {opp.score}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <TeamLogo teamName={opp.away_team} logoUrl={opp.away_team_logo ?? undefined} size="xs" />
+                          <span>{opp.away_team}</span>
+                        </span>
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 text-xs font-mono font-bold shrink-0">
+                      Next Goal {opp.next_goal_probability.toFixed(0)}%
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#1d2332] text-center">
+                    <div>
+                      <div className="text-[10px] font-mono text-slate-400 uppercase">Shots on Target</div>
+                      <div className="text-xs font-bold text-white font-mono">
+                        {opp.live_stats?.shots_on_target || '0 - 0'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-mono text-slate-400 uppercase">Corners</div>
+                      <div className="text-xs font-bold text-white font-mono">
+                        {opp.live_stats?.corners || '0 - 0'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-mono text-slate-400 uppercase">Rem. xG</div>
+                      <div className="text-xs font-bold text-cyan-300 font-mono">
+                        {opp.remaining_expected_goals.toFixed(2)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-mono text-slate-400 uppercase">2+ Rem Goals</div>
+                      <div className="text-xs font-bold text-amber-300 font-mono">
+                        {opp.two_more_goals_prob.toFixed(1)}%
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-mono text-slate-400">Live Signal:</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 text-xs font-bold font-sans">
+                        {opp.recommended_live_pick} ({opp.recommended_probability.toFixed(1)}%)
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {(opp.signals || []).map((sig, sIdx) => (
+                        <span key={sIdx} className="px-2 py-0.5 rounded bg-[#161c2c] text-slate-300 text-[10px] font-mono border border-[#27314a]">
+                          {sig}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 4. TAB C: PREDICTION TRACK RECORD & AUDITED HISTORY (DATE-WISE) */}
       {activeTab === 'PREDICTION_HISTORY' && (
         <div className="space-y-4">
@@ -1548,6 +1990,38 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 </div>
               </div>
             </div>
+
+            {/* League Walk-Forward ROI & Brier Calibration Strip */}
+            {!isCalibrationLoading && leagueCalibrationData && leagueCalibrationData.leagues.length > 0 && (
+              <div className="pt-2 border-t border-[#1e2534] space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-mono font-bold text-slate-300 flex items-center gap-1.5">
+                    <BarChart3 className="w-3.5 h-3.5 text-[#21e786]" />
+                    <span>League Calibration &amp; Level-1u ROI ({leagueCalibrationData.days}d • {leagueCalibrationData.total_evaluated} matches)</span>
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-500">Lower Brier = Better Probability Calibration</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                  {leagueCalibrationData.leagues.slice(0, 10).map((lg) => (
+                    <div key={lg.league_code} className="p-2.5 rounded-xl bg-[#0b0e14] border border-[#1f2637] space-y-1">
+                      <div className="flex items-center justify-between gap-1 text-[11px] font-sans font-semibold text-white truncate">
+                        <span className="truncate">{lg.league_name}</span>
+                        <span className="text-[10px] font-mono text-slate-400">{lg.matches}m</span>
+                      </div>
+                      <div className="flex items-baseline justify-between text-xs font-mono">
+                        <span className="text-[#21e786] font-bold">{lg.win_rate_pct}%</span>
+                        <span className={lg.roi_pct >= 0 ? 'text-emerald-300' : 'text-rose-400'}>
+                          {lg.roi_pct >= 0 ? '+' : ''}{lg.roi_pct}% ROI
+                        </span>
+                      </div>
+                      <div className="text-[10px] font-mono text-slate-500">
+                        Brier: {lg.avg_brier_score.toFixed(3)} • {lg.net_units >= 0 ? '+' : ''}{lg.net_units}u
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Filter Toolbar: Outcome & League */}
             <div className="pt-2 border-t border-[#1e2534] flex flex-wrap items-center justify-between gap-3">

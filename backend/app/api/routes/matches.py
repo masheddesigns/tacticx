@@ -138,6 +138,31 @@ def live_matches(db: Session = Depends(get_db)):
     return {"data": [_match_out(m, db) for m in rows]}
 
 
+@router.get("/sharp-ev", summary="High-EV Sharp Singles board vs real bookmaker prices")
+def get_sharp_ev_board(
+    min_ev_pct: float = Query(2.0, ge=0.0, le=25.0),
+    hours_ahead: int = Query(96, ge=6, le=240),
+    db: Session = Depends(get_db),
+):
+    from app.services.predictions.sharp_and_live import compute_sharp_ev_board
+    return compute_sharp_ev_board(db, min_ev_pct=min_ev_pct, hours_ahead=hours_ahead)
+
+
+@router.get("/live-opportunities", summary="Live In-Play remaining-time Poisson & pace scanner")
+def get_live_inplay_opportunities(db: Session = Depends(get_db)):
+    from app.services.predictions.sharp_and_live import compute_live_inplay_opportunities
+    return compute_live_inplay_opportunities(db)
+
+
+@router.get("/league-calibration", summary="Walk-forward Brier Score, Win Rate, and ROI per competition")
+def get_league_calibration(
+    days: int = Query(30, ge=3, le=120),
+    db: Session = Depends(get_db),
+):
+    from app.services.predictions.sharp_and_live import compute_league_calibration_report
+    return compute_league_calibration_report(db, days=days)
+
+
 
 @router.get("/current", summary="Current-season universe (read-only)")
 def current_matches(
@@ -543,13 +568,14 @@ def get_daily_slips(
                         base_lam_h = round(0.45 * base_lam_h + 0.55 * mkt_lam_h, 2)
                         base_lam_a = round(0.45 * base_lam_a + 0.55 * mkt_lam_a, 2)
 
-                # 2. ProphitBet-inspired rolling form and H2H feature calibration
+                # 2. ProphitBet-inspired rolling form, H2H, rest-days, and lineup calibration
                 from app.services.features.prophitbet import ProphitBetFeatureEngine
                 pb_engine = ProphitBetFeatureEngine()
                 calib = pb_engine.calibrate_lambdas_and_probabilities(
                     db, m.home_team_id, m.away_team_id,
                     base_lam_h=base_lam_h, base_lam_a=base_lam_a,
-                    cutoff=m.kickoff_at or datetime.now(timezone.utc)
+                    cutoff=m.kickoff_at or datetime.now(timezone.utc),
+                    match_id=m.id,
                 )
 
                 p_h = calib["p_h"]

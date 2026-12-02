@@ -13,9 +13,15 @@ import math
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy.orm import Session
-from app.db.models.core import Match, MatchEvent, Team, MatchStatistic
+from app.db.models.core import Lineup, Match, MatchEvent, Team, MatchStatistic
 from app.db.models.enums import MatchStatus
 from app.services.predictions.math_utils import score_grid, markets_from_grid
+
+
+def _as_utc(dt: Optional[datetime]) -> Optional[datetime]:
+    if dt is None:
+        return None
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
 
 
 def compute_kelly_stake(probability: float, decimal_odds: float, bankroll_fraction: float = 0.25) -> Dict[str, float]:
@@ -60,7 +66,7 @@ class ProphitBetFeatureEngine:
         self, db: Session, team_id: int, cutoff: Optional[datetime] = None, max_matches: int = 5
     ) -> Dict[str, float]:
         """Compute exponentially weighted rolling form over recent finished matches."""
-        cutoff = cutoff or datetime.now(timezone.utc)
+        cutoff = _as_utc(cutoff) or datetime.now(timezone.utc)
         
         # Query pre-cutoff finished matches involving team
         matches = (
@@ -100,7 +106,8 @@ class ProphitBetFeatureEngine:
                 continue
 
             # Exponential decay weight: w = exp(-decay * days_ago) or rank decay
-            age_days = (cutoff - m.kickoff_at).total_seconds() / 86400.0 if m.kickoff_at else idx * 4.0
+            m_ko = _as_utc(m.kickoff_at)
+            age_days = (cutoff - m_ko).total_seconds() / 86400.0 if m_ko else idx * 4.0
             weight = math.exp(-self.recency_decay * max(0.0, age_days))
             total_weight += weight
 
@@ -145,7 +152,7 @@ class ProphitBetFeatureEngine:
         self, db: Session, home_id: int, away_id: int, cutoff: Optional[datetime] = None
     ) -> Dict[str, float]:
         """Compute H2H historical edge and scoring rate between the two teams."""
-        cutoff = cutoff or datetime.now(timezone.utc)
+        cutoff = _as_utc(cutoff) or datetime.now(timezone.utc)
         meetings = (
             db.query(Match)
             .filter(
@@ -184,6 +191,86 @@ class ProphitBetFeatureEngine:
             "h2h_sample": n,
         }
 
+    def compute_rest_days(
+        self, db: Session, team_id: int, cutoff: Optional[datetime] = None
+    ) -> Dict[str, Any]:
+        """Compute rest days since team's previous finished match and fatigue multiplier."""
+        cutoff_utc = _as_utc(cutoff) or datetime.now(timezone.utc)
+        prev = (
+            db.query(Match)
+            .filter((Match.home_team_id == team_id) | (Match.away_team_id == team_id))
+            .filter(Match.status == MatchStatus.FINISHED.value)
+            .filter(Match.kickoff_at < cutoff_utc)
+            .order_by(Match.kickoff_at.desc())
+            .first()
+        )
+        if not prev or not prev.kickoff_at:
+            return {"rest_days": None, "fatigue_factor": 1.0, "congested": False}
+        prev_utc = _as_utc(prev.kickoff_at)
+        days = max(0.0, (cutoff_utc - prev_utc).total_seconds() / 86400.0)
+        if days < 3.0:
+            factor = 0.93
+        elif days < 4.5:
+            factor = 0.97
+        else:
+            factor = 1.0
+        return {"rest_days": round(days, 1), "fatigue_factor": factor, "congested": days < 3.5}
+
+    def compute_lineup_impact(
+        self,
+        db: Session,
+        match_id: Optional[int],
+        home_id: int,
+        away_id: int,
+        cutoff: Optional[datetime] = None,
+    ) -> Dict[str, Any]:
+        """Check if pre-match Starting XI excludes top goalscorers from recent MatchEvents."""
+        if not match_id:
+            return {"home_factor": 1.0, "away_factor": 1.0, "notes": []}
+
+        lineups = db.query(Lineup).filter_by(match_id=match_id).all()
+        if not lineups:
+            return {"home_factor": 1.0, "away_factor": 1.0, "notes": []}
+
+        cutoff_utc = _as_utc(cutoff) or datetime.now(timezone.utc)
+        notes: List[str] = []
+        factors = {"home": 1.0, "away": 1.0}
+
+        for role, tid in [("home", home_id), ("away", away_id)]:
+            starters = {
+                (l.player_name or "").strip().lower()
+                for l in lineups
+                if l.team == role and l.is_starting == 1
+            }
+            if len(starters) < 7:
+                continue
+            recent_matches = (
+                db.query(Match)
+                .filter((Match.home_team_id == tid) | (Match.away_team_id == tid))
+                .filter(Match.status == MatchStatus.FINISHED.value)
+                .filter(Match.kickoff_at < cutoff_utc)
+                .order_by(Match.kickoff_at.desc())
+                .limit(10)
+                .all()
+            )
+            if not recent_matches:
+                continue
+            scorer_counts: Dict[str, int] = {}
+            for rm in recent_matches:
+                team_side = "home" if rm.home_team_id == tid else "away"
+                for ev in db.query(MatchEvent).filter_by(match_id=rm.id, event_type="goal", team=team_side).all():
+                    pname = (ev.player_name or "").strip()
+                    if pname:
+                        scorer_counts[pname] = scorer_counts.get(pname, 0) + 1
+            if not scorer_counts:
+                continue
+            top_scorer, goals_cnt = max(scorer_counts.items(), key=lambda kv: kv[1])
+            if goals_cnt >= 2 and top_scorer.lower() not in starters:
+                factors[role] = 0.90
+                notes.append(f"Top scorer {top_scorer} ({goals_cnt}G) absent from Starting XI (-10% xG)")
+
+        return {"home_factor": factors["home"], "away_factor": factors["away"], "notes": notes}
+
     def calibrate_lambdas_and_probabilities(
         self,
         db: Session,
@@ -192,22 +279,38 @@ class ProphitBetFeatureEngine:
         base_lam_h: float = 1.45,
         base_lam_a: float = 1.15,
         cutoff: Optional[datetime] = None,
+        match_id: Optional[int] = None,
     ) -> Dict[str, Any]:
-        """Apply ProphitBet rolling form and H2H weights to calibrate Poisson lambdas."""
+        """Apply ProphitBet rolling form, H2H, rest days, and lineup weights to calibrate Poisson lambdas."""
         home_form = self.compute_team_rolling_form(db, home_id, cutoff=cutoff)
         away_form = self.compute_team_rolling_form(db, away_id, cutoff=cutoff)
         h2h = self.compute_head_to_head_bias(db, home_id, away_id, cutoff=cutoff)
+        home_rest = self.compute_rest_days(db, home_id, cutoff=cutoff)
+        away_rest = self.compute_rest_days(db, away_id, cutoff=cutoff)
+        lineup_adj = self.compute_lineup_impact(db, match_id, home_id, away_id, cutoff=cutoff)
 
         # ProphitBet multiplicative adjustments
         h_mom = home_form["momentum_index"]
         a_mom = away_form["momentum_index"]
         h2h_edge = h2h["h2h_home_edge"]
 
-        # Attack strength vs opponent defense resistance + opponent weighted conceded adjustment
+        # Attack strength vs opponent defense resistance + opponent weighted conceded + rest/lineup factors
         h_conceded_factor = 1.0 + 0.08 * (away_form["weighted_conceded"] - 1.2)
         a_conceded_factor = 1.0 + 0.08 * (home_form["weighted_conceded"] - 1.2)
-        lam_h_adj = base_lam_h * h_conceded_factor * (1.0 + 0.12 * (h_mom - 1.0) + 0.10 * h2h_edge + 0.08 * (home_form["weighted_scored"] - 1.2))
-        lam_a_adj = base_lam_a * a_conceded_factor * (1.0 + 0.12 * (a_mom - 1.0) - 0.10 * h2h_edge + 0.08 * (away_form["weighted_scored"] - 1.1))
+        lam_h_adj = (
+            base_lam_h
+            * h_conceded_factor
+            * home_rest["fatigue_factor"]
+            * lineup_adj["home_factor"]
+            * (1.0 + 0.12 * (h_mom - 1.0) + 0.10 * h2h_edge + 0.08 * (home_form["weighted_scored"] - 1.2))
+        )
+        lam_a_adj = (
+            base_lam_a
+            * a_conceded_factor
+            * away_rest["fatigue_factor"]
+            * lineup_adj["away_factor"]
+            * (1.0 + 0.12 * (a_mom - 1.0) - 0.10 * h2h_edge + 0.08 * (away_form["weighted_scored"] - 1.1))
+        )
 
         # Home venue advantage calibrated bounds
         lam_h = round(max(0.45, min(4.2, lam_h_adj)), 2)
@@ -227,13 +330,18 @@ class ProphitBetFeatureEngine:
         p_u35 = mkts["under_3_5_probability"]
         p_btts = mkts["btts_yes_probability"]
 
-        # Granular team-specific & scoreline probabilities from the bivariate grid
+        # Granular team-specific, Asian Handicap, and correlated combo probabilities from bivariate grid
         p_h_o05 = 0.0
         p_h_o15 = 0.0
         p_a_o05 = 0.0
         p_a_o15 = 0.0
         p_h_to_nil = 0.0
         p_a_to_nil = 0.0
+        p_ah_h_m15 = 0.0
+        p_ah_a_m15 = 0.0
+        p_btts_o25 = 0.0
+        p_h_win_o15 = 0.0
+        p_a_win_o15 = 0.0
         for sc_key, sc_p in grid.items():
             try:
                 hg, ag = (int(x) for x in sc_key.split("-"))
@@ -251,6 +359,21 @@ class ProphitBetFeatureEngine:
                 p_h_to_nil += sc_p
             if ag > 0 and hg == 0:
                 p_a_to_nil += sc_p
+            if (hg - ag) >= 2:
+                p_ah_h_m15 += sc_p
+            if (ag - hg) >= 2:
+                p_ah_a_m15 += sc_p
+            if hg >= 1 and ag >= 1 and (hg + ag) >= 3:
+                p_btts_o25 += sc_p
+            if hg > ag and hg >= 2:
+                p_h_win_o15 += sc_p
+            if ag > hg and ag >= 2:
+                p_a_win_o15 += sc_p
+
+        # Draw No Bet (DNB): conditioned on non-draw
+        dnb_denom = max(0.001, p_h + p_a)
+        p_dnb_h = p_h / dnb_denom
+        p_dnb_a = p_a / dnb_denom
 
         # Top 3 exact most likely scorelines
         top_scorelines = [
@@ -258,7 +381,7 @@ class ProphitBetFeatureEngine:
             for k, v in sorted(grid.items(), key=lambda item: item[1], reverse=True)[:3]
         ]
 
-        # Empirical 1st-half Over 0.5 Goals estimate (~44% of match goals typically occur in 1H, adjusted by team 1H rates)
+        # Empirical 1st-half Over 0.5 Goals estimate
         tot_lam = lam_h + lam_a
         p_1h_o05 = round(min(0.90, max(0.35, 1.0 - math.exp(-(tot_lam * 0.44)))), 4)
 
@@ -268,16 +391,23 @@ class ProphitBetFeatureEngine:
             "p_h": round(p_h, 4),
             "p_d": round(p_d, 4),
             "p_a": round(p_a, 4),
+            "p_dnb_h": round(p_dnb_h, 4),
+            "p_dnb_a": round(p_dnb_a, 4),
+            "p_ah_h_m15": round(p_ah_h_m15, 4),
+            "p_ah_a_m15": round(p_ah_a_m15, 4),
             "p_o15": round(p_o15, 4),
             "p_o25": round(p_o25, 4),
             "p_u25": round(p_u25, 4),
             "p_o35": round(p_o35, 4),
             "p_u35": round(p_u35, 4),
             "p_btts": round(p_btts, 4),
+            "p_btts_o25": round(p_btts_o25, 4),
             "p_h_o05": round(p_h_o05, 4),
             "p_h_o15": round(p_h_o15, 4),
             "p_a_o05": round(p_a_o05, 4),
             "p_a_o15": round(p_a_o15, 4),
+            "p_h_win_o15": round(p_h_win_o15, 4),
+            "p_a_win_o15": round(p_a_win_o15, 4),
             "p_h_to_nil": round(p_h_to_nil, 4),
             "p_a_to_nil": round(p_a_to_nil, 4),
             "p_1h_o05": p_1h_o05,
@@ -285,4 +415,6 @@ class ProphitBetFeatureEngine:
             "home_form": home_form,
             "away_form": away_form,
             "h2h": h2h,
+            "rest": {"home": home_rest, "away": away_rest},
+            "lineup_notes": lineup_adj["notes"],
         }
