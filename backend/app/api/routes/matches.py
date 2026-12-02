@@ -411,8 +411,8 @@ def get_daily_slips(
     # NOTE: priority is keyed by league CODE, not DB id (ids are not stable
     # across environments/backfills).
     priority_order = {"EPL": 1, "UCL": 1.5, "UEL": 1.6, "UECL": 1.7, "LA_LIGA": 2, "SERIE_A": 3,
-                      "BUNDESLIGA": 4, "LIGUE_1": 5, "ISL": 6,
-                      "NATIONS_LEAGUE": 7, "MLS": 8, "FRIENDLIES": 9,
+                      "BUNDESLIGA": 4, "LIGUE_1": 5, "COPA_DEL_REY": 5.2, "DFB_POKAL": 5.3, "COPPA_ITALIA": 5.4,
+                      "ISL": 6, "NATIONS_LEAGUE": 7, "MLS": 8, "FRIENDLIES": 9,
                       "LIGA_ARG": 10, "BRA_SERIE_A": 11}
     league_code_of = {}
     for _m in matches:

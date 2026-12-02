@@ -19,27 +19,27 @@
 | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
 | 01:15 IST | **Cagliari vs Milan** | `SERIE_A` | Milan or Draw (X2) | @1.38 | 69.0% | -4.8% | 🎯 0.5u | **0-1 (FT)** *(Proj: 1 - 1)* |
 | 01:30 IST | **Espanyol vs Getafe** | `LA_LIGA` | Espanyol or Draw (1X) | @1.33 | 71.9% | -4.4% | 🎯 0.5u | **0-0 (FT)** *(Proj: 1 - 1)* |
-| 22:30 IST | **Holstein Kiel vs FC Koln** | `DFB_POKAL` | Over 1.5 Goals | @1.17 | 81.1% | -5.1% | 🎯 0.5u | 1 - 2 |
-| 22:30 IST | **Stuttgart vs Dynamo Dresden** | `DFB_POKAL` | Over 1.5 Goals | @1.23 | 77.2% | -5.0% | 🎯 0.5u | 2 - 1 |
-| 23:30 IST | **Antequera CF vs Levante** | `COPA_DEL_REY` | Antequera CF or Draw (1X) | @1.28 | 74.2% | -5.1% | 🎯 0.5u | 1 - 1 |
-| 23:30 IST | **Reus FC Reddis vs Racing Santander** | `COPA_DEL_REY` | Over 1.5 Goals | @1.19 | 79.7% | -5.1% | 🎯 0.5u | 1 - 1 |
+| 22:30 IST | **Holstein Kiel vs FC Koln** | `DFB_POKAL` | Over 1.5 Goals | @1.11 | 86.1% | -4.5% | 🎯 0.5u | **5-2 (FT)** *(Proj: 2 - 1)* |
+| 22:30 IST | **Stuttgart vs Dynamo Dresden** | `DFB_POKAL` | Over 1.5 Goals | @1.23 | 77.7% | -4.5% | 🎯 0.5u | **2-1 (FT)** *(Proj: 2 - 1)* |
+| 23:30 IST | **Antequera CF vs Levante** | `COPA_DEL_REY` | Over 1.5 Goals | @1.24 | 77.0% | -4.6% | 🎯 0.5u | **2-0 (FT)** *(Proj: 2 - 1)* |
+| 23:30 IST | **Reus FC Reddis vs Racing Santander** | `COPA_DEL_REY` | Over 1.5 Goals | @1.14 | 83.3% | -5.0% | 🎯 0.5u | **3-1 (FT)** *(Proj: 2 - 1)* |
 
 ## 📅 Wednesday, Dec 02, 2026 (18 Active Matches)
 
 | Kickoff (IST) | Match | League | Model Pick | Odds | Win Prob | Edge | Quarter-Kelly | Projected Score |
 | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| 00:00 IST | **Huesca vs Girona** | `COPA_DEL_REY` | Over 1.5 Goals | @1.26 | 75.4% | -4.9% | 🎯 0.5u | 1 - 1 |
-| 00:30 IST | **Albacete vs Las Palmas** | `COPA_DEL_REY` | Over 1.5 Goals | @1.26 | 75.4% | -4.9% | 🎯 0.5u | 1 - 1 |
-| 00:30 IST | **Ponferradina vs Andorra** | `COPA_DEL_REY` | Over 1.5 Goals | @1.21 | 78.4% | -5.1% | 🎯 0.5u | 1 - 1 |
-| 01:15 IST | **Bayern Munich vs Hertha Berlin** | `DFB_POKAL` | Bayern Munich or Draw (1X) | @1.38 | 69.1% | -4.6% | 🎯 0.5u | 1 - 1 |
-| 01:15 IST | **M'gladbach vs SV Darmstadt 98** | `DFB_POKAL` | Over 1.5 Goals | @1.22 | 77.9% | -5.0% | 🎯 0.5u | 2 - 1 |
-| 01:30 IST | **Coventry vs Ipswich** | `EPL` | Coventry or Draw (1X) | @1.39 | 68.3% | -5.0% | 🎯 0.5u | 1 - 1 |
-| 01:30 IST | **CD Extremadura vs Betis** | `COPA_DEL_REY` | CD Extremadura or Draw (1X) | @1.28 | 74.2% | -5.1% | 🎯 0.5u | 1 - 1 |
-| 01:30 IST | **CE Europa vs Vallecano** | `COPA_DEL_REY` | CE Europa or Draw (1X) | @1.32 | 72.1% | -4.9% | 🎯 0.5u | 1 - 1 |
-| 01:30 IST | **FC Cartagena vs Elche** | `COPA_DEL_REY` | FC Cartagena or Draw (1X) | @1.31 | 72.6% | -4.9% | 🎯 0.5u | 1 - 1 |
-| 01:30 IST | **Gimnástica Torrelavega vs Alaves** | `COPA_DEL_REY` | Over 1.5 Goals | @1.21 | 78.4% | -5.1% | 🎯 0.5u | 1 - 1 |
-| 01:30 IST | **Numancia vs Ath Bilbao** | `COPA_DEL_REY` | Over 1.5 Goals | @1.19 | 80.0% | -4.8% | 🎯 0.5u | 1 - 1 |
-| 01:30 IST | **Inter vs Genoa** | `COPPA_ITALIA` | Over 1.5 Goals | @1.20 | 79.5% | -4.7% | 🎯 0.5u | 2 - 1 |
+| 00:00 IST | **Huesca vs Girona** | `COPA_DEL_REY` | Over 1.5 Goals | @1.19 | 80.0% | -4.8% | 🎯 0.5u | **2-3 (FT)** *(Proj: 1 - 1)* |
+| 00:30 IST | **Albacete vs Las Palmas** | `COPA_DEL_REY` | Over 1.5 Goals | @1.22 | 78.0% | -4.8% | 🎯 0.5u | **2-1 (FT)** *(Proj: 2 - 1)* |
+| 00:30 IST | **Ponferradina vs Andorra** | `COPA_DEL_REY` | Over 1.5 Goals | @1.24 | 76.5% | -5.1% | 🎯 0.5u | **1-2 (FT)** *(Proj: 1 - 1)* |
+| 01:15 IST | **Bayern Munich vs Hertha Berlin** | `DFB_POKAL` | Over 1.5 Goals | @1.21 | 78.5% | -5.0% | 🎯 0.5u | **6-1 (FT)** *(Proj: 2 - 1)* |
+| 01:15 IST | **M'gladbach vs SV Darmstadt 98** | `DFB_POKAL` | Over 1.5 Goals | @1.21 | 78.4% | -5.1% | 🎯 0.5u | **1-2 (FT)** *(Proj: 1 - 1)* |
+| 01:30 IST | **Coventry vs Ipswich** | `EPL` | Coventry or Draw (1X) | @1.28 | 74.3% | -4.9% | 🎯 0.5u | **2-0 (FT)** *(Proj: 1 - 1)* |
+| 01:30 IST | **CD Extremadura vs Betis** | `COPA_DEL_REY` | Over 1.5 Goals | @1.26 | 75.6% | -4.7% | 🎯 0.5u | **1-3 (FT)** *(Proj: 1 - 1)* |
+| 01:30 IST | **CE Europa vs Vallecano** | `COPA_DEL_REY` | Over 1.5 Goals | @1.17 | 81.2% | -5.0% | 🎯 0.5u | **4-4 (FT)** *(Proj: 2 - 1)* |
+| 01:30 IST | **FC Cartagena vs Elche** | `COPA_DEL_REY` | Over 1.5 Goals | @1.15 | 83.0% | -4.6% | 🎯 0.5u | **4-3 (FT)** *(Proj: 2 - 1)* |
+| 01:30 IST | **Gimnástica Torrelavega vs Alaves** | `COPA_DEL_REY` | Alaves or Draw (X2) | @1.37 | 69.8% | -4.4% | 🎯 0.5u | **0-2 (FT)** *(Proj: 1 - 1)* |
+| 01:30 IST | **Numancia vs Ath Bilbao** | `COPA_DEL_REY` | Over 1.5 Goals | @1.26 | 75.4% | -4.9% | 🎯 0.5u | **0-2 (FT)** *(Proj: 1 - 1)* |
+| 01:30 IST | **Inter vs Genoa** | `COPPA_ITALIA` | Over 1.5 Goals | @1.22 | 77.8% | -5.1% | 🎯 0.5u | **1-0 (FT)** *(Proj: 2 - 1)* |
 | 22:30 IST | **Leverkusen vs RB Leipzig** | `DFB_POKAL` | Over 1.5 Goals | @1.15 | 83.1% | -4.5% | 🎯 0.5u | 2 - 1 |
 | 22:30 IST | **Kaiserslautern vs Freiburg** | `DFB_POKAL` | Over 1.5 Goals | @1.22 | 78.3% | -4.5% | 🎯 0.5u | 1 - 1 |
 | 23:00 IST | **Ceuta vs Cádiz** | `COPA_DEL_REY` | Over 1.5 Goals | @1.26 | 75.4% | -4.9% | 🎯 0.5u | 1 - 1 |
@@ -105,27 +105,27 @@
 
 | Kickoff (IST) | Match | League | Model Pick | Odds | Win Prob | Edge | Quarter-Kelly | Projected Score |
 | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| 01:00 IST | **Bayern Munich vs SC Paderborn 07** | `BUNDESLIGA` | Over 1.5 Goals | @1.20 | 79.6% | -4.5% | 🎯 0.5u | 1 - 2 |
+| 01:00 IST | **Bayern Munich vs SC Paderborn 07** | `BUNDESLIGA` | Over 1.5 Goals | @1.12 | 84.7% | -5.1% | 🎯 0.5u | 2 - 2 |
 | 01:15 IST | **Toulouse vs Paris SG** | `LIGUE_1` | Over 1.5 Goals | @1.16 | 82.1% | -4.8% | 🎯 0.5u | 2 - 1 |
 | 01:15 IST | **Bologna vs Roma** | `SERIE_A` | Over 1.5 Goals | @1.19 | 79.7% | -5.1% | 🎯 0.5u | 1 - 2 |
 | 01:30 IST | **Alaves vs Espanyol** | `LA_LIGA` | Over 1.5 Goals | @1.24 | 76.6% | -5.0% | 🎯 0.5u | 2 - 1 |
 | 17:00 IST | **FC Goa vs Mumbai City FC** | `ISL` | FC Goa or Draw (1X) | @1.26 | 75.7% | -4.6% | 🎯 0.5u | 1 - 1 |
 | 18:00 IST | **Chelsea vs Liverpool** | `EPL` | Over 1.5 Goals | @1.22 | 78.1% | -4.7% | 🎯 0.5u | 1 - 1 |
-| 18:30 IST | **Racing Santander vs Deportivo La Coruna** | `LA_LIGA` | Over 1.5 Goals | @1.21 | 79.0% | -4.4% | 🎯 0.5u | 2 - 1 |
+| 18:30 IST | **Racing Santander vs Deportivo La Coruna** | `LA_LIGA` | Over 1.5 Goals | @1.24 | 77.0% | -4.5% | 🎯 0.5u | 2 - 1 |
 | 19:30 IST | **Monza vs Como** | `SERIE_A` | Over 1.5 Goals | @1.26 | 75.6% | -4.7% | 🎯 0.5u | 1 - 1 |
 | 19:30 IST | **Inter Kashi vs Mohun Bagan Super Giant** | `ISL` | Mohun Bagan Super Giant or Draw (X2) | @1.42 | 66.8% | -5.1% | 🎯 0.5u | 1 - 1 |
 | 20:00 IST | **Union Berlin vs Hamburg SV** | `BUNDESLIGA` | Union Berlin or Draw (1X) | @1.29 | 73.7% | -4.9% | 🎯 0.5u | 1 - 1 |
-| 20:00 IST | **Leverkusen vs M'gladbach** | `BUNDESLIGA` | Over 1.5 Goals | @1.18 | 80.5% | -5.0% | 🎯 0.5u | 2 - 1 |
-| 20:00 IST | **Augsburg vs FC Koln** | `BUNDESLIGA` | Over 1.5 Goals | @1.11 | 86.1% | -4.4% | 🎯 0.5u | 2 - 2 |
+| 20:00 IST | **Leverkusen vs M'gladbach** | `BUNDESLIGA` | Over 1.5 Goals | @1.21 | 78.7% | -4.7% | 🎯 0.5u | 2 - 1 |
+| 20:00 IST | **Augsburg vs FC Koln** | `BUNDESLIGA` | Over 1.5 Goals | @1.14 | 83.7% | -4.6% | 🎯 0.5u | 2 - 1 |
 | 20:00 IST | **RB Leipzig vs Mainz** | `BUNDESLIGA` | Over 1.5 Goals | @1.18 | 81.0% | -4.4% | 🎯 0.5u | 2 - 1 |
 | 20:00 IST | **Freiburg vs Hoffenheim** | `BUNDESLIGA` | Over 1.5 Goals | @1.21 | 78.7% | -4.7% | 🎯 0.5u | 2 - 1 |
 | 20:30 IST | **Bournemouth vs Hull** | `EPL` | Over 1.5 Goals | @1.16 | 82.2% | -4.6% | 🎯 0.5u | 2 - 1 |
 | 20:30 IST | **Aston Villa vs Crystal Palace** | `EPL` | Aston Villa or Draw (1X) | @1.35 | 70.3% | -5.1% | 🎯 0.5u | 1 - 1 |
-| 20:30 IST | **Leeds United vs Ipswich** | `EPL` | Over 1.5 Goals | @1.18 | 80.6% | -4.9% | 🎯 0.5u | 2 - 1 |
-| 20:30 IST | **Man United vs Coventry** | `EPL` | Man United or Draw (1X) | @1.29 | 74.1% | -4.4% | 🎯 0.5u | 1 - 1 |
-| 20:45 IST | **Vallecano vs Levante** | `LA_LIGA` | Vallecano or Draw (1X) | @1.30 | 73.5% | -4.5% | 🎯 0.5u | 1 - 1 |
+| 20:30 IST | **Leeds United vs Ipswich** | `EPL` | Over 1.5 Goals | @1.20 | 79.5% | -4.6% | 🎯 0.5u | 2 - 1 |
+| 20:30 IST | **Man United vs Coventry** | `EPL` | Man United or Draw (1X) | @1.32 | 72.2% | -4.7% | 🎯 0.5u | 1 - 1 |
+| 20:45 IST | **Vallecano vs Levante** | `LA_LIGA` | Over 1.5 Goals | @1.27 | 75.2% | -4.5% | 🎯 0.5u | 2 - 1 |
 | 21:45 IST | **Lille vs Auxerre** | `LIGUE_1` | Lille or Draw (1X) | @1.28 | 74.5% | -4.6% | 🎯 0.5u | 1 - 1 |
-| 22:30 IST | **Frosinone vs Inter** | `SERIE_A` | Over 1.5 Goals | @1.19 | 80.0% | -4.8% | 🎯 0.5u | 1 - 1 |
+| 22:30 IST | **Frosinone vs Inter** | `SERIE_A` | Over 1.5 Goals | @1.20 | 79.1% | -5.1% | 🎯 0.5u | 1 - 1 |
 | 23:00 IST | **Villarreal vs Sociedad** | `LA_LIGA` | Over 1.5 Goals | @1.22 | 77.9% | -5.0% | 🎯 0.5u | 2 - 1 |
 | 23:00 IST | **Ein Frankfurt vs Werder Bremen** | `BUNDESLIGA` | Over 1.5 Goals | @1.19 | 80.0% | -4.8% | 🎯 0.5u | 1 - 1 |
 | 23:00 IST | **Nott'm Forest vs Brighton** | `EPL` | Over 1.5 Goals | @1.15 | 83.2% | -4.4% | 🎯 0.5u | 2 - 1 |
@@ -142,19 +142,19 @@
 | 01:30 IST | **Barcelona vs Celta** | `LA_LIGA` | Barcelona or Draw (1X) | @1.19 | 80.2% | -4.6% | 🎯 0.5u | 2 - 1 |
 | 01:30 IST | **Brentford vs Man City** | `EPL` | Over 1.5 Goals | @1.18 | 80.9% | -4.5% | 🎯 0.5u | 2 - 1 |
 | 06:00 IST | **TBD Home vs Columbus Crew** | `MLS` | Over 1.5 Goals | @1.21 | 78.9% | -4.5% | 🎯 0.5u | 1 - 1 |
-| 17:00 IST | **Genoa vs Torino** | `SERIE_A` | Genoa or Draw (1X) | @1.31 | 72.6% | -4.9% | 🎯 0.5u | 1 - 1 |
+| 17:00 IST | **Genoa vs Torino** | `SERIE_A` | Genoa or Draw (1X) | @1.33 | 71.8% | -4.5% | 🎯 0.5u | 1 - 1 |
 | 17:00 IST | **Kerala Blasters FC vs Churchill Brothers SC** | `ISL` | Over 1.5 Goals | @1.18 | 80.7% | -4.7% | 🎯 0.5u | 2 - 1 |
-| 18:30 IST | **Osasuna vs Elche** | `LA_LIGA` | Over 1.5 Goals | @1.27 | 75.2% | -4.4% | 🎯 0.5u | 2 - 1 |
+| 18:30 IST | **Osasuna vs Elche** | `LA_LIGA` | Over 1.5 Goals | @1.24 | 76.5% | -5.1% | 🎯 0.5u | 2 - 1 |
 | 19:30 IST | **Everton vs Fulham** | `EPL` | Over 1.5 Goals | @1.24 | 76.7% | -4.9% | 🎯 0.5u | 2 - 1 |
 | 19:30 IST | **Newcastle vs Sunderland** | `EPL` | Newcastle or Draw (1X) | @1.24 | 76.7% | -4.9% | 🎯 0.5u | 2 - 1 |
 | 19:30 IST | **Lazio vs Atalanta** | `SERIE_A` | Over 1.5 Goals | @1.15 | 82.8% | -4.8% | 🎯 0.5u | 2 - 1 |
 | 19:30 IST | **Troyes vs Lyon** | `LIGUE_1` | Troyes or Draw (1X) | @1.29 | 73.6% | -5.1% | 🎯 0.5u | 1 - 1 |
 | 19:30 IST | **NorthEast United FC vs Chennaiyin FC** | `ISL` | Over 1.5 Goals | @1.17 | 81.5% | -4.6% | 🎯 0.5u | 2 - 1 |
 | 20:00 IST | **Schalke 04 vs Dortmund** | `BUNDESLIGA` | Schalke 04 or Draw (1X) | @1.38 | 69.0% | -4.8% | 🎯 0.5u | 1 - 1 |
-| 20:45 IST | **Ath Bilbao vs Real Madrid** | `LA_LIGA` | Over 1.5 Goals | @1.13 | 84.5% | -4.6% | 🎯 0.5u | 2 - 1 |
+| 20:45 IST | **Ath Bilbao vs Real Madrid** | `LA_LIGA` | Over 1.5 Goals | @1.14 | 83.7% | -4.6% | 🎯 0.5u | 2 - 1 |
 | 21:45 IST | **Rennes vs Brest** | `LIGUE_1` | Over 1.5 Goals | @1.25 | 76.0% | -5.0% | 🎯 0.5u | 1 - 1 |
 | 22:00 IST | **Tottenham vs Arsenal** | `EPL` | Over 1.5 Goals | @1.21 | 78.9% | -4.5% | 🎯 0.5u | 2 - 1 |
-| 22:00 IST | **SV Elversberg vs Stuttgart** | `BUNDESLIGA` | SV Elversberg or Draw (1X) | @1.46 | 65.4% | -4.6% | 🎯 0.5u | 1 - 1 |
+| 22:00 IST | **SV Elversberg vs Stuttgart** | `BUNDESLIGA` | Stuttgart or Draw (X2) | @1.43 | 66.5% | -4.9% | 🎯 0.5u | 1 - 1 |
 | 22:30 IST | **Juventus vs Udinese** | `SERIE_A` | Over 1.5 Goals | @1.19 | 80.3% | -4.4% | 🎯 0.5u | 2 - 1 |
 | 22:30 IST | **Charlotte FC vs FC Cincinnati** | `MLS` | Over 1.5 Goals | @1.17 | 81.4% | -4.8% | 🎯 0.5u | 2 - 1 |
 | 23:00 IST | **Getafe vs Valencia** | `LA_LIGA` | Getafe or Draw (1X) | @1.37 | 69.4% | -4.9% | 🎯 0.5u | 1 - 1 |
@@ -165,7 +165,7 @@
 | :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
 | 01:15 IST | **Milan vs Parma** | `SERIE_A` | Over 1.5 Goals | @1.24 | 77.0% | -4.5% | 🎯 0.5u | 2 - 1 |
 | 01:15 IST | **Marseille vs Nice** | `LIGUE_1` | Over 1.5 Goals | @1.15 | 82.5% | -5.1% | 🎯 0.5u | 2 - 1 |
-| 01:30 IST | **Ath Madrid vs Betis** | `LA_LIGA` | Over 1.5 Goals | @1.23 | 77.7% | -4.5% | 🎯 0.5u | 2 - 1 |
+| 01:30 IST | **Ath Madrid vs Betis** | `LA_LIGA` | Over 1.5 Goals | @1.17 | 81.4% | -4.8% | 🎯 0.5u | 2 - 1 |
 | 01:30 IST | **River Plate vs Independiente** | `LIGA_ARG` | Over 1.5 Goals | @1.18 | 80.9% | -4.5% | 🎯 0.5u | 2 - 1 |
 | 01:30 IST | **Rosario Central vs Boca Juniors** | `LIGA_ARG` | Over 1.5 Goals | @1.17 | 81.7% | -4.5% | 🎯 0.5u | 2 - 1 |
 | 02:00 IST | **FC Dallas vs TBD Away** | `MLS` | Over 1.5 Goals | @1.22 | 78.0% | -4.8% | 🎯 0.5u | 2 - 1 |

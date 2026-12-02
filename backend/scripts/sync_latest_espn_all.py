@@ -106,9 +106,9 @@ def fetch_one(args):
 
 def main():
     start_dt = datetime(2026, 11, 24, tzinfo=timezone.utc)
-    dates = [(start_dt + timedelta(days=i)).strftime("%Y%m%d") for i in range(14)]  # Nov 24 -> Dec 7
+    dates = [(start_dt + timedelta(days=i)).strftime("%Y%m%d") for i in range(21)]  # Nov 24 -> Dec 14
     tasks = [(c, s, d) for c, s, _, _, _ in SLUGS for d in dates]
-    print(f"Fetching {len(tasks)} ESPN scoreboard endpoints (Nov 24 - Dec 7)...")
+    print(f"Fetching {len(tasks)} ESPN scoreboard endpoints (Nov 24 - Dec 14)...")
 
     raw_events = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
@@ -177,7 +177,7 @@ def main():
     window_matches = (
         db.query(Match)
         .filter(Match.kickoff_at >= datetime(2026, 11, 24, tzinfo=timezone.utc),
-                Match.kickoff_at <= datetime(2026, 12, 8, tzinfo=timezone.utc))
+                Match.kickoff_at <= datetime(2026, 12, 16, tzinfo=timezone.utc))
         .all()
     )
     team_name_map = {t.id: t.name for t in all_teams}
