@@ -39,7 +39,7 @@ import {
   HistoricalSlipItem,
 } from '../../api/types';
 import { usePredictionHistory } from '../../api/queries';
-import { formatDayDisplay, formatDateTime, getTodayString, getDayOffsetString } from '../../lib/utils';
+import { formatDayDisplay, formatDateTime, getTodayString, getDayOffsetString, getSavedTimeZone, getTimeZoneShortLabel } from '../../lib/utils';
 import { ShareSlipModal } from './ShareSlipModal';
 import { TeamLogo } from '../common/TeamLogo';
 import { LeagueLogo } from '../common/LeagueLogo';
@@ -199,7 +199,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
   rankedPredictions = [],
   slips = [],
   dateStr,
-  timeZone = 'IST',
+  timeZone = getSavedTimeZone(),
   isLoading = false,
   error = null,
   onRetry,
@@ -1125,7 +1125,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white font-sans flex items-center gap-2">
                   <span>Daily AI Predictions & Rankings</span>
                   <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/30">
-                    Live IST Feed
+                    Live {getTimeZoneShortLabel(timeZone)} Feed
                   </span>
                 </h2>
                 <p className="text-xs text-slate-400 font-sans">
@@ -1280,7 +1280,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
             <Clock className="w-3 h-3 text-[#21e786]" />
             <span>Timezone:</span>
-            <span className="text-fotmob-green font-bold">{timeZone === 'IST' ? 'IST (UTC+5:30)' : timeZone}</span>
+            <span className="text-fotmob-green font-bold">{getTimeZoneShortLabel(timeZone)} ({timeZone})</span>
           </div>
         </div>
 

@@ -1,14 +1,14 @@
 import React, { useRef, useEffect, useMemo } from 'react';
 import { ChevronLeft, ChevronRight, Calendar, Radio, Sparkles, Clock } from 'lucide-react';
-import { getTodayString, getDayOffsetString, formatDayDisplay } from '../../lib/utils';
+import { getTodayString, getDayOffsetString, formatDayDisplay, detectLocalTimeZone, getSavedTimeZone, getTimeZoneShortLabel } from '../../lib/utils';
 
 export interface DateSliderTabsProps {
   selectedDate?: string; // YYYY-MM-DD
   onSelectDate: (date: string | undefined) => void;
   selectedStatus?: string;
   onSelectStatus?: (status: string | undefined) => void;
-  timeZone?: 'IST' | 'UTC' | 'local' | string;
-  onTimeZoneChange?: (tz: 'IST' | 'UTC') => void;
+  timeZone?: string;
+  onTimeZoneChange?: (tz: string) => void;
   liveCount?: number;
   minDate?: string;
   maxDate?: string;
@@ -19,7 +19,7 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
   onSelectDate,
   selectedStatus,
   onSelectStatus,
-  timeZone = 'IST',
+  timeZone = getSavedTimeZone(),
   onTimeZoneChange,
   liveCount = 0,
   minDate = '2026-10-01',
@@ -219,11 +219,15 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
             <Clock className="w-3 h-3 text-[#21e786]" />
             <span className="text-slate-400">TZ:</span>
             <button
-              onClick={() => onTimeZoneChange && onTimeZoneChange(timeZone === 'IST' ? 'UTC' : 'IST')}
+              onClick={() => {
+                if (!onTimeZoneChange) return;
+                const localTz = detectLocalTimeZone();
+                onTimeZoneChange(timeZone === 'UTC' ? (localTz === 'UTC' ? 'Asia/Kolkata' : localTz) : 'UTC');
+              }}
               className="text-[#21e786] font-bold hover:underline"
-              title="Click to toggle timezone"
+              title={`Detected timezone: ${detectLocalTimeZone()} (click to switch between Local and UTC)`}
             >
-              {timeZone}
+              {getTimeZoneShortLabel(timeZone)}
             </button>
           </div>
         </div>

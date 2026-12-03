@@ -76,22 +76,94 @@ export function formatLambda(value?: number | null, decimals = 2): string {
   return value.toFixed(decimals);
 }
 
+const TZ_STORAGE_KEY = 'tacticx_timezone';
+
 /**
+ * Auto-detects the browser's real IANA timezone (e.g., "Asia/Kolkata", "Europe/London", "America/New_York").
+ */
+export function detectLocalTimeZone(): string {
+  try {
+    const resolved = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (resolved && resolved.trim()) return resolved;
+  } catch {
+    // Ignore Intl errors in restricted runtimes
+  }
+  return 'UTC';
+}
+
+export function getSavedTimeZone(): string {
+  try {
+    const saved = typeof window !== 'undefined' ? window.localStorage.getItem(TZ_STORAGE_KEY) : null;
+    if (saved && saved.trim()) {
+      if (saved === 'local') return detectLocalTimeZone();
+      return saved;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return detectLocalTimeZone();
+}
+
+export function setSavedTimeZone(tz: string): void {
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(TZ_STORAGE_KEY, tz);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function resolveIntlTimeZone(timeZone?: string): string {
+  const raw = (timeZone || '').trim();
+  if (!raw || raw === 'local') return detectLocalTimeZone();
+  if (raw.toUpperCase() === 'IST') return 'Asia/Kolkata';
+  if (raw.toUpperCase() === 'UTC') return 'UTC';
+  return raw;
+}
+
+export function getTimeZoneShortLabel(timeZone?: string): string {
+  const tz = resolveIntlTimeZone(timeZone);
+  if (tz === 'UTC') return 'UTC';
+  if (tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta') return 'IST';
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      timeZoneName: 'short',
+    }).formatToParts(new Date());
+    const tzPart = parts.find((p) => p.type === 'timeZoneName')?.value;
+    if (tzPart) return tzPart;
+  } catch {
+    // Fallback below
+  }
+  return tz.split('/').pop()?.replace(/_/g, ' ') || tz;
+}
+
 /**
- * Formats a timestamp into date, time, and full string according to user's timezone preference.
- * Defaults to IST (Indian Standard Time, Asia/Kolkata, UTC+5:30) matching FotMob India standard.
+ * Parses backend ISO strings safely as UTC when no explicit offset (`Z` or `±HH:MM`) is present.
+ */
+export function parseUtcDate(isoString: string): Date {
+  let normalized = isoString.trim().replace(' ', 'T');
+  if (normalized.includes('T') && !/(Z|[+-]\d{2}(:?\d{2})?)$/i.test(normalized)) {
+    normalized += 'Z';
+  }
+  return new Date(normalized);
+}
+
+/**
+ * Formats a UTC timestamp into date, time, and full string in the user's detected or chosen timezone.
  */
 export function formatDateTime(
   isoString?: string | null,
-  timeZone: 'IST' | 'UTC' | 'local' | string = 'IST'
+  timeZone?: string
 ): { date: string; time: string; full: string } {
   if (!isoString) return { date: '—', time: '—', full: '—' };
   try {
-    const d = new Date(isoString);
+    const d = parseUtcDate(isoString);
     if (isNaN(d.getTime())) {
       return { date: isoString, time: '', full: isoString };
     }
-    const tzOption = timeZone === 'IST' ? 'Asia/Kolkata' : (timeZone === 'local' ? undefined : (timeZone === 'UTC' ? 'UTC' : timeZone));
+    const tzOption = resolveIntlTimeZone(timeZone || getSavedTimeZone());
     const date = d.toLocaleDateString('en-GB', {
       year: 'numeric',
       month: 'short',
@@ -104,7 +176,7 @@ export function formatDateTime(
       timeZone: tzOption,
       hour12: false,
     });
-    const tzLabel = timeZone === 'IST' ? 'IST' : (timeZone === 'UTC' ? 'UTC' : (timeZone === 'local' ? 'Local' : timeZone));
+    const tzLabel = getTimeZoneShortLabel(tzOption);
     return { date, time: `${time} ${tzLabel}`, full: `${date} ${time} ${tzLabel}` };
   } catch {
     return { date: isoString, time: '', full: isoString };
@@ -112,19 +184,19 @@ export function formatDateTime(
 }
 
 /**
- * Returns formatted YYYY-MM-DD date string for today based on client or timezone (default IST)
+ * Returns formatted YYYY-MM-DD date string for today in detected or specified timezone.
  */
-export function getTodayString(timeZone: 'IST' | 'UTC' | 'local' | string = 'IST'): string {
+export function getTodayString(timeZone?: string): string {
   const d = new Date();
-  const tzOption = timeZone === 'IST' ? 'Asia/Kolkata' : (timeZone === 'local' ? undefined : (timeZone === 'UTC' ? 'UTC' : timeZone));
-  return d.toLocaleDateString('en-CA', { timeZone: tzOption }); // returns YYYY-MM-DD
+  const tzOption = resolveIntlTimeZone(timeZone || getSavedTimeZone());
+  return d.toLocaleDateString('en-CA', { timeZone: tzOption });
 }
 
 /**
- * Returns formatted YYYY-MM-DD string offset by a number of days (+1 tomorrow, -1 yesterday) in target TZ
+ * Returns formatted YYYY-MM-DD string offset by days (+1 tomorrow, -1 yesterday) in target timezone.
  */
-export function getDayOffsetString(offsetDays: number, timeZone: 'IST' | 'UTC' | 'local' | string = 'IST'): string {
-  const tzOption = timeZone === 'IST' ? 'Asia/Kolkata' : (timeZone === 'local' ? undefined : (timeZone === 'UTC' ? 'UTC' : timeZone));
+export function getDayOffsetString(offsetDays: number, timeZone?: string): string {
+  const tzOption = resolveIntlTimeZone(timeZone || getSavedTimeZone());
   const now = new Date();
   const todayStr = now.toLocaleDateString('en-CA', { timeZone: tzOption });
   const [y, m, day] = todayStr.split('-').map(Number);
@@ -133,9 +205,9 @@ export function getDayOffsetString(offsetDays: number, timeZone: 'IST' | 'UTC' |
 }
 
 /**
- * Formats a YYYY-MM-DD string into a short label like "11 Oct"
+ * Formats a YYYY-MM-DD string into a short label like "3 Dec".
  */
-export function formatDayDisplay(dateStr: string, timeZone: 'IST' | 'UTC' | 'local' | string = 'IST'): string {
+export function formatDayDisplay(dateStr: string, _timeZone?: string): string {
   try {
     const parts = dateStr.split('-');
     if (parts.length === 3) {
@@ -152,19 +224,18 @@ export function formatDayDisplay(dateStr: string, timeZone: 'IST' | 'UTC' | 'loc
 }
 
 /**
- * Returns FotMob-style human-friendly date header for match lists:
- * "Today", "Tomorrow", "Yesterday", or formatted weekday e.g. "Sunday, 11 Oct" in IST
+ * Returns human-friendly date header ("Today", "Tomorrow", "Yesterday", or formatted weekday) in user's timezone.
  */
-export function getRelativeDateLabel(isoString?: string | null, timeZone: 'IST' | 'UTC' | 'local' | string = 'IST'): string {
+export function getRelativeDateLabel(isoString?: string | null, timeZone?: string): string {
   if (!isoString) return 'Unscheduled';
   try {
-    const matchDate = new Date(isoString);
+    const matchDate = parseUtcDate(isoString);
     if (isNaN(matchDate.getTime())) return isoString;
 
     const refDate = new Date();
-    const tzOption = timeZone === 'IST' ? 'Asia/Kolkata' : (timeZone === 'local' ? undefined : (timeZone === 'UTC' ? 'UTC' : timeZone));
+    const tzOption = resolveIntlTimeZone(timeZone || getSavedTimeZone());
 
-    const matchDayStr = matchDate.toLocaleDateString('en-CA', { timeZone: tzOption }); // YYYY-MM-DD
+    const matchDayStr = matchDate.toLocaleDateString('en-CA', { timeZone: tzOption });
     const todayStr = refDate.toLocaleDateString('en-CA', { timeZone: tzOption });
 
     const refParts = todayStr.split('-').map(Number);

@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Clock, Shield, CheckCircle2 } from 'lucide-react';
 import { MatchListItem } from '../../api/types';
-import { formatDateTime } from '../../lib/utils';
+import { formatDateTime, getSavedTimeZone } from '../../lib/utils';
 import { Badge } from '../common/Badge';
 import { TeamLogo } from '../common/TeamLogo';
 
@@ -36,7 +36,7 @@ const getTeamColorStyle = (name?: string | null): string => {
   return colors[Math.abs(hash) % colors.length];
 };
 
-export const MatchRow: React.FC<MatchRowProps> = ({ match, timeZone = 'UTC' }) => {
+export const MatchRow: React.FC<MatchRowProps> = ({ match, timeZone = getSavedTimeZone() }) => {
   const kickoff = formatDateTime(match.kickoff_at, timeZone);
 
   const getStatusBadgeVariant = (status: string) => {

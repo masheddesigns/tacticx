@@ -229,7 +229,7 @@ def compute_sharp_ev_board(
                     "away_team_logo": at.logo_url if at else None,
                     "league_code": lg_code,
                     "league_name": lg_name,
-                    "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                    "kickoff_at": _as_utc(m.kickoff_at).isoformat().replace("+00:00", "Z") if m.kickoff_at else None,
                     "pick": cand["pick"],
                     "market": cand["market"],
                     "model_probability": round(prob_v * 100.0, 1),

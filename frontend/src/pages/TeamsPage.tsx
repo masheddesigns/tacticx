@@ -6,6 +6,7 @@ import { TeamListItem, TeamProfileResponse } from '../api/types';
 import { TeamLogo } from '../components/common/TeamLogo';
 import { LeagueLogo } from '../components/common/LeagueLogo';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { formatDateTime } from '../lib/utils';
 import {
   CrossCompHistoryAndH2H,
   CrossCompH2HPayload,
@@ -600,7 +601,7 @@ export const TeamsPage: React.FC = () => {
                             {um.venue === 'HOME' ? 'vs' : '@'} {um.opponent_name}
                           </div>
                           <div className="text-[10px] font-mono text-slate-400">
-                            {um.league_code} • {um.kickoff_at ? um.kickoff_at.slice(0, 16).replace('T', ' ') + ' UTC' : 'TBD'}
+                            {um.league_code} • {um.kickoff_at ? formatDateTime(um.kickoff_at).full : 'TBD'}
                           </div>
                         </div>
                         <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#21e786]/10 text-[#21e786] border border-[#21e786]/20">

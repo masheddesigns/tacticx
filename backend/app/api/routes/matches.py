@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from typing import Optional, Dict, Any
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -17,6 +18,44 @@ from app.schemas.schemas import EventOut, MatchOut, PaginatedMeta, StatOut
 router = APIRouter(prefix="/matches", tags=["matches"])
 
 
+def _utc_dt(dt: Optional[datetime]) -> Optional[datetime]:
+    if dt is None:
+        return None
+    return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+
+
+def _utc_iso(dt: Optional[datetime]) -> Optional[str]:
+    u = _utc_dt(dt)
+    return u.isoformat().replace("+00:00", "Z") if u else None
+
+
+def _resolve_tzinfo(tz_str: Optional[str]) -> tzinfo:
+    raw = (tz_str or "").strip()
+    if not raw or raw.upper() == "UTC":
+        return timezone.utc
+    if raw.upper() in ("IST", "+05:30", "5:30"):
+        return ZoneInfo("Asia/Kolkata")
+    if raw[0] in ("+", "-") and ":" in raw:
+        try:
+            sign = 1 if raw[0] == "+" else -1
+            hh, mm = (int(x) for x in raw[1:].split(":", 1))
+            return timezone(sign * timedelta(hours=hh, minutes=mm))
+        except Exception:
+            pass
+    try:
+        return ZoneInfo(raw)
+    except Exception:
+        return timezone.utc
+
+
+def _tz_day_bounds(date_str: str, tz_str: Optional[str]):
+    tz_obj = _resolve_tzinfo(tz_str)
+    parsed = datetime.strptime(date_str, "%Y-%m-%d")
+    local_start = parsed.replace(tzinfo=tz_obj)
+    local_end = local_start + timedelta(days=1)
+    return local_start.astimezone(timezone.utc), local_end.astimezone(timezone.utc)
+
+
 def _match_out(m: Match, db: Session) -> MatchOut:
     home = db.get(Team, m.home_team_id) if m.home_team_id else None
     away = db.get(Team, m.away_team_id) if m.away_team_id else None
@@ -25,7 +64,7 @@ def _match_out(m: Match, db: Session) -> MatchOut:
         id=m.id, league_id=m.league_id, home_team_id=m.home_team_id, away_team_id=m.away_team_id,
         home_team_name=home.name if home else None, away_team_name=away.name if away else None,
         home_team_logo=getattr(home, "logo_url", None), away_team_logo=getattr(away, "logo_url", None),
-        kickoff_at=m.kickoff_at, status=m.status, minute=m.minute,
+        kickoff_at=_utc_dt(m.kickoff_at), status=m.status, minute=m.minute,
         home_score=m.home_score, away_score=m.away_score,
         league_code=league.code if league else None,
         league_name=league.name if league else None,
@@ -94,17 +133,9 @@ def list_matches(
     assert q is not None
     if date:
         try:
-            day = datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            day_start, day_end = _tz_day_bounds(date, tz)
         except ValueError:
             raise HTTPException(400, "date must be YYYY-MM-DD")
-        
-        # When timezone is IST (UTC+5:30), day 00:00:00 IST is 18:30:00 UTC of previous day
-        if tz and tz.upper() in ["IST", "ASIA/KOLKATA", "+05:30", "5:30"]:
-            day_start = day - timedelta(hours=5, minutes=30)
-            day_end = day_start + timedelta(days=1)
-        else:
-            day_start = day
-            day_end = day_start + timedelta(days=1)
         q = q.filter(Match.kickoff_at >= day_start, Match.kickoff_at < day_end)
     total = q.count()
     order_clause = Match.kickoff_at.desc() if sort_order.lower() == "desc" else Match.kickoff_at.asc()
@@ -397,12 +428,9 @@ def get_daily_slips(
 
     target_date_str = date
     if not target_date_str:
-        if tz and tz.upper() in ["IST", "ASIA/KOLKATA", "+05:30", "5:30"]:
-            target_date_str = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
-        else:
-            target_date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        target_date_str = datetime.now(_resolve_tzinfo(tz)).strftime("%Y-%m-%d")
 
-    cache_key = f"{target_date_str}_{tz or 'IST'}"
+    cache_key = f"{target_date_str}_{tz or 'UTC'}"
     # Fast in-memory cache return (< 1ms)
     cached = _DAILY_SLIPS_CACHE.get(cache_key)
     if cached and (time.time() - cached["ts"] < 180):
@@ -411,16 +439,9 @@ def get_daily_slips(
     _refresh_live_matches_if_needed(db)
 
     try:
-        day = datetime.strptime(target_date_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        day_start, day_end = _tz_day_bounds(target_date_str, tz)
     except ValueError:
         raise HTTPException(400, "date must be YYYY-MM-DD")
-
-    if tz and tz.upper() in ["IST", "ASIA/KOLKATA", "+05:30", "5:30"]:
-        day_start = day - timedelta(hours=5, minutes=30)
-        day_end = day_start + timedelta(days=1)
-    else:
-        day_start = day
-        day_end = day_start + timedelta(days=1)
 
     matches = db.query(Match).filter(
         Match.kickoff_at >= day_start,
@@ -732,7 +753,7 @@ def get_daily_slips(
                         "probability": round(p_h, 3),
                         "odds": _calc_odds(p_h),
                         "confidence": "HIGH" if p_h >= 0.65 else "MEDIUM",
-                        "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                        "kickoff_at": _utc_iso(m.kickoff_at),
                         "projected_stats": projected_stats_payload,
                         "status": _get_pick_status(f"{h_name} to Win"),
                     })
@@ -747,7 +768,7 @@ def get_daily_slips(
                         "probability": round(p_a, 3),
                         "odds": _calc_odds(p_a),
                         "confidence": "HIGH" if p_a >= 0.60 else "MEDIUM",
-                        "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                        "kickoff_at": _utc_iso(m.kickoff_at),
                         "projected_stats": projected_stats_payload,
                         "status": _get_pick_status(f"{a_name} to Win"),
                     })
@@ -765,7 +786,7 @@ def get_daily_slips(
                         "probability": round(p_1x, 3),
                         "odds": _calc_odds(p_1x),
                         "confidence": "VERY HIGH",
-                        "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                        "kickoff_at": _utc_iso(m.kickoff_at),
                         "projected_stats": projected_stats_payload,
                         "status": _get_pick_status(f"{h_name} or Draw (1X)"),
                     })
@@ -782,7 +803,7 @@ def get_daily_slips(
                         "probability": round(p_x2, 3),
                         "odds": _calc_odds(p_x2),
                         "confidence": "VERY HIGH",
-                        "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                        "kickoff_at": _utc_iso(m.kickoff_at),
                         "projected_stats": projected_stats_payload,
                         "status": _get_pick_status(f"{a_name} or Draw (X2)"),
                     })
@@ -799,7 +820,7 @@ def get_daily_slips(
                         "probability": round(p_o15, 3),
                         "odds": _calc_odds(p_o15),
                         "confidence": "HIGH",
-                        "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                        "kickoff_at": _utc_iso(m.kickoff_at),
                         "projected_stats": projected_stats_payload,
                         "status": _get_pick_status("Over 1.5 Total Goals"),
                     })
@@ -816,7 +837,7 @@ def get_daily_slips(
                         "probability": round(p_o25, 3),
                         "odds": _calc_odds(p_o25),
                         "confidence": "MEDIUM",
-                        "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                        "kickoff_at": _utc_iso(m.kickoff_at),
                         "projected_stats": projected_stats_payload,
                         "status": _get_pick_status("Over 2.5 Goals"),
                     })
@@ -833,7 +854,7 @@ def get_daily_slips(
                         "probability": round(p_btts, 3),
                         "odds": _calc_odds(p_btts),
                         "confidence": "MEDIUM",
-                        "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                        "kickoff_at": _utc_iso(m.kickoff_at),
                         "projected_stats": projected_stats_payload,
                         "status": _get_pick_status("Both Teams to Score (Yes)"),
                     })
@@ -1051,7 +1072,7 @@ def get_daily_slips(
                 "league_code": lg_code,
                 "league_name": lg_name,
                 "league_flag": FLAG_MAP.get(lg_code, "⚽"),
-                "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                "kickoff_at": _utc_iso(m.kickoff_at),
                 "status": m_status or "SCHEDULED",
                 "home_score": h_score,
                 "away_score": a_score,
@@ -1582,8 +1603,7 @@ def get_prediction_history(
         return cached["data"]
 
     now_utc = datetime.now(timezone.utc)
-    is_ist = bool(tz and tz.upper() in ["IST", "ASIA/KOLKATA", "+05:30", "5:30"])
-    tz_offset = timedelta(hours=5, minutes=30) if is_ist else timedelta(0)
+    target_tz = _resolve_tzinfo(tz)
 
     q = db.query(Match).filter(
         Match.status == "FINISHED",
@@ -1593,9 +1613,7 @@ def get_prediction_history(
 
     if date_clean:
         try:
-            day = datetime.fromisoformat(date_clean).replace(tzinfo=timezone.utc)
-            day_start = day - tz_offset
-            day_end = day_start + timedelta(days=1)
+            day_start, day_end = _tz_day_bounds(date_clean, tz)
             q = q.filter(Match.kickoff_at >= day_start, Match.kickoff_at < day_end)
         except ValueError:
             cutoff_dt = now_utc - timedelta(days=days)
@@ -1855,7 +1873,7 @@ def get_prediction_history(
             unit_pnl = round(best_pick["odds"] - 1.0, 2) if is_won else -1.0
 
             if m.kickoff_at:
-                local_dt = m.kickoff_at + tz_offset
+                local_dt = _utc_dt(m.kickoff_at).astimezone(target_tz)
                 local_date_str = local_dt.strftime("%Y-%m-%d")
             else:
                 local_date_str = "Past"
@@ -1868,7 +1886,7 @@ def get_prediction_history(
                 "league_code": lg_code,
                 "league_name": lg_name,
                 "league_flag": FLAG_MAP.get(lg_code, "⚽"),
-                "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+                "kickoff_at": _utc_iso(m.kickoff_at),
                 "date": local_date_str,
                 "final_score": f"{h_score} - {a_score}",
                 "home_score": h_score,

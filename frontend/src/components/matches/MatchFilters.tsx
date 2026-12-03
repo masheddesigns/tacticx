@@ -1,6 +1,6 @@
 import React from 'react';
 import { Search, Filter, RotateCcw, Calendar, Sparkles } from 'lucide-react';
-import { getTodayString, getDayOffsetString, formatDayDisplay } from '../../lib/utils';
+import { getTodayString, getDayOffsetString, formatDayDisplay, detectLocalTimeZone, getSavedTimeZone, getTimeZoneShortLabel } from '../../lib/utils';
 
 export interface MatchFiltersState {
   league?: string;
@@ -14,17 +14,19 @@ export interface MatchFiltersProps {
   filters: MatchFiltersState;
   onFilterChange: (newFilters: MatchFiltersState) => void;
   availableLeagues?: string[];
-  timeZone?: 'IST' | 'UTC' | 'local' | string;
-  onTimeZoneChange?: (tz: 'IST' | 'UTC') => void;
+  timeZone?: string;
+  onTimeZoneChange?: (tz: string) => void;
 }
 
 export const MatchFilters: React.FC<MatchFiltersProps> = ({
   filters,
   onFilterChange,
   availableLeagues = ['EPL', 'LA_LIGA', 'SERIE_A', 'BUNDESLIGA', 'LIGUE_1', 'UCL', 'UEL', 'UECL', 'MLS', 'LIGA_ARG', 'BRA_SERIE_A', 'ISL', 'NATIONS_LEAGUE', 'FRIENDLIES'],
-  timeZone = 'IST',
+  timeZone = getSavedTimeZone(),
   onTimeZoneChange,
 }) => {
+  const detectedTz = detectLocalTimeZone();
+  const localTargetTz = detectedTz === 'UTC' ? 'Asia/Kolkata' : detectedTz;
   const todayStr = getTodayString(timeZone);
   const yesterdayStr = getDayOffsetString(-1, timeZone);
   const tomorrowStr = getDayOffsetString(1, timeZone);
@@ -114,10 +116,10 @@ export const MatchFilters: React.FC<MatchFiltersProps> = ({
             <div className="flex items-center gap-1 text-xs font-mono bg-surface-card px-2 py-1 rounded border border-surface-border">
               <span className="text-slate-400">Timezone:</span>
               <button
-                onClick={() => onTimeZoneChange('IST')}
-                className={`px-1.5 py-0.5 rounded ${timeZone === 'IST' ? 'bg-emerald-950/80 text-fotmob-green font-bold border border-fotmob-green/40' : 'text-slate-400 hover:text-slate-300'}`}
+                onClick={() => onTimeZoneChange(localTargetTz)}
+                className={`px-1.5 py-0.5 rounded ${timeZone !== 'UTC' ? 'bg-emerald-950/80 text-fotmob-green font-bold border border-fotmob-green/40' : 'text-slate-400 hover:text-slate-300'}`}
               >
-                IST (+5:30)
+                {getTimeZoneShortLabel(localTargetTz)} ({localTargetTz.split('/').pop()?.replace(/_/g, ' ')})
               </button>
               <button
                 onClick={() => onTimeZoneChange('UTC')}

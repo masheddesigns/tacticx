@@ -32,20 +32,21 @@ import { DateSliderTabs } from '../components/matches/DateSliderTabs';
 import { DailyAIPredictionsSection } from '../components/dashboard/DailyAIPredictionsSection';
 import { getLeagueMeta } from './MatchExplorerPage';
 import { getLeaguePriority } from '../lib/leagueLogos';
-import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay } from '../lib/utils';
+import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay, detectLocalTimeZone, getSavedTimeZone, setSavedTimeZone } from '../lib/utils';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 import { Badge } from '../components/common/Badge';
 
 export const DashboardPage: React.FC = () => {
-  const [timeZone, setTimeZone] = useState<'IST' | 'UTC'>('IST');
+  const detectedTz = detectLocalTimeZone();
+  const [timeZone, setTimeZone] = useState<string>(() => getSavedTimeZone());
 
-  // Dynamically calculate today, yesterday, tomorrow based on current date in IST
+  // Dynamically calculate today, yesterday, tomorrow based on detected/selected timezone
   const todayStr = getTodayString(timeZone);
   const yesterdayStr = getDayOffsetString(-1, timeZone);
   const tomorrowStr = getDayOffsetString(1, timeZone);
 
-  // FotMob Homepage Filter State: default to today in IST
+  // FotMob Homepage Filter State: default to today in user's detected timezone
   const [selectedDate, setSelectedDate] = useState<string | undefined>(todayStr);
   const [selectedStatus, setSelectedStatus] = useState<string | undefined>(undefined);
   const [selectedLeague, setSelectedLeague] = useState<string | undefined>(undefined);
@@ -62,8 +63,10 @@ export const DashboardPage: React.FC = () => {
     return () => clearInterval(timer);
   }, [timeZone, todayStr, selectedDate]);
 
-  const handleToggleTimeZone = (tz?: 'IST' | 'UTC') => {
-    const nextTz = tz || (timeZone === 'IST' ? 'UTC' : 'IST');
+  const handleToggleTimeZone = (tz?: string) => {
+    const localFallback = detectedTz === 'UTC' ? 'Asia/Kolkata' : detectedTz;
+    const nextTz = tz || (timeZone === 'UTC' ? localFallback : 'UTC');
+    setSavedTimeZone(nextTz);
     setTimeZone(nextTz);
     setSelectedDate(getTodayString(nextTz));
   };

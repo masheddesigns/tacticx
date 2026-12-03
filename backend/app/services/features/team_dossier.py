@@ -188,7 +188,7 @@ def compute_team_profile(
 
         recent_log.append({
             "match_id": m.id,
-            "kickoff_at": m.kickoff_at.isoformat() if m.kickoff_at else None,
+            "kickoff_at": (m.kickoff_at.replace(tzinfo=timezone.utc) if m.kickoff_at.tzinfo is None else m.kickoff_at.astimezone(timezone.utc)).isoformat().replace("+00:00", "Z") if m.kickoff_at else None,
             "league_code": lg.code if lg else "LEAGUE",
             "league_name": lg.name if lg else "Football",
             "venue": "HOME" if is_home else "AWAY",
@@ -220,7 +220,7 @@ def compute_team_profile(
         lg = leagues_map.get(um.league_id)
         upcoming_list.append({
             "match_id": um.id,
-            "kickoff_at": um.kickoff_at.isoformat() if um.kickoff_at else None,
+            "kickoff_at": (um.kickoff_at.replace(tzinfo=timezone.utc) if um.kickoff_at.tzinfo is None else um.kickoff_at.astimezone(timezone.utc)).isoformat().replace("+00:00", "Z") if um.kickoff_at else None,
             "league_code": lg.code if lg else "LEAGUE",
             "league_name": lg.name if lg else "Football",
             "venue": "HOME" if is_h else "AWAY",

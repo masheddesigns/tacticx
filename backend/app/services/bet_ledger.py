@@ -283,7 +283,7 @@ def _serialize_bet(b: UserBet) -> Dict[str, Any]:
         "away_team": b.away_team,
         "league_code": b.league_code,
         "league_name": b.league_name,
-        "kickoff_at": b.kickoff_at.isoformat() if b.kickoff_at else None,
+        "kickoff_at": _as_utc(b.kickoff_at).isoformat().replace("+00:00", "Z") if b.kickoff_at else None,
         "source_tab": b.source_tab,
         "market": b.market,
         "pick": b.pick,

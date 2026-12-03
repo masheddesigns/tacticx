@@ -4,7 +4,7 @@ import { Database, ChevronLeft, ChevronRight, AlertCircle, RefreshCw, Search, Ro
 import { useMatches, useLeagues } from '../api/queries';
 import { MatchRow } from '../components/matches/MatchRow';
 import { DateSliderTabs } from '../components/matches/DateSliderTabs';
-import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay } from '../lib/utils';
+import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay, getSavedTimeZone, setSavedTimeZone, getTimeZoneShortLabel } from '../lib/utils';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 import { LeagueLogo } from '../components/common/LeagueLogo';
@@ -78,7 +78,7 @@ export const MatchExplorerPage: React.FC = () => {
   const [page, setPage] = useState<number>(1);
   const pageSize = 50;
 
-  const [timeZone, setTimeZone] = useState<'IST' | 'UTC'>('IST');
+  const [timeZone, setTimeZone] = useState<string>(() => getSavedTimeZone());
   const todayStr = useMemo(() => getTodayString(timeZone), [timeZone]);
 
   // Initialize filters from URL query parameters, defaulting to Today in IST if no date/status is specified
@@ -249,7 +249,10 @@ export const MatchExplorerPage: React.FC = () => {
         selectedStatus={filters.status}
         onSelectStatus={handleSelectStatus}
         timeZone={timeZone}
-        onTimeZoneChange={(tz) => setTimeZone(tz)}
+        onTimeZoneChange={(tz) => {
+          setSavedTimeZone(tz);
+          setTimeZone(tz);
+        }}
         liveCount={liveCount}
         minDate="2026-10-01"
         maxDate="2026-11-30"
@@ -395,7 +398,7 @@ export const MatchExplorerPage: React.FC = () => {
                       </span>
                     </div>
                     <span className="text-[10px] font-mono text-slate-400">
-                      Showing in {timeZone === 'IST' ? 'IST (UTC+5:30)' : 'UTC'}
+                      Showing in {getTimeZoneShortLabel(timeZone)} ({timeZone})
                     </span>
                   </div>
 
