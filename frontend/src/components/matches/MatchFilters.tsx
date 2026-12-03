@@ -21,7 +21,7 @@ export interface MatchFiltersProps {
 export const MatchFilters: React.FC<MatchFiltersProps> = ({
   filters,
   onFilterChange,
-  availableLeagues = ['EPL', 'LA_LIGA', 'SERIE_A', 'BUNDESLIGA', 'LIGUE_1', 'UCL', 'UEL', 'UECL', 'MLS', 'LIGA_ARG', 'BRA_SERIE_A', 'ISL', 'NATIONS_LEAGUE', 'FRIENDLIES'],
+  availableLeagues = ['EPL', 'LA_LIGA', 'SERIE_A', 'BUNDESLIGA', 'LIGUE_1', 'UCL', 'UEL', 'UECL', 'MLS', 'SAUDI_PRO', 'ACL_ELITE', 'ACL_TWO', 'J_LEAGUE', 'LIGA_ARG', 'BRA_SERIE_A', 'ISL', 'NATIONS_LEAGUE', 'FRIENDLIES'],
   timeZone = getSavedTimeZone(),
   onTimeZoneChange,
 }) => {

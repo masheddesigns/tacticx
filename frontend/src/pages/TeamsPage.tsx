@@ -22,6 +22,10 @@ const LEAGUE_TABS = [
   { code: 'LIGUE_1', label: 'Ligue 1' },
   { code: 'UCL', label: 'Champions League' },
   { code: 'UEL', label: 'Europa League' },
+  { code: 'ACL_ELITE', label: 'ACL Elite (Asia)' },
+  { code: 'ACL_TWO', label: 'ACL Two (Asia)' },
+  { code: 'SAUDI_PRO', label: 'Saudi Pro League' },
+  { code: 'J_LEAGUE', label: 'Japanese J.League' },
   { code: 'ISL', label: 'ISL' },
   { code: 'BRA_SERIE_A', label: 'Brasileirão' },
 ];

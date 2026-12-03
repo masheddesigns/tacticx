@@ -26,7 +26,7 @@ from app.db.models.core import League, Lineup, Match, MatchEvent, MatchStatistic
 from app.db.models.enums import MatchStatus
 from app.db.models.odds import Bookmaker, Market, OddsSelection, OddsSnapshot
 from app.services.features.prophitbet import _as_utc
-from app.services.match_progression import ESPN_LEAGUE_ENDPOINTS, _teams_match
+from app.services.match_progression import ESPN_LEAGUE_ENDPOINTS, _teams_match, ensure_tracked_leagues
 
 logger = logging.getLogger(__name__)
 
@@ -611,8 +611,8 @@ def _fetch_scoreboard_with_odds(args: Tuple[str, str, str]) -> List[Dict[str, An
 
                 odds_list = comp.get("odds") or []
                 odds_payload = None
-                if odds_list:
-                    o0 = odds_list[0]
+                o0 = odds_list[0] if (odds_list and isinstance(odds_list[0], dict)) else None
+                if o0:
                     ml = (o0.get("moneyline") or {})
                     h_ml = (ml.get("home") or {}).get("close", {}).get("odds") or (ml.get("home") or {}).get("open", {}).get("odds") or (o0.get("homeTeamOdds") or {}).get("moneyLine")
                     a_ml = (ml.get("away") or {}).get("close", {}).get("odds") or (ml.get("away") or {}).get("open", {}).get("odds") or (o0.get("awayTeamOdds") or {}).get("moneyLine")
@@ -667,6 +667,7 @@ def backfill_recent_espn_and_odds(db: Session, days_back: int = 5, days_ahead: i
         for chunk in pool.map(_fetch_scoreboard_with_odds, tasks):
             events.extend(chunk)
 
+    ensure_tracked_leagues(db)
     lg_by_code = {l.code: l for l in db.query(League).all()}
     teams_all = db.query(Team).all()
     team_by_espn: Dict[str, Team] = {

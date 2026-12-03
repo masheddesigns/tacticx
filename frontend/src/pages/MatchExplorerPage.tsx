@@ -59,6 +59,18 @@ export function getLeagueMeta(leagueKey?: string | null): LeagueInfo {
   if (upper.includes('ISL') || upper.includes('INDIAN_SUPER_LEAGUE') || upper.includes('INDIA')) {
     return { name: 'Indian Super League', country: 'India', flag: '🇮🇳' };
   }
+  if (upper.includes('SAUDI') || upper === 'KSA') {
+    return { name: 'Saudi Pro League', country: 'Saudi Arabia', flag: '🇸🇦' };
+  }
+  if (upper.includes('ACL_ELITE') || upper.includes('CHAMPIONS_LEAGUE_ELITE')) {
+    return { name: 'AFC Champions League Elite', country: 'Asia', flag: '🏆' };
+  }
+  if (upper.includes('ACL_TWO') || upper.includes('CHAMPIONS_LEAGUE_TWO') || upper.includes('AFC_CUP')) {
+    return { name: 'AFC Champions League Two', country: 'Asia', flag: '🏟️' };
+  }
+  if (upper.includes('J_LEAGUE') || upper.includes('J.LEAGUE') || upper.includes('JAPAN')) {
+    return { name: 'Japanese J.League', country: 'Japan', flag: '🇯🇵' };
+  }
   if (upper.includes('FRIENDLIES') || upper.includes('FRIENDLY')) {
     return { name: 'Club Friendlies', country: 'International', flag: '🌍' };
   }
@@ -130,6 +142,10 @@ export const MatchExplorerPage: React.FC = () => {
     'UEL',
     'UECL',
     'MLS',
+    'SAUDI_PRO',
+    'ACL_ELITE',
+    'ACL_TWO',
+    'J_LEAGUE',
     'LIGA_ARG',
     'BRA_SERIE_A',
     'ISL',

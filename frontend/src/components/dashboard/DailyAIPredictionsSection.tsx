@@ -754,6 +754,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
     const FLAG_MAP: Record<string, string> = {
       EPL: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', LA_LIGA: '🇪🇸', SERIE_A: '🇮🇹', BUNDESLIGA: '🇩🇪', LIGUE_1: '🇫🇷',
       UCL: '🏆', UEL: '🇪🇺', UECL: '🏟️', ISL: '🇮🇳', MLS: '🇺🇸', BRA_SERIE_A: '🇧🇷', LIGA_ARG: '🇦🇷',
+      SAUDI_PRO: '🇸🇦', ACL_ELITE: '🏆', ACL_TWO: '🏟️', J_LEAGUE: '🇯🇵',
     };
 
     slips.forEach((slip) => {
@@ -3082,6 +3083,10 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   <option value="UCL">Champions League</option>
                   <option value="UEL">Europa League</option>
                   <option value="UECL">Conference League</option>
+                  <option value="ACL_ELITE">AFC Champions League Elite</option>
+                  <option value="ACL_TWO">AFC Champions League Two</option>
+                  <option value="SAUDI_PRO">Saudi Pro League</option>
+                  <option value="J_LEAGUE">Japanese J.League</option>
                   <option value="ISL">Indian Super League (ISL)</option>
                   <option value="MLS">Major League Soccer (MLS)</option>
                   <option value="BRA_SERIE_A">Brasileirão Série A</option>

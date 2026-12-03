@@ -51,7 +51,11 @@ def _seed_from_cache(db, cache_path: str):
             (16, 'COPA_DEL_REY', 'Copa del Rey', 'Spain', '2026'),
             (17, 'DFB_POKAL', 'DFB-Pokal', 'Germany', '2026'),
             (18, 'COPPA_ITALIA', 'Coppa Italia', 'Italy', '2026'),
-            (15, 'UNL', 'UEFA Nations League', 'Europe', '2026')
+            (15, 'UNL', 'UEFA Nations League', 'Europe', '2026'),
+            (19, 'SAUDI_PRO', 'Saudi Pro League', 'Saudi Arabia', '2026'),
+            (20, 'ACL_ELITE', 'AFC Champions League Elite', 'Asia', '2026'),
+            (21, 'ACL_TWO', 'AFC Champions League Two', 'Asia', '2026'),
+            (22, 'J_LEAGUE', 'Japanese J.League', 'Japan', '2026'),
         ]
         for lid, code, name, country, season in leagues:
             if not db.query(League).filter_by(id=lid).first():
@@ -145,6 +149,10 @@ def _ensure_sqlite_ready(engine):
     session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     with session_factory() as db:
         try:
+            if "PYTEST_CURRENT_TEST" not in os.environ:
+                from app.services.match_progression import ensure_tracked_leagues
+                ensure_tracked_leagues(db)
+                db.commit()
             if db.query(Match).count() == 0:
                 base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
                 cache_path = os.path.join(base_dir, "scripts", "november_matches_cache.json")

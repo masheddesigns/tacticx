@@ -317,7 +317,7 @@ class ProphitBetFeatureEngine:
 
         lg = db.query(League).filter_by(id=league_id).first()
         lg_code = (lg.code if lg else "").upper()
-        is_cup = lg_code in {"COPA_DEL_REY", "DFB_POKAL", "COPPA_ITALIA", "UCL", "UEL", "UECL", "UNL"}
+        is_cup = lg_code in {"COPA_DEL_REY", "DFB_POKAL", "COPPA_ITALIA", "UCL", "UEL", "UECL", "UNL", "ACL_ELITE", "ACL_TWO"}
 
         cutoff_utc = _as_utc(cutoff) or datetime.now(timezone.utc)
         recent = (

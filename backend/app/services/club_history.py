@@ -81,6 +81,15 @@ _COMP_ALIAS_MAP: Dict[str, str] = {
     "copa do brasil": "Copa do Brasil",
     "brazilian serie a": "Brasileirão Série A",
     "argentine liga profesional": "Liga Profesional Argentina",
+    "saudi pro league": "Saudi Pro League",
+    "roshn saudi league": "Saudi Pro League",
+    "afc champions league elite": "AFC Champions League Elite",
+    "afc champions league": "AFC Champions League Elite",
+    "afc champions league two": "AFC Champions League Two",
+    "afc cup": "AFC Champions League Two",
+    "japanese j.league": "Japanese J.League",
+    "j1 league": "Japanese J.League",
+    "j.league": "Japanese J.League",
 }
 
 
@@ -91,7 +100,7 @@ def _canonical_comp_name(name: str) -> str:
 
 def _classify_competition_group(name: str, slug: str = "") -> str:
     txt = f"{name} {slug}".lower()
-    if any(k in txt for k in ("champions league", "europa", "conference", "libertadores", "sudamericana", "uefa.", "concacaf")):
+    if any(k in txt for k in ("champions league", "europa", "conference", "libertadores", "sudamericana", "uefa.", "concacaf", "acl_", "afc.")):
         return "CONTINENTAL"
     if any(k in txt for k in ("cup", "copa", "pokal", "coppa", "coupe", "shield", "supercopa", "trofeo", "trophy", "fa ", "efl")):
         return "CUP"

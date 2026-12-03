@@ -52,3 +52,55 @@ def test_fresh_db_hydrates_from_portable_snapshot_and_is_idempotent(db):
         db.query(Lineup).count(),
     )
     assert cnt_before == cnt_after
+
+
+def test_asia_leagues_registered_and_null_odds_safe(db, monkeypatch):
+    import json
+    from app.services import cloud_sync
+    from app.services.match_progression import ESPN_LEAGUE_ENDPOINTS, ensure_tracked_leagues
+
+    assert ESPN_LEAGUE_ENDPOINTS["SAUDI_PRO"] == "ksa.1"
+    assert ESPN_LEAGUE_ENDPOINTS["ACL_ELITE"] == "afc.champions"
+    assert ESPN_LEAGUE_ENDPOINTS["ACL_TWO"] == "afc.cup"
+    assert ESPN_LEAGUE_ENDPOINTS["J_LEAGUE"] == "jpn.1"
+
+    m1 = ensure_tracked_leagues(db)
+    for code in ("SAUDI_PRO", "ACL_ELITE", "ACL_TWO", "J_LEAGUE"):
+        assert code in m1
+    m2 = ensure_tracked_leagues(db)
+    assert m2 == m1
+
+    sample_payload = {
+        "events": [
+            {
+                "id": "999001",
+                "date": "2026-12-03T10:00Z",
+                "competitions": [
+                    {
+                        "odds": [None],
+                        "status": {"type": {"name": "STATUS_FULL_TIME"}},
+                        "competitors": [
+                            {"homeAway": "home", "score": "2", "team": {"id": "101", "displayName": "Al Hilal"}},
+                            {"homeAway": "away", "score": "1", "team": {"id": "102", "displayName": "Kashiwa Reysol"}},
+                        ],
+                    }
+                ],
+            }
+        ]
+    }
+
+    class _FakeResp:
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def read(self):
+            return json.dumps(sample_payload).encode()
+
+    monkeypatch.setattr(cloud_sync.urllib.request, "urlopen", lambda *a, **kw: _FakeResp())
+    parsed = cloud_sync._fetch_scoreboard_with_odds(("ACL_ELITE", "afc.champions", "20261203"))
+    assert len(parsed) == 1
+    assert parsed[0]["league_code"] == "ACL_ELITE"
+    assert parsed[0]["odds"] is None
+    assert parsed[0]["home_score"] == 2
+    assert parsed[0]["away_score"] == 1

@@ -471,6 +471,7 @@ def get_daily_slips(
     FLAG_MAP = {
         "EPL": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "LA_LIGA": "🇪🇸", "SERIE_A": "🇮🇹", "BUNDESLIGA": "🇩🇪", "LIGUE_1": "🇫🇷",
         "UCL": "🏆", "UEL": "🇪🇺", "UECL": "🏟️", "ISL": "🇮🇳", "MLS": "🇺🇸", "BRA_SERIE_A": "🇧🇷", "LIGA_ARG": "🇦🇷",
+        "SAUDI_PRO": "🇸🇦", "ACL_ELITE": "🏆", "ACL_TWO": "🏟️", "J_LEAGUE": "🇯🇵",
         "COPA_DEL_REY": "🏆", "DFB_POKAL": "🏆", "COPPA_ITALIA": "🏆",
         "NATIONS_LEAGUE": "🇪🇺", "FRIENDLIES": "🌍"
     }
@@ -489,7 +490,8 @@ def get_daily_slips(
     # across environments/backfills).
     priority_order = {"EPL": 1, "UCL": 1.5, "UEL": 1.6, "UECL": 1.7, "LA_LIGA": 2, "SERIE_A": 3,
                       "BUNDESLIGA": 4, "LIGUE_1": 5, "COPA_DEL_REY": 5.2, "DFB_POKAL": 5.3, "COPPA_ITALIA": 5.4,
-                      "ISL": 6, "NATIONS_LEAGUE": 7, "MLS": 8, "FRIENDLIES": 9,
+                      "ACL_ELITE": 5.5, "ACL_TWO": 5.6,
+                      "ISL": 6, "SAUDI_PRO": 6.5, "J_LEAGUE": 6.8, "NATIONS_LEAGUE": 7, "MLS": 8, "FRIENDLIES": 9,
                       "LIGA_ARG": 10, "BRA_SERIE_A": 11}
     league_code_of = {}
     for _m in matches:
@@ -1635,6 +1637,7 @@ def get_prediction_history(
     FLAG_MAP = {
         "EPL": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "LA_LIGA": "🇪🇸", "SERIE_A": "🇮🇹", "BUNDESLIGA": "🇩🇪", "LIGUE_1": "🇫🇷",
         "UCL": "🏆", "UEL": "🇪🇺", "UECL": "🏟️", "ISL": "🇮🇳", "MLS": "🇺🇸", "BRA_SERIE_A": "🇧🇷", "LIGA_ARG": "🇦🇷",
+        "SAUDI_PRO": "🇸🇦", "ACL_ELITE": "🏆", "ACL_TWO": "🏟️", "J_LEAGUE": "🇯🇵",
         "COPA_DEL_REY": "🏆", "DFB_POKAL": "🏆", "COPPA_ITALIA": "🏆",
         "NATIONS_LEAGUE": "🇪🇺", "FRIENDLIES": "🌍"
     }

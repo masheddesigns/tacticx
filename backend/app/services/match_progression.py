@@ -42,11 +42,73 @@ ESPN_LEAGUE_ENDPOINTS: Dict[str, str] = {
     "COPA_DEL_REY": "esp.copa_del_rey",
     "DFB_POKAL": "ger.dfb_pokal",
     "COPPA_ITALIA": "ita.coppa_italia",
+    "SAUDI_PRO": "ksa.1",
+    "ACL_ELITE": "afc.champions",
+    "ACL_TWO": "afc.cup",
+    "J_LEAGUE": "jpn.1",
     "ISL": "ind.1",
     "BRA_SERIE_A": "bra.1",
     "LIGA_ARG": "arg.1",
     "MLS": "usa.1",
 }
+
+TRACKED_LEAGUES_META: List[Tuple[int, str, str, str]] = [
+    (1, "EPL", "Premier League", "England"),
+    (2, "LA_LIGA", "La Liga", "Spain"),
+    (3, "SERIE_A", "Serie A", "Italy"),
+    (4, "BUNDESLIGA", "Bundesliga", "Germany"),
+    (5, "LIGUE_1", "Ligue 1", "France"),
+    (6, "UCL", "UEFA Champions League", "Europe"),
+    (9, "MLS", "Major League Soccer", "USA"),
+    (10, "LIGA_ARG", "Liga Profesional Argentina", "Argentina"),
+    (11, "BRA_SERIE_A", "Brasileirão Série A", "Brazil"),
+    (12, "ISL", "Indian Super League", "India"),
+    (13, "UEL", "UEFA Europa League", "Europe"),
+    (14, "UECL", "UEFA Conference League", "Europe"),
+    (15, "UNL", "UEFA Nations League", "Europe"),
+    (16, "COPA_DEL_REY", "Copa del Rey", "Spain"),
+    (17, "DFB_POKAL", "DFB-Pokal", "Germany"),
+    (18, "COPPA_ITALIA", "Coppa Italia", "Italy"),
+    (19, "SAUDI_PRO", "Saudi Pro League", "Saudi Arabia"),
+    (20, "ACL_ELITE", "AFC Champions League Elite", "Asia"),
+    (21, "ACL_TWO", "AFC Champions League Two", "Asia"),
+    (22, "J_LEAGUE", "Japanese J.League", "Japan"),
+]
+
+
+def ensure_tracked_leagues(db: Session) -> Dict[str, int]:
+    """Ensure every canonical tracked league exists in DB and return {code: id}."""
+    leagues_map = {l.code: l.id for l in db.query(League).all()}
+    for lid_default, lcode, lname, lcountry in TRACKED_LEAGUES_META:
+        if lcode in leagues_map:
+            continue
+        lg_row = db.query(League).filter_by(code=lcode).first()
+        if not lg_row:
+            slug = ESPN_LEAGUE_ENDPOINTS.get(lcode, f"lg_{lid_default}")
+            # Avoid primary-key collision if lid_default was already assigned
+            taken = db.query(League).filter_by(id=lid_default).first()
+            kwargs: Dict[str, Any] = {
+                "code": lcode,
+                "name": lname,
+                "country": lcountry,
+                "season": "2026",
+                "provider": "espn",
+                "provider_league_id": slug,
+            }
+            if not taken:
+                kwargs["id"] = lid_default
+            lg_row = League(**kwargs)
+            try:
+                sp = db.begin_nested()
+                db.add(lg_row)
+                db.flush()
+                sp.commit()
+            except Exception:
+                sp.rollback()
+                lg_row = db.query(League).filter_by(code=lcode).first()
+        if lg_row:
+            leagues_map[lcode] = lg_row.id
+    return leagues_map
 
 TEAM_ALIASES: Dict[str, str] = {
     "internazionale": "inter milan",
@@ -395,29 +457,8 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
         return synced_match_ids
 
     try:
-        from app.db.models.core import League, Team
-        leagues_map = {l.code: l.id for l in db.query(League).all()}
-        for lid_default, lcode, lname, lcountry in [
-            (13, "UEL", "UEFA Europa League", "Europe"),
-            (14, "UECL", "UEFA Conference League", "Europe"),
-            (16, "COPA_DEL_REY", "Copa del Rey", "Spain"),
-            (17, "DFB_POKAL", "DFB-Pokal", "Germany"),
-            (18, "COPPA_ITALIA", "Coppa Italia", "Italy"),
-        ]:
-            if lcode not in leagues_map:
-                lg_row = db.query(League).filter_by(code=lcode).first()
-                if not lg_row:
-                    lg_row = League(id=lid_default, code=lcode, name=lname, country=lcountry, season="2026")
-                    try:
-                        sp = db.begin_nested()
-                        db.add(lg_row)
-                        db.flush()
-                        sp.commit()
-                    except Exception:
-                        sp.rollback()
-                        lg_row = db.query(League).filter_by(code=lcode).first()
-                if lg_row:
-                    leagues_map[lcode] = lg_row.id
+        from app.db.models.core import Team
+        leagues_map = ensure_tracked_leagues(db)
 
         all_teams = db.query(Team).all()
         max_tid = max((t.id for t in all_teams), default=350)

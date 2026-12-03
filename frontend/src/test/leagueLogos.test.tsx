@@ -26,6 +26,11 @@ describe('Competition & League Logos Registry', () => {
     expect(getLeagueLogoUrl('LIGA_ARG')).toBe('https://images.fotmob.com/image_resources/logo/leaguelogo/112.png');
     // 10. Indian Super League (ISL)
     expect(getLeagueLogoUrl('ISL')).toBe('https://images.fotmob.com/image_resources/logo/leaguelogo/9478.png');
+    // 11. Saudi Pro League, ACL Elite, ACL Two & Japanese J.League
+    expect(getLeagueLogoUrl('SAUDI_PRO')).toBe('https://a.espncdn.com/i/leaguelogos/soccer/500/2488.png');
+    expect(getLeagueLogoUrl('ACL_ELITE')).toBe('https://a.espncdn.com/i/leaguelogos/soccer/500/2200.png');
+    expect(getLeagueLogoUrl('ACL_TWO')).toBe('https://a.espncdn.com/i/leaguelogos/soccer/500/2243.png');
+    expect(getLeagueLogoUrl('J_LEAGUE')).toBe('https://a.espncdn.com/i/leaguelogos/soccer/500/2199.png');
   });
 
   it('resolves natural language league aliases and variations', () => {
@@ -35,6 +40,10 @@ describe('Competition & League Logos Registry', () => {
     expect(getLeagueLogoUrl('Major League Soccer')).toContain('130.png');
     expect(getLeagueLogoUrl('Brasileirão Série A')).toContain('268.png');
     expect(getLeagueLogoUrl('Liga Profesional')).toContain('112.png');
+    expect(getLeagueLogoUrl('Saudi Pro League')).toContain('2488.png');
+    expect(getLeagueLogoUrl('AFC Champions League Elite')).toContain('2200.png');
+    expect(getLeagueLogoUrl('AFC Champions League Two')).toContain('2243.png');
+    expect(getLeagueLogoUrl('Japanese J.League')).toContain('2199.png');
   });
 
   it('renders LeagueLogo component with image for registered competition', () => {

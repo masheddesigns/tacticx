@@ -152,6 +152,42 @@ const LEAGUE_REGISTRY: Record<string, LeagueLogoMeta> = {
     country: 'Italy',
     flagEmoji: '🏆',
   },
+  SAUDI_PRO: {
+    code: 'SAUDI_PRO',
+    name: 'Saudi Pro League',
+    shortName: 'Saudi Pro League',
+    country: 'Saudi Arabia',
+    flagEmoji: '🇸🇦',
+    logoUrl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2488.png',
+    darkLogoUrl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2488.png',
+  },
+  ACL_ELITE: {
+    code: 'ACL_ELITE',
+    name: 'AFC Champions League Elite',
+    shortName: 'ACL Elite',
+    country: 'Asia',
+    flagEmoji: '🏆',
+    logoUrl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2200.png',
+    darkLogoUrl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2200.png',
+  },
+  ACL_TWO: {
+    code: 'ACL_TWO',
+    name: 'AFC Champions League Two',
+    shortName: 'ACL Two',
+    country: 'Asia',
+    flagEmoji: '🏟️',
+    logoUrl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2243.png',
+    darkLogoUrl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2243.png',
+  },
+  J_LEAGUE: {
+    code: 'J_LEAGUE',
+    name: 'Japanese J.League',
+    shortName: 'J.League',
+    country: 'Japan',
+    flagEmoji: '🇯🇵',
+    logoUrl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2199.png',
+    darkLogoUrl: 'https://a.espncdn.com/i/leaguelogos/soccer/500/2199.png',
+  },
 };
 
 // Aliases mapping common names to canonical code
@@ -236,6 +272,48 @@ const ALIAS_MAP: Record<string, string> = {
   'indian super league': 'ISL',
   'indian-super-league': 'ISL',
   'india super league': 'ISL',
+
+  // Saudi Pro League
+  'saudi_pro': 'SAUDI_PRO',
+  'saudi-pro': 'SAUDI_PRO',
+  'saudi pro league': 'SAUDI_PRO',
+  'roshn saudi league': 'SAUDI_PRO',
+  'ksa': 'SAUDI_PRO',
+  'ksa 1': 'SAUDI_PRO',
+  'ksa1': 'SAUDI_PRO',
+  'spl': 'SAUDI_PRO',
+
+  // AFC Champions League Elite (ACL 1)
+  'acl_elite': 'ACL_ELITE',
+  'acl-elite': 'ACL_ELITE',
+  'acl elite': 'ACL_ELITE',
+  'acl 1': 'ACL_ELITE',
+  'acl1': 'ACL_ELITE',
+  'afc champions league': 'ACL_ELITE',
+  'afc champions league elite': 'ACL_ELITE',
+  'asian champions league': 'ACL_ELITE',
+  'afc champions': 'ACL_ELITE',
+
+  // AFC Champions League Two (ACL 2)
+  'acl_two': 'ACL_TWO',
+  'acl-two': 'ACL_TWO',
+  'acl two': 'ACL_TWO',
+  'acl 2': 'ACL_TWO',
+  'acl2': 'ACL_TWO',
+  'afc champions league two': 'ACL_TWO',
+  'afc champions league 2': 'ACL_TWO',
+  'afc cup': 'ACL_TWO',
+
+  // Japanese J.League
+  'j_league': 'J_LEAGUE',
+  'j-league': 'J_LEAGUE',
+  'j league': 'J_LEAGUE',
+  'jleague': 'J_LEAGUE',
+  'j1 league': 'J_LEAGUE',
+  'japanese jleague': 'J_LEAGUE',
+  'japanese j.league': 'J_LEAGUE',
+  'jpn 1': 'J_LEAGUE',
+  'jpn1': 'J_LEAGUE',
 };
 
 /**
@@ -318,8 +396,16 @@ export const LEAGUE_PRIORITY: Record<string, number> = {
   'DFB_POKAL': 8,
   'Coppa Italia': 8,
   'COPPA_ITALIA': 8,
+  'AFC Champions League Elite': 8.2,
+  'ACL_ELITE': 8.2,
+  'AFC Champions League Two': 8.4,
+  'ACL_TWO': 8.4,
   'Major League Soccer': 9,
   'MLS': 9,
+  'Saudi Pro League': 9.2,
+  'SAUDI_PRO': 9.2,
+  'Japanese J.League': 9.4,
+  'J_LEAGUE': 9.4,
   'Liga Profesional': 10,
   'LIGA_ARG': 10,
   'Brasileirão Série A': 11,
