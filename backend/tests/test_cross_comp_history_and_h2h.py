@@ -95,12 +95,12 @@ def test_utc_iso_suffixes_and_iana_tz_bucketing(client, db):
     db.add_all([h, a])
     db.flush()
 
-    # 2026-12-03 20:00 UTC -> 2026-12-04 01:30 IST, 2026-12-03 15:00 EST (America/New_York)
+    # 2026-12-15 20:00 UTC -> 2026-12-16 01:30 IST, 2026-12-15 15:00 EST (America/New_York)
     m = Match(
         league_id=lg.id,
         home_team_id=h.id,
         away_team_id=a.id,
-        kickoff_at=datetime(2026, 12, 3, 20, 0, tzinfo=timezone.utc),
+        kickoff_at=datetime(2026, 12, 15, 20, 0, tzinfo=timezone.utc),
         status=MatchStatus.SCHEDULED.value,
         provider="test",
         provider_match_id="p-tz-m",
@@ -108,17 +108,17 @@ def test_utc_iso_suffixes_and_iana_tz_bucketing(client, db):
     db.add(m)
     db.commit()
 
-    # Should appear on 2026-12-03 in UTC & America/New_York, and on 2026-12-04 in Asia/Kolkata
-    r_utc = client.get("/api/v1/matches?date=2026-12-03&tz=UTC&league=TZ_LG&team=TZ%20Home").json()
+    # Should appear on 2026-12-15 in UTC & America/New_York, and on 2026-12-16 in Asia/Kolkata
+    r_utc = client.get("/api/v1/matches?date=2026-12-15&tz=UTC&league=TZ_LG&team=TZ%20Home").json()
     assert len(r_utc["data"]) == 1
     ko = r_utc["data"][0]["kickoff_at"]
     assert ko.endswith("Z") or ko.endswith("+00:00")
 
-    r_ny = client.get("/api/v1/matches?date=2026-12-03&tz=America/New_York&league=TZ_LG&team=TZ%20Home").json()
+    r_ny = client.get("/api/v1/matches?date=2026-12-15&tz=America/New_York&league=TZ_LG&team=TZ%20Home").json()
     assert len(r_ny["data"]) == 1
 
-    r_ist_dec3 = client.get("/api/v1/matches?date=2026-12-03&tz=Asia/Kolkata&league=TZ_LG&team=TZ%20Home").json()
-    assert len(r_ist_dec3["data"]) == 0
+    r_ist_dec15 = client.get("/api/v1/matches?date=2026-12-15&tz=Asia/Kolkata&league=TZ_LG&team=TZ%20Home").json()
+    assert len(r_ist_dec15["data"]) == 0
 
-    r_ist_dec4 = client.get("/api/v1/matches?date=2026-12-04&tz=Asia/Kolkata&league=TZ_LG&team=TZ%20Home").json()
-    assert len(r_ist_dec4["data"]) == 1
+    r_ist_dec16 = client.get("/api/v1/matches?date=2026-12-16&tz=Asia/Kolkata&league=TZ_LG&team=TZ%20Home").json()
+    assert len(r_ist_dec16["data"]) == 1
