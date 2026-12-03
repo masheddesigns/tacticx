@@ -57,6 +57,16 @@ def trigger_prekickoff_sync(db: Session = Depends(get_db)):
     return sync_prekickoff_lineups_and_odds(db)
 
 
+@router.post("/backfill-cloud")
+def trigger_cloud_backfill(force_snapshot: bool = False, db: Session = Depends(get_db)):
+    from app.services.cloud_sync import backfill_recent_espn_and_odds, restore_season_snapshot_if_sparse
+
+    snap_res = restore_season_snapshot_if_sparse(db, force=force_snapshot)
+    espn_res = backfill_recent_espn_and_odds(db, days_back=4, days_ahead=5)
+    pk_res = sync_prekickoff_lineups_and_odds(db)
+    return {"snapshot": snap_res, "espn_backfill": espn_res, "prekickoff": pk_res}
+
+
 @router.delete("/{bet_id}")
 def delete_user_bet(bet_id: int, db: Session = Depends(get_db)):
     row = db.query(UserBet).filter_by(id=bet_id).first()

@@ -57,31 +57,52 @@ _bg_logger = logging.getLogger(__name__)
 
 
 async def _prekickoff_sync_loop() -> None:
-    """Refresh lineups & closing odds every 10 minutes for fixtures in the [-90m, +75m] window."""
-    await asyncio.sleep(20)
+    """Hydrate sparse cloud DBs at startup, then keep fixtures, DraftKings odds & lineups fresh."""
+    await asyncio.sleep(3)
+    try:
+        from app.db.session import get_session_local
+        from app.services.cloud_sync import backfill_recent_espn_and_odds, restore_season_snapshot_if_sparse
+
+        def _startup_hydrate():
+            db = get_session_local()()
+            try:
+                snap = restore_season_snapshot_if_sparse(db)
+                live_bf = backfill_recent_espn_and_odds(db, days_back=4, days_ahead=5)
+                return {"snapshot": snap, "live_backfill": live_bf}
+            finally:
+                db.close()
+
+        boot_res = await asyncio.to_thread(_startup_hydrate)
+        _bg_logger.info("Startup hydration & ESPN backfill complete: %s", str(boot_res))
+    except Exception as exc:
+        _bg_logger.warning("Startup hydration iteration failed: %s", exc)
+
     while True:
+        await asyncio.sleep(600)
         try:
             from app.db.session import get_session_local
             from app.services.bet_ledger import sync_prekickoff_lineups_and_odds
+            from app.services.cloud_sync import backfill_recent_espn_and_odds
 
             def _run_sync():
                 db = get_session_local()()
                 try:
-                    return sync_prekickoff_lineups_and_odds(db)
+                    bf = backfill_recent_espn_and_odds(db, days_back=1, days_ahead=4)
+                    pk = sync_prekickoff_lineups_and_odds(db)
+                    return {"backfill": bf, "prekickoff": pk}
                 finally:
                     db.close()
 
             res = await asyncio.to_thread(_run_sync)
-            _bg_logger.info("Pre-kickoff lineup/odds sync complete: %s", res)
+            _bg_logger.info("Periodic odds/lineup sync complete: %s", str(res))
         except Exception as exc:
-            _bg_logger.warning("Pre-kickoff sync iteration failed: %s", exc)
-        await asyncio.sleep(600)
+            _bg_logger.warning("Periodic sync iteration failed: %s", exc)
 
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     task = None
-    if settings.ENVIRONMENT.lower() in ("development", "local"):
+    if settings.ENVIRONMENT.lower() not in ("test", "testing") and "PYTEST_CURRENT_TEST" not in __import__("os").environ:
         task = asyncio.create_task(_prekickoff_sync_loop())
     try:
         yield
