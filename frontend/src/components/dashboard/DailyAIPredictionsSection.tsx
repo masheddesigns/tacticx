@@ -101,6 +101,16 @@ interface SharpEVResponse {
   picks: SharpEVPick[];
 }
 
+interface LiveOutcomeOption {
+  pick: string;
+  market: string;
+  probability: number;
+  fair_odds: number;
+  confidence: string;
+  form_h2h_score: number;
+  backing_reason: string;
+}
+
 interface LiveOpportunity {
   match_id: number;
   fixture: string;
@@ -122,18 +132,90 @@ interface LiveOpportunity {
     red_cards?: string;
     possession?: string;
   };
+  remaining_home_xg?: number;
+  remaining_away_xg?: number;
   remaining_expected_goals: number;
   next_goal_probability: number;
   two_more_goals_prob: number;
   recommended_live_pick: string;
+  recommended_market?: string;
   recommended_probability: number;
+  recommended_odds?: number;
+  recommended_reason?: string;
+  form_h2h_alignment_score?: number;
+  top_live_outcomes?: LiveOutcomeOption[];
+  live_win_probs?: {
+    home_win: number;
+    draw: number;
+    away_win: number;
+    double_chance_1x: number;
+    double_chance_x2: number;
+    btts_yes: number;
+    over_next_line: number;
+    next_line: number;
+    home_scores_again: number;
+    away_scores_again: number;
+  };
+  form_edge?: {
+    home_form: string[];
+    away_form: string[];
+    home_ppg: number;
+    away_ppg: number;
+    home_win_rate: number;
+    away_win_rate: number;
+    home_btts_pct: number;
+    away_btts_pct: number;
+    home_over_25_pct: number;
+    away_over_25_pct: number;
+    home_played: number;
+    away_played: number;
+    form_advantage_team: string;
+    summary_text: string;
+  };
+  h2h_insight?: {
+    total_meetings: number;
+    home_wins: number;
+    draws: number;
+    away_wins: number;
+    avg_total_goals: number;
+    btts_pct: number;
+    over_15_pct: number;
+    over_25_pct: number;
+    dominance_side: string;
+    summary_text: string;
+    recent_meetings: Array<{
+      date: string;
+      competition: string;
+      home_team: string;
+      away_team: string;
+      home_score?: number;
+      away_score?: number;
+    }>;
+  };
   alert_level?: 'HIGH' | 'NORMAL';
   signals: string[];
+}
+
+interface LiveSlipItem extends DailyPredictionSlip {
+  picks: Array<
+    DailyPredictionSlip['picks'][number] & {
+      is_live?: boolean;
+      live_score?: string;
+      live_minute?: number | string;
+      reason?: string;
+    }
+  >;
 }
 
 interface LiveOpportunitiesResponse {
   live_count: number;
   opportunities: LiveOpportunity[];
+  live_slips?: LiveSlipItem[];
+  scanner_meta?: {
+    engine: string;
+    h2h_integrated: boolean;
+    form_integrated: boolean;
+  };
 }
 
 interface UserBetItem {
@@ -978,17 +1060,22 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
   };
 
   const handleShareLiveOpp = (opp: LiveOpportunity) => {
-    const impliedFair = Math.round(Math.max(1.05, 100 / Math.max(10, opp.recommended_probability)) * 100) / 100;
+    const impliedFair =
+      opp.recommended_odds ??
+      Math.round(Math.max(1.04, 100 / Math.max(10, Math.min(96, opp.recommended_probability))) * 100) / 100;
+    const marketName = opp.recommended_market || 'Live Outcome';
     setSelectedSlipForShare({
       title: `LIVE ${opp.score} (${opp.minute}'): ${opp.fixture}`,
       type: 'goals',
-      badge: 'LIVE IN-PLAY SIGNAL',
-      description: `Remaining xG: ${opp.remaining_expected_goals.toFixed(2)}`,
+      badge: 'LIVE FORM & H2H SIGNAL',
+      description: opp.recommended_reason
+        ? `${opp.recommended_reason} · Rem. xG: ${opp.remaining_expected_goals.toFixed(2)}`
+        : `Remaining xG: ${opp.remaining_expected_goals.toFixed(2)}`,
       total_odds: impliedFair,
       win_probability: opp.recommended_probability,
       selections_count: 1,
       outcome_status: 'LIVE',
-      source_tag: 'Live Pace Scanner',
+      source_tag: 'Live Form & H2H Engine',
       signals: opp.signals,
       is_single_match: true,
       picks: [
@@ -1000,7 +1087,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
           league: opp.league_name,
           league_code: opp.league_code,
           pick: opp.recommended_live_pick,
-          market: 'Live Totals',
+          market: marketName,
           probability: opp.recommended_probability / 100,
           odds: impliedFair,
           confidence: opp.alert_level === 'HIGH' ? 'VERY HIGH' : 'HIGH',
@@ -2278,22 +2365,25 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
         </div>
       )}
 
-      {/* 3C. TAB LIVE_INPLAY: LIVE HALFTIME / PACE POISSON SCANNER */}
+      {/* 3C. TAB LIVE_INPLAY: LIVE BIVARIATE POISSON + FORM & H2H OUTCOME SCANNER */}
       {activeTab === 'LIVE_INPLAY' && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-rose-500/25 bg-gradient-to-br from-[#161320] via-[#10141f] to-[#0c0f18] p-4 sm:p-5 shadow-lg">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="p-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">
                     <Zap className="w-4 h-4" />
                   </span>
                   <h3 className="font-bold text-white text-base font-sans">
-                    Live In-Play Halftime &amp; Pace Scanner
+                    Live In-Play Form &amp; H2H Outcome Scanner
                   </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-semibold">
+                    Bivariate xG + Form + H2H
+                  </span>
                 </div>
                 <p className="text-xs text-slate-400 font-sans mt-1">
-                  Auto-refreshes every 30s with non-linear second-half decay, Red Card xG multiplier, shots on target &amp; corner surges.
+                  Auto-refreshes every 30s — splits remaining xG per team using cross-competition form, club H2H history, asymmetric red cards &amp; live SoT pressure to build high-probability live outcome slips.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 self-start">
@@ -2319,9 +2409,154 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             </div>
           </div>
 
+          {/* High-Probability Live Outcome Slips */}
+          {(liveData?.live_slips?.length ?? 0) > 0 && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-2">
+                  <Ticket className="w-4 h-4 text-[#21e786]" />
+                  <h4 className="text-sm font-bold text-white font-sans">
+                    High-Probability Live Outcome Slips (Form &amp; H2H Backed)
+                  </h4>
+                </div>
+                <span className="text-[11px] font-mono text-slate-400">
+                  {liveData?.live_slips?.length ?? 0} curated live slips
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {(liveData?.live_slips || []).map((slip, sIdx) => (
+                  <div
+                    key={`live-slip-${sIdx}`}
+                    className="rounded-2xl border border-[#21e786]/30 bg-gradient-to-b from-[#131926] via-[#10141f] to-[#0c1018] p-4 space-y-3 flex flex-col justify-between shadow-md"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-mono font-bold border border-rose-500/35">
+                            Live Slip #{slip.rank || sIdx + 1}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-[#182032] text-emerald-300 text-[10px] font-mono border border-[#273552]">
+                            {slip.badge}
+                          </span>
+                        </div>
+                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-950/80 text-[#21e786] border border-emerald-800">
+                          @{slip.total_odds.toFixed(2)} ({slip.win_probability}%)
+                        </span>
+                      </div>
+
+                      <div>
+                        <h5 className="font-bold text-sm text-white font-sans">{slip.title}</h5>
+                        <p className="text-[11px] text-slate-400 font-sans mt-0.5 leading-relaxed">{slip.description}</p>
+                      </div>
+
+                      <div className="space-y-2">
+                        {slip.picks.map((leg, lIdx) => {
+                          const [hTeam, aTeam] = leg.fixture.includes(' vs ')
+                            ? leg.fixture.split(' vs ')
+                            : [leg.fixture, ''];
+                          const legProbPct = leg.probability > 1 ? Math.round(leg.probability) : Math.round(leg.probability * 100);
+                          return (
+                            <div
+                              key={lIdx}
+                              className="p-2.5 rounded-xl bg-[#0a0e16] border border-[#1d2638] space-y-1.5"
+                            >
+                              <div className="flex items-center justify-between gap-2 border-b border-[#172030] pb-1">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <LeagueLogo league={leg.league_code || leg.league} size="xs" />
+                                  <span className="text-[10px] font-mono text-slate-300 truncate">{leg.league}</span>
+                                </div>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold shrink-0 ${
+                                    leg.is_live
+                                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/35'
+                                      : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                                  }`}
+                                >
+                                  {leg.is_live ? `LIVE ${leg.live_score || ''}` : 'PRE-MATCH'}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="min-w-0 flex-1 space-y-0.5">
+                                  <div className="flex items-center gap-1 text-[11px] text-slate-300 truncate">
+                                    {hTeam && <TeamLogo teamName={hTeam.trim()} logoUrl={leg.home_team_logo} size="xs" />}
+                                    <span className="truncate">{hTeam.trim()}</span>
+                                    {aTeam && (
+                                      <>
+                                        <span className="text-slate-500 text-[10px] font-mono">vs</span>
+                                        <TeamLogo teamName={aTeam.trim()} logoUrl={leg.away_team_logo} size="xs" />
+                                        <span className="truncate">{aTeam.trim()}</span>
+                                      </>
+                                    )}
+                                  </div>
+                                  <div className="text-xs font-bold text-white truncate">{leg.pick}</div>
+                                </div>
+                                <div className="text-right shrink-0">
+                                  <div className="text-xs font-mono font-bold text-[#21e786]">@{leg.odds.toFixed(2)}</div>
+                                  <div className="text-[10px] font-mono text-slate-400">{legProbPct}% Win</div>
+                                </div>
+                              </div>
+                              {leg.reason && (
+                                <div className="text-[10px] font-sans text-emerald-300/90 leading-snug">
+                                  {leg.reason}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-[#1e2638] flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono text-slate-400">
+                        Slip Win Prob: <span className="text-white font-bold">{slip.win_probability}%</span>
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {slip.picks[0] && (
+                          <button
+                            onClick={() => {
+                              const lead = slip.picks[0];
+                              const [ht, at] = lead.fixture.includes(' vs ') ? lead.fixture.split(' vs ') : [lead.fixture, 'Away'];
+                              handleLogBet({
+                                match_id: lead.match_id,
+                                fixture: lead.fixture,
+                                home_team: ht.trim(),
+                                away_team: at.trim(),
+                                league_code: lead.league_code,
+                                league_name: lead.league,
+                                source_tab: 'LIVE_INPLAY',
+                                market: lead.market,
+                                pick: lead.pick,
+                                model_probability: lead.probability > 1 ? lead.probability : Math.round(lead.probability * 1000) / 10,
+                                odds_taken: lead.odds,
+                                stake_units: 1.0,
+                                notes: `${slip.title} (${slip.win_probability}% slip prob)`,
+                              });
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-mono bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 transition-colors"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Log</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setSelectedSlipForShare(slip)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#21e786]/15 hover:bg-[#21e786]/25 text-[#21e786] border border-[#21e786]/35 transition-colors"
+                        >
+                          <Share2 className="w-3 h-3" />
+                          <span>Share &amp; Copy</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {isLiveLoading ? (
             <div className="p-8 rounded-2xl border border-[#202738] bg-[#10141f] text-center text-sm text-slate-400 font-sans">
-              Scanning live ESPN boxscores &amp; in-play pace…
+              Scanning live ESPN boxscores, club form &amp; H2H records…
             </div>
           ) : (liveData?.opportunities?.length ?? 0) === 0 ? (
             <div className="p-8 rounded-2xl border border-[#202738] bg-[#10141f] text-center text-sm text-slate-400 font-sans">
@@ -2329,133 +2564,317 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-              {(liveData?.opportunities || []).map((opp) => (
-                <div
-                  key={opp.match_id}
-                  className={`rounded-2xl border transition-all p-4 space-y-3 ${
-                    opp.alert_level === 'HIGH'
-                      ? 'border-rose-500/50 bg-[#151220]'
-                      : 'border-[#232b3d] bg-[#111520] hover:border-rose-500/40'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-sans">
-                        <LeagueLogo league={opp.league_code} size="xs" />
-                        <span>{opp.league_name}</span>
-                        <span>•</span>
-                        <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono font-bold">
-                          {opp.status} {typeof opp.minute === 'number' ? `${opp.minute}'` : opp.minute}
-                        </span>
-                        {opp.alert_level === 'HIGH' && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">
-                            HIGH EDGE
+              {(liveData?.opportunities || []).map((opp) => {
+                const winProbs = opp.live_win_probs;
+                const formEdge = opp.form_edge;
+                const h2h = opp.h2h_insight;
+                return (
+                  <div
+                    key={opp.match_id}
+                    className={`rounded-2xl border transition-all p-4 space-y-3 ${
+                      opp.alert_level === 'HIGH'
+                        ? 'border-rose-500/50 bg-[#151220]'
+                        : 'border-[#232b3d] bg-[#111520] hover:border-rose-500/40'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-sans flex-wrap">
+                          <LeagueLogo league={opp.league_code} size="xs" />
+                          <span>{opp.league_name}</span>
+                          <span>•</span>
+                          <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono font-bold">
+                            {opp.status} {typeof opp.minute === 'number' ? `${opp.minute}'` : opp.minute}
                           </span>
-                        )}
+                          {opp.form_h2h_alignment_score !== undefined && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono font-bold">
+                              Form+H2H {opp.form_h2h_alignment_score.toFixed(0)}%
+                            </span>
+                          )}
+                          {opp.alert_level === 'HIGH' && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-bold">
+                              HIGH EDGE
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 text-sm font-bold text-white font-sans flex-wrap">
+                          <span className="inline-flex items-center gap-1.5">
+                            <TeamLogo teamName={opp.home_team} logoUrl={opp.home_team_logo ?? undefined} size="xs" />
+                            <span>{opp.home_team}</span>
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-[#0b0e14] border border-[#232b3d] font-mono text-amber-300">
+                            {opp.score}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <TeamLogo teamName={opp.away_team} logoUrl={opp.away_team_logo ?? undefined} size="xs" />
+                            <span>{opp.away_team}</span>
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2 text-sm font-bold text-white font-sans flex-wrap">
-                        <span className="inline-flex items-center gap-1.5">
-                          <TeamLogo teamName={opp.home_team} logoUrl={opp.home_team_logo ?? undefined} size="xs" />
-                          <span>{opp.home_team}</span>
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-[#0b0e14] border border-[#232b3d] font-mono text-amber-300">
-                          {opp.score}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <TeamLogo teamName={opp.away_team} logoUrl={opp.away_team_logo ?? undefined} size="xs" />
-                          <span>{opp.away_team}</span>
-                        </span>
-                      </div>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 text-xs font-mono font-bold shrink-0">
-                      Next Goal {opp.next_goal_probability.toFixed(0)}%
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-5 gap-1.5 p-2.5 rounded-xl bg-[#0b0e14] border border-[#1d2332] text-center">
-                    <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase">SoT</div>
-                      <div className="text-xs font-bold text-white font-mono">
-                        {opp.live_stats?.shots_on_target || '0 - 0'}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase">Corners</div>
-                      <div className="text-xs font-bold text-white font-mono">
-                        {opp.live_stats?.corners || '0 - 0'}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase">Reds</div>
-                      <div className="text-xs font-bold text-rose-400 font-mono">
-                        {opp.live_stats?.red_cards || '0 - 0'}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase">Rem. xG</div>
-                      <div className="text-xs font-bold text-cyan-300 font-mono">
-                        {opp.remaining_expected_goals.toFixed(2)}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-mono text-slate-400 uppercase">2+ Goals</div>
-                      <div className="text-xs font-bold text-amber-300 font-mono">
-                        {opp.two_more_goals_prob.toFixed(1)}%
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-slate-400">Live Signal:</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 text-xs font-bold font-sans">
-                        {opp.recommended_live_pick} ({opp.recommended_probability.toFixed(1)}%)
+                      <span className="px-2.5 py-1 rounded-full bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 text-xs font-mono font-bold shrink-0">
+                        Next Goal {opp.next_goal_probability.toFixed(0)}%
                       </span>
                     </div>
-                    <div className="flex flex-wrap gap-1">
-                      {(opp.signals || []).map((sig, sIdx) => (
-                        <span key={sIdx} className="px-2 py-0.5 rounded bg-[#161c2c] text-slate-300 text-[10px] font-mono border border-[#27314a]">
-                          {sig}
-                        </span>
-                      ))}
+
+                    {/* Live In-Play Telemetry Strip */}
+                    <div className="grid grid-cols-5 gap-1.5 p-2.5 rounded-xl bg-[#0b0e14] border border-[#1d2332] text-center">
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">SoT</div>
+                        <div className="text-xs font-bold text-white font-mono">
+                          {opp.live_stats?.shots_on_target || '0 - 0'}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Corners</div>
+                        <div className="text-xs font-bold text-white font-mono">
+                          {opp.live_stats?.corners || '0 - 0'}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Reds</div>
+                        <div className="text-xs font-bold text-rose-400 font-mono">
+                          {opp.live_stats?.red_cards || '0 - 0'}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">Rem. xG (H/A)</div>
+                        <div className="text-xs font-bold text-cyan-300 font-mono">
+                          {opp.remaining_home_xg !== undefined && opp.remaining_away_xg !== undefined
+                            ? `${opp.remaining_home_xg.toFixed(2)}/${opp.remaining_away_xg.toFixed(2)}`
+                            : opp.remaining_expected_goals.toFixed(2)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-slate-400 uppercase">2+ Goals</div>
+                        <div className="text-xs font-bold text-amber-300 font-mono">
+                          {opp.two_more_goals_prob.toFixed(1)}%
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Real-Time Full-Time Outcome Matrix */}
+                    {winProbs && (
+                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center">
+                        <div className="p-1.5 rounded-lg bg-[#0d121c] border border-[#1d2638]">
+                          <div className="text-[9px] font-mono text-slate-400">HOME WIN</div>
+                          <div className="text-xs font-mono font-bold text-white">{winProbs.home_win.toFixed(1)}%</div>
+                        </div>
+                        <div className="p-1.5 rounded-lg bg-[#0d121c] border border-[#1d2638]">
+                          <div className="text-[9px] font-mono text-slate-400">DRAW</div>
+                          <div className="text-xs font-mono font-bold text-slate-300">{winProbs.draw.toFixed(1)}%</div>
+                        </div>
+                        <div className="p-1.5 rounded-lg bg-[#0d121c] border border-[#1d2638]">
+                          <div className="text-[9px] font-mono text-slate-400">AWAY WIN</div>
+                          <div className="text-xs font-mono font-bold text-white">{winProbs.away_win.toFixed(1)}%</div>
+                        </div>
+                        <div className="p-1.5 rounded-lg bg-[#0d121c] border border-[#1d2638]">
+                          <div className="text-[9px] font-mono text-slate-400">1X SAFE</div>
+                          <div className="text-xs font-mono font-bold text-[#21e786]">{winProbs.double_chance_1x.toFixed(1)}%</div>
+                        </div>
+                        <div className="p-1.5 rounded-lg bg-[#0d121c] border border-[#1d2638]">
+                          <div className="text-[9px] font-mono text-slate-400">X2 SAFE</div>
+                          <div className="text-xs font-mono font-bold text-[#21e786]">{winProbs.double_chance_x2.toFixed(1)}%</div>
+                        </div>
+                        <div className="p-1.5 rounded-lg bg-[#0d121c] border border-[#1d2638]">
+                          <div className="text-[9px] font-mono text-slate-400">O{winProbs.next_line}G</div>
+                          <div className="text-xs font-mono font-bold text-cyan-300">{winProbs.over_next_line.toFixed(1)}%</div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Cross-Competition Form & H2H Intelligence */}
+                    {(formEdge || h2h) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                        {formEdge && (
+                          <div className="p-2.5 rounded-xl bg-[#0d121b] border border-[#1d2638] space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-mono uppercase text-slate-400 font-semibold">
+                                Cross-Comp Form
+                              </span>
+                              <span className="text-[10px] font-mono text-emerald-300">
+                                {formEdge.home_ppg.toFixed(2)} vs {formEdge.away_ppg.toFixed(2)} PPG
+                              </span>
+                            </div>
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="text-slate-300 truncate text-[10px]">{opp.home_team}</span>
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                  {(formEdge.home_form || []).slice(0, 5).map((r, ri) => (
+                                    <span
+                                      key={ri}
+                                      className={`w-4 h-4 rounded flex items-center justify-center text-[9px] font-mono font-bold ${
+                                        r === 'W'
+                                          ? 'bg-emerald-500/20 text-emerald-300'
+                                          : r === 'D'
+                                          ? 'bg-amber-500/20 text-amber-300'
+                                          : 'bg-rose-500/20 text-rose-300'
+                                      }`}
+                                    >
+                                      {r}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="text-slate-300 truncate text-[10px]">{opp.away_team}</span>
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                  {(formEdge.away_form || []).slice(0, 5).map((r, ri) => (
+                                    <span
+                                      key={ri}
+                                      className={`w-4 h-4 rounded flex items-center justify-center text-[9px] font-mono font-bold ${
+                                        r === 'W'
+                                          ? 'bg-emerald-500/20 text-emerald-300'
+                                          : r === 'D'
+                                          ? 'bg-amber-500/20 text-amber-300'
+                                          : 'bg-rose-500/20 text-rose-300'
+                                      }`}
+                                    >
+                                      {r}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {h2h && (
+                          <div className="p-2.5 rounded-xl bg-[#0d121b] border border-[#1d2638] space-y-1.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-mono uppercase text-slate-400 font-semibold">
+                                Club H2H History
+                              </span>
+                              <span className="text-[10px] font-mono text-amber-300">
+                                {h2h.total_meetings} Meetings
+                              </span>
+                            </div>
+                            <p className="text-[10px] font-sans text-slate-300 leading-snug">
+                              {h2h.summary_text}
+                            </p>
+                            {h2h.recent_meetings?.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {h2h.recent_meetings.slice(0, 4).map((rm, rmi) => (
+                                  <span
+                                    key={rmi}
+                                    className="px-1.5 py-0.5 rounded bg-[#151d2b] border border-[#253147] text-[9px] font-mono text-slate-300"
+                                    title={`${rm.date} · ${rm.competition}: ${rm.home_team} vs ${rm.away_team}`}
+                                  >
+                                    {rm.home_score}-{rm.away_score}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Primary + Alternate Ranked Live Outcomes */}
+                    <div className="space-y-2 pt-1">
+                      <div className="p-2.5 rounded-xl bg-[#0d151a] border border-[#21e786]/30 space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[10px] font-mono uppercase text-slate-400">Top Live Lock:</span>
+                            <span className="px-2.5 py-0.5 rounded-lg bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 text-xs font-bold font-sans">
+                              {opp.recommended_live_pick} ({opp.recommended_probability.toFixed(1)}%)
+                            </span>
+                            {opp.recommended_odds && (
+                              <span className="text-[11px] font-mono font-bold text-slate-200">
+                                @{opp.recommended_odds.toFixed(2)}
+                              </span>
+                            )}
+                          </div>
+                          {opp.recommended_market && (
+                            <span className="text-[10px] font-mono text-slate-400">{opp.recommended_market}</span>
+                          )}
+                        </div>
+                        {opp.recommended_reason && (
+                          <div className="text-[11px] text-emerald-300/90 font-sans">
+                            {opp.recommended_reason}
+                          </div>
+                        )}
+                      </div>
+
+                      {(opp.top_live_outcomes?.length ?? 0) > 1 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {opp.top_live_outcomes!.slice(1).map((alt, aIdx) => (
+                            <button
+                              key={aIdx}
+                              onClick={() =>
+                                handleLogBet({
+                                  match_id: opp.match_id,
+                                  fixture: opp.fixture,
+                                  home_team: opp.home_team,
+                                  away_team: opp.away_team,
+                                  league_code: opp.league_code,
+                                  league_name: opp.league_name,
+                                  source_tab: 'LIVE_INPLAY',
+                                  market: alt.market,
+                                  pick: alt.pick,
+                                  model_probability: alt.probability,
+                                  odds_taken: alt.fair_odds,
+                                  stake_units: 1.0,
+                                  notes: `Live ${opp.score} @ ${opp.minute}' · ${alt.backing_reason}`,
+                                })
+                              }
+                              title={`${alt.backing_reason} (Click to log bet)`}
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#151c2b] hover:bg-[#1b2538] text-slate-200 text-[10px] font-mono border border-[#26324a] transition-colors"
+                            >
+                              <Plus className="w-2.5 h-2.5 text-cyan-400" />
+                              <span>{alt.pick}</span>
+                              <span className="text-[#21e786] font-bold">{alt.probability.toFixed(1)}%</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-1">
+                        {(opp.signals || []).map((sig, sIdx) => (
+                          <span key={sIdx} className="px-2 py-0.5 rounded bg-[#161c2c] text-slate-300 text-[10px] font-mono border border-[#27314a]">
+                            {sig}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-1 flex items-center justify-end gap-2">
+                      <button
+                        onClick={() =>
+                          handleLogBet({
+                            match_id: opp.match_id,
+                            fixture: opp.fixture,
+                            home_team: opp.home_team,
+                            away_team: opp.away_team,
+                            league_code: opp.league_code,
+                            league_name: opp.league_name,
+                            source_tab: 'LIVE_INPLAY',
+                            market: opp.recommended_market || 'Live Outcome',
+                            pick: opp.recommended_live_pick,
+                            model_probability: opp.recommended_probability,
+                            odds_taken:
+                              opp.recommended_odds ??
+                              Math.round(Math.max(1.04, 100 / Math.max(15, opp.recommended_probability)) * 100) / 100,
+                            stake_units: 1.0,
+                            notes: `Live ${opp.score} @ ${opp.minute}'`,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 transition-colors"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Log Live Bet</span>
+                      </button>
+
+                      <button
+                        onClick={() => handleShareLiveOpp(opp)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30 transition-colors"
+                      >
+                        <Share2 className="w-3 h-3" />
+                        <span>Share &amp; Copy Image</span>
+                      </button>
                     </div>
                   </div>
-
-                  <div className="pt-1 flex items-center justify-end gap-2">
-                    <button
-                      onClick={() =>
-                        handleLogBet({
-                          match_id: opp.match_id,
-                          fixture: opp.fixture,
-                          home_team: opp.home_team,
-                          away_team: opp.away_team,
-                          league_code: opp.league_code,
-                          league_name: opp.league_name,
-                          source_tab: 'LIVE_INPLAY',
-                          market: 'Live Totals',
-                          pick: opp.recommended_live_pick,
-                          model_probability: opp.recommended_probability,
-                          odds_taken: Math.round(Math.max(1.2, 100 / Math.max(15, opp.recommended_probability)) * 100) / 100,
-                          stake_units: 1.0,
-                          notes: `Live ${opp.score} @ ${opp.minute}'`,
-                        })
-                      }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 transition-colors"
-                    >
-                      <Plus className="w-3 h-3" />
-                      <span>Log Live Bet</span>
-                    </button>
-
-                    <button
-                      onClick={() => handleShareLiveOpp(opp)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#21e786]/10 hover:bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30 transition-colors"
-                    >
-                      <Share2 className="w-3 h-3" />
-                      <span>Share &amp; Copy Image</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

@@ -192,6 +192,33 @@ def _fetch_espn_team_all_schedules(espn_id: str) -> List[Dict[str, Any]]:
     return _set_cached(ck, parsed)
 
 
+def cache_espn_summary_h2h_payload(espn_event_id: str, payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Parse ESPN event summary headToHeadGames block and warm H2H cache to prevent duplicate fetches."""
+    out: List[Dict[str, Any]] = []
+    for blk in payload.get("headToHeadGames") or []:
+        for g in blk.get("events") or []:
+            at_vs = g.get("atVs") or ""
+            opp_name = ((g.get("opponent") or {}).get("displayName") or "").strip()
+            score_txt = str(g.get("score") or "").strip()
+            m_sc = re.search(r"(\d+)\s*[-:]\s*(\d+)", score_txt)
+            if not m_sc or not opp_name:
+                continue
+            out.append({
+                "espn_event_id": str(g.get("id") or ""),
+                "date": str(g.get("gameDate") or ""),
+                "competition": str(g.get("leagueName") or g.get("competitionName") or "Official Clash"),
+                "score_txt": score_txt,
+                "s1": int(m_sc.group(1)),
+                "s2": int(m_sc.group(2)),
+                "team_name": ((blk.get("team") or {}).get("displayName") or "").strip(),
+                "opp_name": opp_name,
+                "at_vs": at_vs,
+            })
+    if espn_event_id:
+        _set_cached(f"espn_h2h_{espn_event_id}", out)
+    return out
+
+
 def _fetch_espn_summary_h2h(espn_event_id: str) -> List[Dict[str, Any]]:
     if not espn_event_id or "PYTEST_CURRENT_TEST" in os.environ:
         return []
@@ -201,34 +228,14 @@ def _fetch_espn_summary_h2h(espn_event_id: str) -> List[Dict[str, Any]]:
         return cached
 
     url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event={espn_event_id}"
-    out: List[Dict[str, Any]] = []
     try:
         ctx = ssl._create_unverified_context()
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=7, context=ctx) as resp:
             d = json.loads(resp.read().decode())
-            for blk in d.get("headToHeadGames") or []:
-                for g in blk.get("events") or []:
-                    at_vs = g.get("atVs") or ""
-                    opp_name = ((g.get("opponent") or {}).get("displayName") or "").strip()
-                    score_txt = str(g.get("score") or "").strip()
-                    m_sc = re.search(r"(\d+)\s*[-:]\s*(\d+)", score_txt)
-                    if not m_sc or not opp_name:
-                        continue
-                    out.append({
-                        "espn_event_id": str(g.get("id") or ""),
-                        "date": str(g.get("gameDate") or ""),
-                        "competition": str(g.get("leagueName") or g.get("competitionName") or "Official Clash"),
-                        "score_txt": score_txt,
-                        "s1": int(m_sc.group(1)),
-                        "s2": int(m_sc.group(2)),
-                        "team_name": ((blk.get("team") or {}).get("displayName") or "").strip(),
-                        "opp_name": opp_name,
-                        "at_vs": at_vs,
-                    })
+            return cache_espn_summary_h2h_payload(espn_event_id, d)
     except Exception:
-        pass
-    return _set_cached(ck, out)
+        return _set_cached(ck, [])
 
 
 def _aggregate_matches_for_team(

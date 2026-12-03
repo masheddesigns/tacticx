@@ -178,3 +178,107 @@ def test_sharp_ev_live_and_calibration_endpoints(client, db):
     d3 = r3.json()
     assert d3["total_evaluated"] >= 2
     assert any(row["league_code"] == "API_EV" for row in d3["leagues"])
+
+
+def test_live_inplay_bivariate_form_h2h_and_slips(client, db, monkeypatch):
+    from app.api.routes import matches as matches_routes
+    from app.services.predictions.live_engine import _compute_live_lambdas
+
+    monkeypatch.setattr(matches_routes, "_refresh_live_matches_if_needed", lambda *a, **kw: None)
+
+    lg = League(code="LIVE_T", name="Live Test League", provider="test", provider_league_id="p-live-lg", season="2026")
+    db.add(lg)
+    db.flush()
+
+    t1 = Team(league_id=lg.id, name="Form Giants FC", provider="test", provider_team_id="p-fg")
+    t2 = Team(league_id=lg.id, name="Strugglers United", provider="test", provider_team_id="p-su")
+    t3 = Team(league_id=lg.id, name="Goals Athletic", provider="test", provider_team_id="p-ga")
+    t4 = Team(league_id=lg.id, name="Open City", provider="test", provider_team_id="p-oc")
+    db.add_all([t1, t2, t3, t4])
+    db.flush()
+
+    now = datetime.now(timezone.utc)
+    # Strong home H2H + recent winning form for t1 vs t2
+    hist_matches = [
+        Match(league_id=lg.id, home_team_id=t1.id, away_team_id=t2.id, kickoff_at=now - timedelta(days=20),
+              status=MatchStatus.FINISHED.value, home_score=3, away_score=1, provider="test", provider_match_id="lh-1"),
+        Match(league_id=lg.id, home_team_id=t2.id, away_team_id=t1.id, kickoff_at=now - timedelta(days=40),
+              status=MatchStatus.FINISHED.value, home_score=0, away_score=2, provider="test", provider_match_id="lh-2"),
+        Match(league_id=lg.id, home_team_id=t1.id, away_team_id=t3.id, kickoff_at=now - timedelta(days=6),
+              status=MatchStatus.FINISHED.value, home_score=3, away_score=1, provider="test", provider_match_id="lh-3"),
+        Match(league_id=lg.id, home_team_id=t4.id, away_team_id=t2.id, kickoff_at=now - timedelta(days=5),
+              status=MatchStatus.FINISHED.value, home_score=2, away_score=0, provider="test", provider_match_id="lh-4"),
+        Match(league_id=lg.id, home_team_id=t3.id, away_team_id=t4.id, kickoff_at=now - timedelta(days=12),
+              status=MatchStatus.FINISHED.value, home_score=2, away_score=2, provider="test", provider_match_id="lh-5"),
+        Match(league_id=lg.id, home_team_id=t4.id, away_team_id=t3.id, kickoff_at=now - timedelta(days=28),
+              status=MatchStatus.FINISHED.value, home_score=3, away_score=2, provider="test", provider_match_id="lh-6"),
+    ]
+    db.add_all(hist_matches)
+    db.flush()
+
+    # Two active matches: HALFTIME 0-0 & LIVE 70' 2-0
+    m_live1 = Match(
+        league_id=lg.id,
+        home_team_id=t1.id,
+        away_team_id=t2.id,
+        kickoff_at=now - timedelta(minutes=50),
+        status=MatchStatus.HALFTIME.value,
+        minute=45,
+        home_score=0,
+        away_score=0,
+        provider="test",
+        provider_match_id="live-m1",
+    )
+    m_live2 = Match(
+        league_id=lg.id,
+        home_team_id=t3.id,
+        away_team_id=t4.id,
+        kickoff_at=now - timedelta(minutes=70),
+        status=MatchStatus.LIVE.value,
+        minute=70,
+        home_score=2,
+        away_score=0,
+        provider="test",
+        provider_match_id="live-m2",
+    )
+    db.add_all([m_live1, m_live2])
+    db.commit()
+
+    resp = client.get("/api/v1/matches/live-opportunities")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["live_count"] == 2
+    assert data["scanner_meta"]["form_integrated"] is True
+    assert data["scanner_meta"]["h2h_integrated"] is True
+    assert len(data["live_slips"]) >= 2
+
+    opp_by_mid = {o["match_id"]: o for o in data["opportunities"]}
+    o1 = opp_by_mid[m_live1.id]
+    assert o1["remaining_home_xg"] > o1["remaining_away_xg"]
+    assert o1["h2h_insight"]["total_meetings"] >= 2
+    assert o1["h2h_insight"]["home_wins"] >= 2
+    assert o1["form_edge"]["home_ppg"] > o1["form_edge"]["away_ppg"]
+    assert o1["live_win_probs"]["double_chance_1x"] > 75.0
+    assert len(o1["top_live_outcomes"]) >= 2
+    assert o1["recommended_reason"]
+
+    # Leading 2-0 at 70' should recognize high Home Win (>85%) / Double Chance (>95%) & forward-looking markets only
+    o2 = opp_by_mid[m_live2.id]
+    assert o2["live_win_probs"]["home_win"] > 85.0
+    assert o2["live_win_probs"]["double_chance_1x"] > 95.0
+    for oc in o2["top_live_outcomes"]:
+        assert "Over 1.5" not in oc["pick"]  # never recommend already-settled 1.5 line at 2-0!
+
+    # Multi-leg slip verified
+    multi_slips = [s for s in data["live_slips"] if s["selections_count"] >= 2]
+    assert len(multi_slips) >= 1
+    assert multi_slips[0]["win_probability"] > 40.0
+    assert multi_slips[0]["total_odds"] >= 1.04
+
+    # Red card asymmetry test: Away red boosts home xG and lowers away xG
+    base_calib = {"lam_h": 1.4, "lam_a": 1.2}
+    base_ctx = {"form_edge_home": 0.0, "h2h_edge": 0.0, "tempo_scale": 1.0}
+    lams_even = _compute_live_lambdas(base_calib, base_ctx, 50, 0, 0, {}, {})
+    lams_red = _compute_live_lambdas(base_calib, base_ctx, 50, 0, 0, {}, {"redCards": 1.0})
+    assert lams_red["lam_rem_h"] > lams_even["lam_rem_h"]
+    assert lams_red["lam_rem_a"] < lams_even["lam_rem_a"]

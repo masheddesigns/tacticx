@@ -33,6 +33,10 @@ from app.services.features.prophitbet import (
     devig_1x2,
     devig_two_way,
 )
+from app.services.predictions.live_engine import (
+    _fetch_live_boxscore,
+    compute_live_inplay_opportunities_v2,
+)
 
 
 _RESP_CACHE_LOCK = threading.Lock()
@@ -282,161 +286,13 @@ def compute_sharp_ev_board(
     })
 
 
-def _fetch_live_boxscore(eid: str) -> Dict[str, Any]:
-    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event={eid}"
-    try:
-        ctx = ssl._create_unverified_context()
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=6, context=ctx) as resp:
-            d = json.loads(resp.read().decode())
-            bs_teams = (d.get("boxscore") or {}).get("teams") or []
-            parsed = {}
-            for idx, bt in enumerate(bs_teams[:2]):
-                role = "home" if idx == 0 else "away"
-                st_dict = {}
-                for s in bt.get("statistics") or []:
-                    k = s.get("name")
-                    v = s.get("displayValue")
-                    if k and v is not None:
-                        try:
-                            st_dict[k] = float(str(v).replace("%", "").strip())
-                        except (ValueError, TypeError):
-                            pass
-                parsed[role] = st_dict
-            return parsed
-    except Exception:
-        return {}
-
-
 def compute_live_inplay_opportunities(db: Session) -> Dict[str, Any]:
-    """Compute live remaining-time Poisson updates & pace signals for active LIVE/HALFTIME games."""
+    """Compute live remaining-time bivariate Poisson updates, form/H2H edges & live outcome slips."""
     cached_live = _cache_get(("live_inplay",), ttl_seconds=20.0)
     if cached_live is not None:
         return cached_live
-
-    from app.api.routes.matches import _refresh_live_matches_if_needed
-
-    _refresh_live_matches_if_needed(db, max_age_seconds=12)
-    live_rows = (
-        db.query(Match)
-        .filter(Match.status.in_([MatchStatus.LIVE.value, MatchStatus.HALFTIME.value]))
-        .order_by(Match.minute.desc())
-        .all()
-    )
-
-    if not live_rows:
-        return {"live_count": 0, "opportunities": []}
-
-    teams_map = {t.id: t for t in db.query(Team).all()}
-    leagues_map = {l.id: l for l in db.query(League).all()}
-    pb = ProphitBetFeatureEngine()
-
-    # Fetch live boxscores in parallel for matches with ESPN IDs
-    boxscores: Dict[int, Dict[str, Any]] = {}
-    targets = [(m.id, m.provider_match_id.replace("espn_", "")) for m in live_rows if (m.provider_match_id or "").startswith("espn_") and m.provider_match_id.replace("espn_", "").isdigit()]
-    if targets:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-            futs = {pool.submit(_fetch_live_boxscore, eid): mid for mid, eid in targets}
-            for f in concurrent.futures.as_completed(futs, timeout=8):
-                mid = futs[f]
-                try:
-                    boxscores[mid] = f.result()
-                except Exception:
-                    pass
-
-    opportunities: List[Dict[str, Any]] = []
-    for m in live_rows:
-        ht = teams_map.get(m.home_team_id)
-        at = teams_map.get(m.away_team_id)
-        lg = leagues_map.get(m.league_id)
-        h_name = ht.name if ht else "Home"
-        a_name = at.name if at else "Away"
-
-        calib = pb.calibrate_lambdas_and_probabilities(db, m.home_team_id, m.away_team_id, cutoff=m.kickoff_at, match_id=m.id)
-        pre_tot_lam = calib["lam_h"] + calib["lam_a"]
-        minute = max(1, min(89, int(m.minute or 45)))
-        elapsed_frac = max(0.10, minute / 90.0)
-        # Second half typically carries slightly higher goal density than uniform clock decay
-        rem_frac = max(0.06, ((90.0 - minute) / 90.0) ** 0.92)
-
-        cur_h = int(m.home_score or 0)
-        cur_a = int(m.away_score or 0)
-        cur_tot = cur_h + cur_a
-
-        bx = boxscores.get(m.id, {})
-        h_st = bx.get("home", {})
-        a_st = bx.get("away", {})
-        h_sot = h_st.get("shotsOnTarget", 0.0)
-        a_sot = a_st.get("shotsOnTarget", 0.0)
-        tot_sot = h_sot + a_sot
-        h_shots = h_st.get("totalShots", 0.0)
-        a_shots = a_st.get("totalShots", 0.0)
-        h_corn = h_st.get("wonCorners", 0.0)
-        a_corn = a_st.get("wonCorners", 0.0)
-        h_red = h_st.get("redCards", 0.0)
-        a_red = a_st.get("redCards", 0.0)
-        tot_red = int(h_red + a_red)
-
-        # Live Bayesian Pace Multiplier using shots on target rate (~9.0 expected per 90 mins baseline)
-        exp_sot_so_far = max(1.0, 9.0 * elapsed_frac)
-        pace_ratio = (tot_sot / exp_sot_so_far) if tot_sot > 0 else 1.0
-        pace_mult = max(0.82, min(1.45, 0.70 + 0.30 * pace_ratio))
-        red_boost = 1.32 if tot_red >= 2 else (1.22 if tot_red == 1 else 1.0)
-
-        lam_rem_total = round(pre_tot_lam * rem_frac * pace_mult * red_boost, 2)
-        p_next_goal = round((1.0 - math.exp(-lam_rem_total)) * 100.0, 1)
-        p_2_plus_rem = round((1.0 - math.exp(-lam_rem_total) * (1.0 + lam_rem_total)) * 100.0, 1)
-
-        signals = []
-        if m.status == "HALFTIME" and cur_tot == 0 and tot_sot >= 4:
-            signals.append("🔥 HT 0-0 High-xG Pressure")
-        if pace_ratio >= 1.25 and tot_sot >= 3:
-            signals.append(f"⚡ High Shot Pace ({int(tot_sot)} SoT in {minute}')")
-        if (h_corn + a_corn) >= max(5, int(11 * elapsed_frac)):
-            signals.append(f"🚩 Corner Surge ({int(h_corn + a_corn)} corners)")
-        if tot_red >= 1:
-            signals.append(f"🟥 Red Card Open Game ({int(h_red)}-{int(a_red)})")
-        if not signals:
-            signals.append("📊 Active Live Pace Model")
-
-        alert_level = "HIGH" if (p_next_goal >= 78.0 or tot_red >= 1 or (m.status == "HALFTIME" and tot_sot >= 4)) else "NORMAL"
-
-        next_line = cur_tot + 0.5
-        rec_pick = f"Over {next_line} Match Goals" if p_next_goal >= 62.0 else f"Under {cur_tot + 1.5} Match Goals"
-        rec_prob = p_next_goal if p_next_goal >= 62.0 else round((math.exp(-lam_rem_total) * (1.0 + lam_rem_total)) * 100.0, 1)
-
-        opportunities.append({
-            "match_id": m.id,
-            "fixture": f"{h_name} vs {a_name}",
-            "home_team": h_name,
-            "away_team": a_name,
-            "home_team_logo": ht.logo_url if ht else None,
-            "away_team_logo": at.logo_url if at else None,
-            "league_code": lg.code if lg else "LEAGUE",
-            "league_name": lg.name if lg else "Football",
-            "status": m.status,
-            "minute": minute,
-            "score": f"{cur_h} - {cur_a}",
-            "home_score": cur_h,
-            "away_score": cur_a,
-            "live_stats": {
-                "shots": f"{int(h_shots)} - {int(a_shots)}",
-                "shots_on_target": f"{int(h_sot)} - {int(a_sot)}",
-                "corners": f"{int(h_corn)} - {int(a_corn)}",
-                "red_cards": f"{int(h_red)} - {int(a_red)}",
-                "possession": f"{h_st.get('possessionPct', 50):.0f}% - {a_st.get('possessionPct', 50):.0f}%",
-            },
-            "remaining_expected_goals": lam_rem_total,
-            "next_goal_probability": p_next_goal,
-            "two_more_goals_prob": p_2_plus_rem,
-            "recommended_live_pick": rec_pick,
-            "recommended_probability": rec_prob,
-            "alert_level": alert_level,
-            "signals": signals,
-        })
-
-    opportunities.sort(key=lambda x: x["next_goal_probability"], reverse=True)
-    return _cache_set(("live_inplay",), {"live_count": len(opportunities), "opportunities": opportunities})
+    payload = compute_live_inplay_opportunities_v2(db)
+    return _cache_set(("live_inplay",), payload)
 
 
 def compute_league_calibration_report(db: Session, days: int = 30) -> Dict[str, Any]:
