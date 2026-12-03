@@ -136,10 +136,11 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
     [data.away_history.matches, groupFilter, compFilter]
   );
 
+  const hasMeetings = data.summary.total_meetings > 0;
   const tot = Math.max(1, data.summary.total_meetings);
-  const hwPct = Math.round((data.summary.home_wins / tot) * 100);
-  const drPct = Math.round((data.summary.draws / tot) * 100);
-  const awPct = Math.max(0, 100 - hwPct - drPct);
+  const hwPct = hasMeetings ? Math.round((data.summary.home_wins / tot) * 100) : 0;
+  const drPct = hasMeetings ? Math.round((data.summary.draws / tot) * 100) : 0;
+  const awPct = hasMeetings ? Math.max(0, 100 - hwPct - drPct) : 0;
 
   return (
     <div className="space-y-6">
