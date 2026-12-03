@@ -72,6 +72,34 @@ def list_teams(
     return {"data": items[:limit], "total": total_matching}
 
 
+@router.get("/h2h", summary="Cross-competition Head-to-Head & match history across all leagues and cups")
+def get_clubs_h2h(
+    home_team_id: int = Query(..., ge=1),
+    away_team_id: int = Query(..., ge=1),
+    db: Session = Depends(get_db),
+):
+    from app.services.club_history import get_head_to_head_history
+
+    data = get_head_to_head_history(db, home_team_id, away_team_id)
+    if not data:
+        raise HTTPException(404, "one or both teams not found")
+    return data
+
+
+@router.get("/{team_id}/all-competitions-history", summary="Full club match history across leagues, domestic cups & Europe")
+def get_club_all_competitions(
+    team_id: int,
+    competition: Optional[str] = Query(None),
+    group: Optional[str] = Query(None, description="ALL | LEAGUE | CUP | CONTINENTAL | FRIENDLY"),
+    db: Session = Depends(get_db),
+):
+    from app.services.club_history import get_team_all_competitions_history
+
+    if not db.get(Team, team_id):
+        raise HTTPException(404, "team not found")
+    return get_team_all_competitions_history(db, team_id, competition=competition, group=group)
+
+
 @router.get("/{team_id}/profile", summary="Full team-wise tactical dossier & game-by-game patterns")
 def get_team_profile(
     team_id: int,

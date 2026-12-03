@@ -175,6 +175,24 @@ def get_league_calibration(
     return compute_league_calibration_report(db, days=days)
 
 
+@router.get("/{match_id}/h2h-history", summary="Cross-competition H2H & full history across leagues and cups for both clubs")
+def get_match_h2h_history(
+    match_id: int,
+    db: Session = Depends(get_db),
+):
+    from app.services.club_history import get_head_to_head_history
+
+    m = db.get(Match, match_id)
+    if not m or not m.home_team_id or not m.away_team_id:
+        raise HTTPException(404, "match not found")
+    eid = (
+        m.provider_match_id.replace("espn_", "")
+        if (m.provider_match_id or "").startswith("espn_")
+        else None
+    )
+    return get_head_to_head_history(db, m.home_team_id, m.away_team_id, espn_match_event_id=eid)
+
+
 
 @router.get("/current", summary="Current-season universe (read-only)")
 def current_matches(

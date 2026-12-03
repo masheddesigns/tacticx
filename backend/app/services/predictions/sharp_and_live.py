@@ -13,10 +13,13 @@ from __future__ import annotations
 import concurrent.futures
 import json
 import math
+import os
 import ssl
+import threading
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
@@ -30,6 +33,29 @@ from app.services.features.prophitbet import (
     devig_1x2,
     devig_two_way,
 )
+
+
+_RESP_CACHE_LOCK = threading.Lock()
+_RESP_CACHE: Dict[Tuple[Any, ...], Tuple[float, Any]] = {}
+
+
+def _cache_get(key: Tuple[Any, ...], ttl_seconds: float) -> Optional[Any]:
+    if "PYTEST_CURRENT_TEST" in os.environ:
+        return None
+    now = time.monotonic()
+    with _RESP_CACHE_LOCK:
+        entry = _RESP_CACHE.get(key)
+        if entry and (now - entry[0]) < ttl_seconds:
+            return entry[1]
+    return None
+
+
+def _cache_set(key: Tuple[Any, ...], value: Any) -> Any:
+    if "PYTEST_CURRENT_TEST" in os.environ:
+        return value
+    with _RESP_CACHE_LOCK:
+        _RESP_CACHE[key] = (time.monotonic(), value)
+    return value
 
 
 def _load_real_odds(db: Session, match_id: int) -> Dict[str, Any]:
@@ -56,6 +82,11 @@ def compute_sharp_ev_board(
     sort_by: str = "ev_pct",
 ) -> Dict[str, Any]:
     """Scan upcoming matches with real DraftKings odds and surface positive-EV singles."""
+    c_key = ("sharp_ev", round(min_ev_pct, 2), hours_ahead, league or "ALL", market or "ALL", best_per_match, sort_by)
+    cached = _cache_get(c_key, ttl_seconds=45.0)
+    if cached is not None:
+        return cached
+
     now_utc = datetime.now(timezone.utc)
     end_utc = now_utc + timedelta(hours=hours_ahead)
 
@@ -241,14 +272,14 @@ def compute_sharp_ev_board(
         per_match_cnt[sp["match_id"]] = cnt + 1
         final_picks.append(sp)
 
-    return {
+    return _cache_set(c_key, {
         "matches_scanned": scanned,
         "min_ev_threshold_pct": min_ev_pct,
         "total_sharp_picks": len(final_picks),
         "leagues": sorted([{"code": k, "name": v} for k, v in seen_leagues.items()], key=lambda x: x["name"]),
         "markets": sorted(seen_markets),
         "picks": final_picks[:40],
-    }
+    })
 
 
 def _fetch_live_boxscore(eid: str) -> Dict[str, Any]:
@@ -279,6 +310,10 @@ def _fetch_live_boxscore(eid: str) -> Dict[str, Any]:
 
 def compute_live_inplay_opportunities(db: Session) -> Dict[str, Any]:
     """Compute live remaining-time Poisson updates & pace signals for active LIVE/HALFTIME games."""
+    cached_live = _cache_get(("live_inplay",), ttl_seconds=20.0)
+    if cached_live is not None:
+        return cached_live
+
     from app.api.routes.matches import _refresh_live_matches_if_needed
 
     _refresh_live_matches_if_needed(db, max_age_seconds=12)
@@ -401,11 +436,15 @@ def compute_live_inplay_opportunities(db: Session) -> Dict[str, Any]:
         })
 
     opportunities.sort(key=lambda x: x["next_goal_probability"], reverse=True)
-    return {"live_count": len(opportunities), "opportunities": opportunities}
+    return _cache_set(("live_inplay",), {"live_count": len(opportunities), "opportunities": opportunities})
 
 
 def compute_league_calibration_report(db: Session, days: int = 30) -> Dict[str, Any]:
     """Compute walk-forward Brier Score, Log-Loss, Accuracy & ROI breakdown per league."""
+    cached_cal = _cache_get(("league_cal", days), ttl_seconds=120.0)
+    if cached_cal is not None:
+        return cached_cal
+
     now_utc = datetime.now(timezone.utc)
     cutoff_dt = now_utc - timedelta(days=days)
     finished = (
@@ -480,4 +519,4 @@ def compute_league_calibration_report(db: Session, days: int = 30) -> Dict[str, 
             "roi_pct": round((b["pnl_sum"] / n) * 100.0, 1) if n else 0.0,
         })
     report.sort(key=lambda x: (x["matches"], x["win_rate_pct"]), reverse=True)
-    return {"days": days, "total_evaluated": len(finished), "leagues": report}
+    return _cache_set(("league_cal", days), {"days": days, "total_evaluated": len(finished), "leagues": report})

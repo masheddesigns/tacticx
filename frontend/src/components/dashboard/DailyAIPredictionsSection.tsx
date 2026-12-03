@@ -43,6 +43,7 @@ import { formatDayDisplay, formatDateTime, getTodayString, getDayOffsetString } 
 import { ShareSlipModal } from './ShareSlipModal';
 import { TeamLogo } from '../common/TeamLogo';
 import { LeagueLogo } from '../common/LeagueLogo';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 
 export interface DailyAIPredictionsSectionProps {
   rankedPredictions?: DailyRankedPrediction[];
@@ -323,6 +324,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
   const { data: leagueCalibrationData, isLoading: isCalibrationLoading } = useQuery<LeagueCalibrationResponse>({
     queryKey: ['league-calibration'],
+    enabled: activeTab === 'PREDICTION_HISTORY',
     queryFn: async () => {
       const res = await fetch('/api/v1/matches/league-calibration?days=30');
       if (!res.ok) throw new Error('Failed to load league calibration');
@@ -1520,20 +1522,8 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
           {/* 3. Ranked Predictions Cards Grid */}
           {isLoading ? (
-            <div className="p-8 rounded-2xl border border-[#242938] bg-[#141822] text-center space-y-4">
-              <div className="w-10 h-10 mx-auto rounded-full border-2 border-[#21e786] border-t-transparent animate-spin" />
-              <div className="space-y-1">
-                <h4 className="text-sm font-semibold text-slate-200">
-                  Simulating Poisson Goals & Market Value...
-                </h4>
-                <p className="text-xs text-slate-400 max-w-md mx-auto">
-                  Running situational model simulations across fixtures to calculate statistical banker certainty, +EV edges, and projected scorelines.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-left opacity-60">
-                <div className="h-32 rounded-xl bg-[#1a202c] animate-pulse border border-[#2b3548]" />
-                <div className="h-32 rounded-xl bg-[#1a202c] animate-pulse border border-[#2b3548]" />
-              </div>
+            <div className="p-6 rounded-2xl border border-[#242938] bg-[#141822]">
+              <LoadingSpinner label="Simulating Poisson Goals, Cross-Comp Form & Market Value..." />
             </div>
           ) : error ? (
             <div className="p-8 text-center rounded-2xl border border-rose-900/40 bg-[#161218] space-y-3">

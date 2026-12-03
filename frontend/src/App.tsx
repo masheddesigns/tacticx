@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ApplicationErrorBoundary } from './components/common/ApplicationErrorBoundary';
+import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { DashboardPage } from './pages/DashboardPage';
 
 const MatchExplorerPage = lazy(() =>
@@ -59,8 +60,8 @@ export const App: React.FC = () => {
             <main className="flex-1">
               <Suspense
                 fallback={
-                  <div className="max-w-7xl mx-auto px-4 py-12 text-center text-sm font-mono text-slate-400">
-                    Loading TacticX workspace…
+                  <div className="max-w-7xl mx-auto px-4 py-16 flex items-center justify-center">
+                    <LoadingSpinner label="Preparing TacticX Match Intelligence Workspace..." />
                   </div>
                 }
               >

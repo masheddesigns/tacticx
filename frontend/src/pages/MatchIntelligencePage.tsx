@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, RefreshCw, Layers, ShieldCheck, AlertCircle, Share2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, RefreshCw, Share2 } from 'lucide-react';
 import { useMatchIntelligence, useMatch, usePredictionSnapshots, useMatchEvaluation, useStatProjections, useMatchStatComparison } from '../api/queries';
 import { MatchHeader } from '../components/intelligence/MatchHeader';
 import { SharePredictionModal } from '../components/intelligence/SharePredictionModal';
@@ -25,14 +26,26 @@ import { WarningsSection } from '../components/intelligence/WarningsSection';
 import { ProvenanceSection } from '../components/intelligence/ProvenanceSection';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
+import { CrossCompHistoryAndH2H, CrossCompH2HPayload } from '../components/common/CrossCompHistoryAndH2H';
 
 export const MatchIntelligencePage: React.FC = () => {
   const { matchId } = useParams<{ matchId: string }>();
   const idNum = parseInt(matchId || '0', 10);
 
   const [temporalMode, setTemporalMode] = useState<string>('strict_prematch');
-  const [activeTab, setActiveTab] = useState<'markets' | 'comparison' | 'analysis' | 'telemetry'>('markets');
+  const [activeTab, setActiveTab] = useState<'markets' | 'h2h' | 'comparison' | 'analysis' | 'telemetry'>('markets');
   const [shareOpen, setShareOpen] = useState<boolean>(false);
+
+  const { data: h2hData, isLoading: h2hLoading } = useQuery<CrossCompH2HPayload>({
+    queryKey: ['match-h2h-history', idNum],
+    enabled: Boolean(idNum) && activeTab === 'h2h',
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/matches/${idNum}/h2h-history`);
+      if (!res.ok) throw new Error('Failed to load cross-competition history & H2H');
+      return res.json();
+    },
+    staleTime: 300_000,
+  });
 
   const { data: matchFallback } = useMatch(idNum);
   const { data: execution, isLoading: executionLoading } = usePredictionSnapshots(idNum);
@@ -103,16 +116,8 @@ export const MatchIntelligencePage: React.FC = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 rounded-2xl border border-[#242938] bg-[#161922] p-6 animate-pulse space-y-4">
-            <div className="h-6 bg-surface-cardMuted rounded w-1/3" />
-            <div className="h-32 bg-surface-cardMuted rounded" />
-            <div className="h-20 bg-surface-cardMuted rounded" />
-          </div>
-          <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6 animate-pulse space-y-4">
-            <div className="h-6 bg-surface-cardMuted rounded w-1/2" />
-            <div className="h-40 bg-surface-cardMuted rounded" />
-          </div>
+        <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6">
+          <LoadingSpinner label={`Assembling Canonical Intelligence for Match #${idNum}...`} />
         </div>
       </div>
     );
@@ -230,6 +235,20 @@ export const MatchIntelligencePage: React.FC = () => {
           </button>
 
           <button
+            onClick={() => setActiveTab('h2h')}
+            className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
+              activeTab === 'h2h'
+                ? 'border-[#21e786] text-[#21e786]'
+                : 'border-transparent text-slate-400 hover:text-white hover:border-surface-borderLight'
+            }`}
+          >
+            <span>History &amp; H2H (All Comps)</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-[#21e786]/10 text-[#21e786] text-[10px] font-mono border border-[#21e786]/30">
+              Leagues • Cups • UCL
+            </span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('comparison')}
             className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
               activeTab === 'comparison'
@@ -332,6 +351,19 @@ export const MatchIntelligencePage: React.FC = () => {
 
           {/* 12. Explanation Breakdown */}
           <ExplanationSection explanation={intel.explanation} />
+        </div>
+      )}
+
+      {/* TAB 1B: Cross-Competition Match History & H2H */}
+      {activeTab === 'h2h' && (
+        <div className="space-y-6">
+          {h2hLoading || !h2hData ? (
+            <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6">
+              <LoadingSpinner label={`Fetching League, Cup & Continental H2H for ${homeName} vs ${awayName}...`} />
+            </div>
+          ) : (
+            <CrossCompHistoryAndH2H data={h2hData} />
+          )}
         </div>
       )}
 

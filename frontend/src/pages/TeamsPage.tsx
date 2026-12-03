@@ -1,11 +1,16 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, TrendingUp, Activity, Calendar, Flag } from 'lucide-react';
+import { Search, TrendingUp, Activity, Calendar, Flag, Swords, Layers } from 'lucide-react';
 import { TeamListItem, TeamProfileResponse } from '../api/types';
 import { TeamLogo } from '../components/common/TeamLogo';
 import { LeagueLogo } from '../components/common/LeagueLogo';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import {
+  CrossCompHistoryAndH2H,
+  CrossCompH2HPayload,
+  TeamAllCompHistoryBlock,
+} from '../components/common/CrossCompHistoryAndH2H';
 
 const LEAGUE_TABS = [
   { code: '', label: 'All Clubs' },
@@ -29,6 +34,9 @@ export const TeamsPage: React.FC = () => {
   const [activeTeamId, setActiveTeamId] = useState<number | null>(
     teamId ? Number(teamId) : null
   );
+  const [clubViewTab, setClubViewTab] = useState<'DOSSIER' | 'ALL_COMPS' | 'H2H'>('DOSSIER');
+  const [compGroupFilter, setCompGroupFilter] = useState<'ALL' | 'LEAGUE' | 'CONTINENTAL' | 'CUP'>('ALL');
+  const [h2hOpponentId, setH2hOpponentId] = useState<number | null>(null);
 
   useEffect(() => {
     if (teamId) setActiveTeamId(Number(teamId));
@@ -63,6 +71,48 @@ export const TeamsPage: React.FC = () => {
       if (!res.ok) throw new Error('Failed to load team dossier');
       return res.json();
     },
+  });
+
+  const { data: allClubsForH2h } = useQuery<{ data: TeamListItem[]; total: number }>({
+    queryKey: ['teams-h2h-picker'],
+    enabled: clubViewTab === 'H2H',
+    queryFn: async () => {
+      const res = await fetch('/api/v1/clubs?min_played=1&limit=250');
+      if (!res.ok) throw new Error('Failed to load clubs list');
+      return res.json();
+    },
+    staleTime: 300_000,
+  });
+
+  useEffect(() => {
+    if (clubViewTab === 'H2H' && !h2hOpponentId && clubs.length > 1 && activeTeamId) {
+      const other = clubs.find((c) => c.id !== activeTeamId);
+      if (other) setH2hOpponentId(other.id);
+    }
+  }, [clubViewTab, h2hOpponentId, clubs, activeTeamId]);
+
+  const { data: allCompsHistory, isLoading: loadingAllComps } = useQuery<
+    TeamAllCompHistoryBlock & { team: { id: number; name: string; logo_url?: string | null; league_code: string; league_name: string } }
+  >({
+    queryKey: ['team-all-comps', activeTeamId],
+    enabled: Boolean(activeTeamId) && clubViewTab === 'ALL_COMPS',
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/clubs/${activeTeamId}/all-competitions-history`);
+      if (!res.ok) throw new Error('Failed to load cross-competition history');
+      return res.json();
+    },
+    staleTime: 300_000,
+  });
+
+  const { data: h2hCrossData, isLoading: loadingH2h } = useQuery<CrossCompH2HPayload>({
+    queryKey: ['club-vs-club-h2h', activeTeamId, h2hOpponentId],
+    enabled: Boolean(activeTeamId && h2hOpponentId && activeTeamId !== h2hOpponentId && clubViewTab === 'H2H'),
+    queryFn: async () => {
+      const res = await fetch(`/api/v1/clubs/h2h?home_team_id=${activeTeamId}&away_team_id=${h2hOpponentId}`);
+      if (!res.ok) throw new Error('Failed to load cross-competition H2H');
+      return res.json();
+    },
+    staleTime: 300_000,
   });
 
   const handleSelectClub = (id: number) => {
@@ -183,9 +233,183 @@ export const TeamsPage: React.FC = () => {
 
         {/* Full Team Dossier Detail */}
         <div className="lg:col-span-8 space-y-5">
-          {loadingProfile || !profile ? (
+          {/* Sub-view Switcher: Dossier vs All Competitions vs Head-to-Head */}
+          <div className="bg-[#161922] border border-[#242938] rounded-xl p-1.5 flex flex-wrap items-center gap-1.5">
+            <button
+              onClick={() => setClubViewTab('DOSSIER')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
+                clubViewTab === 'DOSSIER'
+                  ? 'bg-[#21e786] text-[#0a0d14] font-bold'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5" />
+              <span>Tactical Dossier &amp; Splits</span>
+            </button>
+            <button
+              onClick={() => setClubViewTab('ALL_COMPS')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
+                clubViewTab === 'ALL_COMPS'
+                  ? 'bg-[#21e786] text-[#0a0d14] font-bold'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>All Competitions (Leagues &amp; Cups)</span>
+            </button>
+            <button
+              onClick={() => setClubViewTab('H2H')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
+                clubViewTab === 'H2H'
+                  ? 'bg-[#21e786] text-[#0a0d14] font-bold'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Swords className="w-3.5 h-3.5" />
+              <span>Head-to-Head (H2H)</span>
+            </button>
+          </div>
+
+          {clubViewTab === 'ALL_COMPS' ? (
+            loadingAllComps || !allCompsHistory ? (
+              <div className="bg-[#161922] border border-[#242938] rounded-xl p-8 flex justify-center">
+                <LoadingSpinner label="Loading club match history across leagues, cups & Europe..." />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="bg-[#161922] border border-[#242938] rounded-xl p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#242938]">
+                    <div className="flex items-center gap-3">
+                      <TeamLogo teamName={allCompsHistory.team.name} logoUrl={allCompsHistory.team.logo_url} size="lg" />
+                      <div>
+                        <h3 className="text-base font-bold text-white">{allCompsHistory.team.name} — All Competitions</h3>
+                        <p className="text-xs font-mono text-slate-400">
+                          {allCompsHistory.summary.played} Played • {allCompsHistory.summary.wins}W-{allCompsHistory.summary.draws}D-{allCompsHistory.summary.losses}L • {allCompsHistory.summary.gf}:{allCompsHistory.summary.ga} • BTTS {allCompsHistory.summary.btts_pct}% • O2.5 {allCompsHistory.summary.over_25_pct}%
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(['ALL', 'LEAGUE', 'CONTINENTAL', 'CUP'] as const).map((grp) => (
+                        <button
+                          key={grp}
+                          onClick={() => setCompGroupFilter(grp)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border ${
+                            compGroupFilter === grp
+                              ? 'bg-[#21e786] text-[#0a0d14] border-[#21e786] font-bold'
+                              : 'bg-[#0b0e14] text-slate-300 border-[#232b3d]'
+                          }`}
+                        >
+                          {grp === 'ALL' ? 'All' : grp === 'LEAGUE' ? 'League' : grp === 'CONTINENTAL' ? 'UCL / Europe' : 'Cups'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Per-competition split cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                    {allCompsHistory.competitions
+                      .filter((c) => compGroupFilter === 'ALL' || c.group === compGroupFilter)
+                      .map((c) => (
+                        <div key={c.name} className="p-3 rounded-xl bg-[#0f131d] border border-[#242938] space-y-1">
+                          <div className="text-xs font-bold text-white truncate">{c.name}</div>
+                          <div className="text-xs font-mono text-[#21e786] font-bold">
+                            {c.wins}W-{c.draws}D-{c.losses}L ({c.ppg} PPG)
+                          </div>
+                          <div className="text-[10px] font-mono text-slate-400">
+                            {c.played}P • {c.gf}:{c.ga} • BTTS {c.btts_pct}% • O2.5 {c.over_25_pct}%
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {/* All-Competitions Match History Table */}
+                <div className="bg-[#161922] border border-[#242938] rounded-xl overflow-hidden">
+                  <div className="px-5 py-3 border-b border-[#242938] flex items-center justify-between text-xs font-mono text-slate-300">
+                    <span>Cross-Competition Match Log</span>
+                    <span className="text-slate-400">
+                      {allCompsHistory.matches.filter((m) => compGroupFilter === 'ALL' || m.competition_group === compGroupFilter).length} matches
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
+                    <table className="w-full text-xs font-mono">
+                      <thead className="bg-[#121620] text-slate-400 text-[10px] uppercase sticky top-0">
+                        <tr>
+                          <th className="py-2.5 px-4 text-left">Date</th>
+                          <th className="py-2.5 px-3 text-left">Competition</th>
+                          <th className="py-2.5 px-3 text-left">Res</th>
+                          <th className="py-2.5 px-3 text-left">Venue</th>
+                          <th className="py-2.5 px-3 text-left">Opponent</th>
+                          <th className="py-2.5 px-4 text-right">Score</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#1e2434]">
+                        {allCompsHistory.matches
+                          .filter((m) => compGroupFilter === 'ALL' || m.competition_group === compGroupFilter)
+                          .map((m, idx) => (
+                            <tr
+                              key={`${m.date}-${idx}`}
+                              onClick={() => m.match_id && navigate(`/matches/${m.match_id}`)}
+                              className={m.match_id ? 'hover:bg-[#1a1f2c] cursor-pointer' : ''}
+                            >
+                              <td className="py-2.5 px-4 text-slate-400 whitespace-nowrap">{m.date ? m.date.slice(0, 10) : '—'}</td>
+                              <td className="py-2.5 px-3 text-cyan-300">{m.competition}</td>
+                              <td className="py-2.5 px-3">
+                                <span
+                                  className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
+                                    m.result === 'W'
+                                      ? 'bg-[#21e786]/15 text-[#21e786]'
+                                      : m.result === 'D'
+                                      ? 'bg-amber-400/15 text-amber-300'
+                                      : 'bg-rose-500/15 text-rose-400'
+                                  }`}
+                                >
+                                  {m.result}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 text-slate-400">{m.venue === 'HOME' ? 'H' : 'A'}</td>
+                              <td className="py-2.5 px-3 text-white font-sans font-medium">{m.opponent_name}</td>
+                              <td className="py-2.5 px-4 text-right font-bold text-white">{m.score}</td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )
+          ) : clubViewTab === 'H2H' ? (
+            <div className="space-y-4">
+              <div className="bg-[#161922] border border-[#242938] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs font-mono text-slate-300">
+                  Compare <strong className="text-[#21e786]">{profile?.team.name || 'Selected Club'}</strong> vs Opponent (All Leagues &amp; Cups):
+                </div>
+                <select
+                  aria-label="H2H Opponent Selector"
+                  value={h2hOpponentId ?? ''}
+                  onChange={(e) => setH2hOpponentId(Number(e.target.value))}
+                  className="px-3 py-1.5 rounded-lg bg-[#0b0e14] border border-[#232b3d] text-white text-xs font-sans min-w-[220px]"
+                >
+                  {(allClubsForH2h?.data || clubs)
+                    .filter((c) => c.id !== activeTeamId)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.league_code})
+                      </option>
+                    ))}
+                </select>
+              </div>
+              {loadingH2h || !h2hCrossData ? (
+                <div className="bg-[#161922] border border-[#242938] rounded-xl p-8 flex justify-center">
+                  <LoadingSpinner label="Loading cross-competition Head-to-Head clashes..." />
+                </div>
+              ) : (
+                <CrossCompHistoryAndH2H data={h2hCrossData} />
+              )}
+            </div>
+          ) : loadingProfile || !profile ? (
             <div className="bg-[#161922] border border-[#242938] rounded-xl p-12 flex justify-center">
-              <LoadingSpinner />
+              <LoadingSpinner label="Loading club tactical dossier..." />
             </div>
           ) : (
             <>
