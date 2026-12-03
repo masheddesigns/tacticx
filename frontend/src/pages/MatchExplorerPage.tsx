@@ -25,6 +25,10 @@ export function getLeagueMeta(leagueKey?: string | null): LeagueInfo {
   if (upper.includes('LA_LIGA') || upper.includes('LALIGA') || upper.includes('PRIMERA')) {
     return { name: 'La Liga', country: 'Spain', flag: '🇪🇸' };
   }
+  // Check Brasileirão before Serie A ('BRA_SERIE_A' contains 'SERIE_A').
+  if (upper.includes('BRA_SERIE_A') || upper.includes('BRASIL') || upper.includes('SERIE_A_BRAZIL') || upper.includes('BRASILEIRÃO') || upper.includes('BRASILEIRAO')) {
+    return { name: 'Brasileirão Série A', country: 'Brazil', flag: '🇧🇷' };
+  }
   if (upper.includes('SERIE_A')) {
     return { name: 'Serie A', country: 'Italy', flag: '🇮🇹' };
   }
@@ -34,7 +38,13 @@ export function getLeagueMeta(leagueKey?: string | null): LeagueInfo {
   if (upper.includes('LIGUE_1') || upper.includes('LIGUE1')) {
     return { name: 'Ligue 1', country: 'France', flag: '🇫🇷' };
   }
-  // NB: UEL/UECL checked before UCL ('UECL' contains 'UCL').
+  // Check Asian & Europa/Conference tiers before UCL ('AFC_CHAMPIONS_LEAGUE_*' contains 'CHAMPIONS_LEAGUE', 'UECL' contains 'UCL').
+  if (upper.includes('ACL_ELITE') || upper.includes('CHAMPIONS_LEAGUE_ELITE')) {
+    return { name: 'AFC Champions League Elite', country: 'Asia', flag: '🏆' };
+  }
+  if (upper.includes('ACL_TWO') || upper.includes('CHAMPIONS_LEAGUE_TWO') || upper.includes('AFC_CUP')) {
+    return { name: 'AFC Champions League Two', country: 'Asia', flag: '🏟️' };
+  }
   if (upper.includes('UEL') || upper.includes('EUROPA_LEAGUE')) {
     return { name: 'UEFA Europa League', country: 'Europe', flag: '🇪🇺' };
   }
@@ -53,20 +63,11 @@ export function getLeagueMeta(leagueKey?: string | null): LeagueInfo {
   if (upper.includes('LIGA_ARG') || upper.includes('ARGENTINA') || upper.includes('PROFESIONAL')) {
     return { name: 'Liga Profesional', country: 'Argentina', flag: '🇦🇷' };
   }
-  if (upper.includes('BRA_SERIE_A') || upper.includes('BRASIL') || upper.includes('SERIE_A_BRAZIL') || upper.includes('BRASILEIRÃO') || upper.includes('BRASILEIRAO')) {
-    return { name: 'Brasileirão Série A', country: 'Brazil', flag: '🇧🇷' };
-  }
   if (upper.includes('ISL') || upper.includes('INDIAN_SUPER_LEAGUE') || upper.includes('INDIA')) {
     return { name: 'Indian Super League', country: 'India', flag: '🇮🇳' };
   }
   if (upper.includes('SAUDI') || upper === 'KSA') {
     return { name: 'Saudi Pro League', country: 'Saudi Arabia', flag: '🇸🇦' };
-  }
-  if (upper.includes('ACL_ELITE') || upper.includes('CHAMPIONS_LEAGUE_ELITE')) {
-    return { name: 'AFC Champions League Elite', country: 'Asia', flag: '🏆' };
-  }
-  if (upper.includes('ACL_TWO') || upper.includes('CHAMPIONS_LEAGUE_TWO') || upper.includes('AFC_CUP')) {
-    return { name: 'AFC Champions League Two', country: 'Asia', flag: '🏟️' };
   }
   if (upper.includes('J_LEAGUE') || upper.includes('J.LEAGUE') || upper.includes('JAPAN')) {
     return { name: 'Japanese J.League', country: 'Japan', flag: '🇯🇵' };
@@ -239,7 +240,7 @@ export const MatchExplorerPage: React.FC = () => {
             </span>
           </h1>
           <p className="text-xs text-slate-400 font-sans mt-0.5">
-            Browse, search and filter canonical fixtures across all 10 leagues with pre-match intelligence and decimal odds.
+            Browse, search and filter canonical fixtures across all tracked leagues with pre-match intelligence and decimal odds.
           </p>
         </div>
 

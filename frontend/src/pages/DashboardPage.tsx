@@ -587,7 +587,7 @@ export const DashboardPage: React.FC = () => {
             <Database className="w-4 h-4 text-fotmob-green" />
             <span>Supported Competitions Overview</span>
           </h2>
-          <span className="text-xs font-mono text-slate-400">12 Supported Competitions</span>
+          <span className="text-xs font-mono text-slate-400">{primaryCompetitions.length} Supported Competitions</span>
         </div>
 
         <CompetitionCards competitions={primaryCompetitions} />

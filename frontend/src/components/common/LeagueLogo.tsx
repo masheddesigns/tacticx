@@ -79,9 +79,15 @@ export const LeagueLogo: React.FC<LeagueLogoProps> = ({
     );
   }
 
+  const needsLightChip = logoUrl.includes('a.espncdn.com/i/leaguelogos');
+
   return (
     <div
-      className={`inline-flex items-center justify-center rounded-lg bg-[#0e1118]/80 p-0.5 border border-[#1f2638] shrink-0 shadow-xs overflow-hidden ${sizeClass} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg p-0.5 border shrink-0 shadow-xs overflow-hidden ${
+        needsLightChip
+          ? 'bg-slate-100/95 border-slate-300/40'
+          : 'bg-[#0e1118]/80 border-[#1f2638]'
+      } ${sizeClass} ${className}`}
       title={displayName}
     >
       <img

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { getLeagueMeta, getLeagueLogoUrl, getLeagueFallbackEmoji } from '../lib/leagueLogos';
+import { getLeagueMeta as getExplorerLeagueMeta } from '../pages/MatchExplorerPage';
 import { LeagueLogo } from '../components/common/LeagueLogo';
 
 describe('Competition & League Logos Registry', () => {
@@ -57,5 +58,14 @@ describe('Competition & League Logos Registry', () => {
     render(<LeagueLogo league="Unknown League" size="md" />);
     const span = screen.getByRole('img');
     expect(span).toHaveTextContent('⚽');
+  });
+
+  it('classifies ACL Elite, ACL Two, Saudi Pro, J.League, and Brasileirao accurately without UCL/Serie A collisions', () => {
+    expect(getExplorerLeagueMeta('AFC Champions League Elite').name).toBe('AFC Champions League Elite');
+    expect(getExplorerLeagueMeta('AFC Champions League Two').name).toBe('AFC Champions League Two');
+    expect(getExplorerLeagueMeta('ACL_TWO').country).toBe('Asia');
+    expect(getExplorerLeagueMeta('BRA_SERIE_A').name).toBe('Brasileirão Série A');
+    expect(getExplorerLeagueMeta('SAUDI_PRO').name).toBe('Saudi Pro League');
+    expect(getExplorerLeagueMeta('J_LEAGUE').name).toBe('Japanese J.League');
   });
 });
