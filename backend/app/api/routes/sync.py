@@ -52,25 +52,6 @@ def trigger_seed_expanded(db: Session = Depends(get_db)):
         return {"status": "error", "message": str(e), "traceback": traceback.format_exc()}
 
 
-@router.post("/season-backfill", summary="Record 2026/27 season or multi-season historical fixtures, scores, and odds")
-def trigger_season_backfill(
-    full_season: bool = Query(True),
-    seasons_back: int = Query(0, ge=0, le=3, description="Number of prior seasons to include (0=2026/27, 2=2024/25..2026/27)"),
-    days_ahead: int = Query(14, ge=1, le=30),
-    db: Session = Depends(get_db),
-):
-    from app.api.routes.matches import _DAILY_SLIPS_CACHE
-    from app.services.cloud_sync import backfill_full_season_espn, backfill_recent_espn_and_odds
-
-    season_start = f"{2026 - seasons_back}0701"
-    res = (
-        backfill_full_season_espn(db, season_start=season_start, days_ahead=days_ahead)
-        if full_season
-        else backfill_recent_espn_and_odds(db, days_back=7, days_ahead=days_ahead)
-    )
-    _DAILY_SLIPS_CACHE.clear()
-    return {"status": "success", "result": res}
-
 
 @router.get("/fix-fixtures", summary="Purge fabricated fixtures and ensure authentic schedule from ESPN (GET)")
 @router.post("/fix-fixtures", summary="Purge fabricated fixtures and ensure authentic schedule from ESPN (POST)")
@@ -86,24 +67,5 @@ def trigger_fix_fixtures(db: Session = Depends(get_db)):
         import traceback
         return {"status": "error", "message": str(e), "traceback": traceback.format_exc()}
 
-
-@router.post("/season-backfill", summary="Record 2026/27 season or multi-season historical fixtures, scores, and odds")
-def trigger_season_backfill(
-    full_season: bool = Query(True),
-    seasons_back: int = Query(0, ge=0, le=3, description="Number of prior seasons to include (0=2026/27, 2=2024/25..2026/27)"),
-    days_ahead: int = Query(14, ge=1, le=30),
-    db: Session = Depends(get_db),
-):
-    from app.api.routes.matches import _DAILY_SLIPS_CACHE
-    from app.services.cloud_sync import backfill_full_season_espn, backfill_recent_espn_and_odds
-
-    season_start = f"{2026 - seasons_back}0701"
-    res = (
-        backfill_full_season_espn(db, season_start=season_start, days_ahead=days_ahead)
-        if full_season
-        else backfill_recent_espn_and_odds(db, days_back=7, days_ahead=days_ahead)
-    )
-    _DAILY_SLIPS_CACHE.clear()
-    return {"status": "success", "result": res}
 
 

@@ -267,7 +267,11 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
-                          <LeagueLogo league={pick.league_code || pick.league} size="xs" />
+                          {slip.source_tag?.toUpperCase().includes('CRICKET') ? (
+                            <Trophy className="w-3.5 h-3.5 text-[#21e786] shrink-0" />
+                          ) : (
+                            <LeagueLogo league={pick.league_code || pick.league} size="xs" />
+                          )}
                           <span>{pick.league}</span>
                           <span>•</span>
                           <span className="text-[#21e786] font-bold">

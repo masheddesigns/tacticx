@@ -33,12 +33,13 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
   useEffect(() => {
     const initial: Record<string, any> = {};
     for (const s of mirofish.scenarios || []) {
-      if (s && s.scenario_id) {
-        initial[s.scenario_id] = s;
+      const sid = s?.scenario_id || s?.scenario;
+      if (sid) {
+        initial[sid] = s;
       }
     }
     setResultsById(initial);
-    const firstId = mirofish.scenarios?.[0]?.scenario_id;
+    const firstId = mirofish.scenarios?.[0]?.scenario_id || mirofish.scenarios?.[0]?.scenario;
     if (firstId) {
       setSelectedScenario(firstId);
     }
@@ -48,7 +49,7 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
     resultsById[selectedScenario] || mirofish.scenarios?.[0];
   const isOk =
     activeScenario?.status === 'ok' ||
-    (mirofish.status === 'ok' && Object.keys(resultsById).length > 0);
+    (mirofish.status === 'ok' && Boolean(activeScenario));
   const activeProvider = activeScenario?.provider || mirofish.provider || 'default';
 
   const handleRunScenario = async (scenarioId: string) => {
@@ -92,11 +93,25 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
     }
   };
 
-  const sensitivityObs = activeScenario?.structured_observations?.find(
-    (o: any) => o.kind === 'sensitivity' && o.detail?.delta_pp,
-  );
+  const sensitivityObs = Array.isArray(activeScenario?.structured_observations)
+    ? activeScenario.structured_observations.find(
+        (o: any) => o.kind === 'sensitivity' && o.detail?.delta_pp,
+      )
+    : undefined;
   const deltaPp = sensitivityObs?.detail?.delta_pp;
   const simXg = sensitivityObs?.detail?.simulated_xg;
+
+  const observationList: { kind: string; statement: string }[] = Array.isArray(
+    activeScenario?.structured_observations,
+  )
+    ? activeScenario.structured_observations
+    : activeScenario?.structured_observations &&
+      typeof activeScenario.structured_observations === 'object'
+    ? Object.entries(activeScenario.structured_observations).map(([k, v]) => ({
+        kind: `${k.replace(/_/g, ' ')}:`,
+        statement: String(v),
+      }))
+    : [];
 
   return (
     <section
@@ -116,6 +131,9 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-500/25">
+            SIMULATED SCENARIO EVIDENCE
+          </span>
           <span
             className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
               isOk
@@ -191,8 +209,8 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
             <span>Qualitative simulation is currently unavailable</span>
           </div>
           <p>
-            {mirofish.reason ||
-              'No qualitative provider is bound or simulation has not been executed for this match. Statistical modeling remains unaffected.'}
+            MiroFish provider is not configured{mirofish.reason ? ` — ${mirofish.reason}` : '.'}{' '}
+            Statistical modeling remains unaffected.
           </p>
           <div className="flex items-center gap-4 text-[11px] text-slate-500 pt-1">
             <span>Provider: {activeProvider}</span>
@@ -253,11 +271,11 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
             </div>
           )}
 
-          {activeScenario.structured_observations?.length > 0 && (
+          {observationList.length > 0 && (
             <div className="space-y-2">
               <h3 className="text-xs font-medium text-slate-300">Structured Observations</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                {activeScenario.structured_observations.map((obs: any, idx: number) => (
+                {observationList.map((obs, idx) => (
                   <div
                     key={idx}
                     className="p-2.5 rounded-lg bg-surface-subtle/50 border border-surface-border text-xs space-y-1"

@@ -38,6 +38,29 @@ function formatBadgeColor(fmt: string): string {
   return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
 }
 
+const CricketTeamAvatar: React.FC<{ logo: string; name: string; shortName: string }> = ({
+  logo,
+  name,
+  shortName,
+}) => {
+  const [failed, setFailed] = useState(false);
+  if (logo && !failed) {
+    return (
+      <img
+        src={logo}
+        alt={name}
+        onError={() => setFailed(true)}
+        className="w-5 h-5 rounded-full object-contain bg-slate-900 shrink-0"
+      />
+    );
+  }
+  return (
+    <div className="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-[9px] font-bold text-slate-300 shrink-0">
+      {shortName.slice(0, 2)}
+    </div>
+  );
+};
+
 export const CricketPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [scope, setScope] = useState<ScopeFilter>(() => {
@@ -357,17 +380,11 @@ export const CricketPage: React.FC = () => {
                       {[m.home_team, m.away_team].map((team, idx) => (
                         <div key={idx} className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            {team.logo ? (
-                              <img
-                                src={team.logo}
-                                alt={team.name}
-                                className="w-5 h-5 rounded-full object-contain bg-slate-900 shrink-0"
-                              />
-                            ) : (
-                              <div className="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center text-[9px] font-bold text-slate-300 shrink-0">
-                                {team.short_name.slice(0, 2)}
-                              </div>
-                            )}
+                            <CricketTeamAvatar
+                              logo={team.logo}
+                              name={team.name}
+                              shortName={team.short_name}
+                            />
                             <span
                               className={`text-sm truncate ${
                                 team.winner ? 'font-bold text-[#21e786]' : 'font-semibold text-slate-100'
