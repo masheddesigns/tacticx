@@ -177,18 +177,23 @@ export const DashboardPage: React.FC = () => {
     .filter(([code]) => !(code === 'UNL' && 'NATIONS_LEAGUE' in competitionsMap))
     .reduce((sum, [, c]) => sum + (c.fixture_count || 0), 0);
 
-  const handleRecordSeasonData = async () => {
+  const handleRecordSeasonData = async (seasonsBack: number = 0) => {
     try {
       setIsRecordingSeason(true);
-      setSeasonRecordNote('Recording 2026/27 season fixtures & odds across all 21 competitions...');
-      const res = await fetch('/api/v1/sync/season-backfill?full_season=true&days_ahead=14', {
-        method: 'POST',
-      });
+      setSeasonRecordNote(
+        seasonsBack > 0
+          ? `Recording last ${seasonsBack + 1} seasons (2024–2027) across all 21 competitions...`
+          : 'Recording 2026/27 season fixtures & odds across all 21 competitions...'
+      );
+      const res = await fetch(
+        `/api/v1/sync/season-backfill?full_season=true&seasons_back=${seasonsBack}&days_ahead=14`,
+        { method: 'POST' }
+      );
       const json = await res.json();
       if (res.ok && json?.status === 'success') {
         const r = json.result || {};
         setSeasonRecordNote(
-          `Recorded ${r.fetched_events ?? 0} season events (${r.created_matches ?? 0} new, ${r.updated_matches ?? 0} updated, ${r.odds_added ?? 0} odds)`
+          `Recorded ${r.fetched_events ?? 0} events (${r.created_matches ?? 0} new, ${r.updated_matches ?? 0} updated, ${r.odds_added ?? 0} odds)`
         );
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ['jobs-dashboard'] }),
@@ -517,15 +522,23 @@ export const DashboardPage: React.FC = () => {
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-mono text-slate-400">
-              {totalFixtures} Recorded across {primaryCompetitions.length} Competitions
+              {totalFixtures} Recorded across {primaryCompetitions.length} Competitions (2024–2027)
             </span>
             <button
-              onClick={handleRecordSeasonData}
+              onClick={() => handleRecordSeasonData(0)}
               disabled={isRecordingSeason}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#141a24] hover:bg-[#1a2230] text-[#21e786] border border-[#21e786]/35 disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRecordingSeason ? 'animate-spin' : ''}`} />
-              <span>{isRecordingSeason ? 'Recording Season…' : 'Sync 2026/27 Season'}</span>
+              <span>{isRecordingSeason ? 'Recording…' : 'Sync 2026/27'}</span>
+            </button>
+            <button
+              onClick={() => handleRecordSeasonData(2)}
+              disabled={isRecordingSeason}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#141a24] hover:bg-[#1a2230] text-cyan-300 border border-cyan-500/35 disabled:opacity-50 transition-colors"
+            >
+              <Database className="w-3.5 h-3.5" />
+              <span>Backfill Last 2 Seasons</span>
             </button>
           </div>
         </div>

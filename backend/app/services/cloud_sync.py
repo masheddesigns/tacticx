@@ -15,6 +15,8 @@ import logging
 import os
 import re
 import ssl
+import subprocess
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -597,87 +599,118 @@ def _parse_american_odds(val: Any) -> Optional[float]:
     return None
 
 
+def _http_get_json(url: str, timeout: int = 8) -> Optional[Dict[str, Any]]:
+    """Fetch JSON from ESPN using urllib first, falling back to curl if Akamai throttles TLS JA3."""
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept": "application/json",
+    }
+    try:
+        ctx = ssl._create_unverified_context()
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        if err.code not in (403, 429) or "PYTEST_CURRENT_TEST" in os.environ:
+            return None
+    except Exception:
+        if "PYTEST_CURRENT_TEST" in os.environ:
+            return None
+
+    try:
+        proc = subprocess.run(
+            ["curl", "-sS", "--max-time", str(timeout), "-H", "Accept: application/json", url],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout and proc.stdout.lstrip().startswith("{"):
+            return json.loads(proc.stdout)
+    except Exception:
+        pass
+    return None
+
+
 def _fetch_scoreboard_with_odds(args: Tuple[str, str, str]) -> List[Dict[str, Any]]:
     code, slug, dt_str = args
     url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={dt_str}"
     out: List[Dict[str, Any]] = []
+    data = _http_get_json(url, timeout=8)
+    if not data:
+        return out
     try:
-        ctx = ssl._create_unverified_context()
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=8, context=ctx) as resp:
-            data = json.loads(resp.read().decode())
-            for ev in data.get("events", []):
-                comp = (ev.get("competitions") or [{}])[0]
-                cs = comp.get("competitors") or []
-                if len(cs) != 2:
-                    continue
-                hc = next((c for c in cs if c.get("homeAway") == "home"), cs[0])
-                ac = next((c for c in cs if c.get("homeAway") == "away"), cs[1])
-                st_type = comp.get("status", {}).get("type", {})
-                st_name = st_type.get("name", "")
-                clock_str = comp.get("status", {}).get("displayClock", "")
+        for ev in data.get("events", []):
+            comp = (ev.get("competitions") or [{}])[0]
+            cs = comp.get("competitors") or []
+            if len(cs) != 2:
+                continue
+            hc = next((c for c in cs if c.get("homeAway") == "home"), cs[0])
+            ac = next((c for c in cs if c.get("homeAway") == "away"), cs[1])
+            st_type = comp.get("status", {}).get("type", {})
+            st_name = st_type.get("name", "")
+            clock_str = comp.get("status", {}).get("displayClock", "")
 
-                try:
-                    hs = int(hc.get("score")) if hc.get("score") is not None else None
-                    as_ = int(ac.get("score")) if ac.get("score") is not None else None
-                except (ValueError, TypeError):
-                    hs, as_ = None, None
+            try:
+                hs = int(hc.get("score")) if hc.get("score") is not None else None
+                as_ = int(ac.get("score")) if ac.get("score") is not None else None
+            except (ValueError, TypeError):
+                hs, as_ = None, None
 
-                if st_name in ("STATUS_FULL_TIME", "STATUS_FINAL_AET", "STATUS_FINAL_PEN"):
-                    st, minute = MatchStatus.FINISHED.value, 90
-                elif st_name == "STATUS_HALFTIME":
-                    st, minute = MatchStatus.HALFTIME.value, 45
-                elif st_name in ("STATUS_IN_PROGRESS", "STATUS_FIRST_HALF", "STATUS_SECOND_HALF", "STATUS_OVERTIME"):
-                    st = MatchStatus.LIVE.value
-                    mm = re.search(r"(\d+)", clock_str or "")
-                    minute = int(mm.group(1)) if mm else 45
-                elif st_name in ("STATUS_POSTPONED", "STATUS_ABANDONED", "STATUS_CANCELED"):
-                    st, minute, hs, as_ = "POSTPONED", None, None, None
-                else:
-                    st, minute, hs, as_ = MatchStatus.SCHEDULED.value, None, None, None
+            if st_name in ("STATUS_FULL_TIME", "STATUS_FINAL_AET", "STATUS_FINAL_PEN"):
+                st, minute = MatchStatus.FINISHED.value, 90
+            elif st_name == "STATUS_HALFTIME":
+                st, minute = MatchStatus.HALFTIME.value, 45
+            elif st_name in ("STATUS_IN_PROGRESS", "STATUS_FIRST_HALF", "STATUS_SECOND_HALF", "STATUS_OVERTIME"):
+                st = MatchStatus.LIVE.value
+                mm = re.search(r"(\d+)", clock_str or "")
+                minute = int(mm.group(1)) if mm else 45
+            elif st_name in ("STATUS_POSTPONED", "STATUS_ABANDONED", "STATUS_CANCELED"):
+                st, minute, hs, as_ = "POSTPONED", None, None, None
+            else:
+                st, minute, hs, as_ = MatchStatus.SCHEDULED.value, None, None, None
 
-                odds_list = comp.get("odds") or []
-                odds_payload = None
-                o0 = odds_list[0] if (odds_list and isinstance(odds_list[0], dict)) else None
-                if o0:
-                    ml = (o0.get("moneyline") or {})
-                    h_ml = (ml.get("home") or {}).get("close", {}).get("odds") or (ml.get("home") or {}).get("open", {}).get("odds") or (o0.get("homeTeamOdds") or {}).get("moneyLine")
-                    a_ml = (ml.get("away") or {}).get("close", {}).get("odds") or (ml.get("away") or {}).get("open", {}).get("odds") or (o0.get("awayTeamOdds") or {}).get("moneyLine")
-                    d_ml = (ml.get("draw") or {}).get("close", {}).get("odds") or (ml.get("draw") or {}).get("open", {}).get("odds") or (o0.get("drawOdds") or {}).get("moneyLine")
-                    h_dec = _parse_american_odds(h_ml)
-                    a_dec = _parse_american_odds(a_ml)
-                    d_dec = _parse_american_odds(d_ml)
-                    ou_val = o0.get("overUnder")
-                    ov_dec = _parse_american_odds(o0.get("overOdds"))
-                    un_dec = _parse_american_odds(o0.get("underOdds"))
-                    if (h_dec and a_dec) or (ou_val and ov_dec and un_dec):
-                        odds_payload = {
-                            "home": h_dec,
-                            "away": a_dec,
-                            "draw": d_dec,
-                            "ou_line": ou_val,
-                            "over": ov_dec,
-                            "under": un_dec,
-                        }
+            odds_list = comp.get("odds") or []
+            odds_payload = None
+            o0 = odds_list[0] if (odds_list and isinstance(odds_list[0], dict)) else None
+            if o0:
+                ml = (o0.get("moneyline") or {})
+                h_ml = (ml.get("home") or {}).get("close", {}).get("odds") or (ml.get("home") or {}).get("open", {}).get("odds") or (o0.get("homeTeamOdds") or {}).get("moneyLine")
+                a_ml = (ml.get("away") or {}).get("close", {}).get("odds") or (ml.get("away") or {}).get("open", {}).get("odds") or (o0.get("awayTeamOdds") or {}).get("moneyLine")
+                d_ml = (ml.get("draw") or {}).get("close", {}).get("odds") or (ml.get("draw") or {}).get("open", {}).get("odds") or (o0.get("drawOdds") or {}).get("moneyLine")
+                h_dec = _parse_american_odds(h_ml)
+                a_dec = _parse_american_odds(a_ml)
+                d_dec = _parse_american_odds(d_ml)
+                ou_val = o0.get("overUnder")
+                ov_dec = _parse_american_odds(o0.get("overOdds"))
+                un_dec = _parse_american_odds(o0.get("underOdds"))
+                if (h_dec and a_dec) or (ou_val and ov_dec and un_dec):
+                    odds_payload = {
+                        "home": h_dec,
+                        "away": a_dec,
+                        "draw": d_dec,
+                        "ou_line": ou_val,
+                        "over": ov_dec,
+                        "under": un_dec,
+                    }
 
-                out.append({
-                    "ev_id": str(ev["id"]),
-                    "league_code": code,
-                    "date_str": ev.get("date"),
-                    "status": st,
-                    "minute": minute,
-                    "home_team": hc["team"].get("displayName") or hc["team"].get("name"),
-                    "home_short": hc["team"].get("shortDisplayName") or hc["team"].get("name"),
-                    "home_id": str(hc["team"].get("id") or ""),
-                    "home_logo": hc["team"].get("logo") or "",
-                    "home_score": hs,
-                    "away_team": ac["team"].get("displayName") or ac["team"].get("name"),
-                    "away_short": ac["team"].get("shortDisplayName") or ac["team"].get("name"),
-                    "away_id": str(ac["team"].get("id") or ""),
-                    "away_logo": ac["team"].get("logo") or "",
-                    "away_score": as_,
-                    "odds": odds_payload,
-                })
+            out.append({
+                "ev_id": str(ev["id"]),
+                "league_code": code,
+                "date_str": ev.get("date"),
+                "status": st,
+                "minute": minute,
+                "home_team": hc["team"].get("displayName") or hc["team"].get("name"),
+                "home_short": hc["team"].get("shortDisplayName") or hc["team"].get("name"),
+                "home_id": str(hc["team"].get("id") or ""),
+                "home_logo": hc["team"].get("logo") or "",
+                "home_score": hs,
+                "away_team": ac["team"].get("displayName") or ac["team"].get("name"),
+                "away_short": ac["team"].get("shortDisplayName") or ac["team"].get("name"),
+                "away_id": str(ac["team"].get("id") or ""),
+                "away_logo": ac["team"].get("logo") or "",
+                "away_score": as_,
+                "odds": odds_payload,
+            })
     except Exception:
         pass
     return out
@@ -728,11 +761,14 @@ def _ingest_espn_events(db: Session, events: List[Dict[str, Any]]) -> Dict[str, 
         team_by_name[nl] = t
         return t
 
-    match_by_espn = {
-        m.provider_match_id: m
-        for m in db.query(Match).filter(Match.provider == "espn").all()
-        if m.provider_match_id
-    }
+    all_matches = db.query(Match).all()
+    match_by_espn: Dict[str, Match] = {}
+    match_by_teams_day: Dict[Tuple[Optional[int], Optional[int], str], Match] = {}
+    for m in all_matches:
+        if m.provider == "espn" and m.provider_match_id:
+            match_by_espn[m.provider_match_id] = m
+        day_k = _as_utc(m.kickoff_at).strftime("%Y-%m-%d") if m.kickoff_at else ""
+        match_by_teams_day[(m.home_team_id, m.away_team_id, day_k)] = m
 
     bk = db.query(Bookmaker).filter_by(provider="espn", provider_bookmaker_id="draftkings").first()
     if not bk:
@@ -760,14 +796,11 @@ def _ingest_espn_events(db: Session, events: List[Dict[str, Any]]) -> Dict[str, 
         pm_id = f"espn_{ev_id}"
         m_obj = match_by_espn.get(pm_id)
         if not m_obj:
-            day_start = ko - timedelta(hours=18)
-            day_end = ko + timedelta(hours=18)
-            m_obj = (
-                db.query(Match)
-                .filter(Match.home_team_id == ht.id, Match.away_team_id == at.id)
-                .filter(Match.kickoff_at >= day_start, Match.kickoff_at <= day_end)
-                .first()
-            )
+            for d_off in (0, -1, 1):
+                dk = (ko + timedelta(days=d_off)).strftime("%Y-%m-%d")
+                m_obj = match_by_teams_day.get((ht.id, at.id, dk))
+                if m_obj:
+                    break
         if m_obj:
             m_obj.status = ev["status"]
             m_obj.minute = ev["minute"]
@@ -793,47 +826,56 @@ def _ingest_espn_events(db: Session, events: List[Dict[str, Any]]) -> Dict[str, 
             db.add(m_obj)
             db.flush()
             match_by_espn[pm_id] = m_obj
+            match_by_teams_day[(ht.id, at.id, ko.strftime("%Y-%m-%d"))] = m_obj
             created_matches += 1
 
         o_data = ev.get("odds")
         if o_data:
+            snap_ts = ko if ev["status"] == MatchStatus.FINISHED.value else now_utc
+            bucket = "ft" if ev["status"] == MatchStatus.FINISHED.value else str(int(now_utc.timestamp()) // 600)
             if o_data.get("home") and o_data.get("away"):
-                snap = OddsSnapshot(
-                    match_id=m_obj.id,
-                    bookmaker_id=bk.id,
-                    market_type="h2h",
-                    timestamp=now_utc,
-                    source="espn_draftkings",
-                    source_event_id=ev_id,
-                )
-                db.add(snap)
-                db.flush()
                 sels = [("home", o_data["home"]), ("away", o_data["away"])]
                 if o_data.get("draw"):
                     sels.append(("draw", o_data["draw"]))
-                bucket = int(now_utc.timestamp()) // 600
-                for sk, sv in sels:
-                    dh = hashlib.sha256(f"sb:{m_obj.id}:{sk}:{sv}:{bucket}".encode()).hexdigest()[:32]
-                    if dh not in existing_hashes:
+                new_sels = [
+                    (sk, sv, hashlib.sha256(f"sb:{m_obj.id}:{sk}:{sv}:{bucket}".encode()).hexdigest()[:32])
+                    for sk, sv in sels
+                ]
+                pending = [x for x in new_sels if x[2] not in existing_hashes]
+                if pending:
+                    snap = OddsSnapshot(
+                        match_id=m_obj.id,
+                        bookmaker_id=bk.id,
+                        market_type="h2h",
+                        timestamp=snap_ts,
+                        source="espn_draftkings",
+                        source_event_id=ev_id,
+                    )
+                    db.add(snap)
+                    db.flush()
+                    for sk, sv, dh in pending:
                         existing_hashes.add(dh)
                         db.add(OddsSelection(snapshot_id=snap.id, selection=sk, odds=sv, dedup_hash=dh))
                         odds_added += 1
             if o_data.get("ou_line") is not None and o_data.get("over") and o_data.get("under"):
-                snap_t = OddsSnapshot(
-                    match_id=m_obj.id,
-                    bookmaker_id=bk.id,
-                    market_type="totals",
-                    timestamp=now_utc,
-                    source="espn_draftkings",
-                    source_event_id=ev_id,
-                )
-                db.add(snap_t)
-                db.flush()
                 ou = o_data["ou_line"]
-                bucket = int(now_utc.timestamp()) // 600
-                for sk, sv in [(f"over_{ou}", o_data["over"]), (f"under_{ou}", o_data["under"])]:
-                    dh = hashlib.sha256(f"sb:{m_obj.id}:{sk}:{sv}:{bucket}".encode()).hexdigest()[:32]
-                    if dh not in existing_hashes:
+                new_t_sels = [
+                    (sk, sv, hashlib.sha256(f"sb:{m_obj.id}:{sk}:{sv}:{bucket}".encode()).hexdigest()[:32])
+                    for sk, sv in [(f"over_{ou}", o_data["over"]), (f"under_{ou}", o_data["under"])]
+                ]
+                pending_t = [x for x in new_t_sels if x[2] not in existing_hashes]
+                if pending_t:
+                    snap_t = OddsSnapshot(
+                        match_id=m_obj.id,
+                        bookmaker_id=bk.id,
+                        market_type="totals",
+                        timestamp=snap_ts,
+                        source="espn_draftkings",
+                        source_event_id=ev_id,
+                    )
+                    db.add(snap_t)
+                    db.flush()
+                    for sk, sv, dh in pending_t:
                         existing_hashes.add(dh)
                         db.add(OddsSelection(snapshot_id=snap_t.id, selection=sk, odds=sv, point=float(ou), dedup_hash=dh))
                         odds_added += 1
@@ -867,52 +909,225 @@ def _fetch_league_calendar_dates(
     season_start: str = "20260701",
     days_ahead: int = 14,
 ) -> List[str]:
-    """Discover all 2026/27 matchday query dates (`YYYYMMDD`) from ESPN league calendar."""
+    """Discover matchday query dates (`YYYYMMDD`) from ESPN calendars across requested seasons."""
     now_utc = datetime.now(timezone.utc)
     max_dt = now_utc + timedelta(days=days_ahead)
     start_dt = datetime.strptime(season_start, "%Y%m%d").replace(tzinfo=timezone.utc)
     max_ymd = max_dt.strftime("%Y%m%d")
 
+    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard"
     dates: set[str] = set()
-    # Always cover recent & near-upcoming window for cup/sparse calendars
     for d in range(-10, days_ahead + 1):
         dates.add((now_utc + timedelta(days=d)).strftime("%Y%m%d"))
 
-    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard"
-    try:
-        ctx = ssl._create_unverified_context()
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=8, context=ctx) as resp:
-            data = json.loads(resp.read().decode())
-            cal = ((data.get("leagues") or [{}])[0]).get("calendar") or []
-            for item in cal:
-                if isinstance(item, str):
-                    ymd = item[:10].replace("-", "")
-                    if len(ymd) == 8 and season_start <= ymd <= max_ymd:
-                        dates.add(ymd)
-                elif isinstance(item, dict):
-                    entries = item.get("entries") or [item]
-                    for ent in entries:
-                        s_raw = _parse_iso(ent.get("startDate"))
-                        e_raw = _parse_iso(ent.get("endDate"))
-                        if not s_raw or not e_raw:
-                            continue
-                        clamped_s = max(start_dt, s_raw)
-                        clamped_e = min(max_dt, e_raw)
-                        if clamped_s > clamped_e:
-                            continue
-                        span_days = (clamped_e - clamped_s).days + 1
-                        if span_days <= 45:
-                            for offset in range(span_days):
-                                dates.add((clamped_s + timedelta(days=offset)).strftime("%Y%m%d"))
-                        else:
-                            # Long league phase windows: step every day inside [max(start, now-120d), min(end, max_dt)]
-                            cap_s = max(clamped_s, now_utc - timedelta(days=120))
-                            for offset in range(max(0, (clamped_e - cap_s).days + 1)):
-                                dates.add((cap_s + timedelta(days=offset)).strftime("%Y%m%d"))
-    except Exception:
-        pass
+    continental_cups = {"UCL", "UEL", "UECL", "ACL_ELITE", "ACL_TWO"}
+    data = _http_get_json(url, timeout=8)
+    if data:
+        cal = ((data.get("leagues") or [{}])[0]).get("calendar") or []
+        for item in cal:
+            if isinstance(item, str):
+                ymd = item[:10].replace("-", "")
+                if len(ymd) == 8 and season_start <= ymd <= max_ymd:
+                    dates.add(ymd)
+            elif isinstance(item, dict):
+                entries = item.get("entries") or [item]
+                for ent in entries:
+                    s_raw = _parse_iso(ent.get("startDate"))
+                    e_raw = _parse_iso(ent.get("endDate"))
+                    if not s_raw or not e_raw:
+                        continue
+                    clamped_s = max(start_dt, s_raw)
+                    clamped_e = min(max_dt, e_raw)
+                    if clamped_s > clamped_e:
+                        continue
+                    span_days = (clamped_e - clamped_s).days + 1
+                    if span_days <= 45:
+                        for offset in range(span_days):
+                            dates.add((clamped_s + timedelta(days=offset)).strftime("%Y%m%d"))
+                    else:
+                        cap_s = max(clamped_s, now_utc - timedelta(days=120))
+                        for offset in range(max(0, (clamped_e - cap_s).days + 1)):
+                            cand_dt = cap_s + timedelta(days=offset)
+                            if code in continental_cups and cand_dt.weekday() not in (0, 1, 2, 3):
+                                continue
+                            dates.add(cand_dt.strftime("%Y%m%d"))
     return sorted(dates)
+
+
+_COMP_NAME_TO_CODE: Dict[str, str] = {
+    "english premier league": "EPL",
+    "premier league": "EPL",
+    "spanish laliga": "LA_LIGA",
+    "spanish primera división": "LA_LIGA",
+    "italian serie a": "SERIE_A",
+    "german bundesliga": "BUNDESLIGA",
+    "french ligue 1": "LIGUE_1",
+    "uefa champions league": "UCL",
+    "uefa europa league": "UEL",
+    "uefa conference league": "UECL",
+    "spanish copa del rey": "COPA_DEL_REY",
+    "german dfb-pokal": "DFB_POKAL",
+    "italian coppa italia": "COPPA_ITALIA",
+    "saudi pro league": "SAUDI_PRO",
+    "afc champions league elite": "ACL_ELITE",
+    "afc champions league": "ACL_ELITE",
+    "afc champions league two": "ACL_TWO",
+    "afc cup": "ACL_TWO",
+    "japanese j.league": "J_LEAGUE",
+    "indian super league": "ISL",
+    "brazilian serie a": "BRA_SERIE_A",
+    "argentine liga profesional": "LIGA_ARG",
+    "major league soccer": "MLS",
+    "mls": "MLS",
+    "uefa nations league": "UNL",
+    "international friendly": "FRIENDLIES",
+}
+
+
+def _extract_numeric_espn_id(team: Team) -> Optional[str]:
+    pid = str(team.provider_team_id or "").strip()
+    if pid.startswith("espn-"):
+        tail = pid.replace("espn-", "", 1)
+        if tail.isdigit():
+            return tail
+    elif pid.startswith("espn_"):
+        tail = pid.replace("espn_", "", 1)
+        if tail.isdigit():
+            return tail
+    elif pid.isdigit() and (team.provider or "").lower() == "espn":
+        return pid
+    logo = str(team.logo_url or "")
+    m = re.search(r"/soccer/\d+/(\d+)\.png", logo)
+    return m.group(1) if m else None
+
+
+def _fetch_team_schedule_events(
+    args: Tuple[str, int, Dict[str, str]],
+) -> List[Dict[str, Any]]:
+    """Fetch one club's ESPN schedule for `season_year` mapped cleanly to tracked league codes."""
+    espn_tid, season_year, slug_to_code = args
+    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/{espn_tid}/schedule?season={season_year}"
+    data = _http_get_json(url, timeout=8)
+    if not data:
+        return []
+
+    out: List[Dict[str, Any]] = []
+    for ev in data.get("events") or []:
+        ev_id = str(ev.get("id") or "")
+        if not ev_id:
+            continue
+        lg_info = ev.get("league") or {}
+        slug = str(lg_info.get("slug") or "").lower().strip()
+        lg_name = str(lg_info.get("name") or "").lower().strip()
+        lcode = slug_to_code.get(slug) or _COMP_NAME_TO_CODE.get(lg_name)
+        if not lcode:
+            continue
+        comps = ev.get("competitions") or []
+        if not comps:
+            continue
+        comp = comps[0]
+        cs = comp.get("competitors") or []
+        if len(cs) != 2:
+            continue
+        hc = next((c for c in cs if c.get("homeAway") == "home"), cs[0])
+        ac = next((c for c in cs if c.get("homeAway") == "away"), cs[1])
+        st_type = (comp.get("status") or {}).get("type") or {}
+        st_name = st_type.get("name", "")
+        if st_name in ("STATUS_FULL_TIME", "STATUS_FINAL_AET", "STATUS_FINAL_PEN"):
+            st, minute = MatchStatus.FINISHED.value, 90
+        elif st_name == "STATUS_HALFTIME":
+            st, minute = MatchStatus.HALFTIME.value, 45
+        elif st_name in ("STATUS_IN_PROGRESS", "STATUS_FIRST_HALF", "STATUS_SECOND_HALF", "STATUS_OVERTIME"):
+            st, minute = MatchStatus.LIVE.value, 45
+        elif st_name in ("STATUS_POSTPONED", "STATUS_ABANDONED", "STATUS_CANCELED"):
+            continue
+        else:
+            st, minute = MatchStatus.SCHEDULED.value, None
+
+        try:
+            hs_raw = (hc.get("score") or {}).get("value") if isinstance(hc.get("score"), dict) else hc.get("score")
+            as_raw = (ac.get("score") or {}).get("value") if isinstance(ac.get("score"), dict) else ac.get("score")
+            hs = int(float(hs_raw)) if hs_raw is not None else None
+            as_ = int(float(as_raw)) if as_raw is not None else None
+        except (ValueError, TypeError):
+            hs, as_ = None, None
+        if st != MatchStatus.FINISHED.value and not st_type.get("completed"):
+            if hs is None or as_ is None:
+                continue
+
+        ht_info = hc.get("team") or {}
+        at_info = ac.get("team") or {}
+        h_logo = (ht_info.get("logos") or [{}])[0].get("href") or ht_info.get("logo") or ""
+        a_logo = (at_info.get("logos") or [{}])[0].get("href") or at_info.get("logo") or ""
+        out.append({
+            "ev_id": ev_id,
+            "league_code": lcode,
+            "date_str": ev.get("date"),
+            "status": st,
+            "minute": minute,
+            "home_team": ht_info.get("displayName") or ht_info.get("name") or "Home",
+            "home_short": ht_info.get("shortDisplayName") or ht_info.get("name") or "Home",
+            "home_id": str(ht_info.get("id") or ""),
+            "home_logo": h_logo,
+            "home_score": hs,
+            "away_team": at_info.get("displayName") or at_info.get("name") or "Away",
+            "away_short": at_info.get("shortDisplayName") or at_info.get("name") or "Away",
+            "away_id": str(at_info.get("id") or ""),
+            "away_logo": a_logo,
+            "away_score": as_,
+            "odds": None,
+        })
+    return out
+
+
+def backfill_past_seasons_via_schedules(
+    db: Session,
+    seasons: Tuple[int, ...] = (2024, 2025),
+    league_codes: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Backfill past 2 seasons cleanly via team schedules (covers all 21 leagues+cups at gentle concurrency)."""
+    slug_to_code = {
+        slug.lower(): code
+        for code, slug in ESPN_LEAGUE_ENDPOINTS.items()
+        if not league_codes or code in set(league_codes)
+    }
+    team_ids_seen: set[str] = set()
+    for t in db.query(Team).all():
+        eid = _extract_numeric_espn_id(t)
+        if eid:
+            team_ids_seen.add(eid)
+
+    tasks_p1 = [(eid, yr, slug_to_code) for eid in sorted(team_ids_seen) for yr in seasons]
+    events_p1: List[Dict[str, Any]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        for chunk in pool.map(_fetch_team_schedule_events, tasks_p1):
+            events_p1.extend(chunk)
+
+    res1 = _ingest_espn_events(db, events_p1)
+
+    # Pass 2: Any relegated/promoted clubs newly discovered in Pass 1 (max 150) get queried for complete league closure
+    new_eids: set[str] = set()
+    for ev in events_p1:
+        for key in ("home_id", "away_id"):
+            val = str(ev.get(key) or "").strip()
+            if val.isdigit() and val not in team_ids_seen:
+                new_eids.add(val)
+
+    res2 = {"fetched_events": 0, "updated_matches": 0, "created_matches": 0}
+    if new_eids:
+        tasks_p2 = [(eid, yr, slug_to_code) for eid in sorted(new_eids)[:120] for yr in seasons]
+        events_p2: List[Dict[str, Any]] = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            for chunk in pool.map(_fetch_team_schedule_events, tasks_p2):
+                events_p2.extend(chunk)
+        res2 = _ingest_espn_events(db, events_p2)
+
+    return {
+        "teams_scanned": len(team_ids_seen) + min(120, len(new_eids)),
+        "fetched_events": res1["fetched_events"] + res2["fetched_events"],
+        "created_matches": res1["created_matches"] + res2["created_matches"],
+        "updated_matches": res1["updated_matches"] + res2["updated_matches"],
+    }
 
 
 def backfill_full_season_espn(
@@ -921,7 +1136,7 @@ def backfill_full_season_espn(
     days_ahead: int = 14,
     league_codes: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
-    """Record full 2026/27 season fixtures, scores & odds across all tracked competitions via ESPN calendars."""
+    """Record current 2026/27 season via ESPN calendars plus optional past 2 seasons via team schedules."""
     import time as _time
     from app.db.models.logs import DataSyncLog
 
@@ -932,42 +1147,52 @@ def backfill_full_season_espn(
         else ESPN_LEAGUE_ENDPOINTS
     )
 
+    # Step A: Current 2026/27 season scoreboards + inline DraftKings odds (polite concurrency)
     tasks: List[Tuple[str, str, str]] = []
-    calendar_summary: Dict[str, int] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         futs = {
-            pool.submit(_fetch_league_calendar_dates, code, slug, season_start, days_ahead): (code, slug)
+            pool.submit(_fetch_league_calendar_dates, code, slug, "20260701", days_ahead): (code, slug)
             for code, slug in target_endpoints.items()
         }
-        for f in concurrent.futures.as_completed(futs, timeout=25):
+        for f in concurrent.futures.as_completed(futs, timeout=45):
             code, slug = futs[f]
             try:
-                dts = f.result()
-                calendar_summary[code] = len(dts)
-                for dt in dts:
+                for dt in f.result():
                     tasks.append((code, slug, dt))
             except Exception:
-                calendar_summary[code] = 0
+                pass
 
     events: List[Dict[str, Any]] = []
     if tasks:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
             for chunk in pool.map(_fetch_scoreboard_with_odds, tasks):
                 events.extend(chunk)
 
     res = _ingest_espn_events(db, events)
+
+    # Step B: If requested, also backfill historical seasons (2024/25, 2025/26) via team schedules
+    past_res = {"fetched_events": 0, "created_matches": 0, "updated_matches": 0}
+    if season_start < "20260701":
+        start_yr = max(2023, int(season_start[:4]))
+        seasons_list = tuple(range(start_yr, 2026))
+        if seasons_list:
+            past_res = backfill_past_seasons_via_schedules(db, seasons=seasons_list, league_codes=league_codes)
+
     elapsed = round(_time.monotonic() - t0, 2)
+    total_fetched = res["fetched_events"] + past_res["fetched_events"]
+    total_created = res["created_matches"] + past_res["created_matches"]
+    total_updated = res["updated_matches"] + past_res["updated_matches"]
 
     try:
         db.add(
             DataSyncLog(
                 provider="espn",
-                operation="full_season_backfill",
+                operation="multi_season_backfill" if season_start < "20260701" else "full_season_backfill",
                 league=",".join(sorted(target_endpoints.keys()))[:64],
-                records_received=res["fetched_events"],
-                records_inserted=res["created_matches"],
-                records_updated=res["updated_matches"],
-                records_skipped=max(0, res["fetched_events"] - res["created_matches"] - res["updated_matches"]),
+                records_received=total_fetched,
+                records_inserted=total_created,
+                records_updated=total_updated,
+                records_skipped=max(0, total_fetched - total_created - total_updated),
                 duration_seconds=elapsed,
                 errors=0,
             )
@@ -977,7 +1202,11 @@ def backfill_full_season_espn(
         db.rollback()
 
     return {
-        **res,
+        "fetched_events": total_fetched,
+        "created_matches": total_created,
+        "updated_matches": total_updated,
+        "odds_added": res["odds_added"],
+        "season_start": season_start,
         "leagues_scanned": len(target_endpoints),
         "calendar_days_queried": len(tasks),
         "duration_seconds": elapsed,
