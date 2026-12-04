@@ -22,7 +22,7 @@ _ESPN_SCOREPANEL_URL = "https://site.api.espn.com/apis/site/v2/sports/cricket/sc
 _ESPN_LEAGUE_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/cricket/{league_id}/scoreboard"
 
 # Major leagues to poll in addition to the global scorepanel so key tournaments stay visible
-_POLL_LEAGUE_IDS = ("8048", "8044", "8679", "21258", "20921", "8661", "8043", "21185", "21320")
+_POLL_LEAGUE_IDS = ("8048", "8044", "8679", "21258", "20921", "8661", "8054", "8043", "21185", "21320")
 
 _CACHE_TTL_SECONDS = 45
 _CACHE: Dict[str, Any] = {"ts": 0.0, "matches": []}
