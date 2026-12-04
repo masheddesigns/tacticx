@@ -1,0 +1,262 @@
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Award, Crown, ShieldCheck, TrendingUp } from 'lucide-react';
+import { apiClient } from '../../api/client';
+
+export interface TournamentFuturesSectionProps {
+  sport: 'football' | 'cricket';
+}
+
+export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> = ({ sport }) => {
+  const [selectedFootballLeague, setSelectedFootballLeague] = useState<string>('EPL');
+  const [selectedCricketTournament, setSelectedCricketTournament] = useState<string>('ipl');
+  const [showAllRows, setShowAllRows] = useState(false);
+
+  const query = useQuery({
+    queryKey: ['tournament-futures', sport, sport === 'football' ? selectedFootballLeague : selectedCricketTournament],
+    queryFn: ({ signal }) =>
+      sport === 'football'
+        ? apiClient.getFootballFutures(selectedFootballLeague, signal)
+        : apiClient.getCricketFutures(selectedCricketTournament, signal),
+    staleTime: 120_000,
+  });
+
+  const data = query.data;
+  const standings = data?.standings || [];
+  const displayedStandings = showAllRows ? standings : standings.slice(0, 8);
+  const champion = data?.champion_favorite;
+  const top4 = data?.top4_locks || [];
+
+  return (
+    <section
+      id={sport === 'football' ? 'football-futures' : 'cricket-futures'}
+      className="rounded-xl border border-[#242938] bg-[#111520] p-5 space-y-4"
+    >
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <Crown className="w-4 h-4 text-amber-300" />
+            <h2 className="text-base font-bold text-white">
+              {sport === 'football'
+                ? 'Football Tournament Winners & Top-4 Finish Forecast'
+                : 'Cricket Tournament Winners & Top-4 Playoff Forecast'}
+            </h2>
+          </div>
+          <p className="text-xs text-slate-400 mt-0.5">
+            400-iteration Monte Carlo season simulation combining multi-season Elo, recent L5 form &amp; remaining fixtures.
+          </p>
+        </div>
+
+        <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#161b28] border border-[#242938] text-slate-300">
+          {data?.league?.name || data?.tournament?.name || (sport === 'football' ? selectedFootballLeague : selectedCricketTournament)}
+        </span>
+      </div>
+
+      {/* Selector Pills */}
+      <div className="flex flex-wrap gap-1.5">
+        {sport === 'football'
+          ? (data?.available_leagues || [
+              { code: 'EPL', name: 'Premier League' },
+              { code: 'LA_LIGA', name: 'La Liga' },
+              { code: 'SERIE_A', name: 'Serie A' },
+              { code: 'BUNDESLIGA', name: 'Bundesliga' },
+              { code: 'LIGUE_1', name: 'Ligue 1' },
+              { code: 'UCL', name: 'UEFA Champions League' },
+              { code: 'SAUDI_PRO', name: 'Saudi Pro League' },
+              { code: 'MLS', name: 'MLS' },
+              { code: 'J_LEAGUE', name: 'J.League' },
+            ]).map((lg) => (
+              <button
+                key={lg.code}
+                type="button"
+                onClick={() => setSelectedFootballLeague(lg.code)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                  selectedFootballLeague === lg.code
+                    ? 'bg-[#21e786]/20 text-[#21e786] border-[#21e786]/40'
+                    : 'bg-[#0e121b] text-slate-400 border-[#242938] hover:text-white'
+                }`}
+              >
+                {lg.name}
+              </button>
+            ))
+          : (data?.available_tournaments || [
+              { id: 'ipl', short_name: 'IPL' },
+              { id: 'icc_tests', short_name: 'ICC Tests' },
+              { id: 'icc_odi', short_name: 'ICC ODIs' },
+              { id: 'icc_t20i', short_name: 'ICC T20Is' },
+              { id: 'bbl', short_name: 'BBL' },
+              { id: 'psl', short_name: 'PSL' },
+              { id: 'sa20', short_name: 'SA20' },
+              { id: 'ilt20', short_name: 'ILT20' },
+              { id: 'smat', short_name: 'SMAT' },
+              { id: 'sheffield_shield', short_name: 'Sheffield Shield' },
+            ]).map((t: any) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setSelectedCricketTournament(t.id)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                  selectedCricketTournament === t.id
+                    ? 'bg-[#21e786]/20 text-[#21e786] border-[#21e786]/40'
+                    : 'bg-[#0e121b] text-slate-400 border-[#242938] hover:text-white'
+                }`}
+              >
+                {t.short_name || t.name}
+              </button>
+            ))}
+      </div>
+
+      {query.isLoading ? (
+        <div className="py-6 text-center text-xs text-slate-400">
+          Simulating season outcomes &amp; Top-4 probabilities...
+        </div>
+      ) : standings.length === 0 ? (
+        <div className="py-4 text-xs text-slate-400">
+          Insufficient match history to simulate this competition yet.
+        </div>
+      ) : (
+        <>
+          {/* Champion & Top-4 Highlights */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {champion && (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 flex items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    <Crown className="w-3.5 h-3.5" />
+                    <span>Projected Tournament Winner</span>
+                  </div>
+                  <div className="text-base font-bold text-white">{champion.team_name}</div>
+                  <div className="text-[11px] text-slate-400">
+                    Projected {champion.projected_points} pts · Rating {champion.strength_rating}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-extrabold text-amber-300 tabular-nums">
+                    {champion.title_prob}%
+                  </div>
+                  <div className="text-[10px] text-slate-400">Title Probability</div>
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3.5 space-y-2">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Projected Top-4 Finishes</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {top4.map((t) => (
+                  <div
+                    key={t.team_name}
+                    className="flex items-center justify-between rounded-lg bg-[#0e121b] border border-[#242938] px-2.5 py-1.5 text-xs"
+                  >
+                    <span className="font-medium text-slate-100 truncate mr-2">
+                      {t.rank}. {t.team_name}
+                    </span>
+                    <span className="font-mono font-semibold text-[#21e786] shrink-0">
+                      {t.top4_prob}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Standings & Probabilities Table */}
+          <div className="overflow-x-auto rounded-xl border border-[#242938] bg-[#0e121b]">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#242938] text-[10px] uppercase tracking-wider text-slate-400 bg-[#141925]">
+                  <th className="py-2.5 px-3">#</th>
+                  <th className="py-2.5 px-3">Team</th>
+                  {sport === 'football' && <th className="py-2.5 px-2 text-center">P</th>}
+                  {sport === 'football' && <th className="py-2.5 px-2 text-center">Pts</th>}
+                  <th className="py-2.5 px-2 text-center">Proj Pts</th>
+                  <th className="py-2.5 px-3 w-32">Winner %</th>
+                  <th className="py-2.5 px-3 w-32">Top-4 %</th>
+                  <th className="py-2.5 px-3">Form</th>
+                  <th className="py-2.5 px-3">Best Outcome</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1a2030]">
+                {displayedStandings.map((row) => (
+                  <tr key={row.team_name} className="hover:bg-[#141925]/60 transition-colors">
+                    <td className="py-2.5 px-3 font-mono text-slate-400">{row.rank}</td>
+                    <td className="py-2.5 px-3 font-semibold text-white whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        {row.rank <= 4 && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#21e786]" title="Top-4 Zone" />
+                        )}
+                        <span>{row.team_name}</span>
+                      </div>
+                    </td>
+                    {sport === 'football' && (
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-300">{row.played ?? 0}</td>
+                    )}
+                    {sport === 'football' && (
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-200 font-semibold">
+                        {row.points ?? 0}
+                      </td>
+                    )}
+                    <td className="py-2.5 px-2 text-center font-mono text-sky-300 font-semibold">
+                      {row.projected_points}
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                          <div
+                            className="h-full bg-amber-400"
+                            style={{ width: `${Math.min(100, row.title_prob)}%` }}
+                          />
+                        </div>
+                        <span className="font-mono text-amber-300 w-10 text-right tabular-nums">
+                          {row.title_prob}%
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                          <div
+                            className="h-full bg-[#21e786]"
+                            style={{ width: `${Math.min(100, row.top4_prob)}%` }}
+                          />
+                        </div>
+                        <span className="font-mono text-[#21e786] w-10 text-right tabular-nums">
+                          {row.top4_prob}%
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-slate-300">
+                      {row.form_l5}
+                    </td>
+                    <td className="py-2.5 px-3">
+                      <span className="inline-flex items-center gap-1 text-[11px] text-slate-300 whitespace-nowrap">
+                        <TrendingUp className="w-3 h-3 text-[#21e786]" />
+                        {row.best_outcome}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {standings.length > 8 && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAllRows(!showAllRows)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-[#161b28] text-slate-300 border border-[#242938] hover:text-white"
+              >
+                <Award className="w-3.5 h-3.5 text-[#21e786]" />
+                <span>{showAllRows ? 'Show Top 8' : `Show All ${standings.length} Teams`}</span>
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+};

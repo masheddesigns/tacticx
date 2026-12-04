@@ -96,3 +96,13 @@ def test_cricket_matches_and_filters(client, monkeypatch):
     assert pbody["summary"]["active_picks"] == 2
     assert pbody["summary"]["slips_count"] >= 2
     assert len(pbody["curated_slips"]) >= 2
+
+    # Cricket & Football Tournament Winner / Top-4 Futures
+    cfut = client.get("/api/v1/sports/cricket/futures?tournament_id=ipl")
+    assert cfut.status_code == 200
+    assert cfut.json()["champion_favorite"]["title_prob"] > 0
+    assert len(cfut.json()["top4_locks"]) == 4
+
+    ffut = client.get("/api/v1/sports/football/futures?league_code=EPL")
+    assert ffut.status_code == 200
+    assert ffut.json()["sport"] == "football"

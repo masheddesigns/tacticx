@@ -1,0 +1,274 @@
+"""Football Tournament Winner & Top-4 Finish Simulator (Multi-season Elo + Form + Monte Carlo)."""
+from __future__ import annotations
+
+import math
+import random
+from collections import defaultdict
+from datetime import timedelta
+from typing import Any, Dict, List, Optional
+
+from sqlalchemy import func
+from sqlalchemy.orm import Session
+
+from app.db.models.core import League, Match, Team
+
+
+def _expected_score(elo_a: float, elo_b: float) -> float:
+    return 1.0 / (1.0 + 10.0 ** ((elo_b - elo_a) / 400.0))
+
+
+def simulate_football_tournament(
+    db: Session,
+    league_code: str = "EPL",
+    n_sims: int = 400,
+) -> Dict[str, Any]:
+    """Compute current season standings, multi-season club strength, and Monte Carlo Title / Top-4 odds."""
+    leagues = (
+        db.query(League)
+        .join(Match, Match.league_id == League.id)
+        .group_by(League.id)
+        .having(func.count(Match.id) >= 10)
+        .order_by(League.name.asc())
+        .all()
+    )
+    available = [{"code": lg.code, "name": lg.name} for lg in leagues]
+
+    target_code = (league_code or "EPL").upper()
+    league = next((lg for lg in leagues if lg.code.upper() == target_code), None)
+    if league is None and leagues:
+        league = leagues[0]
+    if league is None:
+        return {
+            "sport": "football",
+            "league": {"code": target_code, "name": target_code},
+            "available_leagues": [],
+            "standings": [],
+            "champion_favorite": None,
+            "top4_locks": [],
+        }
+
+    all_matches: List[Match] = (
+        db.query(Match)
+        .filter(Match.league_id == league.id)
+        .order_by(Match.kickoff_at.asc())
+        .all()
+    )
+    if not all_matches:
+        return {
+            "sport": "football",
+            "league": {"code": league.code, "name": league.name},
+            "available_leagues": available,
+            "standings": [],
+            "champion_favorite": None,
+            "top4_locks": [],
+        }
+
+    # 1. Compute multi-season Elo ratings across all recorded finished matches
+    elo: Dict[int, float] = defaultdict(lambda: 1500.0)
+    team_ids_seen = set()
+    for m in all_matches:
+        team_ids_seen.add(m.home_team_id)
+        team_ids_seen.add(m.away_team_id)
+        if m.status == "FINISHED" and m.home_score is not None and m.away_score is not None:
+            ra = elo[m.home_team_id] + 55.0  # home advantage
+            rb = elo[m.away_team_id]
+            exp_a = _expected_score(ra, rb)
+            if m.home_score > m.away_score:
+                sa = 1.0
+            elif m.home_score == m.away_score:
+                sa = 0.5
+            else:
+                sa = 0.0
+            gd_mult = 1.0 + min(0.5, abs(m.home_score - m.away_score) * 0.12)
+            k = 22.0 * gd_mult
+            elo[m.home_team_id] += k * (sa - exp_a)
+            elo[m.away_team_id] += k * ((1.0 - sa) - (1.0 - exp_a))
+
+    # 2. Identify active season window (latest 270 days from most recent match in league)
+    latest_dt = max(m.kickoff_at for m in all_matches if m.kickoff_at is not None)
+    season_cutoff = latest_dt - timedelta(days=270)
+    season_matches = [m for m in all_matches if m.kickoff_at and m.kickoff_at >= season_cutoff]
+
+    # Build current standings from finished matches in active season
+    table: Dict[int, Dict[str, Any]] = {}
+    recent_form: Dict[int, List[str]] = defaultdict(list)
+    remaining_fixtures: List[Match] = []
+
+    def _ensure_team(tid: int):
+        if tid not in table:
+            table[tid] = {
+                "team_id": tid,
+                "played": 0,
+                "won": 0,
+                "drawn": 0,
+                "lost": 0,
+                "gf": 0,
+                "ga": 0,
+                "gd": 0,
+                "points": 0,
+            }
+
+    for m in season_matches:
+        _ensure_team(m.home_team_id)
+        _ensure_team(m.away_team_id)
+        if m.status == "FINISHED" and m.home_score is not None and m.away_score is not None:
+            hs, as_ = int(m.home_score), int(m.away_score)
+            th, ta = table[m.home_team_id], table[m.away_team_id]
+            th["played"] += 1
+            ta["played"] += 1
+            th["gf"] += hs
+            th["ga"] += as_
+            ta["gf"] += as_
+            ta["ga"] += hs
+            th["gd"] = th["gf"] - th["ga"]
+            ta["gd"] = ta["gf"] - ta["ga"]
+            if hs > as_:
+                th["won"] += 1
+                th["points"] += 3
+                ta["lost"] += 1
+                recent_form[m.home_team_id].append("W")
+                recent_form[m.away_team_id].append("L")
+            elif hs == as_:
+                th["drawn"] += 1
+                ta["drawn"] += 1
+                th["points"] += 1
+                ta["points"] += 1
+                recent_form[m.home_team_id].append("D")
+                recent_form[m.away_team_id].append("D")
+            else:
+                ta["won"] += 1
+                ta["points"] += 3
+                th["lost"] += 1
+                recent_form[m.home_team_id].append("L")
+                recent_form[m.away_team_id].append("W")
+        elif m.status in ("SCHEDULED", "TIMED", "IN_PLAY", "LIVE"):
+            remaining_fixtures.append(m)
+
+    if not table:
+        return {
+            "sport": "football",
+            "league": {"code": league.code, "name": league.name},
+            "available_leagues": available,
+            "standings": [],
+            "champion_favorite": None,
+            "top4_locks": [],
+        }
+
+    # Fetch team names/logos
+    team_rows = db.query(Team).filter(Team.id.in_(list(table.keys()))).all()
+    team_meta = {t.id: {"name": t.name, "logo": t.logo_url or ""} for t in team_rows}
+
+    # If few/no scheduled fixtures exist in DB (e.g., off-window), synthesize balanced remaining rounds
+    team_list = list(table.keys())
+    max_played = max(r["played"] for r in table.values())
+    target_games = max(max_played + 4, min(38, max(20, (len(team_list) - 1) * 2)))
+    sim_pairs: List[tuple[int, int]] = [(m.home_team_id, m.away_team_id) for m in remaining_fixtures]
+
+    if len(sim_pairs) < len(team_list):
+        rng_sched = random.Random(42)
+        needed_per_team = {tid: max(0, target_games - table[tid]["played"]) for tid in team_list}
+        # Pair teams roughly evenly for remaining games
+        for _ in range(target_games):
+            active_tids = [t for t in team_list if needed_per_team[t] > 0]
+            if len(active_tids) < 2:
+                break
+            rng_sched.shuffle(active_tids)
+            for i in range(0, len(active_tids) - 1, 2):
+                a, b = active_tids[i], active_tids[i + 1]
+                sim_pairs.append((a, b))
+                needed_per_team[a] -= 1
+                needed_per_team[b] -= 1
+
+    # 3. Run deterministic Monte Carlo simulation (n_sims iterations)
+    rng = random.Random(20261204)
+    title_wins: Dict[int, int] = defaultdict(int)
+    top4_finishes: Dict[int, int] = defaultdict(int)
+    pts_accum: Dict[int, float] = defaultdict(float)
+
+    # Precompute pairwise match probabilities for speed
+    pair_probs: List[tuple[int, int, float, float]] = []
+    for hid, aid in sim_pairs:
+        # Blend multi-season Elo with current-season PPG momentum
+        p_h = 1.0 / (1.0 + 10.0 ** ((elo[aid] - (elo[hid] + 45.0)) / 400.0))
+        draw_p = max(0.18, 0.28 - abs(p_h - 0.5) * 0.22)
+        home_p = p_h * (1.0 - draw_p)
+        pair_probs.append((hid, aid, home_p, home_p + draw_p))
+
+    for _ in range(n_sims):
+        sim_pts = {tid: float(table[tid]["points"]) for tid in team_list}
+        sim_gd = {tid: float(table[tid]["gd"]) for tid in team_list}
+        for hid, aid, p_home, p_home_or_draw in pair_probs:
+            r = rng.random()
+            if r < p_home:
+                sim_pts[hid] += 3.0
+                sim_gd[hid] += 1.0
+                sim_gd[aid] -= 1.0
+            elif r < p_home_or_draw:
+                sim_pts[hid] += 1.0
+                sim_pts[aid] += 1.0
+            else:
+                sim_pts[aid] += 3.0
+                sim_gd[aid] += 1.0
+                sim_gd[hid] -= 1.0
+
+        ordered = sorted(
+            team_list,
+            key=lambda tid: (sim_pts[tid], sim_gd[tid], elo[tid]),
+            reverse=True,
+        )
+        if ordered:
+            title_wins[ordered[0]] += 1
+        for tid in ordered[:4]:
+            top4_finishes[tid] += 1
+        for tid in team_list:
+            pts_accum[tid] += sim_pts[tid]
+
+    standings = []
+    for tid in team_list:
+        row = table[tid]
+        meta = team_meta.get(tid, {"name": f"Club {tid}", "logo": ""})
+        t_prob = round((title_wins[tid] / n_sims) * 100.0, 1)
+        t4_prob = round((top4_finishes[tid] / n_sims) * 100.0, 1)
+        proj_pts = round(pts_accum[tid] / n_sims, 1)
+        form_str = "".join(recent_form[tid][-5:]) or "—"
+
+        if t_prob >= 25.0:
+            best_out = f"Title Contender ({t_prob}%)"
+        elif t4_prob >= 65.0:
+            best_out = f"Top-4 Lock ({t4_prob}%)"
+        elif t4_prob >= 25.0:
+            best_out = f"Top-4 Challenger ({t4_prob}%)"
+        else:
+            best_out = f"Mid-Table / Survival ({proj_pts} pts)"
+
+        standings.append({
+            "team_id": tid,
+            "team_name": meta["name"],
+            "logo": meta["logo"],
+            "played": row["played"],
+            "won": row["won"],
+            "drawn": row["drawn"],
+            "lost": row["lost"],
+            "gd": row["gd"],
+            "points": row["points"],
+            "projected_points": proj_pts,
+            "title_prob": t_prob,
+            "top4_prob": t4_prob,
+            "form_l5": form_str,
+            "strength_rating": round(elo[tid]),
+            "best_outcome": best_out,
+        })
+
+    standings.sort(key=lambda x: (x["title_prob"], x["top4_prob"], x["projected_points"], x["points"]), reverse=True)
+    for idx, item in enumerate(standings, start=1):
+        item["rank"] = idx
+
+    return {
+        "sport": "football",
+        "league": {"code": league.code, "name": league.name},
+        "available_leagues": available,
+        "simulations": n_sims,
+        "champion_favorite": standings[0] if standings else None,
+        "top4_locks": standings[:4],
+        "standings": standings,
+    }

@@ -1,8 +1,11 @@
 """Multi-sport catalog & Cricket intelligence routes."""
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
 
+from app.api.dependencies import get_db
+from app.services.predictions.tournament_simulator import simulate_football_tournament
 from app.services.sports import cricket, registry
 
 router = APIRouter(prefix="/sports", tags=["sports"])
@@ -40,6 +43,21 @@ def list_cricket_predictions(
     refresh: bool = Query(False, description="Force bypass short cache"),
 ):
     return cricket.get_cricket_predictions_and_slips(force_refresh=refresh)
+
+
+@router.get("/football/futures", summary="Football tournament winner and Top-4 finish probabilities")
+def football_tournament_futures(
+    league_code: str = Query("EPL", description="League code e.g. EPL, LA_LIGA, UCL, SAUDI_PRO"),
+    db: Session = Depends(get_db),
+):
+    return simulate_football_tournament(db, league_code=league_code)
+
+
+@router.get("/cricket/futures", summary="Cricket tournament winner and Top-4 playoff probabilities")
+def cricket_tournament_futures(
+    tournament_id: str = Query("ipl", description="Tournament id e.g. ipl, bbl, icc_tests, icc_odi, icc_t20i"),
+):
+    return cricket.simulate_cricket_tournament_futures(tournament_id=tournament_id)
 
 
 @router.get("/cricket/matches/{event_id}", summary="Cricket match quantitative intelligence detail")

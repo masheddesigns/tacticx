@@ -664,3 +664,200 @@ def get_cricket_predictions_and_slips(force_refresh: bool = False) -> Dict[str, 
         "curated_slips": slips,
         "settled_outcomes": settled_outcomes,
     }
+
+
+_TOURNAMENT_TEAM_POOLS: Dict[str, List[Tuple[str, float]]] = {
+    "icc_tests": [
+        ("India", 1735), ("Australia", 1725), ("South Africa", 1685), ("England", 1675),
+        ("New Zealand", 1665), ("Sri Lanka", 1615), ("Pakistan", 1595), ("West Indies", 1560),
+        ("Bangladesh", 1545),
+    ],
+    "icc_odi": [
+        ("India", 1740), ("Australia", 1715), ("South Africa", 1680), ("New Zealand", 1670),
+        ("England", 1655), ("Pakistan", 1630), ("Sri Lanka", 1615), ("Afghanistan", 1605),
+        ("Bangladesh", 1580), ("West Indies", 1575),
+    ],
+    "icc_t20i": [
+        ("India", 1745), ("Australia", 1705), ("England", 1695), ("South Africa", 1680),
+        ("West Indies", 1660), ("New Zealand", 1655), ("Afghanistan", 1635), ("Pakistan", 1620),
+        ("Sri Lanka", 1605), ("Bangladesh", 1575),
+    ],
+    "ipl": [
+        ("Mumbai Indians", 1685), ("Chennai Super Kings", 1680), ("Kolkata Knight Riders", 1690),
+        ("Royal Challengers Bengaluru", 1665), ("Sunrisers Hyderabad", 1675), ("Rajasthan Royals", 1660),
+        ("Gujarat Titans", 1650), ("Delhi Capitals", 1640), ("Lucknow Super Giants", 1635),
+        ("Punjab Kings", 1625),
+    ],
+    "bbl": [
+        ("Perth Scorchers", 1675), ("Brisbane Heat", 1660), ("Sydney Sixers", 1665),
+        ("Adelaide Strikers", 1630), ("Hobart Hurricanes", 1635), ("Melbourne Stars", 1620),
+        ("Sydney Thunder", 1615), ("Melbourne Renegades", 1605),
+    ],
+    "psl": [
+        ("Islamabad United", 1665), ("Lahore Qalandars", 1655), ("Multan Sultans", 1660),
+        ("Peshawar Zalmi", 1645), ("Quetta Gladiators", 1625), ("Karachi Kings", 1615),
+    ],
+    "sa20": [
+        ("Sunrisers Eastern Cape", 1675), ("MI Cape Town", 1655), ("Paarl Royals", 1645),
+        ("Durban's Super Giants", 1650), ("Joburg Super Kings", 1635), ("Pretoria Capitals", 1625),
+    ],
+    "ilt20": [
+        ("MI Emirates", 1670), ("Desert Vipers", 1655), ("Dubai Capitals", 1645),
+        ("Abu Dhabi Knight Riders", 1630), ("Sharjah Warriorz", 1625), ("Gulf Giants", 1640),
+    ],
+    "smat": [
+        ("Mumbai", 1675), ("Baroda", 1660), ("Karnataka", 1655), ("Tamil Nadu", 1650),
+        ("Punjab", 1645), ("Vidarbha", 1640), ("Delhi", 1630), ("Bengal", 1625),
+    ],
+    "sheffield_shield": [
+        ("Western Australia", 1680), ("Victoria", 1655), ("New South Wales", 1645),
+        ("Queensland", 1635), ("Tasmania", 1630), ("South Australia", 1615),
+    ],
+}
+
+
+def simulate_cricket_tournament_futures(
+    tournament_id: str = "ipl",
+    n_sims: int = 400,
+) -> Dict[str, Any]:
+    """Monte Carlo Title Winner & Top-4 Playoff probabilities for Cricket tournaments."""
+    import random
+
+    tid = (tournament_id or "ipl").lower()
+    tourney = next((t for t in CURATED_CRICKET_TOURNAMENTS if t.id == tid), None)
+    if tourney is None:
+        tourney = CURATED_CRICKET_TOURNAMENTS[4]  # IPL default
+        tid = tourney.id
+
+    # Gather recent live/finished match form from ESPN feed to adjust ratings dynamically
+    recent_matches = fetch_cricket_matches()
+    form_adj: Dict[str, float] = {}
+    form_str: Dict[str, List[str]] = {}
+    for m in recent_matches:
+        for side in ("home_team", "away_team"):
+            tname = m[side]["name"]
+            if m["status"] == "FINISHED":
+                won = bool(m[side]["winner"])
+                form_adj[tname] = form_adj.get(tname, 0.0) + (22.0 if won else -14.0)
+                form_str.setdefault(tname, []).append("W" if won else "L")
+
+    pool = _TOURNAMENT_TEAM_POOLS.get(tid) or _TOURNAMENT_TEAM_POOLS["ipl"]
+    # Also incorporate any live/recent teams discovered in that tournament's ESPN league_id
+    discovered: Dict[str, float] = {name: rating for name, rating in pool}
+    for m in recent_matches:
+        if m["league"]["id"] == tourney.espn_league_id:
+            for side in ("home_team", "away_team"):
+                nm = m[side]["name"]
+                if nm not in discovered:
+                    discovered[nm] = _team_elo(nm)
+
+    teams = []
+    for name, base_r in discovered.items():
+        adj = form_adj.get(name, 0.0)
+        teams.append({
+            "name": name,
+            "rating": base_r + adj,
+            "form_l5": "".join(form_str.get(name, [])[-5:]) or "—",
+        })
+
+    # Round-robin + playoffs Monte Carlo
+    rng = random.Random(20261204 + sum(ord(c) for c in tid))
+    n = len(teams)
+    title_wins = {t["name"]: 0 for t in teams}
+    top4_finishes = {t["name"]: 0 for t in teams}
+    pts_accum = {t["name"]: 0.0 for t in teams}
+
+    for _ in range(n_sims):
+        sim_pts = {t["name"]: 0.0 for t in teams}
+        for i in range(n):
+            for j in range(i + 1, n):
+                ta, tb = teams[i], teams[j]
+                p_a = 1.0 / (1.0 + 10.0 ** ((tb["rating"] - ta["rating"]) / 400.0))
+                if tourney.format == "TEST":
+                    draw_p = 0.22
+                    r = rng.random()
+                    if r < p_a * (1.0 - draw_p):
+                        sim_pts[ta["name"]] += 12.0
+                    elif r < p_a * (1.0 - draw_p) + draw_p:
+                        sim_pts[ta["name"]] += 4.0
+                        sim_pts[tb["name"]] += 4.0
+                    else:
+                        sim_pts[tb["name"]] += 12.0
+                else:
+                    if rng.random() < p_a:
+                        sim_pts[ta["name"]] += 2.0
+                    else:
+                        sim_pts[tb["name"]] += 2.0
+
+        ordered = sorted(
+            teams,
+            key=lambda t: (sim_pts[t["name"]], t["rating"] + rng.uniform(-12, 12)),
+            reverse=True,
+        )
+        for t in ordered[:4]:
+            top4_finishes[t["name"]] += 1
+
+        # Simulate Top-4 Knockout (1v4, 2v3, Final)
+        if len(ordered) >= 4:
+            sf1_p = 1.0 / (1.0 + 10.0 ** ((ordered[3]["rating"] - ordered[0]["rating"]) / 400.0))
+            f1 = ordered[0] if rng.random() < sf1_p else ordered[3]
+            sf2_p = 1.0 / (1.0 + 10.0 ** ((ordered[2]["rating"] - ordered[1]["rating"]) / 400.0))
+            f2 = ordered[1] if rng.random() < sf2_p else ordered[2]
+            fin_p = 1.0 / (1.0 + 10.0 ** ((f2["rating"] - f1["rating"]) / 400.0))
+            champ = f1 if rng.random() < fin_p else f2
+            title_wins[champ["name"]] += 1
+        elif ordered:
+            title_wins[ordered[0]["name"]] += 1
+
+        for t in teams:
+            pts_accum[t["name"]] += sim_pts[t["name"]]
+
+    standings = []
+    for t in teams:
+        nm = t["name"]
+        t_prob = round((title_wins[nm] / n_sims) * 100.0, 1)
+        t4_prob = round((top4_finishes[nm] / n_sims) * 100.0, 1)
+        proj_pts = round(pts_accum[nm] / n_sims, 1)
+        if t_prob >= 18.0:
+            best_out = f"Title Contender ({t_prob}%)"
+        elif t4_prob >= 65.0:
+            best_out = f"Playoff / Top-4 Lock ({t4_prob}%)"
+        elif t4_prob >= 30.0:
+            best_out = f"Top-4 Challenger ({t4_prob}%)"
+        else:
+            best_out = f"Outside Contention ({t4_prob}% Top-4)"
+
+        standings.append({
+            "team_name": nm,
+            "title_prob": t_prob,
+            "top4_prob": t4_prob,
+            "projected_points": proj_pts,
+            "strength_rating": round(t["rating"]),
+            "form_l5": t["form_l5"],
+            "best_outcome": best_out,
+        })
+
+    standings.sort(key=lambda x: (x["title_prob"], x["top4_prob"], x["projected_points"]), reverse=True)
+    for idx, item in enumerate(standings, start=1):
+        item["rank"] = idx
+
+    available_tournaments = [
+        {"id": t.id, "name": t.name, "short_name": t.short_name, "format": t.format, "scope": t.scope}
+        for t in CURATED_CRICKET_TOURNAMENTS
+        if t.id in _TOURNAMENT_TEAM_POOLS or t.scope == "international"
+    ]
+
+    return {
+        "sport": "cricket",
+        "tournament": {
+            "id": tourney.id,
+            "name": tourney.name,
+            "format": tourney.format,
+            "scope": tourney.scope,
+        },
+        "available_tournaments": available_tournaments,
+        "simulations": n_sims,
+        "champion_favorite": standings[0] if standings else None,
+        "top4_locks": standings[:4],
+        "standings": standings,
+    }

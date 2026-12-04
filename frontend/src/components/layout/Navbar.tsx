@@ -228,6 +228,13 @@ export const Navbar: React.FC = () => {
                   <span>Slips &amp; Live Picks</span>
                 </a>
                 <a
+                  href="#cricket-futures"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-amber-300 hover:bg-[#161922] transition-colors"
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>Title &amp; Top 4</span>
+                </a>
+                <a
                   href="#cricket-tournaments"
                   className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-slate-400 hover:text-white hover:bg-[#161922] transition-colors"
                 >
@@ -270,6 +277,14 @@ export const Navbar: React.FC = () => {
                     </span>
                   )}
                 </NavLink>
+
+                <a
+                  href="/#football-futures"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-amber-300 hover:bg-[#161922] transition-colors"
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>Title &amp; Top 4</span>
+                </a>
 
                 {/* Platform & Governance Dropdown */}
                 <div className="relative" ref={menuRef}>

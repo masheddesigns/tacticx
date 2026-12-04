@@ -31,6 +31,7 @@ import { CompetitionCards, CompetitionData } from '../components/dashboard/Compe
 import { MatchRow } from '../components/matches/MatchRow';
 import { DateSliderTabs } from '../components/matches/DateSliderTabs';
 import { DailyAIPredictionsSection } from '../components/dashboard/DailyAIPredictionsSection';
+import { TournamentFuturesSection } from '../components/sports/TournamentFuturesSection';
 import { getLeagueMeta } from './MatchExplorerPage';
 import { getLeaguePriority } from '../lib/leagueLogos';
 import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay, detectLocalTimeZone, getSavedTimeZone, setSavedTimeZone } from '../lib/utils';
@@ -507,6 +508,9 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Tournament Winners & Top-4 Finish Forecast */}
+      <TournamentFuturesSection sport="football" />
 
       {/* 5. Competitions Overview Grid */}
       <section className="space-y-4 pt-4 border-t border-surface-border/70">

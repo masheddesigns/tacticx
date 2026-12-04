@@ -1456,3 +1456,34 @@ export interface CricketPredictionsResponse {
   settled_outcomes: CricketPickItem[];
 }
 
+export interface TournamentFuturesStanding {
+  rank: number;
+  team_id?: number;
+  team_name: string;
+  logo?: string;
+  played?: number;
+  won?: number;
+  drawn?: number;
+  lost?: number;
+  gd?: number;
+  points?: number;
+  projected_points: number;
+  title_prob: number;
+  top4_prob: number;
+  form_l5: string;
+  strength_rating: number;
+  best_outcome: string;
+}
+
+export interface TournamentFuturesResponse {
+  sport: 'football' | 'cricket';
+  league?: { code: string; name: string };
+  available_leagues?: { code: string; name: string }[];
+  tournament?: { id: string; name: string; format: string; scope: string };
+  available_tournaments?: { id: string; name: string; short_name: string; format: string; scope: string }[];
+  simulations: number;
+  champion_favorite: TournamentFuturesStanding | null;
+  top4_locks: TournamentFuturesStanding[];
+  standings: TournamentFuturesStanding[];
+}
+

@@ -14,6 +14,7 @@ import { apiClient } from '../api/client';
 import { CricketMatch, CricketTournament } from '../api/types';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { CricketSlipsSection } from '../components/sports/CricketSlipsSection';
+import { TournamentFuturesSection } from '../components/sports/TournamentFuturesSection';
 
 type ScopeFilter = 'all' | 'international' | 'major_domestic' | 'domestic';
 type FormatFilter = 'all' | 'TEST' | 'ODI' | 'T20';
@@ -434,6 +435,8 @@ export const CricketPage: React.FC = () => {
       )}
 
       {/* Tracked Tournaments Directory */}
+      <TournamentFuturesSection sport="cricket" />
+
       <section id="cricket-tournaments" className="rounded-xl border border-[#242938] bg-[#111520] p-5 space-y-4">
         <div>
           <h2 className="text-sm font-bold text-white">

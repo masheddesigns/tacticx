@@ -739,4 +739,24 @@ export const apiClient = {
       { signal },
     );
   },
+
+  getFootballFutures: async (
+    leagueCode: string = 'EPL',
+    signal?: AbortSignal,
+  ): Promise<import('./types').TournamentFuturesResponse> => {
+    return request<import('./types').TournamentFuturesResponse>(
+      `/sports/football/futures?league_code=${encodeURIComponent(leagueCode)}`,
+      { signal },
+    );
+  },
+
+  getCricketFutures: async (
+    tournamentId: string = 'ipl',
+    signal?: AbortSignal,
+  ): Promise<import('./types').TournamentFuturesResponse> => {
+    return request<import('./types').TournamentFuturesResponse>(
+      `/sports/cricket/futures?tournament_id=${encodeURIComponent(tournamentId)}`,
+      { signal },
+    );
+  },
 };
