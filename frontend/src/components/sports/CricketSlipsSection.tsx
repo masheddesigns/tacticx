@@ -24,17 +24,19 @@ type SlipTab = 'slips' | 'live' | 'high_prob' | 'outcomes';
 
 export interface CricketSlipsSectionProps {
   initialTab?: SlipTab;
+  selectedDate?: string;
 }
 
 export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
   initialTab = 'slips',
+  selectedDate,
 }) => {
   const [activeTab, setActiveTab] = useState<SlipTab>(initialTab);
   const [shareSlip, setShareSlip] = useState<DailyPredictionSlip | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const { toggleLeg, hasLeg } = useSlipBuilder();
 
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayStr = useMemo(() => selectedDate || new Date().toISOString().slice(0, 10), [selectedDate]);
   const timeZone = useMemo(() => {
     try {
       return Intl.DateTimeFormat().resolvedOptions().timeZone || 'local';
@@ -44,8 +46,8 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
   }, []);
 
   const query = useQuery({
-    queryKey: ['cricket-predictions'],
-    queryFn: ({ signal }) => apiClient.getCricketPredictions(false, signal),
+    queryKey: ['cricket-predictions', selectedDate || 'today'],
+    queryFn: ({ signal }) => apiClient.getCricketPredictions(selectedDate, false, signal),
     refetchInterval: 45_000,
   });
 

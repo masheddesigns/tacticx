@@ -1,6 +1,8 @@
 """Multi-sport catalog & Cricket intelligence routes."""
 from __future__ import annotations
 
+from typing import Optional
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -66,6 +68,7 @@ def list_cricket_matches(
     format: str = Query("all", description="all | TEST | ODI | T20"),
     status: str = Query("all", description="all | LIVE | SCHEDULED | FINISHED"),
     search: str = Query("", description="Filter by team, series, or format"),
+    date: Optional[str] = Query(None, description="Optional YYYY-MM-DD date filter"),
     refresh: bool = Query(False, description="Force bypass short cache"),
 ):
     return cricket.query_cricket_matches(
@@ -73,15 +76,17 @@ def list_cricket_matches(
         fmt=format,
         status=status,
         search=search,
+        date_str=date,
         force_refresh=refresh,
     )
 
 
 @router.get("/cricket/predictions", summary="Cricket live predictions, high-return slips, and verified outcomes")
 def list_cricket_predictions(
+    date: Optional[str] = Query(None, description="Optional YYYY-MM-DD date filter"),
     refresh: bool = Query(False, description="Force bypass short cache"),
 ):
-    return cricket.get_cricket_predictions_and_slips(force_refresh=refresh)
+    return cricket.get_cricket_predictions_and_slips(date_str=date, force_refresh=refresh)
 
 
 @router.get("/football/futures", summary="Football tournament winner and Top-4 finish probabilities")

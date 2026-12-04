@@ -713,6 +713,7 @@ export const apiClient = {
     format?: string;
     status?: string;
     search?: string;
+    date?: string;
     refresh?: boolean;
     signal?: AbortSignal;
   }): Promise<import('./types').CricketMatchesResponse> => {
@@ -721,6 +722,7 @@ export const apiClient = {
     if (params?.format) query.set('format', params.format);
     if (params?.status) query.set('status', params.status);
     if (params?.search) query.set('search', params.search);
+    if (params?.date) query.set('date', params.date);
     if (params?.refresh) query.set('refresh', 'true');
     const qs = query.toString();
     return request<import('./types').CricketMatchesResponse>(
@@ -740,12 +742,16 @@ export const apiClient = {
   },
 
   getCricketPredictions: async (
+    date?: string,
     refresh?: boolean,
     signal?: AbortSignal,
   ): Promise<import('./types').CricketPredictionsResponse> => {
-    const qs = refresh ? '?refresh=true' : '';
+    const query = new URLSearchParams();
+    if (date) query.set('date', date);
+    if (refresh) query.set('refresh', 'true');
+    const qs = query.toString();
     return request<import('./types').CricketPredictionsResponse>(
-      `/sports/cricket/predictions${qs}`,
+      `/sports/cricket/predictions${qs ? `?${qs}` : ''}`,
       { signal },
     );
   },

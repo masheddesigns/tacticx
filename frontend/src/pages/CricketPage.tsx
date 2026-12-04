@@ -3,9 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowUpRight,
-  Clock,
+  Calendar,
+  Check,
   Crown,
   Globe,
+  Plus,
+  Radio,
   RefreshCw,
   Search,
   Sparkles,
@@ -14,30 +17,35 @@ import {
 import { apiClient } from '../api/client';
 import { CricketMatch, CricketTournament } from '../api/types';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { DateSliderTabs } from '../components/matches/DateSliderTabs';
 import { CricketSlipsSection } from '../components/sports/CricketSlipsSection';
 import { TournamentFuturesSection } from '../components/sports/TournamentFuturesSection';
+import { useSlipBuilder } from '../context/SlipBuilderContext';
+import { formatDayDisplay, getSavedTimeZone, getTodayString } from '../lib/utils';
 
 type WorkspaceTab = 'fixtures' | 'slips' | 'futures';
 type ScopeFilter = 'all' | 'international' | 'major_domestic' | 'domestic';
-type FormatFilter = 'all' | 'TEST' | 'ODI' | 'T20' | 'T10';
+type FormatFilter = 'all' | 'TEST' | 'ODI' | 'T20';
 type StatusFilter = 'all' | 'LIVE' | 'SCHEDULED' | 'FINISHED';
 
-function formatLocalTime(iso: string): string {
+function formatKickoffClock(iso: string, timeZone: string): string {
   if (!iso) return 'TBD';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  try {
+    return d.toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: timeZone && timeZone !== 'local' ? timeZone : undefined,
+    });
+  } catch {
+    return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
 }
 
 function formatBadgeColor(fmt: string): string {
   if (fmt === 'TEST') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
   if (fmt === 'ODI') return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-  if (fmt === 'T10') return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
   return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
 }
 
@@ -66,6 +74,10 @@ const CricketTeamAvatar: React.FC<{ logo: string; name: string; shortName: strin
 
 export const CricketPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [timeZone, setTimeZone] = useState<string>(() => getSavedTimeZone());
+  const todayStr = useMemo(() => getTodayString(timeZone), [timeZone]);
+  const [selectedDate, setSelectedDate] = useState<string | undefined>(() => getTodayString(getSavedTimeZone()));
+
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => {
     const t = searchParams.get('tab');
     return t === 'slips' || t === 'futures' ? t : 'fixtures';
@@ -76,10 +88,11 @@ export const CricketPage: React.FC = () => {
   });
   const [format, setFormat] = useState<FormatFilter>(() => {
     const f = searchParams.get('format')?.toUpperCase();
-    return f === 'TEST' || f === 'ODI' || f === 'T20' || f === 'T10' ? f : 'all';
+    return f === 'TEST' || f === 'ODI' || f === 'T20' ? f : 'all';
   });
   const [status, setStatus] = useState<StatusFilter>('all');
   const [search, setSearch] = useState('');
+  const { toggleLeg, hasLeg } = useSlipBuilder();
 
   useEffect(() => {
     const t = searchParams.get('tab');
@@ -87,7 +100,7 @@ export const CricketPage: React.FC = () => {
     const f = searchParams.get('format')?.toUpperCase();
     setActiveTab(t === 'slips' || t === 'futures' ? t : 'fixtures');
     setScope(s === 'international' || s === 'major_domestic' || s === 'domestic' ? s : 'all');
-    setFormat(f === 'TEST' || f === 'ODI' || f === 'T20' || f === 'T10' ? f : 'all');
+    setFormat(f === 'TEST' || f === 'ODI' || f === 'T20' ? f : 'all');
   }, [searchParams]);
 
   const switchTab = (nextTab: WorkspaceTab) => {
@@ -116,18 +129,11 @@ export const CricketPage: React.FC = () => {
     setSearchParams(next, { replace: true });
   };
 
-  const detectedTz = useMemo(() => {
-    try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
-    } catch {
-      return 'Local';
-    }
-  }, []);
-
   const cricketQuery = useQuery({
-    queryKey: ['cricket-matches', scope, format, status, search],
+    queryKey: ['cricket-matches', selectedDate || todayStr, scope, format, status, search],
     queryFn: ({ signal }) =>
       apiClient.getCricketMatches({
+        date: selectedDate,
         scope,
         format,
         status,
@@ -139,6 +145,10 @@ export const CricketPage: React.FC = () => {
 
   const data = cricketQuery.data;
   const counts = data?.counts;
+  const liveMatches = useMemo(
+    () => (data?.matches || []).filter((m) => m.status === 'LIVE'),
+    [data?.matches],
+  );
 
   const groupedByLeague = useMemo(() => {
     const map = new Map<string, { leagueName: string; scope: string; matches: CricketMatch[] }>();
@@ -165,99 +175,140 @@ export const CricketPage: React.FC = () => {
     [data?.tournaments],
   );
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      {/* Compact Header & Workspace Tabs */}
-      <div className="rounded-2xl border border-[#242938] bg-[#111520] p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-white tracking-tight">
-                Cricket Match Intelligence
-              </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/30">
-                Test · ODI · T20 / T20I
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-1">
-              Click any match fixture to open its full Match Intelligence, DLS resource, and H2H screen.
-            </p>
-          </div>
+  const dayDisplay = useMemo(
+    () => (selectedDate ? formatDayDisplay(selectedDate, timeZone) : `Today (${todayStr})`),
+    [selectedDate, timeZone, todayStr],
+  );
 
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-400">
-              <Clock className="w-3.5 h-3.5 text-[#21e786]" />
-              <span className="text-[#21e786] font-mono">{detectedTz}</span>
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {/* 1. Date Navigation Bar (Matching Football DashboardPage) */}
+      <DateSliderTabs
+        selectedDate={selectedDate}
+        onSelectDate={(d) => {
+          setSelectedDate(d || todayStr);
+          if (status === 'LIVE') setStatus('all');
+        }}
+        selectedStatus={status === 'LIVE' ? 'LIVE' : undefined}
+        onSelectStatus={(s) => setStatus(s === 'LIVE' ? 'LIVE' : 'all')}
+        timeZone={timeZone}
+        onTimeZoneChange={setTimeZone}
+        liveCount={counts?.live || 0}
+      />
+
+      {/* 2. Live In-Play Cricket Banner on Top (Whenever live matches exist) */}
+      {liveMatches.length > 0 && (
+        <section className="rounded-2xl border border-emerald-500/25 bg-[#0e1518] p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
+              <h2 className="text-sm font-bold text-white">
+                Live In-Play Cricket ({liveMatches.length})
+              </h2>
             </div>
             <button
               type="button"
               onClick={() => cricketQuery.refetch()}
-              disabled={cricketQuery.isFetching}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#181d2b] text-slate-200 border border-[#242938] hover:border-[#21e786]/40 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#141c20] text-slate-300 border border-[#242938] hover:text-white"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${cricketQuery.isFetching ? 'animate-spin text-[#21e786]' : ''}`} />
-              {cricketQuery.isFetching ? 'Syncing...' : 'Refresh Live'}
-            </button>
-          </div>
-        </div>
-
-        {/* Workspace Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#1e2433]">
-          <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#0d111a] p-1 border border-[#242938]">
-            <button
-              type="button"
-              onClick={() => switchTab('fixtures')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === 'fixtures'
-                  ? 'bg-[#21e786] text-[#090d16]'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Trophy className="w-3.5 h-3.5" />
-              <span>Live &amp; Fixtures ({counts?.total ?? 0})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('slips')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === 'slips'
-                  ? 'bg-[#21e786] text-[#090d16]'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Slips &amp; Live Picks</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => switchTab('futures')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === 'futures'
-                  ? 'bg-[#21e786] text-[#090d16]'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Crown className="w-3.5 h-3.5" />
-              <span>Title &amp; Top 4 Forecast</span>
+              <RefreshCw className={`w-3 h-3 ${cricketQuery.isFetching ? 'animate-spin text-[#21e786]' : ''}`} />
+              <span>Sync Live</span>
             </button>
           </div>
 
-          {counts && (
-            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400">
-              <span>Live <strong className="text-emerald-400">{counts.live}</strong></span>
-              <span>Upcoming <strong className="text-sky-400">{counts.scheduled}</strong></span>
-              <span>Intl <strong className="text-amber-300">{counts.international}</strong></span>
-              <span>Test <strong className="text-amber-300">{counts.test}</strong></span>
-              <span>ODI <strong className="text-sky-300">{counts.odi}</strong></span>
-              <span>T20 <strong className="text-emerald-300">{counts.t20}</strong></span>
-            </div>
-          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {liveMatches.slice(0, 6).map((m) => (
+              <Link
+                key={m.event_id}
+                to={`/cricket/matches/${m.event_id}`}
+                className="rounded-xl border border-emerald-500/20 bg-[#11191d] hover:border-[#21e786]/50 p-3.5 space-y-2.5 transition-all"
+              >
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="font-mono uppercase text-emerald-400 font-semibold">
+                    ● LIVE · {m.format_label}
+                  </span>
+                  <span className="text-slate-400 truncate max-w-[160px]">{m.league.name}</span>
+                </div>
+                <div className="space-y-1.5">
+                  {[m.home_team, m.away_team].map((t, i) => (
+                    <div key={i} className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CricketTeamAvatar logo={t.logo} name={t.name} shortName={t.short_name} />
+                        <span className="font-semibold text-white truncate">{t.name}</span>
+                      </div>
+                      <span className="font-mono text-slate-200 shrink-0">{t.score || '—'}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center justify-between text-[10px] pt-1.5 border-t border-white/5">
+                  <span className="text-[#21e786] font-semibold">
+                    {m.home_team.short_name} {m.intelligence.home_win_prob}% · {m.away_team.short_name} {m.intelligence.away_win_prob}%
+                  </span>
+                  <span className="text-slate-400 truncate ml-2">{m.intelligence.projected_total}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. Workspace Switcher & Day Summary */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#242938] bg-[#111520] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => switchTab('fixtures')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              activeTab === 'fixtures'
+                ? 'bg-[#21e786] text-[#090d16]'
+                : 'text-slate-300 hover:text-white bg-[#0d111a]'
+            }`}
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            <span>{dayDisplay} Fixtures &amp; Predictions ({data?.matches?.length ?? 0})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => switchTab('slips')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              activeTab === 'slips'
+                ? 'bg-[#21e786] text-[#090d16]'
+                : 'text-slate-300 hover:text-white bg-[#0d111a]'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Slips &amp; High Return</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => switchTab('futures')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              activeTab === 'futures'
+                ? 'bg-[#21e786] text-[#090d16]'
+                : 'text-slate-300 hover:text-white bg-[#0d111a]'
+            }`}
+          >
+            <Crown className="w-3.5 h-3.5" />
+            <span>Title &amp; Top 4 Forecast</span>
+          </button>
         </div>
+
+        {counts && (
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400">
+            <span>Intl <strong className="text-amber-300">{counts.international}</strong></span>
+            <span>Test <strong className="text-amber-300">{counts.test}</strong></span>
+            <span>ODI <strong className="text-sky-300">{counts.odi}</strong></span>
+            <span>T20 <strong className="text-emerald-300">{counts.t20}</strong></span>
+          </div>
+        )}
       </div>
 
-      {/* Workspace 1: Live & Fixtures */}
+      {/* 4. Day's Predictions & Slips + Day's Fixtures (Fixtures Tab) */}
       {activeTab === 'fixtures' && (
-        <div className="space-y-5">
+        <div className="space-y-6">
+          {/* That Day's AI Predictions & Curated Slips */}
+          <CricketSlipsSection selectedDate={selectedDate} />
+
           {/* Clean Filter Toolbar */}
           <div className="rounded-xl border border-[#242938] bg-[#111520] p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -304,28 +355,6 @@ export const CricketPage: React.FC = () => {
                   </button>
                 ))}
               </div>
-
-              <div className="flex items-center rounded-lg bg-[#0d111a] p-1 border border-[#242938]">
-                {(
-                  [
-                    { id: 'all', label: 'Any' },
-                    { id: 'LIVE', label: 'Live' },
-                    { id: 'SCHEDULED', label: 'Upcoming' },
-                    { id: 'FINISHED', label: 'Final' },
-                  ] as { id: StatusFilter; label: string }[]
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setStatus(item.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                      status === item.id ? 'bg-amber-500/20 text-amber-300' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="relative w-full sm:w-60">
@@ -334,24 +363,20 @@ export const CricketPage: React.FC = () => {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search team, series, T10, Test..."
+                placeholder="Search team, series, Test, ODI..."
                 className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#0d111a] border border-[#242938] text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#21e786]/50"
               />
             </div>
           </div>
 
-          {/* Matches Feed */}
+          {/* Day's Fixtures Grouped by Series/League (FotMob-style rows) */}
           {cricketQuery.isLoading ? (
             <div className="py-12 flex justify-center">
-              <LoadingSpinner label="Loading Cricket fixtures & DLS predictions..." />
-            </div>
-          ) : cricketQuery.isError ? (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-300">
-              Unable to load cricket feed right now. Please click Refresh Live to retry.
+              <LoadingSpinner label={`Loading Cricket fixtures for ${dayDisplay}...`} />
             </div>
           ) : groupedByLeague.length === 0 ? (
             <div className="rounded-xl border border-[#242938] bg-[#111520] p-8 text-center text-sm text-slate-400">
-              No cricket matches match the current filters.
+              No cricket fixtures found for {dayDisplay} with the current filters.
             </div>
           ) : (
             <div className="space-y-4">
@@ -374,100 +399,125 @@ export const CricketPage: React.FC = () => {
                         {group.scope}
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] font-mono text-slate-400">
                       {group.matches.length} {group.matches.length === 1 ? 'match' : 'matches'}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-4">
-                    {group.matches.map((m) => (
-                      <Link
-                        key={m.event_id}
-                        to={`/cricket/matches/${m.event_id}`}
-                        className="group block rounded-xl border border-[#242938] bg-[#0e121b] hover:border-[#21e786]/50 p-4 space-y-3 transition-all"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${formatBadgeColor(m.format)}`}>
-                              {m.format_label}
-                            </span>
-                            {m.status === 'LIVE' ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                LIVE
-                              </span>
-                            ) : m.status === 'FINISHED' ? (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
-                                FINAL
-                              </span>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-sky-500/10 text-sky-300 border border-sky-500/25">
-                                {formatLocalTime(m.start_time_utc)}
-                              </span>
-                            )}
-                          </div>
-                          <span className="inline-flex items-center gap-1 text-[10px] text-slate-400 group-hover:text-[#21e786] transition-colors">
-                            <span>Details</span>
-                            <ArrowUpRight className="w-3 h-3" />
-                          </span>
-                        </div>
+                  <div className="divide-y divide-[#1d2332]">
+                    {group.matches.map((m) => {
+                      const hp = m.intelligence.home_win_prob;
+                      const ap = m.intelligence.away_win_prob;
+                      const favName = hp >= ap ? m.home_team.name : m.away_team.name;
+                      const favProb = Math.max(5, Math.min(96, hp >= ap ? hp : ap));
+                      const favOdds = Number(Math.max(1.04, (100 / favProb) * 0.96).toFixed(2));
+                      const legId = `cricket-${m.event_id}`;
 
-                        <div className="space-y-2">
-                          {[m.home_team, m.away_team].map((team, idx) => (
-                            <div key={idx} className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <CricketTeamAvatar
-                                  logo={team.logo}
-                                  name={team.name}
-                                  shortName={team.short_name}
-                                />
-                                <span
-                                  className={`text-sm truncate ${
-                                    team.winner ? 'font-bold text-[#21e786]' : 'font-semibold text-slate-100'
-                                  }`}
-                                >
-                                  {team.name}
+                      return (
+                        <div
+                          key={m.event_id}
+                          className="px-4 py-3 hover:bg-[#151a27]/70 transition-colors flex flex-wrap items-center justify-between gap-3"
+                        >
+                          <Link
+                            to={`/cricket/matches/${m.event_id}`}
+                            className="flex items-center gap-4 min-w-0 flex-1"
+                          >
+                            {/* Time / Status Column */}
+                            <div className="w-20 shrink-0 text-center">
+                              {m.status === 'LIVE' ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                  LIVE
+                                </span>
+                              ) : m.status === 'FINISHED' ? (
+                                <span className="text-[11px] font-mono text-slate-400">FINAL</span>
+                              ) : (
+                                <span className="text-xs font-mono text-slate-200">
+                                  {formatKickoffClock(m.start_time_utc, timeZone)}
+                                </span>
+                              )}
+                              <div className="mt-1">
+                                <span className={`px-1.5 py-0.2 rounded text-[9px] font-semibold border ${formatBadgeColor(m.format)}`}>
+                                  {m.format_label}
                                 </span>
                               </div>
-                              <span className="text-xs font-mono text-slate-200 tabular-nums shrink-0">
-                                {team.score || '—'}
-                              </span>
                             </div>
-                          ))}
-                        </div>
 
-                        <div className="text-[11px] text-slate-400 truncate">{m.status_summary}</div>
+                            {/* Teams & Scores */}
+                            <div className="min-w-0 flex-1 space-y-1">
+                              {[m.home_team, m.away_team].map((t, idx) => (
+                                <div key={idx} className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <CricketTeamAvatar logo={t.logo} name={t.name} shortName={t.short_name} />
+                                    <span
+                                      className={`text-sm truncate ${
+                                        t.winner ? 'font-bold text-[#21e786]' : 'font-medium text-slate-100'
+                                      }`}
+                                    >
+                                      {t.name}
+                                    </span>
+                                  </div>
+                                  <span className="text-xs font-mono text-slate-200 shrink-0">
+                                    {t.score || '—'}
+                                  </span>
+                                </div>
+                              ))}
+                              <div className="text-[11px] text-slate-400 truncate">
+                                {m.status_summary}
+                              </div>
+                            </div>
+                          </Link>
 
-                        <div className="space-y-1.5 pt-2 border-t border-[#1e2433]">
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className="text-emerald-400 font-semibold tabular-nums">
-                              {m.home_team.short_name} {m.intelligence.home_win_prob}%
-                            </span>
-                            {m.intelligence.draw_prob > 0 && (
-                              <span className="text-amber-300 font-medium tabular-nums">
-                                Draw {m.intelligence.draw_prob}%
-                              </span>
+                          {/* Model Probs + Add to Slip + Details */}
+                          <div className="flex items-center gap-2.5 shrink-0">
+                            <div className="hidden sm:flex items-center gap-1 text-[11px] font-mono bg-[#0d111a] border border-[#242938] rounded-lg px-2.5 py-1">
+                              <span className="text-emerald-400 font-semibold">{m.home_team.short_name} {hp}%</span>
+                              {m.intelligence.draw_prob > 0 && (
+                                <span className="text-amber-300">· D {m.intelligence.draw_prob}%</span>
+                              )}
+                              <span className="text-sky-400 font-semibold">· {m.away_team.short_name} {ap}%</span>
+                            </div>
+
+                            {m.status !== 'FINISHED' && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  toggleLeg({
+                                    id: legId,
+                                    sport: 'cricket',
+                                    match_id: Number(m.event_id) || 0,
+                                    fixture: m.name,
+                                    league: `${m.format_label} · ${m.league.name}`,
+                                    market: 'Match Winner',
+                                    pick: `${favName} Win`,
+                                    odds: favOdds,
+                                    probability: favProb / 100,
+                                    ev_edge: m.intelligence.tactical_edge,
+                                    kickoff_utc: m.start_time_utc,
+                                  })
+                                }
+                                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition-colors ${
+                                  hasLeg(legId)
+                                    ? 'bg-[#21e786]/20 text-[#21e786] border-[#21e786]/40'
+                                    : 'bg-[#161b28] text-slate-300 border-[#242938] hover:text-white'
+                                }`}
+                              >
+                                {hasLeg(legId) ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+                                <span>{hasLeg(legId) ? 'In Slip' : 'Slip'}</span>
+                              </button>
                             )}
-                            <span className="text-sky-400 font-semibold tabular-nums">
-                              {m.away_team.short_name} {m.intelligence.away_win_prob}%
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden flex">
-                            <div className="bg-emerald-500 h-full" style={{ width: `${m.intelligence.home_win_prob}%` }} />
-                            {m.intelligence.draw_prob > 0 && (
-                              <div className="bg-amber-400 h-full" style={{ width: `${m.intelligence.draw_prob}%` }} />
-                            )}
-                            <div className="bg-sky-500 h-full" style={{ width: `${m.intelligence.away_win_prob}%` }} />
-                          </div>
-                          <div className="flex items-center justify-between text-[10px] text-slate-400">
-                            <span className="truncate">{m.intelligence.tactical_edge}</span>
-                            <span className="font-mono text-slate-300 shrink-0 ml-2">
-                              {m.intelligence.projected_total}
-                            </span>
+
+                            <Link
+                              to={`/cricket/matches/${m.event_id}`}
+                              className="p-1.5 rounded-md bg-[#161b28] text-slate-300 hover:text-[#21e786] border border-[#242938]"
+                              title="Open Match Intelligence"
+                            >
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </Link>
                           </div>
                         </div>
-                      </Link>
-                    ))}
+                      );
+                    })}
                   </div>
                 </section>
               ))}
@@ -476,8 +526,9 @@ export const CricketPage: React.FC = () => {
 
           {/* Tracked Tournaments Directory */}
           <section id="cricket-tournaments" className="rounded-xl border border-[#242938] bg-[#111520] p-5 space-y-4">
-            <h2 className="text-sm font-bold text-white">
-              Tracked International &amp; Main Domestic Tournaments
+            <h2 className="text-sm font-bold text-white flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-[#21e786]" />
+              <span>Tracked International &amp; Main Domestic Tournaments</span>
             </h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -528,10 +579,8 @@ export const CricketPage: React.FC = () => {
         </div>
       )}
 
-      {/* Workspace 2: Slips & Live Picks */}
-      {activeTab === 'slips' && <CricketSlipsSection />}
+      {activeTab === 'slips' && <CricketSlipsSection selectedDate={selectedDate} />}
 
-      {/* Workspace 3: Title & Top 4 Futures */}
       {activeTab === 'futures' && <TournamentFuturesSection sport="cricket" />}
     </div>
   );

@@ -26,6 +26,7 @@ _POLL_LEAGUE_IDS = ("8048", "8044", "8679", "21258", "20921", "8661", "8043", "2
 
 _CACHE_TTL_SECONDS = 45
 _CACHE: Dict[str, Any] = {"ts": 0.0, "matches": []}
+_DATE_CACHE: Dict[str, Dict[str, Any]] = {}
 
 _MAJOR_DOMESTIC_KEYWORDS = (
     "ipl", "indian premier league", "big bash", "bbl", "pakistan super league", "psl",
@@ -513,14 +514,64 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
     return matches or _CACHE["matches"]
 
 
+def fetch_cricket_matches_for_date(
+    date_str: Optional[str] = None,
+    force_refresh: bool = False,
+) -> List[Dict[str, Any]]:
+    """Fetch Cricket matches for a specific YYYY-MM-DD date (or default live/today feed)."""
+    if not date_str:
+        return fetch_cricket_matches(force_refresh=force_refresh)
+
+    compact = date_str.replace("-", "").strip()
+    if len(compact) != 8 or not compact.isdigit():
+        return fetch_cricket_matches(force_refresh=force_refresh)
+
+    today_compact = datetime.now(timezone.utc).strftime("%Y%m%d")
+    if compact == today_compact:
+        return fetch_cricket_matches(force_refresh=force_refresh)
+
+    now = time.time()
+    cached = _DATE_CACHE.get(compact)
+    if not force_refresh and cached and (now - cached["ts"] < 90):
+        return cached["matches"]
+
+    form_adj, h2h_map, form_l5 = _load_recent_form_and_h2h()
+    by_id: Dict[str, Dict[str, Any]] = {}
+    panel = _fetch_json(f"{_ESPN_SCOREPANEL_URL}?dates={compact}", timeout=8)
+    if panel:
+        for group in panel.get("scores", []) or []:
+            league_obj = (group.get("leagues") or [{}])[0]
+            for ev in group.get("events", []) or []:
+                parsed = _parse_espn_event(ev, league_obj, form_adj=form_adj, h2h_map=h2h_map)
+                if parsed and parsed["event_id"]:
+                    parsed["home_team"]["form_l5"] = form_l5.get(parsed["home_team"]["name"], "—")
+                    parsed["away_team"]["form_l5"] = form_l5.get(parsed["away_team"]["name"], "—")
+                    by_id[parsed["event_id"]] = parsed
+
+    status_rank = {"LIVE": 0, "SCHEDULED": 1, "FINISHED": 2}
+    matches = sorted(
+        by_id.values(),
+        key=lambda m: (
+            status_rank.get(m["status"], 3),
+            0 if m["scope"] == "international" else 1,
+            m["start_time_utc"],
+        ),
+    )
+    if matches:
+        _persist_cricket_matches(matches)
+    _DATE_CACHE[compact] = {"ts": now, "matches": matches}
+    return matches
+
+
 def query_cricket_matches(
     scope: str = "all",
     fmt: str = "all",
     status: str = "all",
     search: str = "",
+    date_str: Optional[str] = None,
     force_refresh: bool = False,
 ) -> Dict[str, Any]:
-    all_matches = fetch_cricket_matches(force_refresh=force_refresh)
+    all_matches = fetch_cricket_matches_for_date(date_str=date_str, force_refresh=force_refresh)
 
     filtered = []
     q = search.strip().lower()
@@ -754,8 +805,11 @@ def _build_slip(
     }
 
 
-def get_cricket_predictions_and_slips(force_refresh: bool = False) -> Dict[str, Any]:
-    matches = fetch_cricket_matches(force_refresh=force_refresh)
+def get_cricket_predictions_and_slips(
+    date_str: Optional[str] = None,
+    force_refresh: bool = False,
+) -> Dict[str, Any]:
+    matches = fetch_cricket_matches_for_date(date_str=date_str, force_refresh=force_refresh)
     all_picks = [_match_to_pick(m) for m in matches]
 
     active_picks = [p for p in all_picks if p["status"] in ("LIVE", "SCHEDULED")]
