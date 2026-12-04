@@ -1,19 +1,17 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Activity,
   Clock,
   Globe,
   MapPin,
   RefreshCw,
   Search,
   Sparkles,
-  Trophy,
   X,
 } from 'lucide-react';
 import { apiClient } from '../api/client';
-import { CricketMatch, CricketTournament, SportCatalogItem } from '../api/types';
+import { CricketMatch, CricketTournament } from '../api/types';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 
 type ScopeFilter = 'all' | 'international' | 'major_domestic' | 'domestic';
@@ -39,11 +37,41 @@ function formatBadgeColor(fmt: string): string {
 }
 
 export const CricketPage: React.FC = () => {
-  const [scope, setScope] = useState<ScopeFilter>('all');
-  const [format, setFormat] = useState<FormatFilter>('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [scope, setScope] = useState<ScopeFilter>(() => {
+    const s = searchParams.get('scope');
+    return s === 'international' || s === 'major_domestic' || s === 'domestic' ? s : 'all';
+  });
+  const [format, setFormat] = useState<FormatFilter>(() => {
+    const f = searchParams.get('format')?.toUpperCase();
+    return f === 'TEST' || f === 'ODI' || f === 'T20' ? f : 'all';
+  });
   const [status, setStatus] = useState<StatusFilter>('all');
   const [search, setSearch] = useState('');
   const [selectedMatch, setSelectedMatch] = useState<CricketMatch | null>(null);
+
+  useEffect(() => {
+    const s = searchParams.get('scope');
+    const f = searchParams.get('format')?.toUpperCase();
+    setScope(s === 'international' || s === 'major_domestic' || s === 'domestic' ? s : 'all');
+    setFormat(f === 'TEST' || f === 'ODI' || f === 'T20' ? f : 'all');
+  }, [searchParams]);
+
+  const updateScope = (nextScope: ScopeFilter) => {
+    setScope(nextScope);
+    const next = new URLSearchParams(searchParams);
+    if (nextScope === 'all') next.delete('scope');
+    else next.set('scope', nextScope);
+    setSearchParams(next, { replace: true });
+  };
+
+  const updateFormat = (nextFormat: FormatFilter) => {
+    setFormat(nextFormat);
+    const next = new URLSearchParams(searchParams);
+    if (nextFormat === 'all') next.delete('format');
+    else next.set('format', nextFormat);
+    setSearchParams(next, { replace: true });
+  };
 
   const detectedTz = useMemo(() => {
     try {
@@ -52,12 +80,6 @@ export const CricketPage: React.FC = () => {
       return 'Local';
     }
   }, []);
-
-  const sportsQuery = useQuery({
-    queryKey: ['sports-catalog'],
-    queryFn: ({ signal }) => apiClient.getSports(signal),
-    staleTime: 300_000,
-  });
 
   const cricketQuery = useQuery({
     queryKey: ['cricket-matches', scope, format, status, search],
@@ -71,13 +93,6 @@ export const CricketPage: React.FC = () => {
       }),
     refetchInterval: 45_000,
   });
-
-  const sports: SportCatalogItem[] = sportsQuery.data?.sports || [
-    { id: 'football', name: 'Football', slug: 'football', status: 'active', route: '/', formats: [], description: '' },
-    { id: 'cricket', name: 'Cricket', slug: 'cricket', status: 'active', route: '/cricket', formats: ['TEST', 'ODI', 'T20'], description: '' },
-    { id: 'basketball', name: 'Basketball', slug: 'basketball', status: 'coming_soon', route: '/cricket', formats: ['NBA', 'EuroLeague'], description: '' },
-    { id: 'tennis', name: 'Tennis', slug: 'tennis', status: 'coming_soon', route: '/cricket', formats: ['ATP', 'WTA'], description: '' },
-  ];
 
   const data = cricketQuery.data;
   const counts = data?.counts;
@@ -109,56 +124,6 @@ export const CricketPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      {/* Multi-Sport Switcher Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#242938] bg-[#111520] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-400 mr-1">
-            Sports Hub
-          </span>
-          {sports.map((s) => {
-            if (s.id === 'football') {
-              return (
-                <Link
-                  key={s.id}
-                  to="/"
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#181d2b] text-slate-300 border border-[#242938] hover:text-white hover:border-slate-600 transition-colors"
-                >
-                  Football
-                </Link>
-              );
-            }
-            if (s.id === 'cricket') {
-              return (
-                <span
-                  key={s.id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/30"
-                >
-                  <Trophy className="w-3.5 h-3.5" />
-                  Cricket
-                </span>
-              );
-            }
-            return (
-              <span
-                key={s.id}
-                title={s.description}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#151924] text-slate-500 border border-[#1f2433] cursor-not-allowed"
-              >
-                <span>{s.name}</span>
-                <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
-                  Soon
-                </span>
-              </span>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2 text-xs text-slate-400">
-          <Clock className="w-3.5 h-3.5 text-[#21e786]" />
-          <span>Timezone: <span className="text-[#21e786] font-mono">{detectedTz}</span></span>
-        </div>
-      </div>
-
       {/* Header & Summary */}
       <div className="rounded-xl border border-[#242938] bg-[#111520] p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -176,15 +141,21 @@ export const CricketPage: React.FC = () => {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => cricketQuery.refetch()}
-            disabled={cricketQuery.isFetching}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#181d2b] text-slate-200 border border-[#242938] hover:border-[#21e786]/40 disabled:opacity-50 transition-colors"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${cricketQuery.isFetching ? 'animate-spin text-[#21e786]' : ''}`} />
-            {cricketQuery.isFetching ? 'Syncing...' : 'Refresh Live'}
-          </button>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5 text-xs text-slate-400">
+              <Clock className="w-3.5 h-3.5 text-[#21e786]" />
+              <span className="text-[#21e786] font-mono">{detectedTz}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => cricketQuery.refetch()}
+              disabled={cricketQuery.isFetching}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#181d2b] text-slate-200 border border-[#242938] hover:border-[#21e786]/40 disabled:opacity-50 transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${cricketQuery.isFetching ? 'animate-spin text-[#21e786]' : ''}`} />
+              {cricketQuery.isFetching ? 'Syncing...' : 'Refresh Live'}
+            </button>
+          </div>
         </div>
 
         {/* KPI Pills */}
@@ -227,7 +198,7 @@ export const CricketPage: React.FC = () => {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setScope(item.id)}
+                  onClick={() => updateScope(item.id)}
                   className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                     scope === item.id
                       ? 'bg-[#21e786]/20 text-[#21e786]'
@@ -252,7 +223,7 @@ export const CricketPage: React.FC = () => {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setFormat(item.id)}
+                  onClick={() => updateFormat(item.id)}
                   className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                     format === item.id
                       ? 'bg-sky-500/20 text-sky-300'
@@ -459,7 +430,7 @@ export const CricketPage: React.FC = () => {
       )}
 
       {/* Tracked Tournaments Directory */}
-      <section className="rounded-xl border border-[#242938] bg-[#111520] p-5 space-y-4">
+      <section id="cricket-tournaments" className="rounded-xl border border-[#242938] bg-[#111520] p-5 space-y-4">
         <div>
           <h2 className="text-sm font-bold text-white">
             Tracked International &amp; Main Domestic Tournaments

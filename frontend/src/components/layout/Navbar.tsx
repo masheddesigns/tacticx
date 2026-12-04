@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Activity,
   Database,
@@ -13,10 +13,19 @@ import {
   Layers,
   ChevronDown,
   Trophy,
+  Globe,
+  Flame,
+  Calendar,
 } from 'lucide-react';
 import { useReadyProbe, useUpcomingMatches } from '../../api/queries';
 
 export const Navbar: React.FC = () => {
+  const location = useLocation();
+  const isCricket = location.pathname.startsWith('/cricket');
+  const searchParams = new URLSearchParams(location.search);
+  const currentScope = searchParams.get('scope') || 'all';
+  const currentFormat = searchParams.get('format') || 'all';
+
   const { data: ready } = useReadyProbe();
   const { data: upcoming } = useUpcomingMatches(72);
   const isHealthy = ready?.status === 'ok' || ready?.checks?.database === 'ok';
@@ -35,11 +44,49 @@ export const Navbar: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const primaryNavItems = [
-    { to: '/', label: 'Matches', icon: Database },
-    { to: '/matches', label: 'Explorer', icon: BarChart2 },
-    { to: '/teams', label: 'Clubs', icon: Activity },
-    { to: '/cricket', label: 'Cricket', icon: Trophy },
+  const footballSubTabs = [
+    { to: '/', label: 'Matches', icon: Database, end: true },
+    { to: '/matches', label: 'Explorer', icon: BarChart2, end: false },
+    { to: '/teams', label: 'Clubs', icon: Activity, end: false },
+  ];
+
+  const cricketSubTabs = [
+    {
+      to: '/cricket',
+      label: 'All Cricket',
+      icon: Trophy,
+      active: isCricket && currentScope === 'all' && currentFormat === 'all',
+    },
+    {
+      to: '/cricket?scope=international',
+      label: 'International',
+      icon: Globe,
+      active: isCricket && currentScope === 'international',
+    },
+    {
+      to: '/cricket?scope=major_domestic',
+      label: 'Main Domestic',
+      icon: Flame,
+      active: isCricket && currentScope === 'major_domestic',
+    },
+    {
+      to: '/cricket?format=TEST',
+      label: 'Test / FC',
+      icon: Calendar,
+      active: isCricket && currentFormat === 'TEST',
+    },
+    {
+      to: '/cricket?format=ODI',
+      label: 'ODI / List A',
+      icon: Activity,
+      active: isCricket && currentFormat === 'ODI',
+    },
+    {
+      to: '/cricket?format=T20',
+      label: 'T20 / T20I',
+      icon: BarChart2,
+      active: isCricket && currentFormat === 'T20',
+    },
   ];
 
   const platformTools = [
@@ -55,10 +102,14 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#242938] bg-[#0e1015]/95 backdrop-blur-md">
+      {/* Row 1: Brand + Top-Level Sport Sections + Engine Status */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center gap-6">
-            <NavLink to="/" className="flex items-center gap-2.5 focus:outline-none focus:ring-1 focus:ring-[#21e786] rounded-lg p-1">
+        <div className="flex h-14 items-center justify-between gap-4">
+          <div className="flex items-center gap-5">
+            <NavLink
+              to="/"
+              className="flex items-center gap-2.5 focus:outline-none focus:ring-1 focus:ring-[#21e786] rounded-lg p-1"
+            >
               <div className="w-8 h-8 rounded-lg bg-[#21e786]/10 border border-[#21e786]/30 flex items-center justify-center text-[#21e786] font-bold text-base shadow-sm">
                 TX
               </div>
@@ -69,89 +120,60 @@ export const Navbar: React.FC = () => {
                     v1.7
                   </span>
                 </span>
-                <span className="text-[10px] text-slate-400 font-sans">
-                  FotMob Match Intelligence
+                <span className="text-[10px] text-slate-400 font-sans hidden sm:block">
+                  Multi-Sport Match Intelligence
                 </span>
               </div>
             </NavLink>
 
-            <nav className="hidden md:flex items-center gap-1.5 pl-4 border-l border-[#242938]" aria-label="Main Navigation">
-              {primaryNavItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    className={({ isActive }) =>
-                      `flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
-                        isActive
-                          ? 'bg-[#1e222e] text-[#21e786] border border-[#242938] shadow-sm'
-                          : 'text-slate-400 hover:text-white hover:bg-[#161922]'
-                      }`
-                    }
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
-
-              <NavLink
-                to="/matches?status=SCHEDULED"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium font-sans text-slate-400 hover:text-white hover:bg-[#161922] transition-colors"
+            {/* Primary Sport Sections */}
+            <nav
+              className="flex items-center gap-1.5 pl-4 border-l border-[#242938]"
+              aria-label="Sport Sections"
+            >
+              <Link
+                to="/"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
+                  !isCricket
+                    ? 'bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-[#161922] border border-transparent'
+                }`}
               >
-                <Clock className="w-3.5 h-3.5 text-[#21e786]" />
-                <span>Upcoming</span>
-                {upcomingCount > 0 && (
-                  <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded-full bg-fotmob-green/10 text-fotmob-green border border-fotmob-green/30 font-semibold">
-                    {upcomingCount}
-                  </span>
-                )}
-              </NavLink>
+                <Activity className="w-3.5 h-3.5" />
+                <span>Football</span>
+              </Link>
 
-              {/* Platform & Governance Dropdown */}
-              <div className="relative" ref={menuRef}>
-                <button
-                  type="button"
-                  onClick={() => setPlatformMenuOpen(!platformMenuOpen)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium font-sans transition-colors ${
-                    platformMenuOpen
-                      ? 'bg-surface-cardMuted text-white border border-surface-border'
-                      : 'text-slate-400 hover:text-white hover:bg-surface-card'
-                  }`}
-                >
-                  <Layers className="w-3.5 h-3.5 text-fotmob-blue" />
-                  <span>Platform & MLOps</span>
-                  <ChevronDown className={`w-3 h-3 transition-transform ${platformMenuOpen ? 'rotate-180' : ''}`} />
-                </button>
+              <Link
+                to="/cricket"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
+                  isCricket
+                    ? 'bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-[#161922] border border-transparent'
+                }`}
+              >
+                <Trophy className="w-3.5 h-3.5" />
+                <span>Cricket</span>
+              </Link>
 
-                {platformMenuOpen && (
-                  <div className="absolute left-0 mt-2 w-72 rounded-xl bg-[#161922] border border-[#242938] shadow-2xl py-2 z-50 divide-y divide-[#242938]">
-                    <div className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                      Platform Engineering & Governance
-                    </div>
-                    <div className="py-1">
-                      {platformTools.map((tool) => {
-                        const Icon = tool.icon;
-                        return (
-                          <Link
-                            key={tool.to}
-                            to={tool.to}
-                            onClick={() => setPlatformMenuOpen(false)}
-                            className="flex items-start gap-2.5 px-3 py-2 text-xs text-slate-300 hover:bg-[#1e222e] hover:text-white transition-colors"
-                          >
-                            <Icon className="w-4 h-4 text-[#21e786] mt-0.5 shrink-0" />
-                            <div>
-                              <div className="font-medium text-white">{tool.label}</div>
-                              <div className="text-[10px] text-slate-400 font-sans">{tool.desc}</div>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
+              <span
+                title="Basketball intelligence (NBA, EuroLeague, FIBA) coming soon"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 bg-[#141821] border border-[#1f2433] cursor-not-allowed"
+              >
+                <span>Basketball</span>
+                <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
+                  Soon
+                </span>
+              </span>
+
+              <span
+                title="Tennis intelligence (ATP, WTA, Grand Slams) coming soon"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 bg-[#141821] border border-[#1f2433] cursor-not-allowed"
+              >
+                <span>Tennis</span>
+                <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
+                  Soon
+                </span>
+              </span>
             </nav>
           </div>
 
@@ -171,41 +193,126 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Navigation Bar */}
-      <div className="md:hidden flex border-t border-[#242938] bg-[#0e1015] px-2 py-1.5 justify-around" aria-label="Mobile Navigation">
-        {primaryNavItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `flex flex-col items-center py-1 px-2.5 rounded-lg text-[10px] font-medium font-sans ${
-                  isActive ? 'text-[#21e786] font-bold' : 'text-slate-400 hover:text-white'
-                }`
-              }
-            >
-              <Icon className="w-4 h-4 mb-0.5" />
-              <span>{item.label}</span>
-            </NavLink>
-          );
-        })}
-        <NavLink
-          to="/matches?status=SCHEDULED"
-          className="flex flex-col items-center py-1 px-2.5 rounded-lg text-[10px] font-medium font-sans text-slate-400 hover:text-white"
-        >
-          <Clock className="w-4 h-4 mb-0.5 text-[#21e786]" />
-          <span>Upcoming</span>
-        </NavLink>
-        <NavLink
-          to="/system"
-          className="flex flex-col items-center py-1 px-2.5 rounded-lg text-[10px] font-medium font-sans text-slate-400 hover:text-white"
-        >
-          <Layers className="w-4 h-4 mb-0.5 text-fotmob-blue" />
-          <span>Platform</span>
-        </NavLink>
+      {/* Row 2: Context-Aware Sub-Tabs for Active Sport */}
+      <div className="border-t border-[#1c212e] bg-[#0b0e14]/95">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav
+            className="flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar"
+            aria-label={isCricket ? 'Cricket Sub-Navigation' : 'Football Sub-Navigation'}
+          >
+            {isCricket ? (
+              <>
+                {cricketSubTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <Link
+                      key={tab.to}
+                      to={tab.to}
+                      className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                        tab.active
+                          ? 'bg-[#1e222e] text-[#21e786] border border-[#242938] font-semibold'
+                          : 'text-slate-400 hover:text-white hover:bg-[#161922]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                    </Link>
+                  );
+                })}
+                <a
+                  href="#cricket-tournaments"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-slate-400 hover:text-white hover:bg-[#161922] transition-colors"
+                >
+                  <Layers className="w-3.5 h-3.5 text-amber-300" />
+                  <span>Tournaments</span>
+                </a>
+              </>
+            ) : (
+              <>
+                {footballSubTabs.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      className={({ isActive }) =>
+                        `flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                          isActive
+                            ? 'bg-[#1e222e] text-[#21e786] border border-[#242938] font-semibold'
+                            : 'text-slate-400 hover:text-white hover:bg-[#161922]'
+                        }`
+                      }
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  );
+                })}
+
+                <NavLink
+                  to="/matches?status=SCHEDULED"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-slate-400 hover:text-white hover:bg-[#161922] transition-colors"
+                >
+                  <Clock className="w-3.5 h-3.5 text-[#21e786]" />
+                  <span>Upcoming</span>
+                  {upcomingCount > 0 && (
+                    <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded-full bg-fotmob-green/10 text-fotmob-green border border-fotmob-green/30 font-semibold">
+                      {upcomingCount}
+                    </span>
+                  )}
+                </NavLink>
+
+                {/* Platform & Governance Dropdown */}
+                <div className="relative" ref={menuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setPlatformMenuOpen(!platformMenuOpen)}
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                      platformMenuOpen
+                        ? 'bg-[#1e222e] text-white border border-[#242938]'
+                        : 'text-slate-400 hover:text-white hover:bg-[#161922]'
+                    }`}
+                  >
+                    <Layers className="w-3.5 h-3.5 text-fotmob-blue" />
+                    <span>Platform &amp; MLOps</span>
+                    <ChevronDown
+                      className={`w-3 h-3 transition-transform ${platformMenuOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+
+                  {platformMenuOpen && (
+                    <div className="absolute left-0 mt-2 w-72 rounded-xl bg-[#161922] border border-[#242938] shadow-2xl py-2 z-50 divide-y divide-[#242938]">
+                      <div className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                        Platform Engineering &amp; Governance
+                      </div>
+                      <div className="py-1">
+                        {platformTools.map((tool) => {
+                          const Icon = tool.icon;
+                          return (
+                            <Link
+                              key={tool.to}
+                              to={tool.to}
+                              onClick={() => setPlatformMenuOpen(false)}
+                              className="flex items-start gap-2.5 px-3 py-2 text-xs text-slate-300 hover:bg-[#1e222e] hover:text-white transition-colors"
+                            >
+                              <Icon className="w-4 h-4 text-[#21e786] mt-0.5 shrink-0" />
+                              <div>
+                                <div className="font-medium text-white">{tool.label}</div>
+                                <div className="text-[10px] text-slate-400 font-sans">{tool.desc}</div>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </nav>
+        </div>
       </div>
     </header>
   );
 };
-
