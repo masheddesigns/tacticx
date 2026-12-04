@@ -1332,3 +1332,84 @@ export interface MatchStatComparisonResponse {
   comparisons: ComparisonItem[];
 }
 
+export interface SportCatalogItem {
+  id: string;
+  name: string;
+  slug: string;
+  status: 'active' | 'coming_soon';
+  route: string;
+  formats: string[];
+  description: string;
+}
+
+export interface CricketTournament {
+  id: string;
+  espn_league_id: string;
+  name: string;
+  short_name: string;
+  scope: 'international' | 'domestic';
+  format: 'TEST' | 'ODI' | 'T20' | 'MULTI';
+  region: string;
+}
+
+export interface CricketTeamSide {
+  name: string;
+  short_name: string;
+  logo: string;
+  score: string;
+  winner: boolean;
+}
+
+export interface CricketMatchIntelligence {
+  home_win_prob: number;
+  away_win_prob: number;
+  draw_prob: number;
+  projected_total: string;
+  tactical_edge: string;
+  model_basis: string;
+}
+
+export interface CricketMatch {
+  event_id: string;
+  name: string;
+  start_time_utc: string;
+  status: 'LIVE' | 'SCHEDULED' | 'FINISHED';
+  status_detail: string;
+  status_summary: string;
+  format: 'TEST' | 'ODI' | 'T20';
+  format_label: string;
+  scope: 'international' | 'domestic';
+  is_major_domestic: boolean;
+  league: {
+    id: string;
+    name: string;
+    abbreviation: string;
+  };
+  venue: {
+    name: string;
+    city: string;
+    country: string;
+  };
+  home_team: CricketTeamSide;
+  away_team: CricketTeamSide;
+  intelligence: CricketMatchIntelligence;
+}
+
+export interface CricketMatchesResponse {
+  sport: string;
+  provider: string;
+  counts: {
+    total: number;
+    live: number;
+    scheduled: number;
+    finished: number;
+    international: number;
+    domestic: number;
+    test: number;
+    odi: number;
+    t20: number;
+  };
+  matches: CricketMatch[];
+  tournaments: CricketTournament[];
+}
+

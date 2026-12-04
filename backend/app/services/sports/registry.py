@@ -1,0 +1,100 @@
+"""Extensible multi-sport catalog and Cricket tournament registry."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from typing import Dict, List
+
+
+@dataclass(frozen=True)
+class SportDefinition:
+    id: str
+    name: str
+    slug: str
+    status: str  # "active" | "coming_soon"
+    route: str
+    formats: List[str]
+    description: str
+
+
+@dataclass(frozen=True)
+class CricketTournament:
+    id: str
+    espn_league_id: str
+    name: str
+    short_name: str
+    scope: str  # "international" | "domestic"
+    format: str  # "TEST" | "ODI" | "T20" | "MULTI"
+    region: str
+
+
+SPORTS_CATALOG: List[SportDefinition] = [
+    SportDefinition(
+        id="football",
+        name="Football",
+        slug="football",
+        status="active",
+        route="/",
+        formats=["League", "Cup", "UCL", "International"],
+        description="Poisson, Dixon-Coles & Elo match intelligence across 16 global leagues and cups.",
+    ),
+    SportDefinition(
+        id="cricket",
+        name="Cricket",
+        slug="cricket",
+        status="active",
+        route="/cricket",
+        formats=["TEST", "ODI", "T20"],
+        description="International Tests, ODIs, T20Is and major domestic tournaments with live win-probability modeling.",
+    ),
+    SportDefinition(
+        id="basketball",
+        name="Basketball",
+        slug="basketball",
+        status="coming_soon",
+        route="/cricket",
+        formats=["NBA", "EuroLeague", "FIBA"],
+        description="Possession-adjusted pace, offensive/defensive rating, and spread intelligence (roadmap).",
+    ),
+    SportDefinition(
+        id="tennis",
+        name="Tennis",
+        slug="tennis",
+        status="coming_soon",
+        route="/cricket",
+        formats=["ATP", "WTA", "Grand Slam"],
+        description="Surface-adjusted Elo, serve/return hold-break probabilities, and set simulations (roadmap).",
+    ),
+]
+
+
+CURATED_CRICKET_TOURNAMENTS: List[CricketTournament] = [
+    # International
+    CricketTournament("icc_tests", "8039", "ICC Test Championship & Bilateral Tests", "Tests", "international", "TEST", "Global"),
+    CricketTournament("icc_odi", "8038", "ICC Men's & Women's ODIs", "ODIs", "international", "ODI", "Global"),
+    CricketTournament("icc_t20i", "8604", "ICC Men's & Women's T20Is", "T20Is", "international", "T20", "Global"),
+    CricketTournament("icc_cwc_q", "21320", "ICC Cricket World Cup Qualifier", "CWC Qualifier", "international", "ODI", "Global"),
+    # Main Domestic T20 Franchises & Cups
+    CricketTournament("ipl", "8048", "Indian Premier League", "IPL", "domestic", "T20", "India"),
+    CricketTournament("bbl", "8044", "Big Bash League", "BBL", "domestic", "T20", "Australia"),
+    CricketTournament("psl", "8679", "Pakistan Super League", "PSL", "domestic", "T20", "Pakistan"),
+    CricketTournament("sa20", "21258", "SA20", "SA20", "domestic", "T20", "South Africa"),
+    CricketTournament("ilt20", "20921", "International League T20", "ILT20", "domestic", "T20", "UAE"),
+    CricketTournament("cpl", "8642", "Caribbean Premier League", "CPL", "domestic", "T20", "West Indies"),
+    CricketTournament("smat", "8661", "Syed Mushtaq Ali Trophy", "SMAT", "domestic", "T20", "India"),
+    CricketTournament("hundred", "19601", "The Hundred", "The Hundred", "domestic", "T20", "England"),
+    CricketTournament("super_smash", "8655", "Super Smash", "Super Smash", "domestic", "T20", "New Zealand"),
+    CricketTournament("bpl", "8653", "Bangladesh Premier League", "BPL", "domestic", "T20", "Bangladesh"),
+    # Main Domestic First-Class & List A
+    CricketTournament("sheffield_shield", "8043", "Sheffield Shield", "Sheffield Shield", "domestic", "TEST", "Australia"),
+    CricketTournament("county_champ", "8050", "County Championship", "County Champ", "domestic", "TEST", "England"),
+    CricketTournament("ranji_trophy", "8054", "Ranji Trophy", "Ranji Trophy", "domestic", "TEST", "India"),
+    CricketTournament("csa_4day", "21185", "CSA 4-Day Series", "CSA 4-Day", "domestic", "TEST", "South Africa"),
+]
+
+
+def get_sports_catalog() -> List[Dict]:
+    return [asdict(s) for s in SPORTS_CATALOG]
+
+
+def get_cricket_tournaments() -> List[Dict]:
+    return [asdict(t) for t in CURATED_CRICKET_TOURNAMENTS]

@@ -12,6 +12,7 @@ import {
   Clock,
   Layers,
   ChevronDown,
+  Trophy,
 } from 'lucide-react';
 import { useReadyProbe, useUpcomingMatches } from '../../api/queries';
 
@@ -38,6 +39,7 @@ export const Navbar: React.FC = () => {
     { to: '/', label: 'Matches', icon: Database },
     { to: '/matches', label: 'Explorer', icon: BarChart2 },
     { to: '/teams', label: 'Clubs', icon: Activity },
+    { to: '/cricket', label: 'Cricket', icon: Trophy },
   ];
 
   const platformTools = [

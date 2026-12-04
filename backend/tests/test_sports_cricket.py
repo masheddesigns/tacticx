@@ -1,0 +1,90 @@
+"""Tests for multi-sport registry and Cricket live/upcoming intelligence routes."""
+from __future__ import annotations
+
+from app.services.sports import cricket
+
+
+_FAKE_SCOREPANEL = {
+    "scores": [
+        {
+            "leagues": [{"id": "24484", "name": "Bangladesh tour of South Africa 2026/27", "abbreviation": "BAN in SA"}],
+            "events": [
+                {
+                    "id": "1525665",
+                    "name": "South Africa v Bangladesh",
+                    "date": "2026-12-04T11:30Z",
+                    "status": {"summary": "Starts at 13:30 local time", "type": {"state": "pre", "shortDetail": "Scheduled"}},
+                    "competitions": [
+                        {
+                            "class": {"internationalClassId": "2", "generalClassCard": "ODI", "eventType": "ODI"},
+                            "venue": {"fullName": "St George's Park", "address": {"city": "Gqeberha", "country": "South Africa"}},
+                            "competitors": [
+                                {"homeAway": "home", "score": "", "winner": False, "team": {"displayName": "South Africa", "abbreviation": "SA", "logo": ""}},
+                                {"homeAway": "away", "score": "", "winner": False, "team": {"displayName": "Bangladesh", "abbreviation": "BAN", "logo": ""}},
+                            ],
+                        }
+                    ],
+                }
+            ],
+        },
+        {
+            "leagues": [{"id": "8661", "name": "Syed Mushtaq Ali Trophy", "abbreviation": "India Dom T20"}],
+            "events": [
+                {
+                    "id": "1546796",
+                    "name": "Baroda v Vidarbha",
+                    "date": "2026-12-04T05:30Z",
+                    "status": {"summary": "Baroda require 148 runs", "type": {"state": "in", "shortDetail": "Live"}},
+                    "competitions": [
+                        {
+                            "class": {"internationalClassId": "0", "generalClassCard": "Twenty20", "eventType": "T20"},
+                            "venue": {"fullName": "VCA Stadium", "address": {"city": "Nagpur", "country": "India"}},
+                            "competitors": [
+                                {"homeAway": "home", "score": "14/0 (1.4/20 ov, target 162)", "winner": False, "team": {"displayName": "Baroda", "abbreviation": "BDA", "logo": ""}},
+                                {"homeAway": "away", "score": "161/7", "winner": False, "team": {"displayName": "Vidarbha", "abbreviation": "VID", "logo": ""}},
+                            ],
+                        }
+                    ],
+                }
+            ],
+        },
+    ]
+}
+
+
+def test_list_sports_catalog(client):
+    res = client.get("/api/v1/sports")
+    assert res.status_code == 200
+    ids = [s["id"] for s in res.json()["sports"]]
+    assert ids == ["football", "cricket", "basketball", "tennis"]
+
+
+def test_cricket_matches_and_filters(client, monkeypatch):
+    cricket._CACHE["matches"] = []
+    cricket._CACHE["ts"] = 0.0
+
+    def fake_fetch(url: str, timeout: int = 8):
+        if "scorepanel" in url:
+            return _FAKE_SCOREPANEL
+        return None
+
+    monkeypatch.setattr(cricket, "_fetch_json", fake_fetch)
+
+    res = client.get("/api/v1/sports/cricket/matches?refresh=true")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["counts"]["total"] == 2
+    assert body["counts"]["international"] == 1
+    assert body["counts"]["domestic"] == 1
+    assert body["counts"]["live"] == 1
+
+    # Filter international ODI
+    intl = client.get("/api/v1/sports/cricket/matches?scope=international&format=ODI")
+    assert intl.status_code == 200
+    assert len(intl.json()["matches"]) == 1
+    assert intl.json()["matches"][0]["home_team"]["name"] == "South Africa"
+
+    # Detail endpoint
+    detail = client.get("/api/v1/sports/cricket/matches/1546796")
+    assert detail.status_code == 200
+    assert detail.json()["intelligence"]["home_win_prob"] > 0

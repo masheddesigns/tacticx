@@ -702,4 +702,30 @@ export const apiClient = {
       { signal: params?.signal }
     );
   },
+
+  // Multi-Sport & Cricket Intelligence
+  getSports: async (signal?: AbortSignal): Promise<{ sports: import('./types').SportCatalogItem[] }> => {
+    return request<{ sports: import('./types').SportCatalogItem[] }>('/sports', { signal });
+  },
+
+  getCricketMatches: async (params?: {
+    scope?: string;
+    format?: string;
+    status?: string;
+    search?: string;
+    refresh?: boolean;
+    signal?: AbortSignal;
+  }): Promise<import('./types').CricketMatchesResponse> => {
+    const query = new URLSearchParams();
+    if (params?.scope) query.set('scope', params.scope);
+    if (params?.format) query.set('format', params.format);
+    if (params?.status) query.set('status', params.status);
+    if (params?.search) query.set('search', params.search);
+    if (params?.refresh) query.set('refresh', 'true');
+    const qs = query.toString();
+    return request<import('./types').CricketMatchesResponse>(
+      `/sports/cricket/matches${qs ? `?${qs}` : ''}`,
+      { signal: params?.signal },
+    );
+  },
 };

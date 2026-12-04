@@ -41,6 +41,7 @@ from app.api.routes import (
     research,
     shadow,
     sources,
+    sports,
     sync,
     teams,
     validation,
@@ -173,6 +174,7 @@ app.include_router(acquisition.router, prefix=prefix)
 app.include_router(sources.router, prefix=prefix)
 app.include_router(jobs.router, prefix=prefix)
 app.include_router(operations.router, prefix=prefix)
+app.include_router(sports.router, prefix=prefix)
 
 
 @app.get("/", include_in_schema=False)

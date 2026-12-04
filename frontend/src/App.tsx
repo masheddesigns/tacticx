@@ -40,6 +40,9 @@ const ModelGovernancePage = lazy(() =>
 const OperationsPage = lazy(() =>
   import('./pages/OperationsPage').then((m) => ({ default: m.OperationsPage }))
 );
+const CricketPage = lazy(() =>
+  import('./pages/CricketPage').then((m) => ({ default: m.CricketPage }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -79,6 +82,7 @@ export const App: React.FC = () => {
                   <Route path="/shadow" element={<ShadowPage />} />
                   <Route path="/model-governance" element={<ModelGovernancePage />} />
                   <Route path="/operations" element={<OperationsPage />} />
+                  <Route path="/cricket" element={<CricketPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>
