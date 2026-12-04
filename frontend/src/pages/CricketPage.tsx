@@ -2,14 +2,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Check,
   Clock,
   Globe,
   MapPin,
+  Plus,
   RefreshCw,
   Search,
   Sparkles,
   X,
 } from 'lucide-react';
+import { useSlipBuilder } from '../context/SlipBuilderContext';
 import { apiClient } from '../api/client';
 import { CricketMatch, CricketTournament } from '../api/types';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
@@ -74,6 +77,7 @@ export const CricketPage: React.FC = () => {
   const [status, setStatus] = useState<StatusFilter>('all');
   const [search, setSearch] = useState('');
   const [selectedMatch, setSelectedMatch] = useState<CricketMatch | null>(null);
+  const { toggleLeg, hasLeg } = useSlipBuilder();
 
   useEffect(() => {
     const s = searchParams.get('scope');
@@ -584,6 +588,52 @@ export const CricketPage: React.FC = () => {
               <p className="text-xs text-slate-300 pt-1">
                 Tactical Edge: {selectedMatch.intelligence.tactical_edge}
               </p>
+              {selectedMatch.status !== 'FINISHED' && (() => {
+                const hp = selectedMatch.intelligence.home_win_prob;
+                const ap = selectedMatch.intelligence.away_win_prob;
+                const isHomeFav = hp >= ap;
+                const favName = isHomeFav ? selectedMatch.home_team.name : selectedMatch.away_team.name;
+                const favProb = Math.max(5, Math.min(96, isHomeFav ? hp : ap));
+                const favOdds = Number(Math.max(1.04, (100 / favProb) * 0.96).toFixed(2));
+                const legId = `cricket-${selectedMatch.event_id}`;
+                return (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      toggleLeg({
+                        id: legId,
+                        sport: 'cricket',
+                        match_id: Number(selectedMatch.event_id) || 0,
+                        fixture: selectedMatch.name,
+                        league: `${selectedMatch.format_label} · ${selectedMatch.league.name}`,
+                        market: 'Match Winner',
+                        pick: `${favName} Win`,
+                        odds: favOdds,
+                        probability: favProb / 100,
+                        ev_edge: selectedMatch.intelligence.tactical_edge,
+                        kickoff_utc: selectedMatch.start_time_utc,
+                      })
+                    }
+                    className={`w-full mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                      hasLeg(legId)
+                        ? 'bg-[#21e786]/20 text-[#21e786] border-[#21e786]/40'
+                        : 'bg-[#21e786] text-[#090d16] border-[#21e786] hover:bg-[#1ad478]'
+                    }`}
+                  >
+                    {hasLeg(legId) ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Added to Custom Slip</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add {favName} Win (@{favOdds.toFixed(2)}) to Custom Slip</span>
+                      </>
+                    )}
+                  </button>
+                );
+              })()}
             </div>
 
             {selectedMatch.venue.name && (

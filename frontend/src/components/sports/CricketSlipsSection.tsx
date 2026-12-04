@@ -6,6 +6,7 @@ import {
   Copy,
   Flame,
   Layers,
+  Plus,
   Share2,
   Sparkles,
   TrendingUp,
@@ -16,6 +17,7 @@ import {
 import { apiClient } from '../../api/client';
 import { CricketPickItem, DailyPredictionSlip } from '../../api/types';
 import { ShareSlipModal, buildSlipShareText } from '../dashboard/ShareSlipModal';
+import { useSlipBuilder } from '../../context/SlipBuilderContext';
 
 type SlipTab = 'slips' | 'live' | 'high_prob' | 'outcomes';
 
@@ -29,6 +31,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
   const [activeTab, setActiveTab] = useState<SlipTab>(initialTab);
   const [shareSlip, setShareSlip] = useState<DailyPredictionSlip | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const { toggleLeg, hasLeg } = useSlipBuilder();
 
   const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const timeZone = useMemo(() => {
@@ -113,7 +116,46 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
 
         <div className="flex items-center justify-between text-[11px] text-slate-400 gap-2">
           <span className="truncate">{p.tactical_edge}</span>
-          <span className="font-mono text-slate-300 shrink-0">{p.projected_total}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="font-mono text-slate-300">{p.projected_total}</span>
+            {p.status !== 'FINISHED' && (
+              <button
+                type="button"
+                onClick={() =>
+                  toggleLeg({
+                    id: `cricket-${p.event_id}`,
+                    sport: 'cricket',
+                    match_id: p.match_id,
+                    fixture: p.fixture,
+                    league: `${p.format_label} · ${p.league}`,
+                    market: p.market,
+                    pick: p.pick,
+                    odds: p.odds,
+                    probability: p.probability / 100,
+                    ev_edge: p.tactical_edge,
+                    kickoff_utc: p.start_time_utc,
+                  })
+                }
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
+                  hasLeg(`cricket-${p.event_id}`)
+                    ? 'bg-[#21e786]/20 text-[#21e786] border-[#21e786]/40'
+                    : 'bg-[#161b28] text-slate-300 border-[#242938] hover:text-white'
+                }`}
+              >
+                {hasLeg(`cricket-${p.event_id}`) ? (
+                  <>
+                    <Check className="w-3 h-3" />
+                    <span>In Slip</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3 h-3" />
+                    <span>Add</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );

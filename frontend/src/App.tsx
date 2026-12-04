@@ -6,6 +6,8 @@ import { Footer } from './components/layout/Footer';
 import { ApplicationErrorBoundary } from './components/common/ApplicationErrorBoundary';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { DashboardPage } from './pages/DashboardPage';
+import { SlipBuilderProvider } from './context/SlipBuilderContext';
+import { SlipBuilderDrawer } from './components/sports/SlipBuilderDrawer';
 
 const MatchExplorerPage = lazy(() =>
   import('./pages/MatchExplorerPage').then((m) => ({ default: m.MatchExplorerPage }))
@@ -57,6 +59,7 @@ export const App: React.FC = () => {
   return (
     <ApplicationErrorBoundary>
       <QueryClientProvider client={queryClient}>
+        <SlipBuilderProvider>
         <BrowserRouter>
           <div className="flex flex-col min-h-screen bg-[#090d16] text-slate-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-300">
             <Navbar />
@@ -88,8 +91,10 @@ export const App: React.FC = () => {
               </Suspense>
             </main>
             <Footer />
+            <SlipBuilderDrawer />
           </div>
         </BrowserRouter>
+        </SlipBuilderProvider>
       </QueryClientProvider>
     </ApplicationErrorBoundary>
   );
