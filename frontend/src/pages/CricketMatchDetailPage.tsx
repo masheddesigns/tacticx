@@ -184,11 +184,11 @@ export const CricketMatchDetailPage: React.FC = () => {
           {[m.home_team, m.away_team].map((team, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-[#242938] bg-[#0e121b] p-4 flex items-center justify-between gap-3"
+              className="rounded-xl border border-[#242938] bg-[#0e121b] p-4 space-y-2.5"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <TeamBadge logo={team.logo} name={team.name} shortName={team.short_name} />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div
                     className={`text-base font-bold truncate ${
                       team.winner ? 'text-[#21e786]' : 'text-white'
@@ -201,10 +201,8 @@ export const CricketMatchDetailPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="text-right shrink-0">
-                <div className="text-sm font-mono font-bold text-white">
-                  {team.score || 'Yet to bat'}
-                </div>
+              <div className="text-sm font-mono font-bold text-white bg-[#141925] border border-[#242938] rounded-lg px-3 py-2">
+                {team.score || 'Yet to bat'}
               </div>
             </div>
           ))}
