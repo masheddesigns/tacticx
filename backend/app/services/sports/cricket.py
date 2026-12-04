@@ -624,6 +624,14 @@ def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
     matches = fetch_cricket_matches()
     target = next((m for m in matches if m["event_id"] == str(event_id)), None)
     if target is None:
+        for entry in _DATE_CACHE.values():
+            target = next(
+                (m for m in (entry.get("matches") or []) if m["event_id"] == str(event_id)),
+                None,
+            )
+            if target is not None:
+                break
+    if target is None:
         return None
 
     ht = target["home_team"]["name"]
