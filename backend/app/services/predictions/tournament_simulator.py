@@ -11,6 +11,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.db.models.core import League, Match, Team
+from app.services.predictions.unified_engine import time_decay_weight, unified_dixon_coles_1x2
 
 
 def _expected_score(elo_a: float, elo_b: float) -> float:
@@ -63,7 +64,11 @@ def simulate_football_tournament(
             "top4_locks": [],
         }
 
-    # 1. Compute multi-season Elo ratings across all recorded finished matches
+    # 1. Compute time-decay multi-season Elo ratings across all recorded finished matches
+    latest_finished_dt = max(
+        (m.kickoff_at for m in all_matches if m.status == "FINISHED" and m.kickoff_at is not None),
+        default=None,
+    )
     elo: Dict[int, float] = defaultdict(lambda: 1500.0)
     team_ids_seen = set()
     for m in all_matches:
@@ -80,7 +85,13 @@ def simulate_football_tournament(
             else:
                 sa = 0.0
             gd_mult = 1.0 + min(0.5, abs(m.home_score - m.away_score) * 0.12)
-            k = 22.0 * gd_mult
+            days_ago = (
+                (latest_finished_dt - m.kickoff_at).total_seconds() / 86400.0
+                if (latest_finished_dt and m.kickoff_at)
+                else 0.0
+            )
+            decay = 0.55 + 0.45 * time_decay_weight(days_ago, half_life_days=240.0)
+            k = 22.0 * gd_mult * decay
             elo[m.home_team_id] += k * (sa - exp_a)
             elo[m.away_team_id] += k * ((1.0 - sa) - (1.0 - exp_a))
 
@@ -185,14 +196,14 @@ def simulate_football_tournament(
     top4_finishes: Dict[int, int] = defaultdict(int)
     pts_accum: Dict[int, float] = defaultdict(float)
 
-    # Precompute pairwise match probabilities for speed
+    # Precompute pairwise match probabilities using Unified Dixon-Coles + Time-Decay Elo
     pair_probs: List[tuple[int, int, float, float]] = []
     for hid, aid in sim_pairs:
-        # Blend multi-season Elo with current-season PPG momentum
-        p_h = 1.0 / (1.0 + 10.0 ** ((elo[aid] - (elo[hid] + 45.0)) / 400.0))
-        draw_p = max(0.18, 0.28 - abs(p_h - 0.5) * 0.22)
-        home_p = p_h * (1.0 - draw_p)
-        pair_probs.append((hid, aid, home_p, home_p + draw_p))
+        elo_diff = elo[hid] + 45.0 - elo[aid]
+        lam_h = max(0.35, min(3.4, 1.45 * math.exp(elo_diff / 850.0)))
+        lam_a = max(0.30, min(3.1, 1.20 * math.exp(-elo_diff / 850.0)))
+        dc = unified_dixon_coles_1x2(lam_h, lam_a)
+        pair_probs.append((hid, aid, dc["home"], dc["home"] + dc["draw"]))
 
     for _ in range(n_sims):
         sim_pts = {tid: float(table[tid]["points"]) for tid in team_list}

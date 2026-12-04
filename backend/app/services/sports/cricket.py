@@ -11,6 +11,7 @@ import time
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.services.sports.cricket_ml import predict_cricket_ensemble
 from app.services.sports.registry import CURATED_CRICKET_TOURNAMENTS, get_cricket_tournaments
 
 logger = logging.getLogger(__name__)
@@ -241,116 +242,27 @@ def _compute_cricket_intelligence(
     venue_name: str = "",
     form_adj: Optional[Dict[str, float]] = None,
 ) -> Dict[str, Any]:
-    """Compute multi-factor quantitative win/draw probabilities and projected totals."""
+    """Compute unified multi-factor + DLS resource quantitative probabilities."""
     pitch_label, par_delta = _venue_context(venue_name)
-    elo_h = _team_elo(home_team, form_adj) + 18.0  # slight home/venue familiarity
+    elo_h = _team_elo(home_team, form_adj)
     elo_a = _team_elo(away_team, form_adj)
-    diff = (elo_h - elo_a) / 400.0
-    prior_h = 1.0 / (1.0 + 10.0 ** (-diff))
-
-    draw_prob = 0.0
-    if fmt_family == "TEST":
-        draw_prob = 0.24
-        home_prob = prior_h * (1.0 - draw_prob)
-        away_prob = (1.0 - prior_h) * (1.0 - draw_prob)
-    else:
-        home_prob = prior_h
-        away_prob = 1.0 - prior_h
-
-    tactical_edge = (
-        f"{home_team} edge ({pitch_label})"
-        if home_prob >= away_prob
-        else f"{away_team} edge ({pitch_label})"
+    parsed_h = _parse_score_numbers(home_score)
+    parsed_a = _parse_score_numbers(away_score)
+    return predict_cricket_ensemble(
+        fmt_family=fmt_family,
+        status_state=status_state,
+        status_summary=status_summary,
+        home_team=home_team,
+        away_team=away_team,
+        elo_h=elo_h,
+        elo_a=elo_a,
+        pitch_label=pitch_label,
+        par_delta=par_delta,
+        parsed_h=parsed_h,
+        parsed_a=parsed_a,
+        home_winner=home_winner,
+        away_winner=away_winner,
     )
-    if fmt_family == "T20":
-        lo, hi = 166 + par_delta, 180 + par_delta
-        projected_total = f"{lo}-{hi} ({pitch_label})"
-    elif fmt_family == "ODI":
-        lo, hi = 272 + par_delta, 292 + par_delta
-        projected_total = f"{lo}-{hi} ({pitch_label})"
-    else:
-        projected_total = f"340-390 ({pitch_label})"
-    model_basis = f"{fmt_family} Multi-Factor Elo + Form + Pitch"
-
-    if status_state == "post":
-        if home_winner:
-            home_prob, away_prob, draw_prob = 1.0, 0.0, 0.0
-            tactical_edge = f"{home_team} verified winner"
-        elif away_winner:
-            home_prob, away_prob, draw_prob = 0.0, 1.0, 0.0
-            tactical_edge = f"{away_team} verified winner"
-        else:
-            if fmt_family == "TEST":
-                home_prob, away_prob, draw_prob = 0.0, 0.0, 1.0
-                tactical_edge = "Match drawn / no result"
-            else:
-                home_prob, away_prob, draw_prob = 0.5, 0.5, 0.0
-                tactical_edge = status_summary or "Match tied / no result"
-        model_basis = "Verified Final Result"
-    elif status_state == "in":
-        parsed_h = _parse_score_numbers(home_score)
-        parsed_a = _parse_score_numbers(away_score)
-        max_overs = 20.0 if fmt_family == "T20" else (50.0 if fmt_family == "ODI" else 90.0)
-
-        # Detect active chase (either side has a target)
-        chaser = None
-        if parsed_h and parsed_h[3]:
-            chaser = ("home", parsed_h)
-        elif parsed_a and parsed_a[3]:
-            chaser = ("away", parsed_a)
-
-        if chaser is not None:
-            side, (runs, wkts, overs, target) = chaser
-            need = max(0, target - runs)
-            ov_used = overs if overs is not None else max_overs * 0.5
-            balls_left = max(1, int(round((max_overs - ov_used) * 6)))
-            rrr = (need * 6.0) / balls_left
-            wkts_left = max(0, 10 - wkts)
-            par_rrr = 8.4 if fmt_family == "T20" else (5.8 if fmt_family == "ODI" else 3.6)
-            # Logistic chase win probability from RRR pressure & wickets in hand
-            z = (par_rrr - rrr) * 0.48 + (wkts_left - 5) * 0.28 + (prior_h - 0.5 if side == "home" else 0.5 - prior_h) * 0.9
-            p_chase = max(0.03, min(0.97, 1.0 / (1.0 + math.exp(-z))))
-            if fmt_family == "TEST":
-                draw_prob = max(0.05, min(0.35, 0.18 - (10 - wkts_left) * 0.015))
-                if side == "home":
-                    home_prob = p_chase * (1.0 - draw_prob)
-                    away_prob = (1.0 - p_chase) * (1.0 - draw_prob)
-                else:
-                    away_prob = p_chase * (1.0 - draw_prob)
-                    home_prob = (1.0 - p_chase) * (1.0 - draw_prob)
-            else:
-                if side == "home":
-                    home_prob, away_prob = p_chase, 1.0 - p_chase
-                else:
-                    away_prob, home_prob = p_chase, 1.0 - p_chase
-            chasing_name = home_team if side == "home" else away_team
-            tactical_edge = f"{chasing_name} chase RRR {rrr:.2f} ({wkts_left} wkts left)"
-            projected_total = f"Target {target}"
-            model_basis = f"Live {fmt_family} Chase Win-Prob Model"
-        elif parsed_h or parsed_a:
-            # 1st innings live projection
-            active_side = "home" if (parsed_h and not parsed_a) else ("away" if (parsed_a and not parsed_h) else "home")
-            runs, wkts, overs, _ = parsed_h if active_side == "home" else parsed_a  # type: ignore[misc]
-            ov = max(1.0, overs or 6.0)
-            crr = runs / ov
-            if fmt_family in ("T20", "ODI"):
-                rem_ov = max(0.0, max_overs - ov)
-                wkts_factor = max(0.55, 1.08 - wkts * 0.055)
-                proj = int(round(runs + rem_ov * crr * wkts_factor))
-                projected_total = f"Proj {proj} ({crr:.2f} RPO)"
-            else:
-                projected_total = f"{runs}/{wkts} ({crr:.2f} RPO)"
-            model_basis = f"Live {fmt_family} Run-Rate & Wickets Model"
-            tactical_edge = f"Live CRR {crr:.2f} · {10 - wkts} wkts in hand"
-
-    return {
-        "home_win_prob": round(home_prob * 100.0, 1),
-        "away_win_prob": round(away_prob * 100.0, 1),
-        "draw_prob": round(draw_prob * 100.0, 1),
-        "projected_total": projected_total,
-        "tactical_edge": tactical_edge,
-        "model_basis": model_basis,
-    }
 
 
 def _parse_espn_event(

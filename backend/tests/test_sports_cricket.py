@@ -106,3 +106,25 @@ def test_cricket_matches_and_filters(client, monkeypatch):
     ffut = client.get("/api/v1/sports/football/futures?league_code=EPL")
     assert ffut.status_code == 200
     assert ffut.json()["sport"] == "football"
+
+
+def test_unified_engines_math_and_status(client):
+    from app.services.predictions.unified_engine import shin_implied_probabilities, unified_dixon_coles_1x2
+    from app.services.sports.cricket_ml import remaining_batting_resource
+
+    ph, pd, pa = shin_implied_probabilities((1.80, 3.60, 4.50))
+    assert abs((ph + pd + pa) - 1.0) < 1e-6
+    assert ph > pd > pa
+
+    dc = unified_dixon_coles_1x2(1.6, 1.1)
+    assert abs((dc["home"] + dc["draw"] + dc["away"]) - 1.0) < 1e-3
+
+    res_full = remaining_batting_resource(0.0, 0, 20.0)
+    res_half = remaining_batting_resource(10.0, 3, 20.0)
+    assert 0.99 <= res_full <= 1.0
+    assert 0.25 <= res_half <= 0.70
+
+    st = client.get("/api/v1/sports/engines/status")
+    assert st.status_code == 200
+    assert "Unified Football Ensemble" in st.json()["football"]["engine"]
+    assert "Unified Cricket ML" in st.json()["cricket"]["engine"]

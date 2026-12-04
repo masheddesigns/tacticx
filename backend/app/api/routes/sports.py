@@ -16,6 +16,33 @@ def list_sports():
     return {"sports": registry.get_sports_catalog()}
 
 
+@router.get("/engines/status", summary="Unified Football & Cricket prediction engine status")
+def unified_engines_status():
+    return {
+        "football": {
+            "engine": "Unified Football Ensemble v2",
+            "components": [
+                "Dixon-Coles Low-Score Correlation (tau)",
+                "Exponential Time-Decay Elo & Form",
+                "Bayesian Shrinkage for Thin Histories",
+                "Shin (1991) Bookmaker Margin Stripping",
+                "400-Iteration Season Monte Carlo Simulator",
+                "MiroFish Qualitative Scenario Stress-Testing",
+            ],
+        },
+        "cricket": {
+            "engine": "Unified Cricket ML & DLS Resource Engine v2",
+            "components": [
+                "DLS Remaining Batting Resource Curve",
+                "Live Chase RRR & Wickets-in-Hand Logit Model",
+                "Venue Pitch & Par-Score Adjustment",
+                "Persisted Historical Form Elo",
+                "400-Iteration Tournament & Top-4 Playoff Simulator",
+            ],
+        },
+    }
+
+
 @router.get("/cricket/tournaments", summary="List tracked international and domestic cricket tournaments")
 def list_cricket_tournaments():
     return {"tournaments": registry.get_cricket_tournaments()}
