@@ -90,12 +90,6 @@ export const Navbar: React.FC = () => {
       active: isCricket && currentTab === 'fixtures' && currentFormat === 'T20',
     },
     {
-      to: '/cricket?format=T10',
-      label: 'T10',
-      icon: BarChart2,
-      active: isCricket && currentTab === 'fixtures' && currentFormat === 'T10',
-    },
-    {
       to: '/cricket?tab=slips',
       label: 'Slips & Live Picks',
       icon: Sparkles,

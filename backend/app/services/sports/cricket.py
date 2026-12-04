@@ -11,7 +11,9 @@ import time
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
+from datetime import datetime, timedelta, timezone
 from app.services.sports.cricket_ml import predict_cricket_ensemble
+from app.services.sports.cricket_odds import lookup_match_odds
 from app.services.sports.registry import CURATED_CRICKET_TOURNAMENTS, get_cricket_tournaments
 
 logger = logging.getLogger(__name__)
@@ -186,25 +188,30 @@ def _persist_cricket_matches(matches: List[Dict[str, Any]]) -> None:
         logger.debug("Cricket history persistence skipped: %s", exc)
 
 
-def _load_recent_form_and_h2h() -> Tuple[Dict[str, float], Dict[Tuple[str, str], Tuple[int, int]]]:
-    """Load persisted team form Elo adjustments and pairwise H2H win counts from cricket_history.db."""
+def _load_recent_form_and_h2h() -> Tuple[Dict[str, float], Dict[Tuple[str, str], Tuple[int, int]], Dict[str, str]]:
+    """Load persisted team form Elo adjustments, pairwise H2H win counts, and L5 form strings."""
     if os.environ.get("PYTEST_CURRENT_TEST") or not os.path.exists(_CRICKET_DB_PATH):
-        return {}, {}
+        return {}, {}, {}
     try:
         conn = sqlite3.connect(_CRICKET_DB_PATH, timeout=2)
         rows = conn.execute(
-            "SELECT home_team, away_team, winner_name FROM cricket_match_history WHERE status='FINISHED' ORDER BY updated_at DESC LIMIT 400"
+            "SELECT home_team, away_team, winner_name FROM cricket_match_history WHERE status='FINISHED' ORDER BY start_time_utc DESC LIMIT 600"
         ).fetchall()
         conn.close()
         adj: Dict[str, float] = {}
         h2h: Dict[Tuple[str, str], Tuple[int, int]] = {}
+        form_chars: Dict[str, List[str]] = {}
         for ht, at, w in rows:
             if w == ht:
                 adj[ht] = adj.get(ht, 0.0) + 12.0
                 adj[at] = adj.get(at, 0.0) - 8.0
+                form_chars.setdefault(ht, []).append("W")
+                form_chars.setdefault(at, []).append("L")
             elif w == at:
                 adj[at] = adj.get(at, 0.0) + 12.0
                 adj[ht] = adj.get(ht, 0.0) - 8.0
+                form_chars.setdefault(at, []).append("W")
+                form_chars.setdefault(ht, []).append("L")
             if ht and at and w in (ht, at):
                 a, b = sorted([ht, at])
                 wa, wb = h2h.get((a, b), (0, 0))
@@ -213,9 +220,51 @@ def _load_recent_form_and_h2h() -> Tuple[Dict[str, float], Dict[Tuple[str, str],
                 else:
                     wb += 1
                 h2h[(a, b)] = (wa, wb)
-        return {k: max(-45.0, min(45.0, v)) for k, v in adj.items()}, h2h
+        form_l5 = {k: "".join(v[:5]) for k, v in form_chars.items()}
+        return {k: max(-55.0, min(55.0, v)) for k, v in adj.items()}, h2h, form_l5
     except Exception:
-        return {}, {}
+        return {}, {}, {}
+
+
+def backfill_cricket_history(days_back: int = 21) -> int:
+    """Backfill recent Cricket results from ESPN scorepanel?dates=YYYYMMDD into cricket_history.db."""
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return 0
+    collected: Dict[str, Dict[str, Any]] = {}
+    today = datetime.now(timezone.utc).date()
+    for offset in range(1, days_back + 1):
+        d_str = (today - timedelta(days=offset)).strftime("%Y%m%d")
+        panel = _fetch_json(f"{_ESPN_SCOREPANEL_URL}?dates={d_str}", timeout=5)
+        if not panel:
+            continue
+        for group in panel.get("scores", []) or []:
+            league_obj = (group.get("leagues") or [{}])[0]
+            for ev in group.get("events", []) or []:
+                parsed = _parse_espn_event(ev, league_obj)
+                if parsed and parsed["event_id"]:
+                    collected[parsed["event_id"]] = parsed
+    if collected:
+        _persist_cricket_matches(list(collected.values()))
+    return len(collected)
+
+
+def get_cricket_rankings(limit: int = 30) -> List[Dict[str, Any]]:
+    """Compute live Cricket Power Rankings from ICC/tier Elo + persisted match history."""
+    form_adj, _, form_l5 = _load_recent_form_and_h2h()
+    names = set(_TEAM_PRIOR_ELO.keys()) | set(form_adj.keys())
+    ranked = []
+    for nm in names:
+        display = nm.title() if nm in _TEAM_PRIOR_ELO else nm
+        rating = round(_team_elo(display, form_adj))
+        ranked.append({
+            "team_name": display,
+            "rating": rating,
+            "form_l5": form_l5.get(display) or form_l5.get(nm) or "—",
+        })
+    ranked.sort(key=lambda x: x["rating"], reverse=True)
+    for idx, r in enumerate(ranked[:limit], start=1):
+        r["rank"] = idx
+    return ranked[:limit]
 
 
 def _venue_context(venue_name: str) -> Tuple[str, int]:
@@ -276,6 +325,8 @@ def _compute_cricket_intelligence(
             h2h_elo_delta = (h2h_rate - 0.5) * 90.0
             h2h_summary = f"H2H {wh}-{w_away}"
 
+    mkt_odds = None if os.environ.get("PYTEST_CURRENT_TEST") else lookup_match_odds(home_team, away_team)
+
     return predict_cricket_ensemble(
         fmt_family=fmt_family,
         status_state=status_state,
@@ -292,6 +343,7 @@ def _compute_cricket_intelligence(
         away_winner=away_winner,
         h2h_elo_delta=h2h_elo_delta,
         h2h_summary=h2h_summary,
+        market_odds=mkt_odds,
     )
 
 
@@ -405,7 +457,18 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
         return _CACHE["matches"]
 
     by_id: Dict[str, Dict[str, Any]] = {}
-    form_adj, h2h_map = _load_recent_form_and_h2h()
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        try:
+            cnt = 0
+            if os.path.exists(_CRICKET_DB_PATH):
+                conn = sqlite3.connect(_CRICKET_DB_PATH, timeout=2)
+                cnt = conn.execute("SELECT COUNT(*) FROM cricket_match_history WHERE status='FINISHED'").fetchone()[0]
+                conn.close()
+            if cnt < 40:
+                backfill_cricket_history(days_back=21)
+        except Exception:
+            pass
+    form_adj, h2h_map, form_l5 = _load_recent_form_and_h2h()
 
     panel = _fetch_json(_ESPN_SCOREPANEL_URL)
     if panel:
@@ -414,6 +477,8 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
             for ev in group.get("events", []) or []:
                 parsed = _parse_espn_event(ev, league_obj, form_adj=form_adj, h2h_map=h2h_map)
                 if parsed and parsed["event_id"]:
+                    parsed["home_team"]["form_l5"] = form_l5.get(parsed["home_team"]["name"], "—")
+                    parsed["away_team"]["form_l5"] = form_l5.get(parsed["away_team"]["name"], "—")
                     by_id[parsed["event_id"]] = parsed
 
     for lid in _POLL_LEAGUE_IDS:
@@ -424,6 +489,8 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
         for ev in board.get("events", []) or []:
             parsed = _parse_espn_event(ev, league_obj, form_adj=form_adj, h2h_map=h2h_map)
             if parsed and parsed["event_id"] and parsed["event_id"] not in by_id:
+                parsed["home_team"]["form_l5"] = form_l5.get(parsed["home_team"]["name"], "—")
+                parsed["away_team"]["form_l5"] = form_l5.get(parsed["away_team"]["name"], "—")
                 by_id[parsed["event_id"]] = parsed
 
     # Sort: LIVE first, then SCHEDULED (soonest first), then FINISHED (latest first)

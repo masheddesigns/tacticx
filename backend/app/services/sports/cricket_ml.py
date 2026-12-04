@@ -33,8 +33,9 @@ def predict_cricket_ensemble(
     away_winner: bool,
     h2h_elo_delta: float = 0.0,
     h2h_summary: str = "",
+    market_odds: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Combine Elo, Previous Games Form, H2H, Venue/Pitch, and Live DLS/Test Lead sub-models."""
+    """Combine Elo, Previous Games Form, H2H, Venue/Pitch, Market Consensus, and Live DLS/Test Lead."""
     # Sub-model 1: Format-aware Elo + Previous Games Form + H2H Prior
     elo_diff = (elo_h + 18.0 + h2h_elo_delta - elo_a) / 400.0
     p_elo = 1.0 / (1.0 + 10.0 ** (-elo_diff))
@@ -45,6 +46,15 @@ def predict_cricket_ensemble(
 
     draw_prob = 0.24 if fmt_family == "TEST" else 0.0
     prior_h = 0.65 * p_elo + 0.35 * p_venue
+
+    # Sub-model 3: Blend Shin-stripped Market Consensus (25%) when live bookmaker odds exist
+    if market_odds and status_state == "pre":
+        mkt_h = float(market_odds.get("shin_home_prob", 50.0)) / 100.0
+        mkt_d = float(market_odds.get("shin_draw_prob", 0.0)) / 100.0
+        if fmt_family == "TEST" and mkt_d > 0:
+            draw_prob = 0.70 * draw_prob + 0.30 * mkt_d
+        cond_mkt_h = mkt_h / max(0.05, 1.0 - mkt_d)
+        prior_h = 0.72 * prior_h + 0.28 * max(0.05, min(0.95, cond_mkt_h))
 
     if fmt_family == "TEST":
         home_prob = prior_h * (1.0 - draw_prob)
@@ -198,8 +208,9 @@ def predict_cricket_ensemble(
         "draw_prob": round(draw_prob * 100.0, 1),
         "projected_total": projected_total,
         "tactical_edge": tactical_edge,
-        "model_basis": model_basis,
+        "model_basis": model_basis + (" + Market Odds" if market_odds else ""),
         "model_agreement": agreement,
         "resource_pct": resource_pct,
         "h2h_summary": h2h_summary,
+        "market_odds": market_odds,
     }

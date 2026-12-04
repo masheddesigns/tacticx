@@ -176,7 +176,7 @@ export const CricketPage: React.FC = () => {
                 Cricket Match Intelligence
               </h1>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/30">
-                Test · ODI · T20 · T10
+                Test · ODI · T20 / T20I
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-1">
@@ -250,7 +250,6 @@ export const CricketPage: React.FC = () => {
               <span>Test <strong className="text-amber-300">{counts.test}</strong></span>
               <span>ODI <strong className="text-sky-300">{counts.odi}</strong></span>
               <span>T20 <strong className="text-emerald-300">{counts.t20}</strong></span>
-              <span>T10 <strong className="text-purple-300">{counts.t10 ?? 0}</strong></span>
             </div>
           )}
         </div>
@@ -291,7 +290,6 @@ export const CricketPage: React.FC = () => {
                     { id: 'TEST', label: 'Test / FC' },
                     { id: 'ODI', label: 'ODI / List A' },
                     { id: 'T20', label: 'T20 / T20I' },
-                    { id: 'T10', label: 'T10' },
                   ] as { id: FormatFilter; label: string }[]
                 ).map((item) => (
                   <button

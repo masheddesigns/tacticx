@@ -198,6 +198,7 @@ export const CricketMatchDetailPage: React.FC = () => {
                   </div>
                   <div className="text-[11px] text-slate-400 font-mono">
                     {idx === 0 ? 'Home / Team 1' : 'Away / Team 2'}
+                    {team.form_l5 && team.form_l5 !== '—' ? ` · Form: ${team.form_l5}` : ''}
                   </div>
                 </div>
               </div>
@@ -316,6 +317,25 @@ export const CricketMatchDetailPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {m.intelligence.market_odds && (
+          <div className="rounded-xl bg-[#161b28] border border-[#242938] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <span className="font-semibold text-white">Bookmaker Market Consensus</span>
+              <span className="text-slate-400 ml-2">
+                ({m.intelligence.market_odds.bookmakers_count} books · Shin margin-stripped)
+              </span>
+            </div>
+            <div className="flex items-center gap-4 font-mono">
+              <span className="text-emerald-400">
+                {m.home_team.short_name} @{m.intelligence.market_odds.home_odds.toFixed(2)} ({m.intelligence.market_odds.shin_home_prob}%)
+              </span>
+              <span className="text-sky-400">
+                {m.away_team.short_name} @{m.intelligence.market_odds.away_odds.toFixed(2)} ({m.intelligence.market_odds.shin_away_prob}%)
+              </span>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Previous Games & H2H Section */}

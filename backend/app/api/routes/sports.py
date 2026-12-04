@@ -48,6 +48,18 @@ def list_cricket_tournaments():
     return {"tournaments": registry.get_cricket_tournaments()}
 
 
+@router.get("/cricket/rankings", summary="Live Cricket Power Rankings from ICC priors and persisted form")
+def list_cricket_rankings(limit: int = Query(30, ge=5, le=100)):
+    return {"rankings": cricket.get_cricket_rankings(limit=limit)}
+
+
+@router.post("/cricket/backfill", summary="Backfill recent Cricket match history from ESPN")
+def backfill_cricket(days_back: int = Query(21, ge=1, le=45)):
+    recorded = cricket.backfill_cricket_history(days_back=days_back)
+    cricket._CACHE["ts"] = 0.0
+    return {"status": "ok", "recorded_matches": recorded}
+
+
 @router.get("/cricket/matches", summary="Live, upcoming, and recent cricket matches across Tests, ODIs, and T20s")
 def list_cricket_matches(
     scope: str = Query("all", description="all | international | domestic | major_domestic"),

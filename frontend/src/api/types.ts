@@ -1358,6 +1358,18 @@ export interface CricketTeamSide {
   logo: string;
   score: string;
   winner: boolean;
+  form_l5?: string;
+}
+
+export interface CricketMarketOdds {
+  home_odds: number;
+  away_odds: number;
+  draw_odds?: number | null;
+  shin_home_prob: number;
+  shin_away_prob: number;
+  shin_draw_prob: number;
+  bookmakers_count: number;
+  bookmakers_sample: string[];
 }
 
 export interface CricketMatchIntelligence {
@@ -1370,6 +1382,7 @@ export interface CricketMatchIntelligence {
   model_agreement?: number;
   resource_pct?: number | null;
   h2h_summary?: string;
+  market_odds?: CricketMarketOdds | null;
 }
 
 export interface CricketMatch {
