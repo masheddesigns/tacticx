@@ -1413,3 +1413,46 @@ export interface CricketMatchesResponse {
   tournaments: CricketTournament[];
 }
 
+export interface CricketPickItem {
+  event_id: string;
+  match_id: number;
+  fixture: string;
+  league: string;
+  format: 'TEST' | 'ODI' | 'T20';
+  format_label: string;
+  scope: 'international' | 'domestic';
+  status: 'LIVE' | 'SCHEDULED' | 'FINISHED';
+  start_time_utc: string;
+  home_team: CricketTeamSide;
+  away_team: CricketTeamSide;
+  market: string;
+  pick: string;
+  pick_side: 'HOME' | 'AWAY' | 'DRAW';
+  probability: number;
+  odds: number;
+  fair_odds: number;
+  confidence_tier: 'HIGH' | 'MEDIUM' | 'VALUE';
+  tactical_edge: string;
+  projected_total: string;
+  model_basis: string;
+  outcome_status: 'PENDING' | 'WON' | 'LOST';
+  status_summary: string;
+}
+
+export interface CricketPredictionsResponse {
+  sport: string;
+  summary: {
+    active_picks: number;
+    live_edges: number;
+    slips_count: number;
+    settled_count: number;
+    won_count: number;
+    win_rate_pct: number;
+  };
+  live_picks: CricketPickItem[];
+  high_probability_picks: CricketPickItem[];
+  high_return_picks: CricketPickItem[];
+  curated_slips: (DailyPredictionSlip & { id?: string; potential_return_10u?: number })[];
+  settled_outcomes: CricketPickItem[];
+}
+

@@ -16,6 +16,7 @@ import {
   Globe,
   Flame,
   Calendar,
+  Sparkles,
 } from 'lucide-react';
 import { useReadyProbe, useUpcomingMatches } from '../../api/queries';
 
@@ -219,6 +220,13 @@ export const Navbar: React.FC = () => {
                     </Link>
                   );
                 })}
+                <a
+                  href="#cricket-slips"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-[#21e786] hover:bg-[#161922] transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Slips &amp; Live Picks</span>
+                </a>
                 <a
                   href="#cricket-tournaments"
                   className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-slate-400 hover:text-white hover:bg-[#161922] transition-colors"

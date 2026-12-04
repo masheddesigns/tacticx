@@ -428,3 +428,239 @@ def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
         if m["event_id"] == str(event_id):
             return m
     return None
+
+
+def _match_to_pick(m: Dict[str, Any]) -> Dict[str, Any]:
+    """Convert a CricketMatch into a ranked betting pick with fair odds & outcome status."""
+    intel = m["intelligence"]
+    hp = float(intel["home_win_prob"])
+    ap = float(intel["away_win_prob"])
+    dp = float(intel["draw_prob"])
+
+    if hp >= ap and hp >= dp:
+        pick_side = "HOME"
+        pick_label = f"{m['home_team']['name']} Win"
+        prob = hp
+    elif ap >= hp and ap >= dp:
+        pick_side = "AWAY"
+        pick_label = f"{m['away_team']['name']} Win"
+        prob = ap
+    else:
+        pick_side = "DRAW"
+        pick_label = "Match Draw"
+        prob = dp
+
+    prob_clamped = max(5.0, min(96.0, prob))
+    fair_odds = round(100.0 / prob_clamped, 2)
+    # Realistic market-shaded odds (~4% book margin)
+    market_odds = round(max(1.04, fair_odds * 0.96), 2)
+
+    outcome_status = "PENDING"
+    if m["status"] == "FINISHED":
+        if pick_side == "HOME":
+            outcome_status = "WON" if m["home_team"]["winner"] else "LOST"
+        elif pick_side == "AWAY":
+            outcome_status = "WON" if m["away_team"]["winner"] else "LOST"
+        else:
+            outcome_status = "WON" if (not m["home_team"]["winner"] and not m["away_team"]["winner"]) else "LOST"
+
+    tier = "HIGH" if prob_clamped >= 72.0 else ("MEDIUM" if prob_clamped >= 58.0 else "VALUE")
+    return {
+        "event_id": m["event_id"],
+        "match_id": int(m["event_id"]) if m["event_id"].isdigit() else 0,
+        "fixture": m["name"],
+        "league": m["league"]["name"],
+        "format": m["format"],
+        "format_label": m["format_label"],
+        "scope": m["scope"],
+        "status": m["status"],
+        "start_time_utc": m["start_time_utc"],
+        "home_team": m["home_team"],
+        "away_team": m["away_team"],
+        "market": "Match Winner",
+        "pick": pick_label,
+        "pick_side": pick_side,
+        "probability": round(prob_clamped, 1),
+        "odds": market_odds,
+        "fair_odds": fair_odds,
+        "confidence_tier": tier,
+        "tactical_edge": intel["tactical_edge"],
+        "projected_total": intel["projected_total"],
+        "model_basis": intel["model_basis"],
+        "outcome_status": outcome_status,
+        "status_summary": m["status_summary"],
+    }
+
+
+def _build_slip(
+    slip_id: str,
+    title: str,
+    badge: str,
+    description: str,
+    picks: List[Dict[str, Any]],
+    stake: str,
+    source_tag: str = "TACTICX CRICKET AI",
+) -> Optional[Dict[str, Any]]:
+    if not picks:
+        return None
+    total_odds = 1.0
+    win_prob = 1.0
+    for p in picks:
+        total_odds *= float(p["odds"])
+        win_prob *= float(p["probability"]) / 100.0
+    total_odds = round(total_odds, 2)
+    win_prob_pct = round(win_prob * 100.0, 1)
+    potential_10u = round(10.0 * total_odds, 1)
+
+    statuses = {p["outcome_status"] for p in picks}
+    if "LOST" in statuses:
+        slip_outcome = "LOST"
+    elif statuses == {"WON"}:
+        slip_outcome = "WON"
+    else:
+        slip_outcome = "PENDING"
+
+    formatted_picks = [
+        {
+            "match_id": p["match_id"],
+            "fixture": p["fixture"],
+            "league": f"{p['format_label']} · {p['league']}",
+            "market": p["market"],
+            "pick": p["pick"],
+            "odds": p["odds"],
+            "probability": round(p["probability"] / 100.0, 4),
+            "ev_edge": p["tactical_edge"],
+            "kickoff_utc": p["start_time_utc"],
+            "home_logo": p["home_team"].get("logo") or "",
+            "away_logo": p["away_team"].get("logo") or "",
+            "outcome_status": p["outcome_status"],
+            "live_score": (
+                f"{p['home_team'].get('score') or '0'} vs {p['away_team'].get('score') or '0'}"
+                if p["status"] in ("LIVE", "FINISHED")
+                else ""
+            ),
+            "status": p["status"],
+        }
+        for p in picks
+    ]
+
+    return {
+        "id": slip_id,
+        "title": title,
+        "badge": badge,
+        "description": description,
+        "source_tag": source_tag,
+        "total_odds": total_odds,
+        "win_probability": win_prob_pct,
+        "recommended_stake": stake,
+        "potential_return_10u": potential_10u,
+        "ev_edge": f"10u -> {potential_10u}u return",
+        "outcome_status": slip_outcome,
+        "picks": formatted_picks,
+    }
+
+
+def get_cricket_predictions_and_slips(force_refresh: bool = False) -> Dict[str, Any]:
+    matches = fetch_cricket_matches(force_refresh=force_refresh)
+    all_picks = [_match_to_pick(m) for m in matches]
+
+    active_picks = [p for p in all_picks if p["status"] in ("LIVE", "SCHEDULED")]
+    live_picks = sorted(
+        [p for p in active_picks if p["status"] == "LIVE"],
+        key=lambda x: x["probability"],
+        reverse=True,
+    )
+    high_prob_picks = sorted(
+        active_picks,
+        key=lambda x: x["probability"],
+        reverse=True,
+    )[:12]
+    high_return_picks = sorted(
+        [p for p in active_picks if 1.45 <= p["odds"] <= 4.50],
+        key=lambda x: x["odds"],
+        reverse=True,
+    )[:10]
+    settled_outcomes = [p for p in all_picks if p["status"] == "FINISHED"]
+    won_count = sum(1 for p in settled_outcomes if p["outcome_status"] == "WON")
+    settled_total = len(settled_outcomes)
+    win_rate = round((won_count / settled_total) * 100.0, 1) if settled_total else 0.0
+
+    # Build curated slips
+    slips: List[Dict[str, Any]] = []
+
+    banker_legs = sorted(active_picks, key=lambda x: x["probability"], reverse=True)[:3]
+    s_banker = _build_slip(
+        "cricket-banker-slip",
+        "High-Probability Banker Treble",
+        "High Possible Outcome",
+        "Highest statistical & live-chase win probabilities across active cricket fixtures.",
+        banker_legs,
+        "2.5u",
+    )
+    if s_banker:
+        slips.append(s_banker)
+
+    # High Return Invest slip (targets higher combined multiplier)
+    hr_candidates = sorted(
+        [p for p in active_picks if p["odds"] >= 1.35],
+        key=lambda x: x["odds"],
+        reverse=True,
+    )[:4]
+    if len(hr_candidates) < 2:
+        hr_candidates = active_picks[:4]
+    s_high_return = _build_slip(
+        "cricket-high-return-slip",
+        "High-Return Value Accumulator",
+        "High Return Invest",
+        "Multi-leg accumulator targeting elevated payout multipliers across competitive matchups.",
+        hr_candidates,
+        "0.75u",
+    )
+    if s_high_return:
+        slips.append(s_high_return)
+
+    if live_picks:
+        s_live = _build_slip(
+            "cricket-live-edge-slip",
+            "Live In-Play Momentum Slip",
+            "Live In-Play Edge",
+            "Real-time selections driven by live chase required run rate & wickets in hand.",
+            live_picks[:3],
+            "1.5u",
+        )
+        if s_live:
+            slips.append(s_live)
+
+    intl_legs = sorted(
+        [p for p in active_picks if p["scope"] == "international"],
+        key=lambda x: x["probability"],
+        reverse=True,
+    )[:3]
+    if intl_legs:
+        s_intl = _build_slip(
+            "cricket-intl-slip",
+            "International Formats Combo (Test / ODI / T20I)",
+            "International",
+            "Curated international selections across ICC qualifiers, bilateral tours & T20Is.",
+            intl_legs,
+            "1.5u",
+        )
+        if s_intl:
+            slips.append(s_intl)
+
+    return {
+        "sport": "cricket",
+        "summary": {
+            "active_picks": len(active_picks),
+            "live_edges": len(live_picks),
+            "slips_count": len(slips),
+            "settled_count": settled_total,
+            "won_count": won_count,
+            "win_rate_pct": win_rate,
+        },
+        "live_picks": live_picks,
+        "high_probability_picks": high_prob_picks,
+        "high_return_picks": high_return_picks,
+        "curated_slips": slips,
+        "settled_outcomes": settled_outcomes,
+    }

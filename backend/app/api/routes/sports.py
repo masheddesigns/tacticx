@@ -35,6 +35,13 @@ def list_cricket_matches(
     )
 
 
+@router.get("/cricket/predictions", summary="Cricket live predictions, high-return slips, and verified outcomes")
+def list_cricket_predictions(
+    refresh: bool = Query(False, description="Force bypass short cache"),
+):
+    return cricket.get_cricket_predictions_and_slips(force_refresh=refresh)
+
+
 @router.get("/cricket/matches/{event_id}", summary="Cricket match quantitative intelligence detail")
 def get_cricket_match(event_id: str):
     match = cricket.get_cricket_match_detail(event_id)

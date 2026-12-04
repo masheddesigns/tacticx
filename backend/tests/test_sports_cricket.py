@@ -88,3 +88,11 @@ def test_cricket_matches_and_filters(client, monkeypatch):
     detail = client.get("/api/v1/sports/cricket/matches/1546796")
     assert detail.status_code == 200
     assert detail.json()["intelligence"]["home_win_prob"] > 0
+
+    # Predictions & Slips endpoint
+    preds = client.get("/api/v1/sports/cricket/predictions")
+    assert preds.status_code == 200
+    pbody = preds.json()
+    assert pbody["summary"]["active_picks"] == 2
+    assert pbody["summary"]["slips_count"] >= 2
+    assert len(pbody["curated_slips"]) >= 2

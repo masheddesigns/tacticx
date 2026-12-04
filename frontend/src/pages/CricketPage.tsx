@@ -13,6 +13,7 @@ import {
 import { apiClient } from '../api/client';
 import { CricketMatch, CricketTournament } from '../api/types';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { CricketSlipsSection } from '../components/sports/CricketSlipsSection';
 
 type ScopeFilter = 'all' | 'international' | 'major_domestic' | 'domestic';
 type FormatFilter = 'all' | 'TEST' | 'ODI' | 'T20';
@@ -273,6 +274,9 @@ export const CricketPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Live Predictions, High-Return Slips & Outcomes */}
+      <CricketSlipsSection />
 
       {/* Matches Feed */}
       {cricketQuery.isLoading ? (

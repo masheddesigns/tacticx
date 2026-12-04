@@ -728,4 +728,15 @@ export const apiClient = {
       { signal: params?.signal },
     );
   },
+
+  getCricketPredictions: async (
+    refresh?: boolean,
+    signal?: AbortSignal,
+  ): Promise<import('./types').CricketPredictionsResponse> => {
+    const qs = refresh ? '?refresh=true' : '';
+    return request<import('./types').CricketPredictionsResponse>(
+      `/sports/cricket/predictions${qs}`,
+      { signal },
+    );
+  },
 };
