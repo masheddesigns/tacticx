@@ -1,7 +1,7 @@
 """Sync/ingestion trigger endpoints (manual + visibility for the scheduler)."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
@@ -52,6 +52,24 @@ def trigger_seed_expanded(db: Session = Depends(get_db)):
         return {"status": "error", "message": str(e), "traceback": traceback.format_exc()}
 
 
+@router.post("/season-backfill", summary="Record full 2026/27 season fixtures, scores, and odds across all leagues")
+def trigger_season_backfill(
+    full_season: bool = Query(True),
+    days_ahead: int = Query(14, ge=1, le=30),
+    db: Session = Depends(get_db),
+):
+    from app.api.routes.matches import _DAILY_SLIPS_CACHE
+    from app.services.cloud_sync import backfill_full_season_espn, backfill_recent_espn_and_odds
+
+    res = (
+        backfill_full_season_espn(db, days_ahead=days_ahead)
+        if full_season
+        else backfill_recent_espn_and_odds(db, days_back=7, days_ahead=days_ahead)
+    )
+    _DAILY_SLIPS_CACHE.clear()
+    return {"status": "success", "result": res}
+
+
 @router.get("/fix-fixtures", summary="Purge fabricated fixtures and ensure authentic schedule from ESPN (GET)")
 @router.post("/fix-fixtures", summary="Purge fabricated fixtures and ensure authentic schedule from ESPN (POST)")
 def trigger_fix_fixtures(db: Session = Depends(get_db)):
@@ -65,5 +83,23 @@ def trigger_fix_fixtures(db: Session = Depends(get_db)):
     except Exception as e:
         import traceback
         return {"status": "error", "message": str(e), "traceback": traceback.format_exc()}
+
+
+@router.post("/season-backfill", summary="Record full 2026/27 season fixtures, scores, and odds across all leagues")
+def trigger_season_backfill(
+    full_season: bool = Query(True),
+    days_ahead: int = Query(14, ge=1, le=30),
+    db: Session = Depends(get_db),
+):
+    from app.api.routes.matches import _DAILY_SLIPS_CACHE
+    from app.services.cloud_sync import backfill_full_season_espn, backfill_recent_espn_and_odds
+
+    res = (
+        backfill_full_season_espn(db, days_ahead=days_ahead)
+        if full_season
+        else backfill_recent_espn_and_odds(db, days_back=7, days_ahead=days_ahead)
+    )
+    _DAILY_SLIPS_CACHE.clear()
+    return {"status": "success", "result": res}
 
 

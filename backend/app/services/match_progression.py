@@ -50,6 +50,8 @@ ESPN_LEAGUE_ENDPOINTS: Dict[str, str] = {
     "BRA_SERIE_A": "bra.1",
     "LIGA_ARG": "arg.1",
     "MLS": "usa.1",
+    "UNL": "uefa.nations",
+    "FRIENDLIES": "fifa.friendly",
 }
 
 TRACKED_LEAGUES_META: List[Tuple[int, str, str, str]] = [
@@ -73,6 +75,7 @@ TRACKED_LEAGUES_META: List[Tuple[int, str, str, str]] = [
     (20, "ACL_ELITE", "AFC Champions League Elite", "Asia"),
     (21, "ACL_TWO", "AFC Champions League Two", "Asia"),
     (22, "J_LEAGUE", "Japanese J.League", "Japan"),
+    (23, "FRIENDLIES", "International Friendlies", "International"),
 ]
 
 

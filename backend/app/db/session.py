@@ -56,6 +56,7 @@ def _seed_from_cache(db, cache_path: str):
             (20, 'ACL_ELITE', 'AFC Champions League Elite', 'Asia', '2026'),
             (21, 'ACL_TWO', 'AFC Champions League Two', 'Asia', '2026'),
             (22, 'J_LEAGUE', 'Japanese J.League', 'Japan', '2026'),
+            (23, 'FRIENDLIES', 'International Friendlies', 'International', '2026'),
         ]
         for lid, code, name, country, season in leagues:
             if not db.query(League).filter_by(id=lid).first():

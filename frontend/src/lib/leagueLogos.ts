@@ -314,6 +314,13 @@ const ALIAS_MAP: Record<string, string> = {
   'japanese j.league': 'J_LEAGUE',
   'jpn 1': 'J_LEAGUE',
   'jpn1': 'J_LEAGUE',
+
+  // UEFA Nations League & Friendlies
+  'unl': 'NATIONS_LEAGUE',
+  'uefa nations league': 'NATIONS_LEAGUE',
+  'nations league': 'NATIONS_LEAGUE',
+  'international friendlies': 'FRIENDLIES',
+  'friendlies': 'FRIENDLIES',
 };
 
 /**

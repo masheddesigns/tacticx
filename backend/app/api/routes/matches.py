@@ -79,6 +79,10 @@ def _filtered_query(db: Session, league: Optional[str], team: Optional[str], sta
             (League.code.ilike(l_clean)) |
             (League.name.ilike(f"%{l_clean}%"))
         ).first()
+        if not lg and l_clean.upper() == "NATIONS_LEAGUE":
+            lg = db.query(League).filter(League.code.ilike("UNL")).first()
+        if not lg and l_clean.upper() == "UNL":
+            lg = db.query(League).filter(League.code.ilike("NATIONS_LEAGUE")).first()
         if not lg:
             return None, f"unknown league code: {league}"
         q = q.filter(Match.league_id == lg.id)

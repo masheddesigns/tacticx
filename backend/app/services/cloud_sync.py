@@ -223,7 +223,7 @@ def export_season_snapshot(db: Session, output_path: str) -> Dict[str, Any]:
     }
 
 
-def _needs_snapshot_restore(db: Session) -> bool:
+def _needs_snapshot_restore(db: Session, snapshot_path: Optional[str] = None) -> bool:
     fin_cnt = db.query(Match).filter(Match.status == MatchStatus.FINISHED.value).count()
     total_odds_cnt = db.query(OddsSnapshot).count()
     now_utc = datetime.now(timezone.utc)
@@ -242,7 +242,34 @@ def _needs_snapshot_restore(db: Session) -> bool:
         if up_ids
         else 0
     )
-    return fin_cnt < 180 or total_odds_cnt < 50 or (len(up_ids) >= 5 and up_odds_cnt < 5)
+    if fin_cnt < 180 or total_odds_cnt < 50 or (len(up_ids) >= 5 and up_odds_cnt < 5):
+        return True
+
+    # Also detect when newly added competitions or a major full-season snapshot expansion are missing from DB
+    path = find_snapshot_path(snapshot_path)
+    if not path:
+        return False
+    try:
+        league_rows = db.query(League.id, League.code).all()
+        counts_by_code: Dict[str, int] = {code: 0 for _lid, code in league_rows}
+        id_to_code = {lid: code for lid, code in league_rows}
+        for (lid,) in db.query(Match.league_id).all():
+            c = id_to_code.get(lid)
+            if c:
+                counts_by_code[c] = counts_by_code.get(c, 0) + 1
+
+        with gzip.open(path, "rb") as f:
+            snap_meta = json.loads(f.read().decode("utf-8"))
+        snap_matches = snap_meta.get("matches", [])
+        snap_fin = sum(1 for m in snap_matches if m.get("status") == MatchStatus.FINISHED.value)
+        if snap_fin > 0 and fin_cnt < int(snap_fin * 0.75):
+            return True
+        snap_codes = {m.get("league_code") for m in snap_matches if m.get("league_code")}
+        if any(counts_by_code.get(c, 0) == 0 for c in snap_codes):
+            return True
+    except Exception:
+        return False
+    return False
 
 
 def restore_season_snapshot_if_sparse(
@@ -250,8 +277,8 @@ def restore_season_snapshot_if_sparse(
     snapshot_path: Optional[str] = None,
     force: bool = False,
 ) -> Dict[str, Any]:
-    """Idempotently hydrate any sparse cloud/fresh DB from portable season_snapshot.json.gz."""
-    if not force and not _needs_snapshot_restore(db):
+    """Idempotently hydrate any sparse or partial DB from portable season_snapshot.json.gz."""
+    if not force and not _needs_snapshot_restore(db, snapshot_path=snapshot_path):
         return {"skipped": True, "reason": "database_already_populated"}
 
     path = find_snapshot_path(snapshot_path)
@@ -656,17 +683,9 @@ def _fetch_scoreboard_with_odds(args: Tuple[str, str, str]) -> List[Dict[str, An
     return out
 
 
-def backfill_recent_espn_and_odds(db: Session, days_back: int = 5, days_ahead: int = 5) -> Dict[str, Any]:
-    """Pull live/recent/upcoming ESPN scoreboards & inline DraftKings odds into active DB."""
+def _ingest_espn_events(db: Session, events: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Shared idempotent upserter for ESPN scoreboard events + inline DraftKings odds."""
     now_utc = datetime.now(timezone.utc)
-    dates = [(now_utc + timedelta(days=d)).strftime("%Y%m%d") for d in range(-days_back, days_ahead + 1)]
-    tasks = [(code, slug, dt) for code, slug in ESPN_LEAGUE_ENDPOINTS.items() for dt in dates]
-
-    events: List[Dict[str, Any]] = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-        for chunk in pool.map(_fetch_scoreboard_with_odds, tasks):
-            events.extend(chunk)
-
     ensure_tracked_leagues(db)
     lg_by_code = {l.code: l for l in db.query(League).all()}
     teams_all = db.query(Team).all()
@@ -725,14 +744,20 @@ def backfill_recent_espn_and_odds(db: Session, days_back: int = 5, days_ahead: i
     updated_matches = 0
     created_matches = 0
     odds_added = 0
+    seen_ev_ids: set[str] = set()
 
     for ev in events:
+        ev_id = str(ev.get("ev_id") or "")
+        if not ev_id or ev_id in seen_ev_ids:
+            continue
+        seen_ev_ids.add(ev_id)
+
         lg = lg_by_code.get(ev["league_code"])
         lg_id = lg.id if lg else None
         ht = _get_or_create_team(ev["home_team"], ev["home_short"], ev["home_id"], lg_id, ev["home_logo"])
         at = _get_or_create_team(ev["away_team"], ev["away_short"], ev["away_id"], lg_id, ev["away_logo"])
         ko = _parse_iso(ev.get("date_str")) or now_utc
-        pm_id = f"espn_{ev['ev_id']}"
+        pm_id = f"espn_{ev_id}"
         m_obj = match_by_espn.get(pm_id)
         if not m_obj:
             day_start = ko - timedelta(hours=18)
@@ -749,6 +774,8 @@ def backfill_recent_espn_and_odds(db: Session, days_back: int = 5, days_ahead: i
             m_obj.home_score = ev["home_score"]
             m_obj.away_score = ev["away_score"]
             m_obj.kickoff_at = ko
+            if lg_id and not m_obj.league_id:
+                m_obj.league_id = lg_id
             updated_matches += 1
         else:
             m_obj = Match(
@@ -777,7 +804,7 @@ def backfill_recent_espn_and_odds(db: Session, days_back: int = 5, days_ahead: i
                     market_type="h2h",
                     timestamp=now_utc,
                     source="espn_draftkings",
-                    source_event_id=ev["ev_id"],
+                    source_event_id=ev_id,
                 )
                 db.add(snap)
                 db.flush()
@@ -798,7 +825,7 @@ def backfill_recent_espn_and_odds(db: Session, days_back: int = 5, days_ahead: i
                     market_type="totals",
                     timestamp=now_utc,
                     source="espn_draftkings",
-                    source_event_id=ev["ev_id"],
+                    source_event_id=ev_id,
                 )
                 db.add(snap_t)
                 db.flush()
@@ -817,4 +844,141 @@ def backfill_recent_espn_and_odds(db: Session, days_back: int = 5, days_ahead: i
         "updated_matches": updated_matches,
         "created_matches": created_matches,
         "odds_added": odds_added,
+    }
+
+
+def backfill_recent_espn_and_odds(db: Session, days_back: int = 5, days_ahead: int = 5) -> Dict[str, Any]:
+    """Pull live/recent/upcoming ESPN scoreboards & inline DraftKings odds into active DB."""
+    now_utc = datetime.now(timezone.utc)
+    dates = [(now_utc + timedelta(days=d)).strftime("%Y%m%d") for d in range(-days_back, days_ahead + 1)]
+    tasks = [(code, slug, dt) for code, slug in ESPN_LEAGUE_ENDPOINTS.items() for dt in dates]
+
+    events: List[Dict[str, Any]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+        for chunk in pool.map(_fetch_scoreboard_with_odds, tasks):
+            events.extend(chunk)
+
+    return _ingest_espn_events(db, events)
+
+
+def _fetch_league_calendar_dates(
+    code: str,
+    slug: str,
+    season_start: str = "20260701",
+    days_ahead: int = 14,
+) -> List[str]:
+    """Discover all 2026/27 matchday query dates (`YYYYMMDD`) from ESPN league calendar."""
+    now_utc = datetime.now(timezone.utc)
+    max_dt = now_utc + timedelta(days=days_ahead)
+    start_dt = datetime.strptime(season_start, "%Y%m%d").replace(tzinfo=timezone.utc)
+    max_ymd = max_dt.strftime("%Y%m%d")
+
+    dates: set[str] = set()
+    # Always cover recent & near-upcoming window for cup/sparse calendars
+    for d in range(-10, days_ahead + 1):
+        dates.add((now_utc + timedelta(days=d)).strftime("%Y%m%d"))
+
+    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard"
+    try:
+        ctx = ssl._create_unverified_context()
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=8, context=ctx) as resp:
+            data = json.loads(resp.read().decode())
+            cal = ((data.get("leagues") or [{}])[0]).get("calendar") or []
+            for item in cal:
+                if isinstance(item, str):
+                    ymd = item[:10].replace("-", "")
+                    if len(ymd) == 8 and season_start <= ymd <= max_ymd:
+                        dates.add(ymd)
+                elif isinstance(item, dict):
+                    entries = item.get("entries") or [item]
+                    for ent in entries:
+                        s_raw = _parse_iso(ent.get("startDate"))
+                        e_raw = _parse_iso(ent.get("endDate"))
+                        if not s_raw or not e_raw:
+                            continue
+                        clamped_s = max(start_dt, s_raw)
+                        clamped_e = min(max_dt, e_raw)
+                        if clamped_s > clamped_e:
+                            continue
+                        span_days = (clamped_e - clamped_s).days + 1
+                        if span_days <= 45:
+                            for offset in range(span_days):
+                                dates.add((clamped_s + timedelta(days=offset)).strftime("%Y%m%d"))
+                        else:
+                            # Long league phase windows: step every day inside [max(start, now-120d), min(end, max_dt)]
+                            cap_s = max(clamped_s, now_utc - timedelta(days=120))
+                            for offset in range(max(0, (clamped_e - cap_s).days + 1)):
+                                dates.add((cap_s + timedelta(days=offset)).strftime("%Y%m%d"))
+    except Exception:
+        pass
+    return sorted(dates)
+
+
+def backfill_full_season_espn(
+    db: Session,
+    season_start: str = "20260701",
+    days_ahead: int = 14,
+    league_codes: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Record full 2026/27 season fixtures, scores & odds across all tracked competitions via ESPN calendars."""
+    import time as _time
+    from app.db.models.logs import DataSyncLog
+
+    t0 = _time.monotonic()
+    target_endpoints = (
+        {c: s for c, s in ESPN_LEAGUE_ENDPOINTS.items() if c in set(league_codes)}
+        if league_codes
+        else ESPN_LEAGUE_ENDPOINTS
+    )
+
+    tasks: List[Tuple[str, str, str]] = []
+    calendar_summary: Dict[str, int] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        futs = {
+            pool.submit(_fetch_league_calendar_dates, code, slug, season_start, days_ahead): (code, slug)
+            for code, slug in target_endpoints.items()
+        }
+        for f in concurrent.futures.as_completed(futs, timeout=25):
+            code, slug = futs[f]
+            try:
+                dts = f.result()
+                calendar_summary[code] = len(dts)
+                for dt in dts:
+                    tasks.append((code, slug, dt))
+            except Exception:
+                calendar_summary[code] = 0
+
+    events: List[Dict[str, Any]] = []
+    if tasks:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+            for chunk in pool.map(_fetch_scoreboard_with_odds, tasks):
+                events.extend(chunk)
+
+    res = _ingest_espn_events(db, events)
+    elapsed = round(_time.monotonic() - t0, 2)
+
+    try:
+        db.add(
+            DataSyncLog(
+                provider="espn",
+                operation="full_season_backfill",
+                league=",".join(sorted(target_endpoints.keys()))[:64],
+                records_received=res["fetched_events"],
+                records_inserted=res["created_matches"],
+                records_updated=res["updated_matches"],
+                records_skipped=max(0, res["fetched_events"] - res["created_matches"] - res["updated_matches"]),
+                duration_seconds=elapsed,
+                errors=0,
+            )
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+
+    return {
+        **res,
+        "leagues_scanned": len(target_endpoints),
+        "calendar_days_queried": len(tasks),
+        "duration_seconds": elapsed,
     }

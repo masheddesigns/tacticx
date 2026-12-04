@@ -12,8 +12,11 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.db.models.core import League, Match
+from app.db.models.enums import MatchStatus
 from app.db.models.lifecycle import SourceHealth
+from app.db.models.odds import OddsSnapshot
 from app.db.models.scheduler import AcquisitionJobLock, AcquisitionJobRecord
+from app.services.features.prophitbet import _as_utc
 from app.services.provider_qualification import registry as reg_mod
 from app.services.scheduler.config import ALL_JOB_TYPES, get_job_config
 
@@ -88,24 +91,48 @@ def _job_summaries(db: Session) -> dict[str, Any]:
 
 
 def _competition_summaries(db: Session) -> dict[str, Any]:
-    """Per competition: fixture count, latest observation, freshness."""
+    """Per competition: fixture count, finished/upcoming counts, odds count, latest observation."""
     now = _now()
-    out = {}
+    out: dict[str, Any] = {}
     for league in db.query(League).all():
-        fixture_count = db.query(Match).filter(
-            Match.league_id == league.id).count()
+        fixture_count = db.query(Match).filter(Match.league_id == league.id).count()
+        finished_count = db.query(Match).filter(
+            Match.league_id == league.id,
+            Match.status == MatchStatus.FINISHED.value,
+        ).count()
         future = db.query(Match).filter(
             Match.league_id == league.id,
-            Match.kickoff_at > now).count()
-        latest_match = db.query(Match).filter(
-            Match.league_id == league.id
-        ).order_by(Match.kickoff_at.desc()).first()
+            Match.kickoff_at > now,
+        ).count()
+        odds_count = (
+            db.query(OddsSnapshot.match_id)
+            .join(Match, OddsSnapshot.match_id == Match.id)
+            .filter(Match.league_id == league.id)
+            .distinct()
+            .count()
+        )
+        latest_match = (
+            db.query(Match)
+            .filter(Match.league_id == league.id)
+            .order_by(Match.kickoff_at.desc())
+            .first()
+        )
+        latest_iso = (
+            _as_utc(latest_match.kickoff_at).isoformat().replace("+00:00", "Z")
+            if (latest_match and latest_match.kickoff_at)
+            else None
+        )
         out[league.code] = {
             "fixture_count": fixture_count,
+            "finished_count": finished_count,
             "upcoming": future,
-            "latest_observation": str(latest_match.kickoff_at)
-            if latest_match else None,
+            "odds_count": odds_count,
+            "latest_observation": latest_iso,
         }
+    if "UNL" in out and "NATIONS_LEAGUE" not in out:
+        out["NATIONS_LEAGUE"] = out["UNL"]
+    elif "NATIONS_LEAGUE" in out and "UNL" not in out:
+        out["UNL"] = out["NATIONS_LEAGUE"]
     return out
 
 

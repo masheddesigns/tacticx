@@ -104,3 +104,72 @@ def test_asia_leagues_registered_and_null_odds_safe(db, monkeypatch):
     assert parsed[0]["odds"] is None
     assert parsed[0]["home_score"] == 2
     assert parsed[0]["away_score"] == 1
+
+
+def test_season_recorder_calendar_discovery_and_dashboard_metrics(client, db, monkeypatch):
+    import json
+    from datetime import datetime, timezone
+    from app.services import cloud_sync
+    from app.services.match_progression import ESPN_LEAGUE_ENDPOINTS, ensure_tracked_leagues
+
+    assert ESPN_LEAGUE_ENDPOINTS["UNL"] == "uefa.nations"
+    assert ESPN_LEAGUE_ENDPOINTS["FRIENDLIES"] == "fifa.friendly"
+
+    lgs = ensure_tracked_leagues(db)
+    assert "FRIENDLIES" in lgs
+    assert "UNL" in lgs
+
+    # Verify calendar discovery extracts 2026 matchdays without network errors
+    cal_payload = {
+        "leagues": [
+            {
+                "name": "Saudi Pro League",
+                "calendar": [
+                    "2026-08-13T07:00Z",
+                    "2026-09-20T07:00Z",
+                    "2028-05-01T07:00Z",
+                ],
+            }
+        ]
+    }
+
+    class _CalResp:
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def read(self):
+            return json.dumps(cal_payload).encode()
+
+    monkeypatch.setattr(cloud_sync.urllib.request, "urlopen", lambda *a, **kw: _CalResp())
+    dts = cloud_sync._fetch_league_calendar_dates("SAUDI_PRO", "ksa.1", season_start="20260701", days_ahead=14)
+    assert "20260813" in dts
+    assert "20260920" in dts
+    assert "20280501" not in dts
+
+    # Verify /api/v1/jobs/dashboard exposes finished_count, odds_count, UTC Z timestamp & NATIONS_LEAGUE alias
+    t1 = Team(league_id=lgs["UNL"], name="France", provider="test", provider_team_id="t-fra")
+    t2 = Team(league_id=lgs["UNL"], name="Italy", provider="test", provider_team_id="t-ita")
+    db.add_all([t1, t2])
+    db.flush()
+    m = Match(
+        league_id=lgs["UNL"],
+        home_team_id=t1.id,
+        away_team_id=t2.id,
+        kickoff_at=datetime(2026, 11, 17, 19, 45, tzinfo=timezone.utc),
+        status="FINISHED",
+        home_score=3,
+        away_score=1,
+        provider="test",
+        provider_match_id="unl-test-1",
+    )
+    db.add(m)
+    db.commit()
+
+    r = client.get("/api/v1/jobs/dashboard")
+    assert r.status_code == 200
+    comps = r.json()["competitions"]
+    assert comps["UNL"]["fixture_count"] >= 1
+    assert comps["UNL"]["finished_count"] >= 1
+    assert comps["NATIONS_LEAGUE"]["fixture_count"] == comps["UNL"]["fixture_count"]
+    assert comps["NATIONS_LEAGUE"]["latest_observation"].endswith("Z")

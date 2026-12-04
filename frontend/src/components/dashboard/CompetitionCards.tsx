@@ -10,7 +10,9 @@ export interface CompetitionData {
   name: string;
   season?: string;
   fixtureCount: number;
+  finishedCount?: number;
   upcomingCount: number;
+  oddsCount?: number;
   latestObservation?: string | null;
 }
 
@@ -49,17 +51,31 @@ export const CompetitionCards: React.FC<CompetitionCardsProps> = ({ competitions
                   <span className="text-slate-400 flex items-center gap-1.5 font-sans">
                     <Calendar className="w-3.5 h-3.5 text-slate-500" /> Total Recorded:
                   </span>
-                  <span className="text-slate-200 font-semibold">{comp.fixtureCount}</span>
+                  <span className="text-slate-200 font-semibold">
+                    {comp.fixtureCount}
+                    {comp.finishedCount !== undefined && comp.fixtureCount > 0 && (
+                      <span className="text-slate-400 font-normal"> ({comp.finishedCount} FT)</span>
+                    )}
+                  </span>
                 </div>
 
                 <div className="flex items-center justify-between py-1 border-b border-[#242938]">
                   <span className="text-slate-400 flex items-center gap-1.5 font-sans">
-                    <Calendar className="w-3.5 h-3.5 text-slate-500" /> Upcoming (24h-168h):
+                    <Calendar className="w-3.5 h-3.5 text-slate-500" /> Upcoming Scheduled:
                   </span>
                   <span className={comp.upcomingCount > 0 ? 'text-[#21e786] font-semibold' : 'text-slate-400'}>
                     {comp.upcomingCount}
                   </span>
                 </div>
+
+                {comp.oddsCount !== undefined && comp.oddsCount > 0 && (
+                  <div className="flex items-center justify-between py-1 border-b border-[#242938]">
+                    <span className="text-slate-400 flex items-center gap-1.5 font-sans">
+                      <Calendar className="w-3.5 h-3.5 text-slate-500" /> Priced with Odds:
+                    </span>
+                    <span className="text-cyan-300 font-semibold">{comp.oddsCount}</span>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-between py-1">
                   <span className="text-slate-400 flex items-center gap-1.5 font-sans">

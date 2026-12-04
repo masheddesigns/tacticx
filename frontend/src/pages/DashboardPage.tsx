@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   ShieldCheck,
   Activity,
@@ -37,9 +38,36 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 import { Badge } from '../components/common/Badge';
 
+const TRACKED_COMPETITION_CARDS: Array<{ code: string; name: string; season: string; aliasCode?: string }> = [
+  { code: 'EPL', name: 'Premier League', season: '2026/27 Season' },
+  { code: 'LA_LIGA', name: 'La Liga', season: '2026/27 Season' },
+  { code: 'SERIE_A', name: 'Serie A', season: '2026/27 Season' },
+  { code: 'BUNDESLIGA', name: 'Bundesliga', season: '2026/27 Season' },
+  { code: 'LIGUE_1', name: 'Ligue 1', season: '2026/27 Season' },
+  { code: 'UCL', name: 'UEFA Champions League', season: '2026/27 Group Stage' },
+  { code: 'UEL', name: 'UEFA Europa League', season: '2026/27 Group Stage' },
+  { code: 'UECL', name: 'UEFA Conference League', season: '2026/27 Group Stage' },
+  { code: 'COPA_DEL_REY', name: 'Copa del Rey', season: '2026/27 Cup' },
+  { code: 'DFB_POKAL', name: 'DFB-Pokal', season: '2026/27 Cup' },
+  { code: 'COPPA_ITALIA', name: 'Coppa Italia', season: '2026/27 Cup' },
+  { code: 'MLS', name: 'Major League Soccer', season: '2026 Season' },
+  { code: 'LIGA_ARG', name: 'Liga Profesional', season: '2026 Season' },
+  { code: 'BRA_SERIE_A', name: 'Brasileirão Série A', season: '2026 Season' },
+  { code: 'ISL', name: 'Indian Super League', season: '2026/27 Season' },
+  { code: 'SAUDI_PRO', name: 'Saudi Pro League', season: '2026/27 Season' },
+  { code: 'ACL_ELITE', name: 'AFC Champions League Elite', season: '2026/27 Group Stage' },
+  { code: 'ACL_TWO', name: 'AFC Champions League Two', season: '2026/27 Group Stage' },
+  { code: 'J_LEAGUE', name: 'Japanese J.League', season: '2026 Season' },
+  { code: 'NATIONS_LEAGUE', name: 'UEFA Nations League', season: '2026/27 Active Matchday', aliasCode: 'UNL' },
+  { code: 'FRIENDLIES', name: 'International Friendlies', season: '2026 Active Window' },
+];
+
 export const DashboardPage: React.FC = () => {
+  const queryClient = useQueryClient();
   const detectedTz = detectLocalTimeZone();
   const [timeZone, setTimeZone] = useState<string>(() => getSavedTimeZone());
+  const [isRecordingSeason, setIsRecordingSeason] = useState(false);
+  const [seasonRecordNote, setSeasonRecordNote] = useState<string | null>(null);
 
   // Dynamically calculate today, yesterday, tomorrow based on detected/selected timezone
   const todayStr = getTodayString(timeZone);
@@ -131,157 +159,52 @@ export const DashboardPage: React.FC = () => {
   ];
 
   const competitionsMap = dashboard?.competitions || {};
-  const primaryCompetitions: CompetitionData[] = [
-    {
-      code: 'EPL',
-      name: 'Premier League',
-      season: '2026/27 Season',
-      fixtureCount: competitionsMap['EPL']?.fixture_count || 0,
-      upcomingCount: competitionsMap['EPL']?.upcoming || 0,
-      latestObservation: competitionsMap['EPL']?.latest_observation,
-    },
-    {
-      code: 'LA_LIGA',
-      name: 'La Liga',
-      season: '2026/27 Season',
-      fixtureCount: competitionsMap['LA_LIGA']?.fixture_count || 0,
-      upcomingCount: competitionsMap['LA_LIGA']?.upcoming || 0,
-      latestObservation: competitionsMap['LA_LIGA']?.latest_observation,
-    },
-    {
-      code: 'SERIE_A',
-      name: 'Serie A',
-      season: '2026/27 Season',
-      fixtureCount: competitionsMap['SERIE_A']?.fixture_count || 0,
-      upcomingCount: competitionsMap['SERIE_A']?.upcoming || 0,
-      latestObservation: competitionsMap['SERIE_A']?.latest_observation,
-    },
-    {
-      code: 'BUNDESLIGA',
-      name: 'Bundesliga',
-      season: '2026/27 Season',
-      fixtureCount: competitionsMap['BUNDESLIGA']?.fixture_count || 0,
-      upcomingCount: competitionsMap['BUNDESLIGA']?.upcoming || 0,
-      latestObservation: competitionsMap['BUNDESLIGA']?.latest_observation,
-    },
-    {
-      code: 'LIGUE_1',
-      name: 'Ligue 1',
-      season: '2026/27 Season',
-      fixtureCount: competitionsMap['LIGUE_1']?.fixture_count || 0,
-      upcomingCount: competitionsMap['LIGUE_1']?.upcoming || 0,
-      latestObservation: competitionsMap['LIGUE_1']?.latest_observation,
-    },
-    {
-      code: 'UCL',
-      name: 'UEFA Champions League',
-      season: '2026/27 Group Stage',
-      fixtureCount: competitionsMap['UCL']?.fixture_count || 0,
-      upcomingCount: competitionsMap['UCL']?.upcoming || 0,
-      latestObservation: competitionsMap['UCL']?.latest_observation,
-    },
-    {
-      code: 'UEL',
-      name: 'UEFA Europa League',
-      season: '2026/27 Group Stage',
-      fixtureCount: competitionsMap['UEL']?.fixture_count || 0,
-      upcomingCount: competitionsMap['UEL']?.upcoming || 0,
-      latestObservation: competitionsMap['UEL']?.latest_observation,
-    },
-    {
-      code: 'UECL',
-      name: 'UEFA Conference League',
-      season: '2026/27 Group Stage',
-      fixtureCount: competitionsMap['UECL']?.fixture_count || 0,
-      upcomingCount: competitionsMap['UECL']?.upcoming || 0,
-      latestObservation: competitionsMap['UECL']?.latest_observation,
-    },
-    {
-      code: 'MLS',
-      name: 'Major League Soccer',
-      season: '2026 Season',
-      fixtureCount: competitionsMap['MLS']?.fixture_count || 0,
-      upcomingCount: competitionsMap['MLS']?.upcoming || 0,
-      latestObservation: competitionsMap['MLS']?.latest_observation,
-    },
-    {
-      code: 'LIGA_ARG',
-      name: 'Liga Profesional',
-      season: '2026 Season',
-      fixtureCount: competitionsMap['LIGA_ARG']?.fixture_count || 0,
-      upcomingCount: competitionsMap['LIGA_ARG']?.upcoming || 0,
-      latestObservation: competitionsMap['LIGA_ARG']?.latest_observation,
-    },
-    {
-      code: 'BRA_SERIE_A',
-      name: 'Brasileirão Série A',
-      season: '2026 Season',
-      fixtureCount: competitionsMap['BRA_SERIE_A']?.fixture_count || 0,
-      upcomingCount: competitionsMap['BRA_SERIE_A']?.upcoming || 0,
-      latestObservation: competitionsMap['BRA_SERIE_A']?.latest_observation,
-    },
-    {
-      code: 'ISL',
-      name: 'Indian Super League',
-      season: '2026/27 Season',
-      fixtureCount: competitionsMap['ISL']?.fixture_count || 0,
-      upcomingCount: competitionsMap['ISL']?.upcoming || 0,
-      latestObservation: competitionsMap['ISL']?.latest_observation,
-    },
-    {
-      code: 'SAUDI_PRO',
-      name: 'Saudi Pro League',
-      season: '2026/27 Season',
-      fixtureCount: competitionsMap['SAUDI_PRO']?.fixture_count || 0,
-      upcomingCount: competitionsMap['SAUDI_PRO']?.upcoming || 0,
-      latestObservation: competitionsMap['SAUDI_PRO']?.latest_observation,
-    },
-    {
-      code: 'ACL_ELITE',
-      name: 'AFC Champions League Elite',
-      season: '2026/27 Group Stage',
-      fixtureCount: competitionsMap['ACL_ELITE']?.fixture_count || 0,
-      upcomingCount: competitionsMap['ACL_ELITE']?.upcoming || 0,
-      latestObservation: competitionsMap['ACL_ELITE']?.latest_observation,
-    },
-    {
-      code: 'ACL_TWO',
-      name: 'AFC Champions League Two',
-      season: '2026/27 Group Stage',
-      fixtureCount: competitionsMap['ACL_TWO']?.fixture_count || 0,
-      upcomingCount: competitionsMap['ACL_TWO']?.upcoming || 0,
-      latestObservation: competitionsMap['ACL_TWO']?.latest_observation,
-    },
-    {
-      code: 'J_LEAGUE',
-      name: 'Japanese J.League',
-      season: '2026 Season',
-      fixtureCount: competitionsMap['J_LEAGUE']?.fixture_count || 0,
-      upcomingCount: competitionsMap['J_LEAGUE']?.upcoming || 0,
-      latestObservation: competitionsMap['J_LEAGUE']?.latest_observation,
-    },
-    {
-      code: 'NATIONS_LEAGUE',
-      name: 'UEFA Nations League',
-      season: '2026/27 Active Matchday',
-      fixtureCount: competitionsMap['NATIONS_LEAGUE']?.fixture_count || 0,
-      upcomingCount: competitionsMap['NATIONS_LEAGUE']?.upcoming || 0,
-      latestObservation: competitionsMap['NATIONS_LEAGUE']?.latest_observation,
-    },
-    {
-      code: 'FRIENDLIES',
-      name: 'International Friendlies',
-      season: '2026 Active Window',
-      fixtureCount: competitionsMap['FRIENDLIES']?.fixture_count || 0,
-      upcomingCount: competitionsMap['FRIENDLIES']?.upcoming || 0,
-      latestObservation: competitionsMap['FRIENDLIES']?.latest_observation,
-    },
-  ];
+  const primaryCompetitions: CompetitionData[] = TRACKED_COMPETITION_CARDS.map((cfg) => {
+    const stats = competitionsMap[cfg.code] || (cfg.aliasCode ? competitionsMap[cfg.aliasCode] : undefined);
+    return {
+      code: cfg.code,
+      name: cfg.name,
+      season: cfg.season,
+      fixtureCount: stats?.fixture_count || 0,
+      finishedCount: stats?.finished_count,
+      upcomingCount: stats?.upcoming || 0,
+      oddsCount: stats?.odds_count,
+      latestObservation: stats?.latest_observation,
+    };
+  });
 
-  const totalFixtures = Object.values(competitionsMap).reduce(
-    (sum, c) => sum + (c.fixture_count || 0),
-    0
-  );
+  const totalFixtures = Object.entries(competitionsMap)
+    .filter(([code]) => !(code === 'UNL' && 'NATIONS_LEAGUE' in competitionsMap))
+    .reduce((sum, [, c]) => sum + (c.fixture_count || 0), 0);
+
+  const handleRecordSeasonData = async () => {
+    try {
+      setIsRecordingSeason(true);
+      setSeasonRecordNote('Recording 2026/27 season fixtures & odds across all 21 competitions...');
+      const res = await fetch('/api/v1/sync/season-backfill?full_season=true&days_ahead=14', {
+        method: 'POST',
+      });
+      const json = await res.json();
+      if (res.ok && json?.status === 'success') {
+        const r = json.result || {};
+        setSeasonRecordNote(
+          `Recorded ${r.fetched_events ?? 0} season events (${r.created_matches ?? 0} new, ${r.updated_matches ?? 0} updated, ${r.odds_added ?? 0} odds)`
+        );
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['jobs-dashboard'] }),
+          queryClient.invalidateQueries({ queryKey: ['matches'] }),
+          queryClient.invalidateQueries({ queryKey: ['leagues'] }),
+          queryClient.invalidateQueries({ queryKey: ['daily-slips'] }),
+        ]);
+      } else {
+        setSeasonRecordNote(json?.message || 'Season recorder encountered an error.');
+      }
+    } catch {
+      setSeasonRecordNote('Network error running season recorder.');
+    } finally {
+      setIsRecordingSeason(false);
+    }
+  };
 
   const isEngineReady = readyProbe?.status === 'ok' || readyProbe?.checks?.database === 'ok';
   const liveMatches = liveData?.data || [];
@@ -582,12 +505,29 @@ export const DashboardPage: React.FC = () => {
 
       {/* 5. Competitions Overview Grid */}
       <section className="space-y-4 pt-4 border-t border-surface-border/70">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-100 flex items-center gap-2">
-            <Database className="w-4 h-4 text-fotmob-green" />
-            <span>Supported Competitions Overview</span>
-          </h2>
-          <span className="text-xs font-mono text-slate-400">{primaryCompetitions.length} Supported Competitions</span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-slate-100 flex items-center gap-2">
+              <Database className="w-4 h-4 text-fotmob-green" />
+              <span>Supported Competitions Overview</span>
+            </h2>
+            {seasonRecordNote && (
+              <p className="text-xs font-mono text-emerald-300 mt-1">{seasonRecordNote}</p>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-xs font-mono text-slate-400">
+              {totalFixtures} Recorded across {primaryCompetitions.length} Competitions
+            </span>
+            <button
+              onClick={handleRecordSeasonData}
+              disabled={isRecordingSeason}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#141a24] hover:bg-[#1a2230] text-[#21e786] border border-[#21e786]/35 disabled:opacity-50 transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRecordingSeason ? 'animate-spin' : ''}`} />
+              <span>{isRecordingSeason ? 'Recording Season…' : 'Sync 2026/27 Season'}</span>
+            </button>
+          </div>
         </div>
 
         <CompetitionCards competitions={primaryCompetitions} />

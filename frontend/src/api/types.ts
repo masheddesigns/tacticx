@@ -845,7 +845,9 @@ export interface SchedulerDashboardResponse {
   }>;
   competitions: Record<string, {
     fixture_count: number;
+    finished_count?: number;
     upcoming: number;
+    odds_count?: number;
     latest_observation?: string | null;
   }>;
   locks: {
