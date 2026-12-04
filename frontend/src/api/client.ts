@@ -729,6 +729,16 @@ export const apiClient = {
     );
   },
 
+  getCricketMatchDetail: async (
+    eventId: string,
+    signal?: AbortSignal,
+  ): Promise<import('./types').CricketMatchDetail> => {
+    return request<import('./types').CricketMatchDetail>(
+      `/sports/cricket/matches/${encodeURIComponent(eventId)}`,
+      { signal },
+    );
+  },
+
   getCricketPredictions: async (
     refresh?: boolean,
     signal?: AbortSignal,

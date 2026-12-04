@@ -45,6 +45,9 @@ const OperationsPage = lazy(() =>
 const CricketPage = lazy(() =>
   import('./pages/CricketPage').then((m) => ({ default: m.CricketPage }))
 );
+const CricketMatchDetailPage = lazy(() =>
+  import('./pages/CricketMatchDetailPage').then((m) => ({ default: m.CricketMatchDetailPage }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -86,6 +89,7 @@ export const App: React.FC = () => {
                   <Route path="/model-governance" element={<ModelGovernancePage />} />
                   <Route path="/operations" element={<OperationsPage />} />
                   <Route path="/cricket" element={<CricketPage />} />
+                  <Route path="/cricket/matches/:eventId" element={<CricketMatchDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>

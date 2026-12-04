@@ -51,42 +51,61 @@ export const Navbar: React.FC = () => {
     { to: '/teams', label: 'Clubs', icon: Activity, end: false },
   ];
 
+  const currentTab = searchParams.get('tab') || 'fixtures';
   const cricketSubTabs = [
     {
       to: '/cricket',
-      label: 'All Cricket',
+      label: 'All Fixtures',
       icon: Trophy,
-      active: isCricket && currentScope === 'all' && currentFormat === 'all',
+      active: isCricket && currentTab === 'fixtures' && currentScope === 'all' && currentFormat === 'all',
     },
     {
       to: '/cricket?scope=international',
       label: 'International',
       icon: Globe,
-      active: isCricket && currentScope === 'international',
+      active: isCricket && currentTab === 'fixtures' && currentScope === 'international',
     },
     {
       to: '/cricket?scope=major_domestic',
       label: 'Main Domestic',
       icon: Flame,
-      active: isCricket && currentScope === 'major_domestic',
+      active: isCricket && currentTab === 'fixtures' && currentScope === 'major_domestic',
     },
     {
       to: '/cricket?format=TEST',
       label: 'Test / FC',
       icon: Calendar,
-      active: isCricket && currentFormat === 'TEST',
+      active: isCricket && currentTab === 'fixtures' && currentFormat === 'TEST',
     },
     {
       to: '/cricket?format=ODI',
       label: 'ODI / List A',
       icon: Activity,
-      active: isCricket && currentFormat === 'ODI',
+      active: isCricket && currentTab === 'fixtures' && currentFormat === 'ODI',
     },
     {
       to: '/cricket?format=T20',
       label: 'T20 / T20I',
       icon: BarChart2,
-      active: isCricket && currentFormat === 'T20',
+      active: isCricket && currentTab === 'fixtures' && currentFormat === 'T20',
+    },
+    {
+      to: '/cricket?format=T10',
+      label: 'T10',
+      icon: BarChart2,
+      active: isCricket && currentTab === 'fixtures' && currentFormat === 'T10',
+    },
+    {
+      to: '/cricket?tab=slips',
+      label: 'Slips & Live Picks',
+      icon: Sparkles,
+      active: isCricket && currentTab === 'slips',
+    },
+    {
+      to: '/cricket?tab=futures',
+      label: 'Title & Top 4',
+      icon: Trophy,
+      active: isCricket && currentTab === 'futures',
     },
   ];
 
@@ -220,27 +239,6 @@ export const Navbar: React.FC = () => {
                     </Link>
                   );
                 })}
-                <a
-                  href="#cricket-slips"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-[#21e786] hover:bg-[#161922] transition-colors"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Slips &amp; Live Picks</span>
-                </a>
-                <a
-                  href="#cricket-futures"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-amber-300 hover:bg-[#161922] transition-colors"
-                >
-                  <Trophy className="w-3.5 h-3.5" />
-                  <span>Title &amp; Top 4</span>
-                </a>
-                <a
-                  href="#cricket-tournaments"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-slate-400 hover:text-white hover:bg-[#161922] transition-colors"
-                >
-                  <Layers className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Tournaments</span>
-                </a>
               </>
             ) : (
               <>

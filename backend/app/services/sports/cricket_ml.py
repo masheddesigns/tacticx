@@ -59,7 +59,9 @@ def predict_cricket_ensemble(
         if home_prob >= away_prob
         else f"{away_team} edge ({pitch_label}{h2h_note})"
     )
-    if fmt_family == "T20":
+    if fmt_family == "T10":
+        projected_total = f"{102 + round(par_delta * 0.6)}-{118 + round(par_delta * 0.6)} ({pitch_label})"
+    elif fmt_family == "T20":
         projected_total = f"{166 + par_delta}-{180 + par_delta} ({pitch_label})"
     elif fmt_family == "ODI":
         projected_total = f"{272 + par_delta}-{292 + par_delta} ({pitch_label})"
@@ -87,7 +89,10 @@ def predict_cricket_ensemble(
         model_basis = "Verified Final Result"
         agreement = 100.0
     elif status_state == "in":
-        max_overs = 20.0 if fmt_family == "T20" else (50.0 if fmt_family == "ODI" else 90.0)
+        max_overs = (
+            10.0 if fmt_family == "T10"
+            else (20.0 if fmt_family == "T20" else (50.0 if fmt_family == "ODI" else 90.0))
+        )
         chaser = None
         if parsed_h and parsed_h[3]:
             chaser = ("home", parsed_h)
@@ -104,7 +109,10 @@ def predict_cricket_ensemble(
             res_rem = remaining_batting_resource(ov_used, wkts, max_overs)
             resource_pct = round(res_rem * 100.0, 1)
 
-            par_rrr = (8.4 + par_delta * 0.08) if fmt_family == "T20" else ((5.8 + par_delta * 0.03) if fmt_family == "ODI" else 3.6)
+            par_rrr = (
+                (10.8 + par_delta * 0.10) if fmt_family == "T10"
+                else ((8.4 + par_delta * 0.08) if fmt_family == "T20" else ((5.8 + par_delta * 0.03) if fmt_family == "ODI" else 3.6))
+            )
             z_chase = (par_rrr - rrr) * 0.52 + (wkts_left - 5) * 0.26 + (res_rem - 0.35) * 1.15
             p_chase_live = 1.0 / (1.0 + math.exp(-z_chase))
             p_prior_side = prior_h if side == "home" else (1.0 - prior_h)
@@ -159,8 +167,11 @@ def predict_cricket_ensemble(
             res_rem = remaining_batting_resource(ov, wkts, max_overs)
             resource_pct = round(res_rem * 100.0, 1)
 
-            if fmt_family in ("T20", "ODI"):
-                par_base = (172 + par_delta) if fmt_family == "T20" else (282 + par_delta)
+            if fmt_family in ("T10", "T20", "ODI"):
+                par_base = (
+                    (110 + round(par_delta * 0.6)) if fmt_family == "T10"
+                    else ((172 + par_delta) if fmt_family == "T20" else (282 + par_delta))
+                )
                 par_rr = par_base / max_overs
                 proj = int(round(runs + par_base * res_rem * (0.7 + 0.3 * min(1.5, crr / par_rr))))
                 projected_total = f"Proj {proj} ({crr:.2f} RPO)"

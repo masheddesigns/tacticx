@@ -68,6 +68,8 @@ def _normalize_format(comp: Dict[str, Any]) -> Tuple[str, str]:
     if "odi" in card_lower or "list a" in card_lower or "other od" in card_lower or event_type == "ODI":
         label = "ODI" if card_lower == "odi" else (card or "List A")
         return "ODI", label
+    if "t10" in card_lower or "10-over" in card_lower or event_type == "T10":
+        return "T10", card or "T10"
     if "t20" in card_lower or "twenty20" in card_lower or event_type == "T20":
         label = "T20I" if "t20i" in card_lower else (card or "T20")
         return "T20", label
@@ -486,6 +488,7 @@ def query_cricket_matches(
         "test": sum(1 for m in all_matches if m["format"] == "TEST"),
         "odi": sum(1 for m in all_matches if m["format"] == "ODI"),
         "t20": sum(1 for m in all_matches if m["format"] == "T20"),
+        "t10": sum(1 for m in all_matches if m["format"] == "T10"),
     }
 
     return {
@@ -499,10 +502,57 @@ def query_cricket_matches(
 
 def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
     matches = fetch_cricket_matches()
-    for m in matches:
-        if m["event_id"] == str(event_id):
-            return m
-    return None
+    target = next((m for m in matches if m["event_id"] == str(event_id)), None)
+    if target is None:
+        return None
+
+    ht = target["home_team"]["name"]
+    at = target["away_team"]["name"]
+    pitch_label, par_delta = _venue_context(target["venue"].get("name", ""))
+
+    h2h_matches: List[Dict[str, Any]] = []
+    home_recent: List[Dict[str, Any]] = []
+    away_recent: List[Dict[str, Any]] = []
+
+    if not os.environ.get("PYTEST_CURRENT_TEST") and os.path.exists(_CRICKET_DB_PATH):
+        try:
+            conn = sqlite3.connect(_CRICKET_DB_PATH, timeout=2)
+            rows = conn.execute(
+                """
+                SELECT event_id, league_name, format, home_team, away_team, status, winner_name, start_time_utc
+                FROM cricket_match_history
+                WHERE (home_team IN (?, ?) OR away_team IN (?, ?)) AND event_id != ?
+                ORDER BY start_time_utc DESC LIMIT 40
+                """,
+                (ht, at, ht, at, target["event_id"]),
+            ).fetchall()
+            conn.close()
+            for eid, lg, fmt, h, a, st, win, dt in rows:
+                item = {
+                    "event_id": eid,
+                    "league": lg,
+                    "format": fmt,
+                    "home_team": h,
+                    "away_team": a,
+                    "status": st,
+                    "winner": win,
+                    "start_time_utc": dt,
+                }
+                if {h, a} == {ht, at}:
+                    h2h_matches.append(item)
+                if ht in (h, a) and len(home_recent) < 6:
+                    home_recent.append(item)
+                if at in (h, a) and len(away_recent) < 6:
+                    away_recent.append(item)
+        except Exception:
+            pass
+
+    enriched = dict(target)
+    enriched["venue_profile"] = {"pitch_label": pitch_label, "par_delta": par_delta}
+    enriched["h2h_matches"] = h2h_matches[:8]
+    enriched["home_recent_matches"] = home_recent
+    enriched["away_recent_matches"] = away_recent
+    return enriched
 
 
 def _match_to_pick(m: Dict[str, Any]) -> Dict[str, Any]:

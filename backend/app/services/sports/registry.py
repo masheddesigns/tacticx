@@ -43,8 +43,8 @@ SPORTS_CATALOG: List[SportDefinition] = [
         slug="cricket",
         status="active",
         route="/cricket",
-        formats=["TEST", "ODI", "T20"],
-        description="International Tests, ODIs, T20Is and major domestic tournaments with live win-probability modeling.",
+        formats=["TEST", "ODI", "T20", "T10"],
+        description="International Tests, ODIs, T20Is, T10 and major domestic tournaments with live win-probability modeling.",
     ),
     SportDefinition(
         id="basketball",
@@ -84,6 +84,7 @@ CURATED_CRICKET_TOURNAMENTS: List[CricketTournament] = [
     CricketTournament("hundred", "19601", "The Hundred", "The Hundred", "domestic", "T20", "England"),
     CricketTournament("super_smash", "8655", "Super Smash", "Super Smash", "domestic", "T20", "New Zealand"),
     CricketTournament("bpl", "8653", "Bangladesh Premier League", "BPL", "domestic", "T20", "Bangladesh"),
+    CricketTournament("abu_dhabi_t10", "19572", "Abu Dhabi T10 League", "Abu Dhabi T10", "domestic", "T10", "UAE"),
     # Main Domestic First-Class & List A
     CricketTournament("sheffield_shield", "8043", "Sheffield Shield", "Sheffield Shield", "domestic", "TEST", "Australia"),
     CricketTournament("county_champ", "8050", "County Championship", "County Champ", "domestic", "TEST", "England"),

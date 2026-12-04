@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Check,
@@ -100,7 +101,12 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <div className="text-sm font-semibold text-white truncate">{p.fixture}</div>
+          <Link
+            to={`/cricket/matches/${p.event_id}`}
+            className="text-sm font-semibold text-white hover:text-[#21e786] truncate transition-colors"
+          >
+            {p.fixture}
+          </Link>
           <span className="text-xs font-mono text-amber-300 shrink-0">@{p.odds.toFixed(2)}</span>
         </div>
 

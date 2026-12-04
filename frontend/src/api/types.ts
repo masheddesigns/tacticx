@@ -1367,6 +1367,9 @@ export interface CricketMatchIntelligence {
   projected_total: string;
   tactical_edge: string;
   model_basis: string;
+  model_agreement?: number;
+  resource_pct?: number | null;
+  h2h_summary?: string;
 }
 
 export interface CricketMatch {
@@ -1376,7 +1379,7 @@ export interface CricketMatch {
   status: 'LIVE' | 'SCHEDULED' | 'FINISHED';
   status_detail: string;
   status_summary: string;
-  format: 'TEST' | 'ODI' | 'T20';
+  format: 'TEST' | 'ODI' | 'T20' | 'T10';
   format_label: string;
   scope: 'international' | 'domestic';
   is_major_domestic: boolean;
@@ -1395,6 +1398,27 @@ export interface CricketMatch {
   intelligence: CricketMatchIntelligence;
 }
 
+export interface CricketHistoryItem {
+  event_id: string;
+  league: string;
+  format: string;
+  home_team: string;
+  away_team: string;
+  status: string;
+  winner: string;
+  start_time_utc: string;
+}
+
+export interface CricketMatchDetail extends CricketMatch {
+  venue_profile?: {
+    pitch_label: string;
+    par_delta: number;
+  };
+  h2h_matches?: CricketHistoryItem[];
+  home_recent_matches?: CricketHistoryItem[];
+  away_recent_matches?: CricketHistoryItem[];
+}
+
 export interface CricketMatchesResponse {
   sport: string;
   provider: string;
@@ -1408,6 +1432,7 @@ export interface CricketMatchesResponse {
     test: number;
     odi: number;
     t20: number;
+    t10: number;
   };
   matches: CricketMatch[];
   tournaments: CricketTournament[];
