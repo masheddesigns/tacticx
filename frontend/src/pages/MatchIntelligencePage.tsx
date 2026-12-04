@@ -383,7 +383,7 @@ export const MatchIntelligencePage: React.FC = () => {
       {activeTab === 'analysis' && (
         <div className="space-y-6">
           {/* 11. MiroFish Qualitative Simulation */}
-          <MiroFishSection mirofish={intel.mirofish} />
+          <MiroFishSection mirofish={intel.mirofish} matchId={idNum} temporalMode={temporalMode} />
 
           {/* 9. Scenario Sensitivity Analysis */}
           {intel.scenarios?.length > 0 && (

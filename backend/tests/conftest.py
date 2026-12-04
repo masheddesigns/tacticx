@@ -11,6 +11,8 @@ from sqlalchemy.orm import sessionmaker
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
+os.environ.setdefault("MIROFISH_ENABLED", "false")
+os.environ.setdefault("MIROFISH_ENDPOINT", "")
 
 from app.api.dependencies import get_db  # noqa: E402
 from app.db.models import Base  # noqa: E402

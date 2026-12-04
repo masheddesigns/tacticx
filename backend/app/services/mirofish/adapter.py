@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 
@@ -43,6 +44,37 @@ class DisabledProvider(MiroFishProvider):
                             "MiroFish is not configured (no external service bound)")
 
 
+def _poisson_metrics(hl: float, al: float, max_goals: int = 8) -> Dict[str, float]:
+    """Compute independent Poisson 1X2, Over 2.5, and BTTS probabilities."""
+    hl = max(0.05, float(hl))
+    al = max(0.05, float(al))
+    ph = [math.exp(-hl) * (hl ** i) / math.factorial(i) for i in range(max_goals + 1)]
+    pa = [math.exp(-al) * (al ** j) / math.factorial(j) for j in range(max_goals + 1)]
+    home_p = draw_p = away_p = over25_p = btts_p = total_p = 0.0
+    for i, pi in enumerate(ph):
+        for j, pj in enumerate(pa):
+            p = pi * pj
+            total_p += p
+            if i > j:
+                home_p += p
+            elif i == j:
+                draw_p += p
+            else:
+                away_p += p
+            if i + j >= 3:
+                over25_p += p
+            if i >= 1 and j >= 1:
+                btts_p += p
+    norm = total_p if total_p > 0 else 1.0
+    return {
+        "home": home_p / norm,
+        "draw": draw_p / norm,
+        "away": away_p / norm,
+        "over_2_5": over25_p / norm,
+        "btts": btts_p / norm,
+    }
+
+
 class LocalSimulationProvider(MiroFishProvider):
     name = "local"
 
@@ -66,37 +98,93 @@ class LocalSimulationProvider(MiroFishProvider):
         home_team = (payload.get("home_team") or {}).get("name", "Home")
         away_team = (payload.get("away_team") or {}).get("name", "Away")
 
+        expected_goals = payload.get("expected_goals") or {}
+        core_pred = payload.get("core_prediction") or {}
+        derived = payload.get("derived_probabilities") or {}
+        uncertainty = payload.get("uncertainty") or {}
+        disagreement = payload.get("model_disagreement") or {}
+        completeness = payload.get("data_completeness") or {}
+        params = scenario.get("parameters") or {}
+
+        base_hl = float(expected_goals.get("home_lambda") or 1.35)
+        base_al = float(expected_goals.get("away_lambda") or 1.15)
+        home_mult = float(params.get("home_mult", 1.0) or 1.0)
+        away_mult = float(params.get("away_mult", 1.0) or 1.0)
+        scenario_desc = str(params.get("description") or f"Scenario {scenario_id}")
+
+        sim_hl = max(0.15, round(base_hl * home_mult, 3))
+        sim_al = max(0.15, round(base_al * away_mult, 3))
+        sim_total = round(sim_hl + sim_al, 3)
+
+        base_m = _poisson_metrics(base_hl, base_al)
+        sim_m = _poisson_metrics(sim_hl, sim_al)
+
+        delta_h_pp = round((sim_m["home"] - base_m["home"]) * 100.0, 1)
+        delta_d_pp = round((sim_m["draw"] - base_m["draw"]) * 100.0, 1)
+        delta_a_pp = round((sim_m["away"] - base_m["away"]) * 100.0, 1)
+        delta_o25_pp = round((sim_m["over_2_5"] - base_m["over_2_5"]) * 100.0, 1)
+        delta_btts_pp = round((sim_m["btts"] - base_m["btts"]) * 100.0, 1)
+
+        core_h = round(float(core_pred.get("home", base_m["home"])) * 100.0, 1)
+        core_d = round(float(core_pred.get("draw", base_m["draw"])) * 100.0, 1)
+        core_a = round(float(core_pred.get("away", base_m["away"])) * 100.0, 1)
+        base_o25 = round(float(derived.get("over_2_5", base_m["over_2_5"])) * 100.0, 1)
+        base_btts = round(float(derived.get("btts_yes", base_m["btts"])) * 100.0, 1)
+
+        unc_level = str(uncertainty.get("level") or uncertainty.get("tier") or "moderate")
+        disagree_level = str(disagreement.get("level") or "low")
+        comp_score = completeness.get("score")
+        comp_str = f"{round(float(comp_score) * 100)}%" if isinstance(comp_score, (int, float)) else "standard"
+
         observations = [
             {
                 "kind": "sensitivity",
                 "statement": (
-                    f"Under this scenario ({scenario_id}), the simulated environment "
-                    f"produced tactical variance in transition phases for {home_team} vs {away_team}."
+                    f"Under this scenario ({scenario_id}: {scenario_desc}), simulated xG for "
+                    f"{home_team} vs {away_team} shifts from {base_hl:.2f}-{base_al:.2f} to "
+                    f"{sim_hl:.2f}-{sim_al:.2f} ({sim_total:.2f} total), producing 1X2 sensitivity "
+                    f"deltas of Home {delta_h_pp:+.1f}pp, Draw {delta_d_pp:+.1f}pp, Away {delta_a_pp:+.1f}pp "
+                    f"and Over 2.5 {delta_o25_pp:+.1f}pp / BTTS {delta_btts_pp:+.1f}pp."
                 ),
                 "detail": {
                     "scenario_id": scenario_id,
-                    "focus": "transition_variance",
+                    "home_mult": home_mult,
+                    "away_mult": away_mult,
+                    "baseline_xg": {"home": round(base_hl, 3), "away": round(base_al, 3)},
+                    "simulated_xg": {"home": sim_hl, "away": sim_al, "total": sim_total},
+                    "delta_pp": {
+                        "home": delta_h_pp,
+                        "draw": delta_d_pp,
+                        "away": delta_a_pp,
+                        "over_2_5": delta_o25_pp,
+                        "btts": delta_btts_pp,
+                    },
                 },
             },
             {
                 "kind": "divergence",
                 "statement": (
-                    "The simulation indicates elevated volatility in defensive shape "
-                    "when subjected to sustained high-press sequences."
+                    f"The simulation indicates {unc_level} outcome uncertainty and {disagree_level} "
+                    f"cross-model disagreement around the {core_h:.1f}% / {core_d:.1f}% / {core_a:.1f}% "
+                    f"baseline 1X2 profile (Over 2.5 baseline {base_o25:.1f}%, BTTS {base_btts:.1f}%)."
                 ),
                 "detail": {
                     "scenario_id": scenario_id,
-                    "factor": "high_press_resistance",
+                    "uncertainty_level": unc_level,
+                    "model_disagreement": disagree_level,
+                    "baseline_1x2_pct": {"home": core_h, "draw": core_d, "away": core_a},
                 },
             },
             {
                 "kind": "caveat",
                 "statement": (
-                    "This scenario was associated with stochastic perturbation in secondary chances; "
-                    "qualitative stress-test context only."
+                    f"This scenario was associated with {comp_str} pre-match data completeness; "
+                    f"outputs represent qualitative tactical stress-testing only and do not alter "
+                    f"statistical predictions."
                 ),
                 "detail": {
                     "scenario_id": scenario_id,
+                    "data_completeness": comp_str,
                     "mode": "qualitative_simulation",
                 },
             },
@@ -104,9 +192,11 @@ class LocalSimulationProvider(MiroFishProvider):
 
         narrative = (
             f"Under this scenario ({scenario_id}), the simulation indicates that {home_team} "
-            f"and {away_team} experience altered structural balance in midfield control. "
-            f"The simulated environment produced subtle shifts in direct counter-attack exposure, "
-            f"highlighting sensitivity to set-piece positioning without altering statistical likelihoods."
+            f"(simulated xG {sim_hl:.2f}) and {away_team} (simulated xG {sim_al:.2f}) experience "
+            f"a {delta_o25_pp:+.1f}pp shift in Over 2.5 sensitivity and {delta_h_pp:+.1f}pp / "
+            f"{delta_a_pp:+.1f}pp swing in home/away win balance. The simulated environment produced "
+            f"this stress-test relative to the {core_h:.1f}%-{core_d:.1f}%-{core_a:.1f}% statistical "
+            f"baseline with {unc_level} uncertainty and {comp_str} data coverage."
         )
 
         return {

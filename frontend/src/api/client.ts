@@ -238,6 +238,28 @@ export const apiClient = {
     });
   },
 
+  runMirofishScenario: async (
+    matchId: number,
+    scenarioId: string = 'baseline',
+    mode: string = 'strict_prematch',
+  ): Promise<any> => {
+    return request<any>(`/intelligence/${matchId}/mirofish`, {
+      method: 'POST',
+      body: JSON.stringify({ scenario_id: scenarioId, mode }),
+    });
+  },
+
+  runMirofishBatch: async (
+    matchId: number,
+    scenarioIds?: string[],
+    mode: string = 'strict_prematch',
+  ): Promise<any> => {
+    return request<any>(`/intelligence/${matchId}/mirofish/batch`, {
+      method: 'POST',
+      body: JSON.stringify({ scenario_ids: scenarioIds ?? null, mode }),
+    });
+  },
+
   // Catalog
   getLeagues: async (signal?: AbortSignal): Promise<LeaguesResponse> => {
     return request<LeaguesResponse>('/leagues', { signal });
