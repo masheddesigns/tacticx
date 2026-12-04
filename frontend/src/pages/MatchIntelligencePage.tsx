@@ -111,8 +111,10 @@ export const MatchIntelligencePage: React.FC = () => {
         {loadingMatchSection ? (
           <MatchHeader match={loadingMatchSection} onShare={() => setShareOpen(true)} />
         ) : (
-          <div className="rounded-2xl border border-[#242938] bg-[#161922] p-8 animate-pulse h-48 flex items-center justify-center">
-            <LoadingSpinner label={`Assembling Canonical Intelligence for Match #${idNum}...`} />
+          <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6 animate-pulse space-y-3">
+            <div className="h-4 w-48 bg-[#242938] rounded" />
+            <div className="h-8 w-3/4 bg-[#1e2433] rounded" />
+            <div className="h-3 w-40 bg-[#242938] rounded" />
           </div>
         )}
 
