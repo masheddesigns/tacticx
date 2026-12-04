@@ -277,11 +277,13 @@ def _venue_context(venue_name: str) -> Tuple[str, int]:
 
 def _team_elo(name: str, form_adj: Optional[Dict[str, float]] = None) -> float:
     low = name.lower().strip()
+    is_age_or_a = any(tok in low for tok in ("women", "under-19", "u19", " a", " xi", "lions", "emerg"))
     base = None
-    for key, val in _TEAM_PRIOR_ELO.items():
-        if key in low:
-            base = val
-            break
+    if not is_age_or_a:
+        for key, val in _TEAM_PRIOR_ELO.items():
+            if low == key:
+                base = val
+                break
     if base is None:
         h = sum(ord(ch) for ch in low) % 45
         base = 1500.0 + h
