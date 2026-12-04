@@ -1,4 +1,4 @@
-"""Unified Cricket ML & DLS Resource Engine (Cricsheet-inspired phase/resource + multi-factor ensemble)."""
+"""Unified Cricket ML & DLS Resource Engine (Cricsheet-inspired phase/resource + H2H + multi-factor ensemble)."""
 from __future__ import annotations
 
 import math
@@ -13,7 +13,6 @@ def remaining_batting_resource(overs_bowled: float, wickets_lost: int, max_overs
         return 0.0
     ov_frac = overs_left / max(1.0, max_overs)
     wkt_factor = (wkts_left / 10.0) ** 0.72
-    # Non-linear curve: wickets matter more when many overs remain
     res = (1.0 - math.exp(-2.3 * ov_frac)) / (1.0 - math.exp(-2.3)) * (0.35 + 0.65 * wkt_factor)
     return max(0.0, min(1.0, res))
 
@@ -32,10 +31,12 @@ def predict_cricket_ensemble(
     parsed_a: Optional[Tuple[int, int, Optional[float], Optional[int]]],
     home_winner: bool,
     away_winner: bool,
+    h2h_elo_delta: float = 0.0,
+    h2h_summary: str = "",
 ) -> Dict[str, Any]:
-    """Combine Elo, Venue/Form, and Live DLS Resource + Chase Pressure sub-models."""
-    # Sub-model 1: Format-aware Elo prior
-    elo_diff = (elo_h + 18.0 - elo_a) / 400.0
+    """Combine Elo, Previous Games Form, H2H, Venue/Pitch, and Live DLS/Test Lead sub-models."""
+    # Sub-model 1: Format-aware Elo + Previous Games Form + H2H Prior
+    elo_diff = (elo_h + 18.0 + h2h_elo_delta - elo_a) / 400.0
     p_elo = 1.0 / (1.0 + 10.0 ** (-elo_diff))
 
     # Sub-model 2: Venue & Pitch-Adjusted Prior
@@ -52,10 +53,11 @@ def predict_cricket_ensemble(
         home_prob = prior_h
         away_prob = 1.0 - prior_h
 
+    h2h_note = f" · {h2h_summary}" if h2h_summary else ""
     tactical_edge = (
-        f"{home_team} edge ({pitch_label})"
+        f"{home_team} edge ({pitch_label}{h2h_note})"
         if home_prob >= away_prob
-        else f"{away_team} edge ({pitch_label})"
+        else f"{away_team} edge ({pitch_label}{h2h_note})"
     )
     if fmt_family == "T20":
         projected_total = f"{166 + par_delta}-{180 + par_delta} ({pitch_label})"
@@ -64,7 +66,7 @@ def predict_cricket_ensemble(
     else:
         projected_total = f"340-390 ({pitch_label})"
 
-    model_basis = f"Unified {fmt_family} Ensemble (Elo + Form + Pitch)"
+    model_basis = f"Unified {fmt_family} Ensemble (Elo + Form + H2H + Pitch)"
     agreement = round((1.0 - abs(p_elo - p_venue)) * 100.0, 1)
     resource_pct: Optional[float] = None
 
@@ -103,11 +105,9 @@ def predict_cricket_ensemble(
             resource_pct = round(res_rem * 100.0, 1)
 
             par_rrr = (8.4 + par_delta * 0.08) if fmt_family == "T20" else ((5.8 + par_delta * 0.03) if fmt_family == "ODI" else 3.6)
-            # Blend logistic RRR pressure + DLS resource cushion + Elo prior
             z_chase = (par_rrr - rrr) * 0.52 + (wkts_left - 5) * 0.26 + (res_rem - 0.35) * 1.15
             p_chase_live = 1.0 / (1.0 + math.exp(-z_chase))
             p_prior_side = prior_h if side == "home" else (1.0 - prior_h)
-            # Blend live state (82%) with pre-match prior (18%)
             p_chase = max(0.03, min(0.97, 0.82 * p_chase_live + 0.18 * p_prior_side))
 
             if fmt_family == "TEST":
@@ -129,19 +129,55 @@ def predict_cricket_ensemble(
             projected_total = f"Target {target}"
             model_basis = f"Unified {fmt_family} DLS Resource + Chase Ensemble"
             agreement = round((1.0 - abs(p_chase_live - p_prior_side) * 0.35) * 100.0, 1)
+
+        elif fmt_family == "TEST" and parsed_h and parsed_a:
+            # Test / First-Class multi-innings lead & wickets-in-hand live model
+            rh, wh, _, _ = parsed_h
+            ra, wa, _, _ = parsed_a
+            # Estimate remaining potential for team still batting (if wickets < 10)
+            est_h = rh + (max(0, 10 - wh) * 18 if wh < 10 else 0)
+            est_a = ra + (max(0, 10 - wa) * 18 if wa < 10 else 0)
+            lead_diff = est_h - est_a
+            z_lead = lead_diff / 110.0 + (prior_h - 0.5) * 1.1
+            p_home_cond = max(0.06, min(0.94, 1.0 / (1.0 + math.exp(-z_lead))))
+            draw_prob = max(0.12, min(0.36, 0.28 - abs(lead_diff) / 1400.0))
+            home_prob = p_home_cond * (1.0 - draw_prob)
+            away_prob = (1.0 - p_home_cond) * (1.0 - draw_prob)
+            leader = home_team if rh >= ra else away_team
+            raw_lead = abs(rh - ra)
+            tactical_edge = f"{leader} +{raw_lead} run position ({10 - wa} away / {10 - wh} home wkts)"
+            projected_total = f"Lead {raw_lead}"
+            model_basis = "Unified TEST Lead & Wickets Live Model"
+            agreement = round((1.0 - abs(p_home_cond - prior_h) * 0.3) * 100.0, 1)
+
         elif parsed_h or parsed_a:
+            # 1st innings live projection + live win-probability adjustment
             active_side = "home" if (parsed_h and not parsed_a) else ("away" if (parsed_a and not parsed_h) else "home")
             runs, wkts, overs, _ = parsed_h if active_side == "home" else parsed_a  # type: ignore[misc]
             ov = max(1.0, overs or 6.0)
             crr = runs / ov
             res_rem = remaining_batting_resource(ov, wkts, max_overs)
             resource_pct = round(res_rem * 100.0, 1)
+
             if fmt_family in ("T20", "ODI"):
                 par_base = (172 + par_delta) if fmt_family == "T20" else (282 + par_delta)
-                proj = int(round(runs + par_base * res_rem * (0.7 + 0.3 * min(1.5, crr / (par_base / max_overs)))))
+                par_rr = par_base / max_overs
+                proj = int(round(runs + par_base * res_rem * (0.7 + 0.3 * min(1.5, crr / par_rr))))
                 projected_total = f"Proj {proj} ({crr:.2f} RPO)"
+                # Batting team gains win-prob if projected > par, loses if wickets/RR lag
+                bat_shift = max(-0.22, min(0.22, (proj - par_base) / (par_base * 0.65)))
+                p_bat = max(0.08, min(0.92, (prior_h if active_side == "home" else 1.0 - prior_h) + bat_shift))
+                if active_side == "home":
+                    home_prob, away_prob = p_bat, 1.0 - p_bat
+                else:
+                    away_prob, home_prob = p_bat, 1.0 - p_bat
             else:
                 projected_total = f"{runs}/{wkts} ({crr:.2f} RPO)"
+                bat_shift = max(-0.14, min(0.14, (crr - 3.4) * 0.05 - max(0, wkts - 3) * 0.025))
+                p_h_cond = max(0.08, min(0.92, prior_h + (bat_shift if active_side == "home" else -bat_shift)))
+                home_prob = p_h_cond * (1.0 - draw_prob)
+                away_prob = (1.0 - p_h_cond) * (1.0 - draw_prob)
+
             model_basis = f"Unified {fmt_family} DLS Resource + Run-Rate Model"
             tactical_edge = f"CRR {crr:.2f} · {resource_pct}% DLS res · {10 - wkts} wkts left"
 
@@ -154,4 +190,5 @@ def predict_cricket_ensemble(
         "model_basis": model_basis,
         "model_agreement": agreement,
         "resource_pct": resource_pct,
+        "h2h_summary": h2h_summary,
     }

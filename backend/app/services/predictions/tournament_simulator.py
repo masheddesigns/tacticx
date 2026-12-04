@@ -64,12 +64,13 @@ def simulate_football_tournament(
             "top4_locks": [],
         }
 
-    # 1. Compute time-decay multi-season Elo ratings across all recorded finished matches
+    # 1. Compute time-decay multi-season Elo + pairwise H2H across all recorded finished matches
     latest_finished_dt = max(
         (m.kickoff_at for m in all_matches if m.status == "FINISHED" and m.kickoff_at is not None),
         default=None,
     )
     elo: Dict[int, float] = defaultdict(lambda: 1500.0)
+    h2h_record: Dict[tuple[int, int], List[float]] = defaultdict(list)
     team_ids_seen = set()
     for m in all_matches:
         team_ids_seen.add(m.home_team_id)
@@ -84,6 +85,8 @@ def simulate_football_tournament(
                 sa = 0.5
             else:
                 sa = 0.0
+            h2h_record[(m.home_team_id, m.away_team_id)].append(sa)
+            h2h_record[(m.away_team_id, m.home_team_id)].append(1.0 - sa)
             gd_mult = 1.0 + min(0.5, abs(m.home_score - m.away_score) * 0.12)
             days_ago = (
                 (latest_finished_dt - m.kickoff_at).total_seconds() / 86400.0
@@ -196,10 +199,16 @@ def simulate_football_tournament(
     top4_finishes: Dict[int, int] = defaultdict(int)
     pts_accum: Dict[int, float] = defaultdict(float)
 
-    # Precompute pairwise match probabilities using Unified Dixon-Coles + Time-Decay Elo
+    # Precompute pairwise match probabilities using Unified Dixon-Coles + Time-Decay Elo + H2H
     pair_probs: List[tuple[int, int, float, float]] = []
     for hid, aid in sim_pairs:
-        elo_diff = elo[hid] + 45.0 - elo[aid]
+        recent_h2h = h2h_record.get((hid, aid), [])[-6:]
+        h2h_adj = 0.0
+        if recent_h2h:
+            # Bayesian-shrunk H2H shift toward 0.5
+            h2h_rate = (sum(recent_h2h) + 2.0) / (len(recent_h2h) + 4.0)
+            h2h_adj = (h2h_rate - 0.5) * 65.0
+        elo_diff = elo[hid] + 45.0 + h2h_adj - elo[aid]
         lam_h = max(0.35, min(3.4, 1.45 * math.exp(elo_diff / 850.0)))
         lam_a = max(0.30, min(3.1, 1.20 * math.exp(-elo_diff / 850.0)))
         dc = unified_dixon_coles_1x2(lam_h, lam_a)

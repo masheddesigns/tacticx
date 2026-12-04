@@ -184,16 +184,18 @@ def _persist_cricket_matches(matches: List[Dict[str, Any]]) -> None:
         logger.debug("Cricket history persistence skipped: %s", exc)
 
 
-def _load_recent_form_elo() -> Dict[str, float]:
+def _load_recent_form_and_h2h() -> Tuple[Dict[str, float], Dict[Tuple[str, str], Tuple[int, int]]]:
+    """Load persisted team form Elo adjustments and pairwise H2H win counts from cricket_history.db."""
     if os.environ.get("PYTEST_CURRENT_TEST") or not os.path.exists(_CRICKET_DB_PATH):
-        return {}
+        return {}, {}
     try:
         conn = sqlite3.connect(_CRICKET_DB_PATH, timeout=2)
         rows = conn.execute(
-            "SELECT home_team, away_team, winner_name FROM cricket_match_history WHERE status='FINISHED' ORDER BY updated_at DESC LIMIT 200"
+            "SELECT home_team, away_team, winner_name FROM cricket_match_history WHERE status='FINISHED' ORDER BY updated_at DESC LIMIT 400"
         ).fetchall()
         conn.close()
         adj: Dict[str, float] = {}
+        h2h: Dict[Tuple[str, str], Tuple[int, int]] = {}
         for ht, at, w in rows:
             if w == ht:
                 adj[ht] = adj.get(ht, 0.0) + 12.0
@@ -201,9 +203,17 @@ def _load_recent_form_elo() -> Dict[str, float]:
             elif w == at:
                 adj[at] = adj.get(at, 0.0) + 12.0
                 adj[ht] = adj.get(ht, 0.0) - 8.0
-        return {k: max(-45.0, min(45.0, v)) for k, v in adj.items()}
+            if ht and at and w in (ht, at):
+                a, b = sorted([ht, at])
+                wa, wb = h2h.get((a, b), (0, 0))
+                if w == a:
+                    wa += 1
+                else:
+                    wb += 1
+                h2h[(a, b)] = (wa, wb)
+        return {k: max(-45.0, min(45.0, v)) for k, v in adj.items()}, h2h
     except Exception:
-        return {}
+        return {}, {}
 
 
 def _venue_context(venue_name: str) -> Tuple[str, int]:
@@ -241,13 +251,29 @@ def _compute_cricket_intelligence(
     away_winner: bool,
     venue_name: str = "",
     form_adj: Optional[Dict[str, float]] = None,
+    h2h_map: Optional[Dict[Tuple[str, str], Tuple[int, int]]] = None,
 ) -> Dict[str, Any]:
-    """Compute unified multi-factor + DLS resource quantitative probabilities."""
+    """Compute unified multi-factor + DLS resource + H2H quantitative probabilities."""
     pitch_label, par_delta = _venue_context(venue_name)
     elo_h = _team_elo(home_team, form_adj)
     elo_a = _team_elo(away_team, form_adj)
     parsed_h = _parse_score_numbers(home_score)
     parsed_a = _parse_score_numbers(away_score)
+
+    h2h_elo_delta = 0.0
+    h2h_summary = ""
+    if h2h_map and home_team and away_team:
+        a, b = sorted([home_team, away_team])
+        wa, wb = h2h_map.get((a, b), (0, 0))
+        tot = wa + wb
+        if tot > 0:
+            wh = wa if home_team == a else wb
+            w_away = tot - wh
+            # Bayesian-shrunk H2H adjustment toward 50%
+            h2h_rate = (wh + 1.5) / (tot + 3.0)
+            h2h_elo_delta = (h2h_rate - 0.5) * 90.0
+            h2h_summary = f"H2H {wh}-{w_away}"
+
     return predict_cricket_ensemble(
         fmt_family=fmt_family,
         status_state=status_state,
@@ -262,6 +288,8 @@ def _compute_cricket_intelligence(
         parsed_a=parsed_a,
         home_winner=home_winner,
         away_winner=away_winner,
+        h2h_elo_delta=h2h_elo_delta,
+        h2h_summary=h2h_summary,
     )
 
 
@@ -269,6 +297,7 @@ def _parse_espn_event(
     ev: Dict[str, Any],
     league_obj: Dict[str, Any],
     form_adj: Optional[Dict[str, float]] = None,
+    h2h_map: Optional[Dict[Tuple[str, str], Tuple[int, int]]] = None,
 ) -> Optional[Dict[str, Any]]:
     comp = (ev.get("competitions") or [{}])[0]
     competitors = comp.get("competitors") or []
@@ -325,6 +354,7 @@ def _parse_espn_event(
         away_winner=away_winner,
         venue_name=venue_name,
         form_adj=form_adj,
+        h2h_map=h2h_map,
     )
 
     return {
@@ -373,14 +403,14 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
         return _CACHE["matches"]
 
     by_id: Dict[str, Dict[str, Any]] = {}
-    form_adj = _load_recent_form_elo()
+    form_adj, h2h_map = _load_recent_form_and_h2h()
 
     panel = _fetch_json(_ESPN_SCOREPANEL_URL)
     if panel:
         for group in panel.get("scores", []) or []:
             league_obj = (group.get("leagues") or [{}])[0]
             for ev in group.get("events", []) or []:
-                parsed = _parse_espn_event(ev, league_obj, form_adj=form_adj)
+                parsed = _parse_espn_event(ev, league_obj, form_adj=form_adj, h2h_map=h2h_map)
                 if parsed and parsed["event_id"]:
                     by_id[parsed["event_id"]] = parsed
 
@@ -390,7 +420,7 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
             continue
         league_obj = (board.get("leagues") or [{}])[0]
         for ev in board.get("events", []) or []:
-            parsed = _parse_espn_event(ev, league_obj, form_adj=form_adj)
+            parsed = _parse_espn_event(ev, league_obj, form_adj=form_adj, h2h_map=h2h_map)
             if parsed and parsed["event_id"] and parsed["event_id"] not in by_id:
                 by_id[parsed["event_id"]] = parsed
 
