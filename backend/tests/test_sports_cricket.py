@@ -128,3 +128,21 @@ def test_unified_engines_math_and_status(client):
     assert st.status_code == 200
     assert "Unified Football Ensemble" in st.json()["football"]["engine"]
     assert "Unified Cricket ML" in st.json()["cricket"]["engine"]
+
+    # Micro-markets check
+    from app.services.sports.cricket_micromarkets import compute_cricket_micromarkets
+    mm = compute_cricket_micromarkets(
+        fmt_family="T20",
+        status="LIVE",
+        home_team="India",
+        away_team="Australia",
+        pitch_label="Batting / High-Scoring",
+        par_delta=12,
+        parsed_h=(85, 2, 9.2, None),
+        parsed_a=None,
+    )
+    assert mm["over_runs"]["expected_runs"] > 0
+    assert abs((mm["odd_even"]["over_odd_prob"] + mm["odd_even"]["over_even_prob"]) - 100.0) < 0.2
+    assert len(mm["next_wicket"]["methods"]) == 4
+    assert len(mm["player_to_score"]) == 4
+    assert len(mm["visualizations"]["worm_series"]) == 10

@@ -1442,6 +1442,48 @@ export interface CricketMatchDetail extends CricketMatch {
     is_home_team: boolean;
     is_away_team: boolean;
   }[];
+  micromarkets?: {
+    phase_now: string;
+    over_runs: {
+      expected_runs: number;
+      line: number;
+      over_prob: number;
+      over_odds: number;
+      under_prob: number;
+      under_odds: number;
+    };
+    odd_even: {
+      over_odd_prob: number;
+      over_odd_odds: number;
+      over_even_prob: number;
+      over_even_odds: number;
+      innings_odd_prob: number;
+      innings_even_prob: number;
+    };
+    next_wicket: {
+      in_next_2_overs_prob: number;
+      in_next_2_overs_odds: number;
+      methods: { method: string; prob: number; odds: number }[];
+    };
+    boundaries: {
+      sixes_line: number;
+      over_sixes_prob: number;
+      over_sixes_odds: number;
+      under_sixes_prob: number;
+      under_sixes_odds: number;
+    };
+    player_to_score: {
+      player: string;
+      current_score: string;
+      market: string;
+      prob: number;
+      odds: number;
+    }[];
+    visualizations: {
+      phases: { phase: string; rpo: number; wicket_risk: number }[];
+      worm_series: { over: number; par_runs: number; projected_runs: number }[];
+    };
+  };
 }
 
 export interface FootballMatchContextResponse {

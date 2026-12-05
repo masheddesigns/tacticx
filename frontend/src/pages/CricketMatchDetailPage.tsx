@@ -16,6 +16,7 @@ import {
 import { apiClient } from '../api/client';
 import { CricketHistoryItem } from '../api/types';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { CricketMicroMarketsSection } from '../components/sports/CricketMicroMarketsSection';
 import { useSlipBuilder } from '../context/SlipBuilderContext';
 
 function formatLocalTime(iso: string): string {
@@ -337,6 +338,9 @@ export const CricketMatchDetailPage: React.FC = () => {
           </div>
         )}
       </section>
+
+      {/* Parimatch-Style Micro-Markets & Visualizations */}
+      <CricketMicroMarketsSection match={m} />
 
       {/* Home & Away Split Stats */}
       {(m.home_splits || m.away_splits) && (

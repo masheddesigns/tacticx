@@ -12,6 +12,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
 from datetime import datetime, timedelta, timezone
+from app.services.sports.cricket_micromarkets import compute_cricket_micromarkets, fetch_espn_match_summary
 from app.services.sports.cricket_ml import predict_cricket_ensemble
 from app.services.sports.cricket_odds import lookup_match_odds
 from app.services.sports.registry import CURATED_CRICKET_TOURNAMENTS, get_cricket_tournaments
@@ -741,6 +742,19 @@ def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
     if away_splits["played"] > 0:
         away_splits["win_pct"] = round((away_splits["won"] / away_splits["played"]) * 100.0, 1)
 
+    summary_data = fetch_espn_match_summary(target["league"].get("id", ""), target["event_id"])
+    micromarkets = compute_cricket_micromarkets(
+        fmt_family=target["format"],
+        status=target["status"],
+        home_team=ht,
+        away_team=at,
+        pitch_label=pitch_label,
+        par_delta=par_delta,
+        parsed_h=_parse_score_numbers(target["home_team"].get("score", "")),
+        parsed_a=_parse_score_numbers(target["away_team"].get("score", "")),
+        summary_data=summary_data,
+    )
+
     enriched = dict(target)
     enriched["venue_profile"] = {"pitch_label": pitch_label, "par_delta": par_delta}
     enriched["h2h_matches"] = h2h_matches[:8]
@@ -749,6 +763,7 @@ def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
     enriched["home_splits"] = home_splits
     enriched["away_splits"] = away_splits
     enriched["league_table"] = league_table
+    enriched["micromarkets"] = micromarkets
     return enriched
 
 
