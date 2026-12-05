@@ -120,9 +120,9 @@ def fetch_cricket_market_odds(force_refresh: bool = False) -> Dict[Tuple[str, st
                 "sport_key": sport_key,
             }
 
+    _ODDS_CACHE["ts"] = now
     if by_pair:
         _ODDS_CACHE["by_pair"] = by_pair
-        _ODDS_CACHE["ts"] = now
     return by_pair or _ODDS_CACHE["by_pair"]
 
 
