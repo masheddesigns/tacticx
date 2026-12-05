@@ -1,39 +1,56 @@
-"""Safe version and build metadata helper for TacticX."""
+"""Safe version, phase, and build metadata helper for TacticX."""
 from __future__ import annotations
 
 import os
+import subprocess
+from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Any
 
 
+def _git_cmd(args: list[str], default: str) -> str:
+    try:
+        res = subprocess.run(
+            ["git", *args],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            return res.stdout.strip()
+    except Exception:  # noqa: BLE001
+        pass
+    return default
+
+
 @lru_cache
 def get_version_info() -> dict[str, Any]:
-    """Return non-sensitive version, git commit, and environment metadata."""
-    version = os.getenv("APP_VERSION", "0.1.0")
-    commit_sha = os.getenv("RENDER_GIT_COMMIT", os.getenv("GIT_COMMIT_SHA", os.getenv("COMMIT_SHA", "unknown")))
-
+    """Return non-sensitive version, phase, git commit, build number, and environment metadata."""
+    version = os.getenv("APP_VERSION", "2.5.0")
+    phase = os.getenv("APP_PHASE", "Phase 40 · Multi-Sport Engine v2")
+    commit_sha = os.getenv(
+        "RENDER_GIT_COMMIT",
+        os.getenv("GIT_COMMIT_SHA", os.getenv("COMMIT_SHA", "unknown")),
+    )
     if commit_sha == "unknown":
-        try:
-            import subprocess
+        commit_sha = _git_cmd(["rev-parse", "--short", "HEAD"], "unknown")
 
-            res = subprocess.run(
-                ["git", "rev-parse", "--short", "HEAD"],
-                capture_output=True,
-                text=True,
-                timeout=2,
-                check=False,
-            )
-            if res.returncode == 0 and res.stdout.strip():
-                commit_sha = res.stdout.strip()
-        except Exception:  # noqa: BLE001
-            commit_sha = "unknown"
+    build_number = os.getenv("BUILD_NUMBER", "")
+    if not build_number:
+        build_number = _git_cmd(["rev-list", "--count", "HEAD"], "1")
 
-    build_date = os.getenv("BUILD_DATE", "unknown")
+    build_date = os.getenv("BUILD_DATE", "")
+    if not build_date:
+        build_date = _git_cmd(["log", "-1", "--format=%cs"], datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+
     environment = os.getenv("ENVIRONMENT", "development")
 
     return {
         "service": "tacticx-backend",
         "version": version,
+        "phase": phase,
+        "build_number": build_number,
         "commit": commit_sha,
         "build_date": build_date,
         "environment": environment,

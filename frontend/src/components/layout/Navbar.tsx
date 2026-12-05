@@ -18,7 +18,9 @@ import {
   Calendar,
   Sparkles,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useReadyProbe, useUpcomingMatches } from '../../api/queries';
+import { API_BASE_URL } from '../../api/client';
 
 export const Navbar: React.FC = () => {
   const location = useLocation();
@@ -29,6 +31,17 @@ export const Navbar: React.FC = () => {
 
   const { data: ready } = useReadyProbe();
   const { data: upcoming } = useUpcomingMatches(72);
+  const { data: versionInfo } = useQuery({
+    queryKey: ['app-version'],
+    queryFn: async () => {
+      const root = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
+      const res = await fetch(`${root}/version`);
+      if (!res.ok) return null;
+      return res.json();
+    },
+    staleTime: 300_000,
+  });
+  const appVersion = versionInfo?.version || '2.5.0';
   const isHealthy = ready?.status === 'ok' || ready?.checks?.database === 'ok';
   const upcomingCount = upcoming?.data?.length || 0;
 
@@ -131,7 +144,7 @@ export const Navbar: React.FC = () => {
                 <span className="font-bold text-sm tracking-tight text-white flex items-center gap-1.5 font-sans">
                   TacticX
                   <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#1e222e] text-slate-400 font-medium border border-[#242938]">
-                    v1.7
+                    v{appVersion}
                   </span>
                 </span>
                 <span className="text-[10px] text-slate-400 font-sans hidden sm:block">

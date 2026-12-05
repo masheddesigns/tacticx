@@ -114,8 +114,8 @@ async def _lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="Football Prediction & Market Intelligence Engine",
-    version="0.1.0",
-    description="TacticX Phase 22: Production-deployable and observable analytical intelligence engine.",
+    version=get_version_info().get("version", "2.5.0"),
+    description="TacticX Multi-Sport Match Intelligence & Probability Engine (Football + Cricket).",
     lifespan=_lifespan,
 )
 
