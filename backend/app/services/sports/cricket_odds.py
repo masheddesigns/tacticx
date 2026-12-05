@@ -40,20 +40,26 @@ def fetch_cricket_market_odds(force_refresh: bool = False) -> Dict[Tuple[str, st
         return _ODDS_CACHE["by_pair"]
 
     by_pair: Dict[Tuple[str, str], Dict[str, Any]] = {}
-    for sport_key in _CRICKET_ODDS_SPORTS:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _fetch_one(sport_key: str):
         url = (
             f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/"
             f"?apiKey={api_key}&regions=uk,eu,au&markets=h2h"
         )
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "TacticX-Odds/1.0"})
-            with urllib.request.urlopen(req, timeout=6) as resp:
-                if resp.status != 200:
-                    continue
-                events = json.loads(resp.read().decode("utf-8"))
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                if resp.status == 200:
+                    return sport_key, json.loads(resp.read().decode("utf-8"))
         except Exception as exc:
             logger.debug("Cricket odds fetch skipped for %s: %s", sport_key, exc)
-            continue
+        return sport_key, []
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        fetched = list(pool.map(_fetch_one, _CRICKET_ODDS_SPORTS))
+
+    for sport_key, events in fetched:
 
         for ev in events or []:
             ht = ev.get("home_team", "")

@@ -473,7 +473,18 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
             pass
     form_adj, h2h_map, form_l5 = _load_recent_form_and_h2h()
 
-    panel = _fetch_json(_ESPN_SCOREPANEL_URL)
+    # Warm market odds cache once in parallel before parsing events
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        from app.services.sports.cricket_odds import fetch_cricket_market_odds
+        fetch_cricket_market_odds()
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        panel_future = pool.submit(_fetch_json, _ESPN_SCOREPANEL_URL, 6)
+        board_futures = [pool.submit(_fetch_json, _ESPN_LEAGUE_SCOREBOARD_URL.format(league_id=lid), 5) for lid in _POLL_LEAGUE_IDS]
+        panel = panel_future.result()
+        boards = [bf.result() for bf in board_futures]
+
     if panel:
         for group in panel.get("scores", []) or []:
             league_obj = (group.get("leagues") or [{}])[0]
@@ -484,8 +495,7 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
                     parsed["away_team"]["form_l5"] = form_l5.get(parsed["away_team"]["name"], "—")
                     by_id[parsed["event_id"]] = parsed
 
-    for lid in _POLL_LEAGUE_IDS:
-        board = _fetch_json(_ESPN_LEAGUE_SCOREBOARD_URL.format(league_id=lid), timeout=5)
+    for board in boards:
         if not board:
             continue
         league_obj = (board.get("leagues") or [{}])[0]
