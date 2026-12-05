@@ -766,6 +766,16 @@ export const apiClient = {
     );
   },
 
+  getFootballMatchContext: async (
+    matchId: number,
+    signal?: AbortSignal,
+  ): Promise<import('./types').FootballMatchContextResponse> => {
+    return request<import('./types').FootballMatchContextResponse>(
+      `/sports/football/matches/${matchId}/context`,
+      { signal },
+    );
+  },
+
   getCricketFutures: async (
     tournamentId: string = 'ipl',
     signal?: AbortSignal,

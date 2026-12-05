@@ -641,6 +641,9 @@ def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
     h2h_matches: List[Dict[str, Any]] = []
     home_recent: List[Dict[str, Any]] = []
     away_recent: List[Dict[str, Any]] = []
+    home_splits = {"played": 0, "won": 0, "lost": 0, "win_pct": 0.0}
+    away_splits = {"played": 0, "won": 0, "lost": 0, "win_pct": 0.0}
+    league_table: List[Dict[str, Any]] = []
 
     if not os.environ.get("PYTEST_CURRENT_TEST") and os.path.exists(_CRICKET_DB_PATH):
         try:
@@ -653,6 +656,14 @@ def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
                 ORDER BY start_time_utc DESC LIMIT 40
                 """,
                 (ht, at, ht, at, target["event_id"]),
+            ).fetchall()
+            lg_rows = conn.execute(
+                """
+                SELECT home_team, away_team, winner_name
+                FROM cricket_match_history
+                WHERE league_name = ? AND status = 'FINISHED'
+                """,
+                (target["league"]["name"],),
             ).fetchall()
             conn.close()
             for eid, lg, fmt, h, a, st, win, dt in rows:
@@ -672,14 +683,62 @@ def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
                     home_recent.append(item)
                 if at in (h, a) and len(away_recent) < 6:
                     away_recent.append(item)
+                if st == "FINISHED" and win:
+                    if h == ht:
+                        home_splits["played"] += 1
+                        if win == ht:
+                            home_splits["won"] += 1
+                        else:
+                            home_splits["lost"] += 1
+                    if a == at:
+                        away_splits["played"] += 1
+                        if win == at:
+                            away_splits["won"] += 1
+                        else:
+                            away_splits["lost"] += 1
+
+            # Build league/series table from finished matches in that league
+            tbl: Dict[str, Dict[str, Any]] = {}
+            for lh, la, lwin in lg_rows:
+                for tname in (lh, la):
+                    if tname not in tbl:
+                        tbl[tname] = {"team_name": tname, "played": 0, "won": 0, "lost": 0, "points": 0}
+                tbl[lh]["played"] += 1
+                tbl[la]["played"] += 1
+                if lwin == lh:
+                    tbl[lh]["won"] += 1
+                    tbl[lh]["points"] += 2
+                    tbl[la]["lost"] += 1
+                elif lwin == la:
+                    tbl[la]["won"] += 1
+                    tbl[la]["points"] += 2
+                    tbl[lh]["lost"] += 1
+                else:
+                    tbl[lh]["points"] += 1
+                    tbl[la]["points"] += 1
+            for tname, row in tbl.items():
+                row["is_home_team"] = tname == ht
+                row["is_away_team"] = tname == at
+                league_table.append(row)
+            league_table.sort(key=lambda x: (x["points"], x["won"]), reverse=True)
+            for idx, r in enumerate(league_table, start=1):
+                r["rank"] = idx
         except Exception:
             pass
+
+    if home_splits["played"] > 0:
+        home_splits["win_pct"] = round((home_splits["won"] / home_splits["played"]) * 100.0, 1)
+    if away_splits["played"] > 0:
+        away_splits["win_pct"] = round((away_splits["won"] / away_splits["played"]) * 100.0, 1)
 
     enriched = dict(target)
     enriched["venue_profile"] = {"pitch_label": pitch_label, "par_delta": par_delta}
     enriched["h2h_matches"] = h2h_matches[:8]
     enriched["home_recent_matches"] = home_recent
     enriched["away_recent_matches"] = away_recent
+    enriched["home_splits"] = home_splits
+    enriched["away_splits"] = away_splits
+    enriched["league_table"] = league_table
     return enriched
 
 

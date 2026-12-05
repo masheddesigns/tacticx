@@ -292,3 +292,147 @@ def simulate_football_tournament(
         "top4_locks": standings[:4],
         "standings": standings,
     }
+
+
+def get_football_match_context(db: Session, match_id: int) -> Optional[Dict[str, Any]]:
+    """Return league table, home/away split stats, and recent match history for a Football match."""
+    target = db.get(Match, match_id)
+    if target is None:
+        return None
+    league = db.get(League, target.league_id)
+    if league is None:
+        return None
+
+    all_matches: List[Match] = (
+        db.query(Match)
+        .filter(Match.league_id == league.id, Match.status == "FINISHED", Match.home_score.isnot(None), Match.away_score.isnot(None))
+        .order_by(Match.kickoff_at.asc())
+        .all()
+    )
+    if not all_matches:
+        return {
+            "match_id": match_id,
+            "league": {"code": league.code, "name": league.name},
+            "league_table": [],
+            "home_splits": {},
+            "away_splits": {},
+            "recent_home": [],
+            "recent_away": [],
+        }
+
+    latest_dt = max(m.kickoff_at for m in all_matches if m.kickoff_at is not None)
+    season_cutoff = latest_dt - timedelta(days=270)
+    season_matches = [m for m in all_matches if m.kickoff_at and m.kickoff_at >= season_cutoff]
+
+    table: Dict[int, Dict[str, Any]] = {}
+    form: Dict[int, List[str]] = defaultdict(list)
+    home_split = {"played": 0, "won": 0, "drawn": 0, "lost": 0, "gf": 0, "ga": 0, "points": 0}
+    away_split = {"played": 0, "won": 0, "drawn": 0, "lost": 0, "gf": 0, "ga": 0, "points": 0}
+
+    def _ensure(tid: int):
+        if tid not in table:
+            table[tid] = {"team_id": tid, "played": 0, "won": 0, "drawn": 0, "lost": 0, "gf": 0, "ga": 0, "gd": 0, "points": 0}
+
+    for m in season_matches:
+        _ensure(m.home_team_id)
+        _ensure(m.away_team_id)
+        hs, as_ = int(m.home_score), int(m.away_score)
+        th, ta = table[m.home_team_id], table[m.away_team_id]
+        th["played"] += 1
+        ta["played"] += 1
+        th["gf"] += hs
+        th["ga"] += as_
+        ta["gf"] += as_
+        ta["ga"] += hs
+        th["gd"] = th["gf"] - th["ga"]
+        ta["gd"] = ta["gf"] - ta["ga"]
+        if hs > as_:
+            th["won"] += 1; th["points"] += 3; ta["lost"] += 1
+            form[m.home_team_id].append("W"); form[m.away_team_id].append("L")
+        elif hs == as_:
+            th["drawn"] += 1; ta["drawn"] += 1; th["points"] += 1; ta["points"] += 1
+            form[m.home_team_id].append("D"); form[m.away_team_id].append("D")
+        else:
+            ta["won"] += 1; ta["points"] += 3; th["lost"] += 1
+            form[m.home_team_id].append("L"); form[m.away_team_id].append("W")
+
+        # Home team's HOME games split
+        if m.home_team_id == target.home_team_id:
+            home_split["played"] += 1; home_split["gf"] += hs; home_split["ga"] += as_
+            if hs > as_: home_split["won"] += 1; home_split["points"] += 3
+            elif hs == as_: home_split["drawn"] += 1; home_split["points"] += 1
+            else: home_split["lost"] += 1
+
+        # Away team's AWAY games split
+        if m.away_team_id == target.away_team_id:
+            away_split["played"] += 1; away_split["gf"] += as_; away_split["ga"] += hs
+            if as_ > hs: away_split["won"] += 1; away_split["points"] += 3
+            elif as_ == hs: away_split["drawn"] += 1; away_split["points"] += 1
+            else: away_split["lost"] += 1
+
+    tids = set(table.keys()) | {target.home_team_id, target.away_team_id}
+    team_rows = db.query(Team).filter(Team.id.in_(list(tids))).all()
+    t_names = {t.id: t.name for t in team_rows}
+
+    standings = []
+    for tid, row in table.items():
+        standings.append({
+            **row,
+            "team_name": t_names.get(tid, f"Club {tid}"),
+            "form_l5": "".join(form[tid][-5:]) or "—",
+            "is_home_team": tid == target.home_team_id,
+            "is_away_team": tid == target.away_team_id,
+        })
+    standings.sort(key=lambda x: (x["points"], x["gd"], x["gf"]), reverse=True)
+    for idx, r in enumerate(standings, start=1):
+        r["rank"] = idx
+
+    # Recent 6 finished matches across all competitions for each club
+    def _recent_for(tid: int) -> List[Dict[str, Any]]:
+        rows = (
+            db.query(Match)
+            .filter(
+                ((Match.home_team_id == tid) | (Match.away_team_id == tid)),
+                Match.status == "FINISHED",
+                Match.home_score.isnot(None),
+                Match.away_score.isnot(None),
+                Match.id != match_id,
+            )
+            .order_by(Match.kickoff_at.desc())
+            .limit(6)
+            .all()
+        )
+        opp_ids = {r.away_team_id if r.home_team_id == tid else r.home_team_id for r in rows}
+        lg_ids = {r.league_id for r in rows}
+        opp_map = {t.id: t.name for t in db.query(Team).filter(Team.id.in_(list(opp_ids))).all()} if opp_ids else {}
+        lg_map = {l.id: l.name for l in db.query(League).filter(League.id.in_(list(lg_ids))).all()} if lg_ids else {}
+        out = []
+        for r in rows:
+            is_home = r.home_team_id == tid
+            gf = int(r.home_score if is_home else r.away_score)
+            ga = int(r.away_score if is_home else r.home_score)
+            res = "W" if gf > ga else ("D" if gf == ga else "L")
+            opp_id = r.away_team_id if is_home else r.home_team_id
+            out.append({
+                "match_id": r.id,
+                "opponent": opp_map.get(opp_id, f"Club {opp_id}"),
+                "venue": "H" if is_home else "A",
+                "score": f"{gf}-{ga}",
+                "result": res,
+                "league": lg_map.get(r.league_id, ""),
+                "date": r.kickoff_at.isoformat() if r.kickoff_at else "",
+            })
+        return out
+
+    home_split["ppg"] = round(home_split["points"] / max(1, home_split["played"]), 2)
+    away_split["ppg"] = round(away_split["points"] / max(1, away_split["played"]), 2)
+
+    return {
+        "match_id": match_id,
+        "league": {"code": league.code, "name": league.name},
+        "league_table": standings,
+        "home_splits": home_split,
+        "away_splits": away_split,
+        "recent_home": _recent_for(target.home_team_id),
+        "recent_away": _recent_for(target.away_team_id),
+    }

@@ -56,7 +56,7 @@ const TeamBadge: React.FC<{ logo: string; name: string; shortName: string }> = (
 
 export const CricketMatchDetailPage: React.FC = () => {
   const { eventId = '' } = useParams<{ eventId: string }>();
-  const [historyTab, setHistoryTab] = useState<'h2h' | 'recent'>('h2h');
+  const [historyTab, setHistoryTab] = useState<'h2h' | 'recent' | 'table'>('h2h');
   const { toggleLeg, hasLeg } = useSlipBuilder();
 
   const query = useQuery({
@@ -338,12 +338,65 @@ export const CricketMatchDetailPage: React.FC = () => {
         )}
       </section>
 
-      {/* Previous Games & H2H Section */}
+      {/* Home & Away Split Stats */}
+      {(m.home_splits || m.away_splits) && (
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-[#242938] bg-[#111520] p-4 space-y-2">
+            <div className="text-xs font-bold text-emerald-400">
+              {m.home_team.name} · Home Record
+            </div>
+            <div className="grid grid-cols-4 gap-2 text-center text-xs">
+              <div className="rounded-lg bg-[#0e121b] p-2">
+                <div className="text-[10px] text-slate-400">Played</div>
+                <div className="font-bold text-white">{m.home_splits?.played ?? 0}</div>
+              </div>
+              <div className="rounded-lg bg-[#0e121b] p-2">
+                <div className="text-[10px] text-slate-400">Won</div>
+                <div className="font-bold text-emerald-400">{m.home_splits?.won ?? 0}</div>
+              </div>
+              <div className="rounded-lg bg-[#0e121b] p-2">
+                <div className="text-[10px] text-slate-400">Lost</div>
+                <div className="font-bold text-rose-400">{m.home_splits?.lost ?? 0}</div>
+              </div>
+              <div className="rounded-lg bg-[#0e121b] p-2">
+                <div className="text-[10px] text-slate-400">Win %</div>
+                <div className="font-bold text-amber-300">{m.home_splits?.win_pct ?? 0}%</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#242938] bg-[#111520] p-4 space-y-2">
+            <div className="text-xs font-bold text-sky-400">
+              {m.away_team.name} · Away Record
+            </div>
+            <div className="grid grid-cols-4 gap-2 text-center text-xs">
+              <div className="rounded-lg bg-[#0e121b] p-2">
+                <div className="text-[10px] text-slate-400">Played</div>
+                <div className="font-bold text-white">{m.away_splits?.played ?? 0}</div>
+              </div>
+              <div className="rounded-lg bg-[#0e121b] p-2">
+                <div className="text-[10px] text-slate-400">Won</div>
+                <div className="font-bold text-emerald-400">{m.away_splits?.won ?? 0}</div>
+              </div>
+              <div className="rounded-lg bg-[#0e121b] p-2">
+                <div className="text-[10px] text-slate-400">Lost</div>
+                <div className="font-bold text-rose-400">{m.away_splits?.lost ?? 0}</div>
+              </div>
+              <div className="rounded-lg bg-[#0e121b] p-2">
+                <div className="text-[10px] text-slate-400">Win %</div>
+                <div className="font-bold text-amber-300">{m.away_splits?.win_pct ?? 0}%</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Previous Games, League Table & H2H Section */}
       <section className="rounded-2xl border border-[#242938] bg-[#111520] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[#21e786]" />
-            <h2 className="text-sm font-bold text-white">Previous Games &amp; Head-to-Head History</h2>
+            <h2 className="text-sm font-bold text-white">League Table, Recent Matches &amp; H2H</h2>
           </div>
 
           <div className="flex items-center rounded-lg bg-[#0d111a] p-1 border border-[#242938]">
@@ -365,7 +418,16 @@ export const CricketMatchDetailPage: React.FC = () => {
               }`}
             >
               <History className="w-3.5 h-3.5" />
-              <span>Recent Form</span>
+              <span>Recent Matches</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setHistoryTab('table')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium ${
+                historyTab === 'table' ? 'bg-[#21e786]/20 text-[#21e786]' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <span>League Table ({m.league_table?.length ?? 0})</span>
             </button>
           </div>
         </div>
@@ -375,7 +437,7 @@ export const CricketMatchDetailPage: React.FC = () => {
             m.h2h_matches,
             'No prior head-to-head meetings recorded yet in local Cricket history.',
           )
-        ) : (
+        ) : historyTab === 'recent' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <h3 className="text-xs font-semibold text-emerald-400">{m.home_team.name} Recent</h3>
@@ -385,6 +447,46 @@ export const CricketMatchDetailPage: React.FC = () => {
               <h3 className="text-xs font-semibold text-sky-400">{m.away_team.name} Recent</h3>
               {renderHistoryList(m.away_recent_matches, 'No recent matches recorded yet.')}
             </div>
+          </div>
+        ) : !m.league_table || m.league_table.length === 0 ? (
+          <p className="text-xs text-slate-400 py-3">
+            No completed league standings recorded yet for {m.league.name}.
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-[#242938] bg-[#0e121b]">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#242938] text-[10px] uppercase text-slate-400 bg-[#141925]">
+                  <th className="py-2 px-3">#</th>
+                  <th className="py-2 px-3">Team</th>
+                  <th className="py-2 px-2 text-center">P</th>
+                  <th className="py-2 px-2 text-center">W</th>
+                  <th className="py-2 px-2 text-center">L</th>
+                  <th className="py-2 px-3 text-right">Pts</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1a2030]">
+                {m.league_table.map((row) => (
+                  <tr
+                    key={row.team_name}
+                    className={
+                      row.is_home_team
+                        ? 'bg-emerald-500/10'
+                        : row.is_away_team
+                        ? 'bg-sky-500/10'
+                        : ''
+                    }
+                  >
+                    <td className="py-2 px-3 font-mono text-slate-400">{row.rank}</td>
+                    <td className="py-2 px-3 font-semibold text-white">{row.team_name}</td>
+                    <td className="py-2 px-2 text-center font-mono text-slate-300">{row.played}</td>
+                    <td className="py-2 px-2 text-center font-mono text-emerald-400">{row.won}</td>
+                    <td className="py-2 px-2 text-center font-mono text-rose-400">{row.lost}</td>
+                    <td className="py-2 px-3 text-right font-mono font-bold text-[#21e786]">{row.points}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </section>

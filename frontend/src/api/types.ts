@@ -1430,6 +1430,77 @@ export interface CricketMatchDetail extends CricketMatch {
   h2h_matches?: CricketHistoryItem[];
   home_recent_matches?: CricketHistoryItem[];
   away_recent_matches?: CricketHistoryItem[];
+  home_splits?: { played: number; won: number; lost: number; win_pct: number };
+  away_splits?: { played: number; won: number; lost: number; win_pct: number };
+  league_table?: {
+    rank: number;
+    team_name: string;
+    played: number;
+    won: number;
+    lost: number;
+    points: number;
+    is_home_team: boolean;
+    is_away_team: boolean;
+  }[];
+}
+
+export interface FootballMatchContextResponse {
+  match_id: number;
+  league: { code: string; name: string };
+  league_table: {
+    rank: number;
+    team_id: number;
+    team_name: string;
+    played: number;
+    won: number;
+    drawn: number;
+    lost: number;
+    gf: number;
+    ga: number;
+    gd: number;
+    points: number;
+    form_l5: string;
+    is_home_team: boolean;
+    is_away_team: boolean;
+  }[];
+  home_splits: {
+    played: number;
+    won: number;
+    drawn: number;
+    lost: number;
+    gf: number;
+    ga: number;
+    points: number;
+    ppg: number;
+  };
+  away_splits: {
+    played: number;
+    won: number;
+    drawn: number;
+    lost: number;
+    gf: number;
+    ga: number;
+    points: number;
+    ppg: number;
+  };
+  recent_home: {
+    match_id: number;
+    opponent: string;
+    venue: string;
+    score: string;
+    result: string;
+    league: string;
+    date: string;
+  }[];
+  recent_away: {
+    match_id: number;
+    opponent: string;
+    venue: string;
+    score: string;
+    result: string;
+    league: string;
+    date: string;
+  }[];
 }
 
 export interface CricketMatchesResponse {

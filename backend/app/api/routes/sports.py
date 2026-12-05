@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
-from app.services.predictions.tournament_simulator import simulate_football_tournament
+from app.services.predictions.tournament_simulator import get_football_match_context, simulate_football_tournament
 from app.services.sports import cricket, registry
 
 router = APIRouter(prefix="/sports", tags=["sports"])
@@ -95,6 +95,14 @@ def football_tournament_futures(
     db: Session = Depends(get_db),
 ):
     return simulate_football_tournament(db, league_code=league_code)
+
+
+@router.get("/football/matches/{match_id}/context", summary="Football league table, home/away splits, and recent history for a match")
+def football_match_context(match_id: int, db: Session = Depends(get_db)):
+    ctx = get_football_match_context(db, match_id=match_id)
+    if ctx is None:
+        raise HTTPException(status_code=404, detail="Match not found")
+    return ctx
 
 
 @router.get("/cricket/futures", summary="Cricket tournament winner and Top-4 playoff probabilities")

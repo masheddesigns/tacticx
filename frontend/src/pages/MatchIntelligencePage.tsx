@@ -27,14 +27,22 @@ import { ProvenanceSection } from '../components/intelligence/ProvenanceSection'
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 import { CrossCompHistoryAndH2H, CrossCompH2HPayload } from '../components/common/CrossCompHistoryAndH2H';
+import { apiClient } from '../api/client';
 
 export const MatchIntelligencePage: React.FC = () => {
   const { matchId } = useParams<{ matchId: string }>();
   const idNum = parseInt(matchId || '0', 10);
 
   const [temporalMode, setTemporalMode] = useState<string>('strict_prematch');
-  const [activeTab, setActiveTab] = useState<'markets' | 'h2h' | 'comparison' | 'analysis' | 'telemetry'>('markets');
+  const [activeTab, setActiveTab] = useState<'markets' | 'h2h' | 'table' | 'comparison' | 'analysis' | 'telemetry'>('markets');
   const [shareOpen, setShareOpen] = useState<boolean>(false);
+
+  const { data: footballCtx, isLoading: ctxLoading } = useQuery({
+    queryKey: ['football-match-context', idNum],
+    enabled: Boolean(idNum) && activeTab === 'table',
+    queryFn: ({ signal }) => apiClient.getFootballMatchContext(idNum, signal),
+    staleTime: 300_000,
+  });
 
   const { data: h2hData, isLoading: h2hLoading } = useQuery<CrossCompH2HPayload>({
     queryKey: ['match-h2h-history', idNum],
@@ -251,6 +259,20 @@ export const MatchIntelligencePage: React.FC = () => {
           </button>
 
           <button
+            onClick={() => setActiveTab('table')}
+            className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
+              activeTab === 'table'
+                ? 'border-[#21e786] text-[#21e786]'
+                : 'border-transparent text-slate-400 hover:text-white hover:border-surface-borderLight'
+            }`}
+          >
+            <span>League Table &amp; Home/Away</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-sky-500/10 text-sky-300 text-[10px] font-mono border border-sky-500/30">
+              Standings • Splits
+            </span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('comparison')}
             className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
               activeTab === 'comparison'
@@ -365,6 +387,125 @@ export const MatchIntelligencePage: React.FC = () => {
             </div>
           ) : (
             <CrossCompHistoryAndH2H data={h2hData} />
+          )}
+        </div>
+      )}
+
+      {/* TAB 1C: League Table, Home/Away Splits & Recent Matches */}
+      {activeTab === 'table' && (
+        <div className="space-y-6">
+          {ctxLoading || !footballCtx ? (
+            <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6">
+              <LoadingSpinner label={`Loading ${intel.match.competition?.name || 'League'} Table & Home/Away Splits...`} />
+            </div>
+          ) : (
+            <>
+              {/* Home & Away Split Stats */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-xl border border-[#242938] bg-[#161922] p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-emerald-400">{homeName} · Home Form</span>
+                    <span className="text-xs font-mono text-slate-300">{footballCtx.home_splits.ppg} PPG</span>
+                  </div>
+                  <div className="grid grid-cols-5 gap-2 text-center text-xs">
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">P</div><div className="font-bold text-white">{footballCtx.home_splits.played}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">W</div><div className="font-bold text-emerald-400">{footballCtx.home_splits.won}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">D</div><div className="font-bold text-amber-300">{footballCtx.home_splits.drawn}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">L</div><div className="font-bold text-rose-400">{footballCtx.home_splits.lost}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">GF:GA</div><div className="font-bold text-slate-200">{footballCtx.home_splits.gf}:{footballCtx.home_splits.ga}</div></div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-[#242938] bg-[#161922] p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-sky-400">{awayName} · Away Form</span>
+                    <span className="text-xs font-mono text-slate-300">{footballCtx.away_splits.ppg} PPG</span>
+                  </div>
+                  <div className="grid grid-cols-5 gap-2 text-center text-xs">
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">P</div><div className="font-bold text-white">{footballCtx.away_splits.played}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">W</div><div className="font-bold text-emerald-400">{footballCtx.away_splits.won}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">D</div><div className="font-bold text-amber-300">{footballCtx.away_splits.drawn}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">L</div><div className="font-bold text-rose-400">{footballCtx.away_splits.lost}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">GF:GA</div><div className="font-bold text-slate-200">{footballCtx.away_splits.gf}:{footballCtx.away_splits.ga}</div></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Recent Matches History */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  { title: `${homeName} Recent Matches`, rows: footballCtx.recent_home, color: 'text-emerald-400' },
+                  { title: `${awayName} Recent Matches`, rows: footballCtx.recent_away, color: 'text-sky-400' },
+                ].map((side) => (
+                  <div key={side.title} className="rounded-xl border border-[#242938] bg-[#161922] p-4 space-y-2.5">
+                    <h3 className={`text-xs font-bold ${side.color}`}>{side.title}</h3>
+                    {side.rows.length === 0 ? (
+                      <p className="text-xs text-slate-400">No recent matches recorded.</p>
+                    ) : (
+                      <div className="space-y-1.5">
+                        {side.rows.map((r) => (
+                          <div key={r.match_id} className="flex items-center justify-between text-xs bg-[#0e121b] border border-[#242938] rounded-lg px-3 py-1.5">
+                            <div className="min-w-0 truncate">
+                              <span className="font-mono text-slate-400 mr-1.5">[{r.venue}]</span>
+                              <span className="text-slate-100 font-medium">{r.opponent}</span>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="font-mono text-slate-200">{r.score}</span>
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${r.result === 'W' ? 'bg-emerald-500/20 text-emerald-400' : r.result === 'D' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-400'}`}>
+                                {r.result}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* League Standings Table */}
+              <div className="rounded-xl border border-[#242938] bg-[#161922] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#242938] flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-white">{footballCtx.league.name} · League Table</h3>
+                  <span className="text-[11px] text-slate-400">{footballCtx.league_table.length} clubs</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-[#242938] text-[10px] uppercase text-slate-400 bg-[#111520]">
+                        <th className="py-2 px-3">#</th>
+                        <th className="py-2 px-3">Club</th>
+                        <th className="py-2 px-2 text-center">P</th>
+                        <th className="py-2 px-2 text-center">W</th>
+                        <th className="py-2 px-2 text-center">D</th>
+                        <th className="py-2 px-2 text-center">L</th>
+                        <th className="py-2 px-2 text-center">GD</th>
+                        <th className="py-2 px-3 text-right">Pts</th>
+                        <th className="py-2 px-3">Form</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1a2030]">
+                      {footballCtx.league_table.map((row) => (
+                        <tr
+                          key={row.team_id}
+                          className={row.is_home_team ? 'bg-emerald-500/10' : row.is_away_team ? 'bg-sky-500/10' : ''}
+                        >
+                          <td className="py-2 px-3 font-mono text-slate-400">{row.rank}</td>
+                          <td className="py-2 px-3 font-semibold text-white whitespace-nowrap">{row.team_name}</td>
+                          <td className="py-2 px-2 text-center font-mono text-slate-300">{row.played}</td>
+                          <td className="py-2 px-2 text-center font-mono text-emerald-400">{row.won}</td>
+                          <td className="py-2 px-2 text-center font-mono text-amber-300">{row.drawn}</td>
+                          <td className="py-2 px-2 text-center font-mono text-rose-400">{row.lost}</td>
+                          <td className="py-2 px-2 text-center font-mono text-slate-300">{row.gd >= 0 ? `+${row.gd}` : row.gd}</td>
+                          <td className="py-2 px-3 text-right font-mono font-bold text-[#21e786]">{row.points}</td>
+                          <td className="py-2 px-3 font-mono text-[11px] text-slate-300">{row.form_l5}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
           )}
         </div>
       )}
