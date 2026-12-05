@@ -24,7 +24,7 @@ _ESPN_LEAGUE_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/cri
 # Major leagues to poll in addition to the global scorepanel so key tournaments stay visible
 _POLL_LEAGUE_IDS = ("8048", "8044", "8679", "21258", "20921", "8661", "8054", "8043", "21185", "21320")
 
-_CACHE_TTL_SECONDS = 45
+_CACHE_TTL_SECONDS = 120
 _CACHE: Dict[str, Any] = {"ts": 0.0, "matches": []}
 _DATE_CACHE: Dict[str, Dict[str, Any]] = {}
 
@@ -479,9 +479,9 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
         fetch_cricket_market_odds()
 
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        panel_future = pool.submit(_fetch_json, _ESPN_SCOREPANEL_URL, 6)
-        board_futures = [pool.submit(_fetch_json, _ESPN_LEAGUE_SCOREBOARD_URL.format(league_id=lid), 5) for lid in _POLL_LEAGUE_IDS]
+    with ThreadPoolExecutor(max_workers=11) as pool:
+        panel_future = pool.submit(_fetch_json, _ESPN_SCOREPANEL_URL, 5)
+        board_futures = [pool.submit(_fetch_json, _ESPN_LEAGUE_SCOREBOARD_URL.format(league_id=lid), 2) for lid in _POLL_LEAGUE_IDS]
         panel = panel_future.result()
         boards = [bf.result() for bf in board_futures]
 
