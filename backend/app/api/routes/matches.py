@@ -1273,6 +1273,9 @@ def get_daily_slips(
     if len(ranked_predictions) > len(ucl_matches):
         all_games_today_picks = []
         for rp in ranked_predictions:
+            rp_status = (rp.get("status") or "").upper()
+            if not is_past_date and rp_status in ("FINISHED", "POSTPONED", "CANCELLED", "ABANDONED"):
+                continue
             best_p = rp["best_outcome"]
             all_games_today_picks.append({
                 "match_id": rp["match_id"],
