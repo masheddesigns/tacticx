@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
 from app.services.predictions.tournament_simulator import get_football_match_context, simulate_football_tournament
-from app.services.sports import cricket, registry
+from app.services.sports import basketball, cricket, registry
 
 router = APIRouter(prefix="/sports", tags=["sports"])
 
@@ -118,3 +118,33 @@ def get_cricket_match(event_id: str):
     if match is None:
         raise HTTPException(status_code=404, detail="Cricket match not found")
     return match
+
+
+@router.get("/basketball/tournaments", summary="Curated Basketball leagues (NBA, EuroLeague, FIBA, NCAA, WNBA)")
+def list_basketball_tournaments():
+    return {"tournaments": registry.get_basketball_tournaments()}
+
+
+@router.get("/basketball/matches", summary="Live & scheduled Basketball fixtures with Elo + Four Factors predictions")
+def list_basketball_matches(
+    league: Optional[str] = Query("all", description="nba | euroleague | fiba | ncaa_m | wnba | all"),
+    status: Optional[str] = Query("all", description="LIVE | UPCOMING | FINISHED | all"),
+    date: Optional[str] = Query(None, description="Optional YYYY-MM-DD date filter"),
+    tz: Optional[str] = Query("IST", description="Timezone: IST | UTC"),
+):
+    return basketball.fetch_basketball_matches(league=league, status=status, date=date, tz=tz)
+
+
+@router.get("/basketball/matches/{event_id}", summary="Basketball match quantitative detail, Four Factors & Parimatch micro-markets")
+def get_basketball_match(event_id: str):
+    match = basketball.get_basketball_match_detail(event_id)
+    if match is None:
+        raise HTTPException(status_code=404, detail="Basketball match not found")
+    return match
+
+
+@router.get("/basketball/standings", summary="Basketball league standings")
+def get_basketball_standings(
+    league: str = Query("nba", description="espn slug e.g. nba, wnba, mens-college-basketball, euroleague"),
+):
+    return {"league": league, "standings": basketball.get_basketball_standings(league_slug=league)}

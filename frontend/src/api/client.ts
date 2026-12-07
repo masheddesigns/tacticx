@@ -806,4 +806,49 @@ export const apiClient = {
       { signal },
     );
   },
+
+  getBasketballTournaments: async (
+    signal?: AbortSignal,
+  ): Promise<{ tournaments: import('./types').BasketballTournament[] }> => {
+    return request<{ tournaments: import('./types').BasketballTournament[] }>(
+      '/sports/basketball/tournaments',
+      { signal },
+    );
+  },
+
+  getBasketballMatches: async (
+    params?: { league?: string; status?: string; date?: string; tz?: string },
+    signal?: AbortSignal,
+  ): Promise<import('./types').BasketballMatchesResponse> => {
+    const q = new URLSearchParams();
+    if (params?.league) q.set('league', params.league);
+    if (params?.status) q.set('status', params.status);
+    if (params?.date) q.set('date', params.date);
+    if (params?.tz) q.set('tz', params.tz);
+    const qs = q.toString();
+    return request<import('./types').BasketballMatchesResponse>(
+      `/sports/basketball/matches${qs ? `?${qs}` : ''}`,
+      { signal },
+    );
+  },
+
+  getBasketballMatchDetail: async (
+    eventId: string,
+    signal?: AbortSignal,
+  ): Promise<import('./types').BasketballMatchItem> => {
+    return request<import('./types').BasketballMatchItem>(
+      `/sports/basketball/matches/${encodeURIComponent(eventId)}`,
+      { signal },
+    );
+  },
+
+  getBasketballStandings: async (
+    league: string = 'nba',
+    signal?: AbortSignal,
+  ): Promise<{ league: string; standings: import('./types').BasketballStandingRow[] }> => {
+    return request<{ league: string; standings: import('./types').BasketballStandingRow[] }>(
+      `/sports/basketball/standings?league=${encodeURIComponent(league)}`,
+      { signal },
+    );
+  },
 };

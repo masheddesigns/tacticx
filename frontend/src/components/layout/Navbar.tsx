@@ -25,6 +25,7 @@ import { API_BASE_URL } from '../../api/client';
 export const Navbar: React.FC = () => {
   const location = useLocation();
   const isCricket = location.pathname.startsWith('/cricket');
+  const isBasketball = location.pathname.startsWith('/basketball');
   const searchParams = new URLSearchParams(location.search);
   const currentScope = searchParams.get('scope') || 'all';
   const currentFormat = searchParams.get('format') || 'all';
@@ -161,7 +162,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
-                  !isCricket
+                  !isCricket && !isBasketball
                     ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
                     : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
                 }`}
@@ -182,15 +183,17 @@ export const Navbar: React.FC = () => {
                 <span>Cricket</span>
               </Link>
 
-              <span
-                title="Basketball intelligence (NBA, EuroLeague, FIBA) coming soon"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 bg-[#141821] border border-[#1f2433] cursor-not-allowed"
+              <Link
+                to="/basketball"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
+                  isBasketball
+                    ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
+                }`}
               >
+                <Activity className="w-3.5 h-3.5" />
                 <span>Basketball</span>
-                <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-[#1D1D22] text-slate-400 font-mono">
-                  Soon
-                </span>
-              </span>
+              </Link>
 
               <span
                 title="Tennis intelligence (ATP, WTA, Grand Slams) coming soon"
@@ -240,6 +243,24 @@ export const Navbar: React.FC = () => {
                           ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
                           : 'text-slate-400 hover:text-white hover:bg-[#141417]'
                       }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                    </Link>
+                  );
+                })}
+              </>
+            ) : isBasketball ? (
+              <>
+                {[
+                  { to: '/basketball', label: 'All Basketball', icon: Trophy },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <Link
+                      key={tab.to}
+                      to={tab.to}
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold"
                     >
                       <Icon className="w-3.5 h-3.5" />
                       <span>{tab.label}</span>

@@ -50,10 +50,10 @@ SPORTS_CATALOG: List[SportDefinition] = [
         id="basketball",
         name="Basketball",
         slug="basketball",
-        status="coming_soon",
-        route="/cricket",
-        formats=["NBA", "EuroLeague", "FIBA"],
-        description="Possession-adjusted pace, offensive/defensive rating, and spread intelligence (roadmap).",
+        status="active",
+        route="/basketball",
+        formats=["NBA", "EuroLeague", "FIBA", "NCAA", "WNBA"],
+        description="Four-Factors possession pace, Elo spread, quarter markets, and player PRA props (NBA, EuroLeague, FIBA, NCAA).",
     ),
     SportDefinition(
         id="tennis",
@@ -105,3 +105,26 @@ def get_sports_catalog() -> List[Dict]:
 
 def get_cricket_tournaments() -> List[Dict]:
     return [asdict(t) for t in CURATED_CRICKET_TOURNAMENTS]
+
+
+@dataclass(frozen=True)
+class BasketballTournament:
+    key: str
+    espn_slug: str
+    name: str
+    short_name: str
+    tier: str
+    region: str
+
+
+CURATED_BASKETBALL_TOURNAMENTS: List[BasketballTournament] = [
+    BasketballTournament("nba", "nba", "National Basketball Association", "NBA", "pro", "USA"),
+    BasketballTournament("euroleague", "euroleague", "EuroLeague Basketball", "EuroLeague", "pro", "Europe"),
+    BasketballTournament("fiba", "fiba", "FIBA World Cup & Qualifiers", "FIBA", "international", "Global"),
+    BasketballTournament("ncaa_m", "mens-college-basketball", "NCAA Division I Men's Basketball", "NCAA M", "college", "USA"),
+    BasketballTournament("wnba", "wnba", "Women's National Basketball Association", "WNBA", "pro", "USA"),
+]
+
+
+def get_basketball_tournaments() -> List[Dict]:
+    return [asdict(t) for t in CURATED_BASKETBALL_TOURNAMENTS]

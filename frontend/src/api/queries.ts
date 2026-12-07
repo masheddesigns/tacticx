@@ -565,3 +565,38 @@ export function useTeamWeaknessProfile(teamId?: number | null, limit: number = 1
     staleTime: 60 * 1000,
   });
 }
+
+export function useBasketballTournaments() {
+  return useQuery({
+    queryKey: ['basketballTournaments'],
+    queryFn: ({ signal }) => apiClient.getBasketballTournaments(signal),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useBasketballMatches(params?: { league?: string; status?: string; date?: string; tz?: string }) {
+  return useQuery({
+    queryKey: ['basketballMatches', params?.league || 'all', params?.status || 'all', params?.date || 'today', params?.tz || 'IST'],
+    queryFn: ({ signal }) => apiClient.getBasketballMatches(params, signal),
+    staleTime: 45 * 1000,
+    refetchInterval: 60 * 1000,
+  });
+}
+
+export function useBasketballMatchDetail(eventId: string) {
+  return useQuery({
+    queryKey: ['basketballMatchDetail', eventId],
+    queryFn: ({ signal }) => apiClient.getBasketballMatchDetail(eventId, signal),
+    enabled: !!eventId,
+    staleTime: 30 * 1000,
+    refetchInterval: 45 * 1000,
+  });
+}
+
+export function useBasketballStandings(league: string = 'nba') {
+  return useQuery({
+    queryKey: ['basketballStandings', league],
+    queryFn: ({ signal }) => apiClient.getBasketballStandings(league, signal),
+    staleTime: 5 * 60 * 1000,
+  });
+}

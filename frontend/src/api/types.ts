@@ -1901,6 +1901,174 @@ export interface FootballCardAnalytics {
   possible_bookings: FootballPlayerBookingEntry[];
 }
 
+export interface BasketballTournament {
+  key: string;
+  espn_slug: string;
+  name: string;
+  short_name: string;
+  tier: string;
+  region: string;
+}
+
+export interface BasketballTeamInfo {
+  name: string;
+  short_name: string;
+  logo: string;
+  score: number | null;
+  record: string;
+  linescores: number[];
+  winner: boolean;
+}
+
+export interface BasketballMatchItem {
+  event_id: string;
+  name: string;
+  short_name: string;
+  start_time_utc: string;
+  status: 'LIVE' | 'UPCOMING' | 'FINISHED' | string;
+  status_detail: string;
+  period: number;
+  clock: string;
+  venue: string;
+  league: {
+    key: string;
+    slug: string;
+    name: string;
+    short_name: string;
+  };
+  home_team: BasketballTeamInfo;
+  away_team: BasketballTeamInfo;
+  prediction: {
+    engine: string;
+    moneyline: {
+      home_prob: number;
+      away_prob: number;
+      home_odds: number;
+      away_odds: number;
+    };
+    three_way_reg: {
+      home_prob: number;
+      home_odds: number;
+      draw_ot_prob: number;
+      draw_ot_odds: number;
+      away_prob: number;
+      away_odds: number;
+    };
+    projected_score: {
+      home: number;
+      away: number;
+      total: number;
+      spread: number;
+      total_line: number;
+      over_prob: number;
+      over_odds: number;
+      under_prob: number;
+      under_odds: number;
+    };
+    four_factors: {
+      home: { efg_pct: number; tov_pct: number; orb_pct: number; ftr: number; pace: number };
+      away: { efg_pct: number; tov_pct: number; orb_pct: number; ftr: number; pace: number };
+    };
+    top_recommendations: {
+      market: string;
+      pick: string;
+      prob: number;
+      odds: number;
+      confidence: string;
+      reason: string;
+      slip_key: string;
+    }[];
+    micromarkets: {
+      spread_ladder: {
+        home_line: number;
+        away_line: number;
+        home_prob: number;
+        home_odds: number;
+        away_prob: number;
+        away_odds: number;
+      }[];
+      totals_ladder: {
+        line: number;
+        over_prob: number;
+        over_odds: number;
+        under_prob: number;
+        under_odds: number;
+      }[];
+      quarters: {
+        label: string;
+        home_proj: number;
+        away_proj: number;
+        total_line: number;
+        over_prob: number;
+        over_odds: number;
+        under_prob: number;
+        under_odds: number;
+        home_win_prob: number;
+        home_win_odds: number;
+        away_win_prob: number;
+        away_win_odds: number;
+      }[];
+      race_to: {
+        target: number;
+        home_prob: number;
+        home_odds: number;
+        away_prob: number;
+        away_odds: number;
+      }[];
+      odd_even: {
+        odd_prob: number;
+        odd_odds: number;
+        even_prob: number;
+        even_odds: number;
+      };
+      player_props: {
+        player: string;
+        team: string;
+        pos: string;
+        live_pts: number | null;
+        proj_pts: number;
+        proj_reb: number;
+        proj_ast: number;
+        proj_pra: number;
+        proj_3pm: number;
+        pts_line: number;
+        pts_over_prob: number;
+        pts_over_odds: number;
+        pts_under_prob: number;
+        pts_under_odds: number;
+        pra_line: number;
+        pra_over_prob: number;
+        pra_over_odds: number;
+        reb_line: number;
+        ast_line: number;
+        tpm_line: number;
+        verdict: string;
+        reason: string;
+      }[];
+    };
+  };
+}
+
+export interface BasketballMatchesResponse {
+  sport: string;
+  date: string | null;
+  count: number;
+  live_count: number;
+  matches: BasketballMatchItem[];
+}
+
+export interface BasketballStandingRow {
+  rank: number;
+  team_name: string;
+  short_name: string;
+  logo: string;
+  wins: string;
+  losses: string;
+  win_pct: string;
+  streak: string;
+  group: string;
+}
+
 export interface FootballPlayerScoringEntry {
   player: string;
   team: string;
