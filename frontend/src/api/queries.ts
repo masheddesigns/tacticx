@@ -547,3 +547,21 @@ export function useSoakSummary(params?: { competition?: string; season?: string 
     staleTime: 60 * 1000,
   });
 }
+
+export function useMatchTacticalDiagnostics(matchId: number) {
+  return useQuery({
+    queryKey: ['matchTacticalDiagnostics', matchId],
+    queryFn: ({ signal }) => apiClient.getMatchTacticalDiagnostics(matchId, signal),
+    enabled: !!matchId,
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useTeamWeaknessProfile(teamId?: number | null, limit: number = 10) {
+  return useQuery({
+    queryKey: ['teamWeaknessProfile', teamId, limit],
+    queryFn: ({ signal }) => apiClient.getTeamWeaknessProfile(teamId!, limit, signal),
+    enabled: !!teamId,
+    staleTime: 60 * 1000,
+  });
+}

@@ -1912,3 +1912,113 @@ export interface TournamentFuturesResponse {
   standings: TournamentFuturesStanding[];
 }
 
+export interface TacticalImprovementItem {
+  area: string;
+  issue: string;
+  action: string;
+}
+
+export interface SideTacticalDiagnostics {
+  team_name: string;
+  side: 'home' | 'away';
+  formation?: string | null;
+  goals_for: number;
+  goals_against: number;
+  pillars: {
+    attack: number;
+    control: number;
+    defense: number;
+    discipline: number;
+    set_pieces: number;
+  };
+  strongest_area: string;
+  weakest_area: string;
+  play_summary: string;
+  what_they_lack: string[];
+  improvements: TacticalImprovementItem[];
+  efficiency_stats: {
+    xg?: number | null;
+    xga?: number | null;
+    shots?: number | null;
+    shots_on_target?: number | null;
+    shots_against?: number | null;
+    sot_against?: number | null;
+    shot_accuracy_pct?: number | null;
+    xg_per_shot?: number | null;
+    conversion_pct?: number | null;
+    possession_pct?: number | null;
+    corners?: number | null;
+    corners_against?: number | null;
+    fouls?: number | null;
+    yellow_cards?: number | null;
+    red_cards?: number | null;
+    saves?: number | null;
+    goals_prevented?: number | null;
+  };
+  minute_windows: Record<string, { scored: number; conceded: number; cards: number }>;
+  early_subs: string[];
+  carded_players: string[];
+  scored_first?: boolean | null;
+  first_goal_minute?: number | null;
+}
+
+export interface ScenarioSplitStats {
+  played: number;
+  ppg: number;
+  gf_pg: number;
+  ga_pg: number;
+  xg_pg?: number;
+  xga_pg?: number;
+  sot_pg?: number;
+  corners_pg?: number;
+}
+
+export interface TeamWeaknessProfileResponse {
+  team: { id: number; name: string };
+  matches_analyzed: number;
+  has_data: boolean;
+  pillars: {
+    attack: number;
+    control: number;
+    defense: number;
+    discipline: number;
+    set_pieces: number;
+  };
+  strongest_area: string;
+  weakest_area: string;
+  what_they_lack: string[];
+  improvements: TacticalImprovementItem[];
+  scenarios: {
+    home?: ScenarioSplitStats;
+    away?: ScenarioSplitStats;
+    top_half_opponents?: ScenarioSplitStats;
+    bottom_half_opponents?: ScenarioSplitStats;
+    leading_hold_pct?: number | null;
+    scored_first_samples?: number;
+    comeback_ppg?: number | null;
+    conceded_first_samples?: number;
+    late_conceded_matches?: number;
+  };
+  betting_angles: string[];
+}
+
+export interface TacticalMismatchItem {
+  edge_team: string;
+  title: string;
+  detail: string;
+  angle: string;
+}
+
+export interface MatchTacticalDiagnosticsResponse {
+  match_id: number;
+  mode: 'post_match' | 'pre_match_mismatch';
+  status: string;
+  has_detailed_stats?: boolean;
+  has_events?: boolean;
+  home?: SideTacticalDiagnostics;
+  away?: SideTacticalDiagnostics;
+  home_profile?: TeamWeaknessProfileResponse | null;
+  away_profile?: TeamWeaknessProfileResponse | null;
+  mismatches?: TacticalMismatchItem[];
+}
+

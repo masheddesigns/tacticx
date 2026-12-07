@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, RefreshCw, Share2 } from 'lucide-react';
-import { useMatchIntelligence, useMatch, usePredictionSnapshots, useMatchEvaluation, useStatProjections, useMatchStatComparison } from '../api/queries';
+import { useMatchIntelligence, useMatch, usePredictionSnapshots, useMatchEvaluation, useStatProjections, useMatchStatComparison, useMatchTacticalDiagnostics } from '../api/queries';
 import { MatchHeader } from '../components/intelligence/MatchHeader';
 import { SharePredictionModal } from '../components/intelligence/SharePredictionModal';
 import { QuickPredictionSummaryCard } from '../components/intelligence/QuickPredictionSummaryCard';
@@ -13,6 +13,7 @@ import { SituationalStatsCard } from '../components/intelligence/SituationalStat
 import { FootballPlayerScoringCard } from '../components/intelligence/FootballPlayerScoringCard';
 import { FootballCardsAnalyticsCard } from '../components/intelligence/FootballCardsAnalyticsCard';
 import { MatchStatComparisonCard } from '../components/intelligence/MatchStatComparisonCard';
+import { TacticalDiagnosticsCard } from '../components/intelligence/TacticalDiagnosticsCard';
 import { CorrectScoreGrid } from '../components/intelligence/CorrectScoreGrid';
 import { UncertaintySection } from '../components/intelligence/UncertaintySection';
 import { ModelAgreementTable } from '../components/intelligence/ModelAgreementTable';
@@ -62,6 +63,7 @@ export const MatchIntelligencePage: React.FC = () => {
   const { data: matchEvaluation, isLoading: evaluationLoading } = useMatchEvaluation(idNum);
   const { data: statProjections, isLoading: statProjLoading } = useStatProjections(idNum);
   const { data: statComparison, isLoading: comparisonLoading } = useMatchStatComparison(idNum);
+  const { data: tacticalDiagnostics, isLoading: tacticalLoading } = useMatchTacticalDiagnostics(idNum);
   const {
     data: intel,
     isLoading,
@@ -78,14 +80,14 @@ export const MatchIntelligencePage: React.FC = () => {
       ? {
           match_id: idNum,
           home_team: {
-            id: matchFallback.home_team_id,
-            name: matchFallback.home_team_name,
-            short_name: matchFallback.home_team_name,
+            team_id: matchFallback.home_team_id ?? undefined,
+            name: matchFallback.home_team_name ?? undefined,
+            short_name: matchFallback.home_team_name ?? undefined,
           },
           away_team: {
-            id: matchFallback.away_team_id,
-            name: matchFallback.away_team_name,
-            short_name: matchFallback.away_team_name,
+            team_id: matchFallback.away_team_id ?? undefined,
+            name: matchFallback.away_team_name ?? undefined,
+            short_name: matchFallback.away_team_name ?? undefined,
           },
           competition: {
             id: matchFallback.league_id,
@@ -395,6 +397,14 @@ export const MatchIntelligencePage: React.FC = () => {
             awayTeamName={awayName}
           />
 
+          {/* 4a. Post-Match Tactical & Weakness Report OR Pre-Match Mismatch */}
+          <TacticalDiagnosticsCard
+            diagnostics={tacticalDiagnostics}
+            isLoading={tacticalLoading}
+            homeTeamName={homeName}
+            awayTeamName={awayName}
+          />
+
           {/* 4b. Situational Props & Match Stats (Corners, Shots, Cards) */}
           <SituationalStatsCard
             projections={statProjections}
@@ -553,7 +563,11 @@ export const MatchIntelligencePage: React.FC = () => {
                           className={row.is_home_team ? 'bg-[#FEE100]/10' : row.is_away_team ? 'bg-sky-500/10' : ''}
                         >
                           <td className="py-2 px-3 font-mono text-slate-400">{row.rank}</td>
-                          <td className="py-2 px-3 font-semibold text-white whitespace-nowrap">{row.team_name}</td>
+                          <td className="py-2 px-3 font-semibold text-white whitespace-nowrap">
+                            <Link to={`/teams/${row.team_id}`} className="hover:text-[#FEE100] hover:underline transition-colors">
+                              {row.team_name}
+                            </Link>
+                          </td>
                           <td className="py-2 px-2 text-center font-mono text-slate-300">{row.played}</td>
                           <td className="py-2 px-2 text-center font-mono text-[#FEE100]">{row.won}</td>
                           <td className="py-2 px-2 text-center font-mono text-amber-300">{row.drawn}</td>
@@ -578,6 +592,12 @@ export const MatchIntelligencePage: React.FC = () => {
           <MatchStatComparisonCard
             comparison={statComparison}
             isLoading={comparisonLoading}
+            homeTeamName={homeName}
+            awayTeamName={awayName}
+          />
+          <TacticalDiagnosticsCard
+            diagnostics={tacticalDiagnostics}
+            isLoading={tacticalLoading}
             homeTeamName={homeName}
             awayTeamName={awayName}
           />

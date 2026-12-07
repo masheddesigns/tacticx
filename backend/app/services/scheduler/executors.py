@@ -112,10 +112,27 @@ def execute_result_refresh(db: Session, config: dict[str, Any],
 
     from app.services.match_progression import advance_match_lifecycles
     res = advance_match_lifecycles(db)
+
+    details_synced = 0
+    standings_updated = 0
+    try:
+        from app.services.espn_match_details import backfill_recent_finished_matches
+        details_synced = backfill_recent_finished_matches(db, limit=25)
+    except Exception:
+        pass
+    try:
+        from app.services.features.team_dossier import materialize_team_statistics_and_standings
+        mat = materialize_team_statistics_and_standings(db)
+        standings_updated = mat.get("standings", 0)
+    except Exception:
+        pass
+
     return {
         "status": "succeeded",
         "finished_count": res.get("finished_count", 0),
         "evaluated_count": res.get("evaluated_count", 0),
+        "details_synced": details_synced,
+        "standings_updated": standings_updated,
     }
 
 

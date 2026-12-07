@@ -785,4 +785,25 @@ export const apiClient = {
       { signal },
     );
   },
+
+  getMatchTacticalDiagnostics: async (
+    matchId: number,
+    signal?: AbortSignal,
+  ): Promise<import('./types').MatchTacticalDiagnosticsResponse> => {
+    return request<import('./types').MatchTacticalDiagnosticsResponse>(
+      `/matches/${matchId}/tactical-diagnostics`,
+      { signal },
+    );
+  },
+
+  getTeamWeaknessProfile: async (
+    teamId: number,
+    limit: number = 10,
+    signal?: AbortSignal,
+  ): Promise<import('./types').TeamWeaknessProfileResponse> => {
+    return request<import('./types').TeamWeaknessProfileResponse>(
+      `/clubs/${teamId}/weakness-profile?limit=${limit}`,
+      { signal },
+    );
+  },
 };

@@ -1,8 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search, TrendingUp, Activity, Calendar, Flag, Swords, Layers } from 'lucide-react';
 import { TeamListItem, TeamProfileResponse } from '../api/types';
+import { useTeamWeaknessProfile } from '../api/queries';
+import { TeamWeaknessCard } from '../components/teams/TeamWeaknessCard';
 import { TeamLogo } from '../components/common/TeamLogo';
 import { LeagueLogo } from '../components/common/LeagueLogo';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
@@ -32,20 +34,30 @@ const LEAGUE_TABS = [
 
 export const TeamsPage: React.FC = () => {
   const { teamId } = useParams<{ teamId?: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const [selectedLeague, setSelectedLeague] = useState<string>('EPL');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const urlQuery = searchParams.get('q') || '';
+  const [selectedLeague, setSelectedLeague] = useState<string>(urlQuery ? '' : 'EPL');
+  const [searchQuery, setSearchQuery] = useState<string>(urlQuery);
   const [activeTeamId, setActiveTeamId] = useState<number | null>(
     teamId ? Number(teamId) : null
   );
-  const [clubViewTab, setClubViewTab] = useState<'DOSSIER' | 'ALL_COMPS' | 'H2H'>('DOSSIER');
+  const [clubViewTab, setClubViewTab] = useState<'DOSSIER' | 'ANALYZER' | 'ALL_COMPS' | 'H2H'>('DOSSIER');
   const [compGroupFilter, setCompGroupFilter] = useState<'ALL' | 'LEAGUE' | 'CONTINENTAL' | 'CUP'>('ALL');
   const [h2hOpponentId, setH2hOpponentId] = useState<number | null>(null);
 
   useEffect(() => {
     if (teamId) setActiveTeamId(Number(teamId));
   }, [teamId]);
+
+  useEffect(() => {
+    if (urlQuery) {
+      setSelectedLeague('');
+      setSearchQuery(urlQuery);
+      if (!teamId) setActiveTeamId(null);
+    }
+  }, [urlQuery, teamId]);
 
   const { data: teamsData, isLoading: loadingList } = useQuery<{ data: TeamListItem[]; total: number }>({
     queryKey: ['teams-list', selectedLeague, searchQuery],
@@ -77,6 +89,8 @@ export const TeamsPage: React.FC = () => {
       return res.json();
     },
   });
+
+  const { data: weaknessProfile, isLoading: loadingWeakness } = useTeamWeaknessProfile(activeTeamId, 10);
 
   const { data: allClubsForH2h } = useQuery<{ data: TeamListItem[]; total: number }>({
     queryKey: ['teams-h2h-picker'],
@@ -252,6 +266,17 @@ export const TeamsPage: React.FC = () => {
               <span>Tactical Dossier &amp; Splits</span>
             </button>
             <button
+              onClick={() => setClubViewTab('ANALYZER')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
+                clubViewTab === 'ANALYZER'
+                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Activity className="w-3.5 h-3.5" />
+              <span>Team Analyzer &amp; Weaknesses</span>
+            </button>
+            <button
               onClick={() => setClubViewTab('ALL_COMPS')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
                 clubViewTab === 'ALL_COMPS'
@@ -275,7 +300,9 @@ export const TeamsPage: React.FC = () => {
             </button>
           </div>
 
-          {clubViewTab === 'ALL_COMPS' ? (
+          {clubViewTab === 'ANALYZER' ? (
+            <TeamWeaknessCard profile={weaknessProfile} dossierProfile={profile} isLoading={loadingWeakness && loadingProfile} />
+          ) : clubViewTab === 'ALL_COMPS' ? (
             loadingAllComps || !allCompsHistory ? (
               <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-8 flex justify-center">
                 <LoadingSpinner label="Loading club match history across leagues, cups & Europe..." />
@@ -418,6 +445,9 @@ export const TeamsPage: React.FC = () => {
             </div>
           ) : (
             <>
+              {/* Tactical Weakness & Current-Scenario Profile */}
+              <TeamWeaknessCard profile={weaknessProfile} dossierProfile={profile} isLoading={loadingWeakness && loadingProfile} />
+
               {/* Team Summary Card */}
               <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-5">
                 <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#2A2A32]">

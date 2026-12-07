@@ -4,6 +4,7 @@ import { MatchSection, CutoffSection } from '../../api/types';
 import { formatDateTime } from '../../lib/utils';
 import { Badge } from '../common/Badge';
 import { TeamLogo } from '../common/TeamLogo';
+import { TeamLink } from '../common/TeamLink';
 import { LeagueLogo } from '../common/LeagueLogo';
 
 export interface MatchHeaderProps {
@@ -105,7 +106,7 @@ export const MatchHeader: React.FC<MatchHeaderProps> = ({ match, cutoff, onShare
               Home
             </span>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white truncate font-sans" title={homeName}>
-              {homeName}
+              <TeamLink teamId={match.home_team?.team_id} teamName={homeName} />
             </h1>
           </div>
 
@@ -149,7 +150,7 @@ export const MatchHeader: React.FC<MatchHeaderProps> = ({ match, cutoff, onShare
               Away
             </span>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white truncate font-sans" title={awayName}>
-              {awayName}
+              <TeamLink teamId={match.away_team?.team_id} teamName={awayName} />
             </h1>
           </div>
         </div>

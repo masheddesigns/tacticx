@@ -5,6 +5,7 @@ import { MatchListItem } from '../../api/types';
 import { formatDateTime, getSavedTimeZone } from '../../lib/utils';
 import { Badge } from '../common/Badge';
 import { TeamLogo } from '../common/TeamLogo';
+import { TeamLink } from '../common/TeamLink';
 
 export interface MatchRowProps {
   match: MatchListItem;
@@ -110,27 +111,25 @@ export const MatchRow: React.FC<MatchRowProps> = ({ match, timeZone = getSavedTi
             {/* Home Team */}
             <div className="flex items-center gap-2.5">
               <TeamLogo teamName={match.home_team_name} logoUrl={match.home_team_logo} size="md" />
-              <span
+              <TeamLink
+                teamId={match.home_team_id}
+                teamName={match.home_team_name || 'Home Team'}
                 className={`truncate text-xs sm:text-sm font-sans ${
                   isHomeWinner ? 'font-bold text-white' : isFinished ? 'text-slate-300 font-medium' : 'text-slate-100 font-medium'
                 }`}
-                title={match.home_team_name || 'Home'}
-              >
-                {match.home_team_name || 'Home Team'}
-              </span>
+              />
             </div>
 
             {/* Away Team */}
             <div className="flex items-center gap-2.5">
               <TeamLogo teamName={match.away_team_name} logoUrl={match.away_team_logo} size="md" />
-              <span
+              <TeamLink
+                teamId={match.away_team_id}
+                teamName={match.away_team_name || 'Away Team'}
                 className={`truncate text-xs sm:text-sm font-sans ${
                   isAwayWinner ? 'font-bold text-white' : isFinished ? 'text-slate-300 font-medium' : 'text-slate-100 font-medium'
                 }`}
-                title={match.away_team_name || 'Away'}
-              >
-                {match.away_team_name || 'Away Team'}
-              </span>
+              />
             </div>
           </div>
 

@@ -108,4 +108,21 @@ def get_team_profile(
 ):
     if not db.get(Team, team_id):
         raise HTTPException(404, "team not found")
+    from app.services.espn_match_details import backfill_recent_team_details
+
+    backfill_recent_team_details(db, team_id, limit=min(max_recent, 8))
     return compute_team_profile(db, team_id, max_recent=max_recent)
+
+
+@router.get("/{team_id}/weakness-profile", summary="Rolling tactical weakness, scenario splits & improvement plan")
+def get_team_weakness_profile(
+    team_id: int,
+    limit: int = Query(10, ge=3, le=25),
+    db: Session = Depends(get_db),
+):
+    from app.services.tactical_diagnostics import analyze_team_weaknesses
+
+    res = analyze_team_weaknesses(db, team_id, limit=limit)
+    if res is None:
+        raise HTTPException(404, "team not found")
+    return res

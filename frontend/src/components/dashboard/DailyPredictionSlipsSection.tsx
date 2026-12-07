@@ -26,6 +26,7 @@ import { DailyPredictionSlip } from '../../api/types';
 import { formatDayDisplay } from '../../lib/utils';
 import { ShareSlipModal } from './ShareSlipModal';
 import { TeamLogo } from '../common/TeamLogo';
+import { TeamLink } from '../common/TeamLink';
 import { LeagueLogo } from '../common/LeagueLogo';
 
 export interface DailyPredictionSlipsSectionProps {
@@ -545,12 +546,12 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                                 return (
                                   <>
                                     {home && <TeamLogo teamName={home.trim()} logoUrl={pick.home_team_logo} size="xs" />}
-                                    <span className="truncate">{home.trim()}</span>
+                                    <TeamLink teamName={home.trim()} className="truncate" />
                                     {away && (
                                       <>
                                         <span className="text-zinc-500 text-[10px] font-mono">vs</span>
                                         <TeamLogo teamName={away.trim()} logoUrl={pick.away_team_logo} size="xs" />
-                                        <span className="truncate">{away.trim()}</span>
+                                        <TeamLink teamName={away.trim()} className="truncate" />
                                       </>
                                     )}
                                   </>

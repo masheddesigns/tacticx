@@ -188,3 +188,15 @@ def intelligence_mirofish(match_id: int, db: Session = Depends(get_db),
     full = _build(match_id, db, mode, cutoff, model, None, "compact",
                   True, mirofish_scenario)
     return {"mirofish": full["mirofish"], "provenance": full["provenance"]}
+
+
+@router.get("/matches/{match_id}/tactical-diagnostics",
+            summary="Post-match tactical & weakness report or pre-match mismatch")
+def match_tactical_diagnostics(match_id: int, db: Session = Depends(get_db)):
+    from app.services.tactical_diagnostics import analyze_match_tactics
+
+    res = analyze_match_tactics(db, match_id)
+    if res is None:
+        raise HTTPException(404, {"code": "match_not_found",
+                                  "message": f"unknown match: {match_id}"})
+    return res

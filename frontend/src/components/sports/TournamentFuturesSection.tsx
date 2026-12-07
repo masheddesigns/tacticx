@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Award, Crown, ShieldCheck, TrendingUp } from 'lucide-react';
 import { apiClient } from '../../api/client';
@@ -30,7 +31,7 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
   return (
     <section
       id={sport === 'football' ? 'football-futures' : 'cricket-futures'}
-      className="rounded-xl border border-[#2A2A32] bg-[#111520] p-5 space-y-4"
+      className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 space-y-4"
     >
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -126,7 +127,18 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                     <Crown className="w-3.5 h-3.5" />
                     <span>Projected Tournament Winner</span>
                   </div>
-                  <div className="text-base font-bold text-white">{champion.team_name}</div>
+                  <div className="text-base font-bold text-white">
+                    {sport === 'football' && champion.team_id ? (
+                      <Link
+                        to={`/teams/${champion.team_id}`}
+                        className="hover:text-[#FEE100] hover:underline transition-colors"
+                      >
+                        {champion.team_name}
+                      </Link>
+                    ) : (
+                      champion.team_name
+                    )}
+                  </div>
                   <div className="text-[11px] text-slate-400">
                     Projected {champion.projected_points} pts · Rating {champion.strength_rating}
                   </div>
@@ -149,11 +161,20 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                 {top4.map((t) => (
                   <div
                     key={t.team_name}
-                    className="flex items-center justify-between rounded-lg bg-[#0e121b] border border-[#2A2A32] px-2.5 py-1.5 text-xs"
+                    className="flex items-center justify-between rounded-lg bg-[#0B0B0D] border border-[#2A2A32] px-2.5 py-1.5 text-xs"
                   >
-                    <span className="font-medium text-slate-100 truncate mr-2">
-                      {t.rank}. {t.team_name}
-                    </span>
+                    {sport === 'football' && t.team_id ? (
+                      <Link
+                        to={`/teams/${t.team_id}`}
+                        className="font-medium text-slate-100 hover:text-[#FEE100] hover:underline truncate mr-2 transition-colors"
+                      >
+                        {t.rank}. {t.team_name}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-slate-100 truncate mr-2">
+                        {t.rank}. {t.team_name}
+                      </span>
+                    )}
                     <span className="font-mono font-semibold text-[#FEE100] shrink-0">
                       {t.top4_prob}%
                     </span>
@@ -164,10 +185,10 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
           </div>
 
           {/* Standings & Probabilities Table */}
-          <div className="overflow-x-auto rounded-xl border border-[#2A2A32] bg-[#0e121b]">
+          <div className="overflow-x-auto rounded-xl border border-[#2A2A32] bg-[#0B0B0D]">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#2A2A32] text-[10px] uppercase tracking-wider text-slate-400 bg-[#141925]">
+                <tr className="border-b border-[#2A2A32] text-[10px] uppercase tracking-wider text-slate-400 bg-[#141417]">
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Team</th>
                   {sport === 'football' && <th className="py-2.5 px-2 text-center">P</th>}
@@ -181,14 +202,23 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
               </thead>
               <tbody className="divide-y divide-[#1a2030]">
                 {displayedStandings.map((row) => (
-                  <tr key={row.team_name} className="hover:bg-[#141925]/60 transition-colors">
+                  <tr key={row.team_name} className="hover:bg-[#1D1D22]/60 transition-colors">
                     <td className="py-2.5 px-3 font-mono text-slate-400">{row.rank}</td>
                     <td className="py-2.5 px-3 font-semibold text-white whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         {row.rank <= 4 && (
                           <span className="w-1.5 h-1.5 rounded-full bg-[#FEE100]" title="Top-4 Zone" />
                         )}
-                        <span>{row.team_name}</span>
+                        {sport === 'football' && row.team_id ? (
+                          <Link
+                            to={`/teams/${row.team_id}`}
+                            className="hover:text-[#FEE100] hover:underline transition-colors"
+                          >
+                            {row.team_name}
+                          </Link>
+                        ) : (
+                          <span>{row.team_name}</span>
+                        )}
                       </div>
                     </td>
                     {sport === 'football' && (
