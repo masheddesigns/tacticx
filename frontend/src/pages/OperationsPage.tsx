@@ -50,7 +50,7 @@ export const OperationsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-            <Terminal className="w-6 h-6 text-fotmob-green" />
+            <Terminal className="w-6 h-6 text-[#FEE100]" />
             <span>Scheduler Operations & Job Audit</span>
           </h1>
           <p className="text-xs text-slate-400 font-sans mt-1">
@@ -61,7 +61,7 @@ export const OperationsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <button
             onClick={handleRefresh}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-surface-border bg-surface-cardMuted text-xs font-mono text-slate-300 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2A2A32] bg-[#1D1D22] text-xs font-mono text-slate-300 hover:text-white transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh Telemetry</span>
@@ -72,7 +72,7 @@ export const OperationsPage: React.FC = () => {
       {/* Operational Metrics: Locks & Alerts */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Active & Stale Locks */}
-        <div className="p-4 rounded-xl border border-surface-border bg-surface-card space-y-2">
+        <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
               <Lock className="w-3.5 h-3.5 text-slate-400" />
@@ -97,7 +97,7 @@ export const OperationsPage: React.FC = () => {
         </div>
 
         {/* Operational Alerts */}
-        <div className="p-4 rounded-xl border border-surface-border bg-surface-card space-y-2">
+        <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-2">
           <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
             <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
             Active Operational Alerts
@@ -111,7 +111,7 @@ export const OperationsPage: React.FC = () => {
         </div>
 
         {/* Detected Anomalies */}
-        <div className="p-4 rounded-xl border border-surface-border bg-surface-card space-y-2">
+        <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-2">
           <span className="text-xs font-mono text-slate-400 flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5 text-blue-400" />
             Ingestion Anomalies
@@ -126,13 +126,13 @@ export const OperationsPage: React.FC = () => {
       </div>
 
       {/* Filter Bar for Job Records */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-surface-border bg-surface-card text-xs font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-[#2A2A32] bg-[#141417] text-xs font-mono">
         <div className="flex items-center gap-3">
           <span className="text-slate-400">Filter Jobs:</span>
           <select
             value={jobStatusFilter}
             onChange={(e) => setJobStatusFilter(e.target.value)}
-            className="bg-surface-card border border-surface-border rounded px-2 py-1 text-slate-200"
+            className="bg-[#141417] border border-[#2A2A32] rounded px-2 py-1 text-slate-200"
           >
             <option value="">All Statuses</option>
             <option value="succeeded">Succeeded</option>
@@ -151,7 +151,7 @@ export const OperationsPage: React.FC = () => {
           OBSERVATION LIFECYCLE FUNNEL
         </h2>
 
-        <div className="rounded-xl border border-surface-border bg-surface-card p-4 shadow-sm">
+        <div className="rounded-xl border border-[#2A2A32] bg-[#141417] p-4 shadow-sm">
           {!soak ? (
             <div className="text-xs font-mono text-slate-400">Loading observation funnel…</div>
           ) : (
@@ -181,7 +181,7 @@ export const OperationsPage: React.FC = () => {
           RECENT SCHEDULER EXECUTION LOGS
         </h2>
 
-        <div className="rounded-xl border border-surface-border bg-surface-card overflow-hidden shadow-sm">
+        <div className="rounded-xl border border-[#2A2A32] bg-[#141417] overflow-hidden shadow-sm">
           {jobsLoading ? (
             <LoadingSpinner label="Auditing execution logs..." />
           ) : jobRecords.length === 0 ? (
@@ -192,7 +192,7 @@ export const OperationsPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono border-collapse" aria-label="Job Execution Logs">
                 <thead>
-                  <tr className="border-b border-surface-border bg-surface-base text-slate-400">
+                  <tr className="border-b border-[#2A2A32] bg-[#0B0B0D] text-slate-400">
                     <th className="p-2.5 text-left font-medium">Job ID</th>
                     <th className="p-2.5 text-left font-medium">Type</th>
                     <th className="p-2.5 text-left font-medium">Source / League</th>
@@ -204,7 +204,7 @@ export const OperationsPage: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
                   {jobRecords.map((j) => (
-                    <tr key={j.id} className="hover:bg-surface-cardMuted/40 transition-colors">
+                    <tr key={j.id} className="hover:bg-[#1D1D22]/40 transition-colors">
                       <td className="p-2.5 text-slate-300 font-semibold">{j.job_id}</td>
                       <td className="p-2.5 text-slate-200">{j.job_type}</td>
                       <td className="p-2.5 text-slate-400">
@@ -225,7 +225,7 @@ export const OperationsPage: React.FC = () => {
                         </Badge>
                       </td>
                       <td className="p-2.5 text-right text-slate-400">{j.duration_ms ?? 0} ms</td>
-                      <td className="p-2.5 text-right text-fotmob-green">{j.new_observations ?? 0}</td>
+                      <td className="p-2.5 text-right text-[#FEE100]">{j.new_observations ?? 0}</td>
                       <td className="p-2.5 text-right text-slate-400">{j.conflicts ?? 0}</td>
                     </tr>
                   ))}

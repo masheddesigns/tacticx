@@ -15,18 +15,19 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
   homeTeamName = 'Home',
   awayTeamName = 'Away',
 }) => {
-  const [activeTab, setActiveTab] = useState<'double_chance' | 'totals' | 'btts' | 'team_totals'>('double_chance');
+  const [activeTab, setActiveTab] = useState<'double_chance' | 'totals' | 'btts' | 'team_totals' | 'asian_handicap'>('double_chance');
 
   const dc = markets.double_chance || {};
   const totals = markets.totals || {};
   const btts = markets.btts || {};
   const teamTotals = markets.team_totals || {};
+  const asianHandicap = markets.asian_handicap || {};
 
   return (
-    <section aria-labelledby="derived-markets-heading" className="rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-surface-border">
+    <section aria-labelledby="derived-markets-heading" className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded bg-fotmob-blue/10 border border-fotmob-blue/20 text-fotmob-blue">
+          <div className="p-1.5 rounded bg-[#3b82f6]/10 border border-[#3b82f6]/20 text-[#3b82f6]">
             <Layers className="w-4 h-4" />
           </div>
           <div>
@@ -35,99 +36,65 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
           </div>
         </div>
 
-        {/* Tab Selection */}
-        <div className="flex rounded-lg bg-surface-card p-1 border border-surface-border text-xs font-mono">
-          <button
-            onClick={() => setActiveTab('double_chance')}
-            className={`px-3 py-1 rounded transition-colors ${
-              activeTab === 'double_chance' ? 'bg-surface-cardMuted text-fotmob-green font-semibold' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Double Chance
-          </button>
-          <button
-            onClick={() => setActiveTab('totals')}
-            className={`px-3 py-1 rounded transition-colors ${
-              activeTab === 'totals' ? 'bg-surface-cardMuted text-fotmob-green font-semibold' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Totals
-          </button>
-          <button
-            onClick={() => setActiveTab('btts')}
-            className={`px-3 py-1 rounded transition-colors ${
-              activeTab === 'btts' ? 'bg-surface-cardMuted text-fotmob-green font-semibold' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            BTTS
-          </button>
-          <button
-            onClick={() => setActiveTab('team_totals')}
-            className={`px-3 py-1 rounded transition-colors ${
-              activeTab === 'team_totals' ? 'bg-surface-cardMuted text-fotmob-green font-semibold' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Team Totals
-          </button>
+        {/* Parimatch Sub-Tab Selection */}
+        <div className="flex flex-wrap rounded-xl bg-[#0B0B0D] p-1 border border-[#2A2A32] text-xs font-mono gap-1">
+          {(
+            [
+              ['double_chance', 'Double Chance'],
+              ['totals', 'Totals'],
+              ['btts', 'BTTS'],
+              ['team_totals', 'Team Totals'],
+              ['asian_handicap', 'Asian Handicap'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setActiveTab(key)}
+              className={`px-3 py-1.5 rounded-lg transition-all ${
+                activeTab === key
+                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                  : 'text-[#9ca3af] hover:text-white hover:bg-[#1D1D22]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Tab 1: Double Chance */}
       {activeTab === 'double_chance' && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-lg bg-surface-card border border-surface-border text-center flex flex-col justify-between">
-            <div>
-              <span className="text-xs font-mono font-semibold text-slate-300 block">1X (Home Win or Draw)</span>
-              <div className="text-xl font-mono font-bold text-slate-100 mt-1">
-                {formatProbability(dc['1x'])}
-              </div>
-              <div className="mt-1 flex items-center justify-center gap-1.5">
-                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-surface-cardMuted text-fotmob-green border border-surface-border">
-                  {formatDecimalOdds(dc['1x'], true)}
+          {(
+            [
+              ['1X (Home Win or Draw)', dc['1x']],
+              ['X2 (Draw or Away Win)', dc['x2']],
+              ['12 (Any Team Wins)', dc['12']],
+            ] as const
+          ).map(([label, prob]) => (
+            <div
+              key={label}
+              className="p-4 rounded-xl bg-[#0B0B0D]/80 hover:bg-[#1D1D22]/60 border border-[#2A2A32] hover:border-[#FEE100]/40 text-center flex flex-col justify-between transition-all"
+            >
+              <div>
+                <span className="text-[11px] font-mono font-semibold text-[#9ca3af] uppercase tracking-wide block">
+                  {label}
                 </span>
-                <span className="text-[10px] font-mono text-slate-400">Odds</span>
+                <div className="text-2xl font-mono font-bold text-white mt-1.5">
+                  {formatProbability(prob)}
+                </div>
+                <div className="mt-2 inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEE100]/10 border border-[#FEE100]/30">
+                  <span className="text-[10px] font-mono text-[#9ca3af]">ODDS</span>
+                  <span className="text-xs font-mono font-bold text-[#FEE100]">
+                    {formatDecimalOdds(prob, true)}
+                  </span>
+                </div>
               </div>
+              <span className="text-[10px] text-[#9ca3af] font-sans mt-2.5 pt-2 border-t border-[#2A2A32]/70 block">
+                Bet × {formatDecimalOdds(prob, true)} payout
+              </span>
             </div>
-            <span className="text-[10px] text-slate-500 font-sans mt-2 block">
-              Bet x {formatDecimalOdds(dc['1x'], true)} payout
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-lg bg-surface-card border border-surface-border text-center flex flex-col justify-between">
-            <div>
-              <span className="text-xs font-mono font-semibold text-slate-300 block">X2 (Draw or Away Win)</span>
-              <div className="text-xl font-mono font-bold text-slate-100 mt-1">
-                {formatProbability(dc['x2'])}
-              </div>
-              <div className="mt-1 flex items-center justify-center gap-1.5">
-                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-surface-cardMuted text-fotmob-green border border-surface-border">
-                  {formatDecimalOdds(dc['x2'], true)}
-                </span>
-                <span className="text-[10px] font-mono text-slate-400">Odds</span>
-              </div>
-            </div>
-            <span className="text-[10px] text-slate-500 font-sans mt-2 block">
-              Bet x {formatDecimalOdds(dc['x2'], true)} payout
-            </span>
-          </div>
-
-          <div className="p-3.5 rounded-lg bg-surface-card border border-surface-border text-center flex flex-col justify-between">
-            <div>
-              <span className="text-xs font-mono font-semibold text-slate-300 block">12 (Any Team Wins)</span>
-              <div className="text-xl font-mono font-bold text-slate-100 mt-1">
-                {formatProbability(dc['12'])}
-              </div>
-              <div className="mt-1 flex items-center justify-center gap-1.5">
-                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-surface-cardMuted text-fotmob-green border border-surface-border">
-                  {formatDecimalOdds(dc['12'], true)}
-                </span>
-                <span className="text-[10px] font-mono text-slate-400">Odds</span>
-              </div>
-            </div>
-            <span className="text-[10px] text-slate-500 font-sans mt-2 block">
-              Bet x {formatDecimalOdds(dc['12'], true)} payout
-            </span>
-          </div>
+          ))}
         </div>
       )}
 
@@ -142,8 +109,8 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
             const underVal = totals[underKey];
 
             return (
-              <div key={thresh} className="p-3 rounded-lg bg-surface-card border border-surface-border space-y-2">
-                <span className="text-[11px] font-mono font-semibold text-fotmob-blue block text-center pb-1 border-b border-surface-border">
+              <div key={thresh} className="p-3 rounded-lg bg-[#141417] border border-[#2A2A32] space-y-2">
+                <span className="text-[11px] font-mono font-semibold text-[#3b82f6] block text-center pb-1 border-b border-[#2A2A32]">
                   Total {displayLabel} Goals
                 </span>
                 <div className="space-y-1">
@@ -151,7 +118,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
                     <span className="text-slate-400">Over:</span>
                     <div className="flex items-center gap-1">
                       <span className="text-slate-100 font-bold">{formatProbability(overVal)}</span>
-                      <span className="text-[10px] text-fotmob-green font-mono bg-surface-base px-1 py-0.2 rounded border border-surface-border">
+                      <span className="text-[10px] text-[#FEE100] font-mono bg-[#0B0B0D] px-1 py-0.2 rounded border border-[#2A2A32]">
                         {formatDecimalOdds(overVal, true)}
                       </span>
                     </div>
@@ -160,7 +127,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
                     <span className="text-slate-400">Under:</span>
                     <div className="flex items-center gap-1">
                       <span className="text-slate-300">{formatProbability(underVal)}</span>
-                      <span className="text-[10px] text-fotmob-green font-mono bg-surface-base px-1 py-0.2 rounded border border-surface-border">
+                      <span className="text-[10px] text-[#FEE100] font-mono bg-[#0B0B0D] px-1 py-0.2 rounded border border-[#2A2A32]">
                         {formatDecimalOdds(underVal, true)}
                       </span>
                     </div>
@@ -175,13 +142,13 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
       {/* Tab 3: BTTS */}
       {activeTab === 'btts' && (
         <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
-          <div className="p-4 rounded-lg bg-surface-card border border-surface-border text-center">
+          <div className="p-4 rounded-lg bg-[#141417] border border-[#2A2A32] text-center">
             <span className="text-xs font-mono font-semibold text-slate-300 block">Both Teams To Score: YES</span>
-            <div className="text-2xl font-mono font-bold text-fotmob-green mt-1">
+            <div className="text-2xl font-mono font-bold text-[#FEE100] mt-1">
               {formatProbability(btts.yes)}
             </div>
             <div className="mt-1 flex items-center justify-center gap-1.5">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-fotmob-green border border-emerald-800">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30">
                 {formatDecimalOdds(btts.yes, true)}
               </span>
               <span className="text-[10px] font-mono text-slate-400">Odds</span>
@@ -191,13 +158,13 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
             </span>
           </div>
 
-          <div className="p-4 rounded-lg bg-surface-card border border-surface-border text-center">
+          <div className="p-4 rounded-lg bg-[#141417] border border-[#2A2A32] text-center">
             <span className="text-xs font-mono font-semibold text-slate-300 block">Both Teams To Score: NO</span>
             <div className="text-2xl font-mono font-bold text-slate-200 mt-1">
               {formatProbability(btts.no)}
             </div>
             <div className="mt-1 flex items-center justify-center gap-1.5">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-surface-cardMuted text-slate-200 border border-surface-border">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#1D1D22] text-slate-200 border border-[#2A2A32]">
                 {formatDecimalOdds(btts.no, true)}
               </span>
               <span className="text-[10px] font-mono text-slate-400">Odds</span>
@@ -212,7 +179,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
       {/* Tab 4: Team Totals */}
       {activeTab === 'team_totals' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-3.5 rounded-lg bg-surface-card border border-surface-border space-y-2">
+          <div className="p-3.5 rounded-lg bg-[#141417] border border-[#2A2A32] space-y-2">
             <div className="flex items-center gap-2 mb-1">
               <TeamLogo teamName={homeTeamName} size="xs" />
               <span className="text-xs font-mono font-semibold text-blue-400 truncate" title={homeTeamName}>
@@ -220,11 +187,11 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
               </span>
             </div>
             <div className="space-y-1 text-xs font-mono">
-              <div className="flex justify-between py-0.5 border-b border-surface-border">
+              <div className="flex justify-between py-0.5 border-b border-[#2A2A32]">
                 <span className="text-slate-400">Over 0.5:</span>
                 <span className="text-slate-200 font-bold">{formatProbability(teamTotals.home?.over_0_5)}</span>
               </div>
-              <div className="flex justify-between py-0.5 border-b border-surface-border">
+              <div className="flex justify-between py-0.5 border-b border-[#2A2A32]">
                 <span className="text-slate-400">Over 1.5:</span>
                 <span className="text-slate-200">{formatProbability(teamTotals.home?.over_1_5)}</span>
               </div>
@@ -235,19 +202,19 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-lg bg-surface-card border border-surface-border space-y-2">
+          <div className="p-3.5 rounded-lg bg-[#141417] border border-[#2A2A32] space-y-2">
             <div className="flex items-center gap-2 mb-1">
               <TeamLogo teamName={awayTeamName} size="xs" />
-              <span className="text-xs font-mono font-semibold text-fotmob-green truncate" title={awayTeamName}>
+              <span className="text-xs font-mono font-semibold text-[#FEE100] truncate" title={awayTeamName}>
                 {awayTeamName} Individual Totals
               </span>
             </div>
             <div className="space-y-1 text-xs font-mono">
-              <div className="flex justify-between py-0.5 border-b border-surface-border">
+              <div className="flex justify-between py-0.5 border-b border-[#2A2A32]">
                 <span className="text-slate-400">Over 0.5:</span>
                 <span className="text-slate-200 font-bold">{formatProbability(teamTotals.away?.over_0_5)}</span>
               </div>
-              <div className="flex justify-between py-0.5 border-b border-surface-border">
+              <div className="flex justify-between py-0.5 border-b border-[#2A2A32]">
                 <span className="text-slate-400">Over 1.5:</span>
                 <span className="text-slate-200">{formatProbability(teamTotals.away?.over_1_5)}</span>
               </div>
@@ -260,7 +227,51 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
         </div>
       )}
 
-      <div className="pt-2 border-t border-surface-border flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+      {/* Tab 5: Asian Handicap */}
+      {activeTab === 'asian_handicap' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {(
+            [
+              ['line_m1_5', '-1.5', '+1.5'],
+              ['line_m0_5', '-0.5', '+0.5'],
+              ['line_0_5', '+0.5', '-0.5'],
+              ['line_1_5', '+1.5', '-1.5'],
+            ] as const
+          ).map(([key, homeLine, awayLine]) => {
+            const pHome = asianHandicap.home?.[key];
+            const pAway = asianHandicap.away?.[key];
+            return (
+              <div key={key} className="p-3.5 rounded-xl bg-[#0B0B0D]/80 border border-[#2A2A32] space-y-2.5">
+                <div className="text-[11px] font-mono font-bold text-[#FEE100] text-center pb-1.5 border-b border-[#2A2A32]">
+                  AH {homeLine} / {awayLine}
+                </div>
+                <div className="space-y-1.5 text-xs font-mono">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9ca3af] truncate">{homeTeamName} ({homeLine})</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-white font-bold">{formatProbability(pHome)}</span>
+                      <span className="text-[10px] text-[#FEE100] bg-[#141417] px-1.5 py-0.5 rounded border border-[#2A2A32]">
+                        {formatDecimalOdds(pHome, true)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#9ca3af] truncate">{awayTeamName} ({awayLine})</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-white font-bold">{formatProbability(pAway)}</span>
+                      <span className="text-[10px] text-[#FEE100] bg-[#141417] px-1.5 py-0.5 rounded border border-[#2A2A32]">
+                        {formatDecimalOdds(pAway, true)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="pt-2 border-t border-[#2A2A32] flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
         <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
         <span>Values are projected strictly from bivariate Poisson model convolution. No client-side recalculation.</span>
       </div>

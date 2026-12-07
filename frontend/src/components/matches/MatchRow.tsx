@@ -21,15 +21,15 @@ const getTeamInitials = (name?: string | null): string => {
 };
 
 const getTeamColorStyle = (name?: string | null): string => {
-  if (!name) return 'bg-surface-cardMuted text-slate-300 border-surface-border';
+  if (!name) return 'bg-[#1D1D22] text-slate-300 border-[#2A2A32]';
   const colors = [
     'bg-red-950/80 text-red-300 border-red-800/60',
     'bg-blue-950/80 text-blue-300 border-blue-800/60',
-    'bg-emerald-950/80 text-fotmob-green border-emerald-800/60',
+    'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/30',
     'bg-amber-950/80 text-amber-300 border-amber-800/60',
-    'bg-purple-950/80 text-fotmob-blue border-purple-800/60',
+    'bg-purple-950/80 text-[#3b82f6] border-purple-800/60',
     'bg-cyan-950/80 text-cyan-300 border-cyan-800/60',
-    'bg-indigo-950/80 text-fotmob-blue border-indigo-800/60',
+    'bg-indigo-950/80 text-[#3b82f6] border-indigo-800/60',
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) & 0xffffffff;
@@ -71,7 +71,11 @@ export const MatchRow: React.FC<MatchRowProps> = ({ match, timeZone = getSavedTi
   const awayInitials = getTeamInitials(match.away_team_name);
 
   return (
-    <div className="group flex flex-col sm:flex-row items-stretch sm:items-center justify-between p-3.5 sm:px-4 sm:py-3 bg-[#161922] hover:bg-[#1e222e] border-b border-[#242938] transition-colors gap-3">
+    <div
+      className={`group flex flex-col sm:flex-row items-stretch sm:items-center justify-between p-3.5 sm:px-4 sm:py-3.5 bg-[#141417] hover:bg-[#1D1D22]/80 border-b border-[#2A2A32] transition-colors gap-3 ${
+        isLive ? 'border-l-2 border-l-[#ff4b4b] bg-[#ff4b4b]/[0.03]' : ''
+      }`}
+    >
       {/* Left: FotMob Status & Kickoff Time Column */}
       <div className="flex items-center gap-3 shrink-0">
         <div className="flex flex-col items-center justify-center w-16 text-center">
@@ -95,7 +99,7 @@ export const MatchRow: React.FC<MatchRowProps> = ({ match, timeZone = getSavedTi
           </div>
         </div>
 
-        <div className="h-8 w-px bg-[#242938] hidden sm:block" />
+        <div className="h-8 w-px bg-[#2A2A32] hidden sm:block" />
       </div>
 
       {/* Center: FotMob Teams and Score */}
@@ -130,15 +134,21 @@ export const MatchRow: React.FC<MatchRowProps> = ({ match, timeZone = getSavedTi
             </div>
           </div>
 
-          {/* FotMob Score Box */}
-          <div className="shrink-0 flex flex-col items-center justify-center px-3">
+          {/* Parimatch Score Box */}
+          <div className="shrink-0 flex flex-col items-center justify-center px-2 sm:px-3">
             {hasScore ? (
-              <span className="px-2.5 py-1 rounded-lg bg-[#0e1015] border border-[#242938] font-mono text-sm sm:text-base font-bold text-[#21e786] tracking-wider shadow-inner">
+              <span
+                className={`min-w-[64px] text-center px-2.5 py-1.5 rounded-xl bg-[#0B0B0D] border font-mono text-sm sm:text-base font-bold tracking-wider shadow-inner ${
+                  isLive
+                    ? 'border-[#ff4b4b]/40 text-[#FEE100]'
+                    : 'border-[#2A2A32] text-white'
+                }`}
+              >
                 {match.home_score} - {match.away_score}
               </span>
             ) : (
-              <span className="text-xs text-slate-500 font-mono font-medium px-2 py-1 rounded bg-[#0e1015]/60">
-                vs
+              <span className="min-w-[52px] text-center text-xs text-[#9ca3af] font-mono font-semibold px-2.5 py-1.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+                VS
               </span>
             )}
           </div>
@@ -146,15 +156,15 @@ export const MatchRow: React.FC<MatchRowProps> = ({ match, timeZone = getSavedTi
       </div>
 
       {/* Right: Intel Pill & Analyze Link */}
-      <div className="flex items-center gap-3 justify-between sm:justify-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#242938]">
+      <div className="flex items-center gap-3 justify-between sm:justify-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#2A2A32]">
         <div className="flex items-center gap-2">
           {match.prediction_eligible !== false ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-[#21e786] bg-[#21e786]/10 border border-[#21e786]/20 px-2 py-0.5 rounded-md">
+            <span className="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-[#FEE100] bg-[#FEE100]/10 border border-[#FEE100]/25 px-2.5 py-1 rounded-lg">
               <CheckCircle2 className="w-3 h-3" />
               Intelligence Ready
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] font-sans text-slate-400 bg-[#1e222e] px-2 py-0.5 rounded-md border border-[#242938]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-sans text-[#9ca3af] bg-[#1D1D22] px-2.5 py-1 rounded-lg border border-[#2A2A32]">
               <Shield className="w-3 h-3" />
               Audit Complete
             </span>
@@ -163,7 +173,7 @@ export const MatchRow: React.FC<MatchRowProps> = ({ match, timeZone = getSavedTi
 
         <Link
           to={`/matches/${match.id}`}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-sans font-semibold text-slate-200 bg-[#1e222e] hover:bg-[#21e786] hover:text-[#0e1015] border border-[#242938] hover:border-[#21e786] transition-all shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-sans font-bold text-zinc-100 bg-[#0B0B0D] group-hover:bg-[#FEE100] group-hover:text-[#0B0B0D] border border-[#2A2A32] group-hover:border-[#FEE100] transition-all shadow-sm"
         >
           <span>Analyze</span>
           <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

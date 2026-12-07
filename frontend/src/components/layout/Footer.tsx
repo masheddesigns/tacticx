@@ -20,7 +20,7 @@ export const Footer: React.FC = () => {
   const phase = versionInfo?.phase || 'Phase 40 · Multi-Sport Engine v2';
 
   return (
-    <footer className="w-full border-t border-surface-border bg-surface-base py-6 text-xs text-slate-500 font-sans mt-auto">
+    <footer className="w-full border-t border-[#2A2A32] bg-[#0B0B0D] py-6 text-xs text-slate-500 font-sans mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2 text-slate-400">
           <ShieldAlert className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />

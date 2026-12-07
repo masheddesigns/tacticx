@@ -142,27 +142,27 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#11141c] border border-[#202636] rounded-2xl p-2.5 sm:p-3 space-y-2.5 shadow-lg">
+    <div className="w-full bg-[#141417] border border-[#2A2A32] rounded-2xl p-2.5 sm:p-3.5 space-y-3 shadow-lg">
       {/* Top Utility Bar: Live Now, All Upcoming, Timezone, and Quick Jump */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-1.5">
           {/* Live Matches Shortcut */}
           <button
             onClick={handleSelectLive}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all ${
               selectedStatus === 'LIVE' && !selectedDate
-                ? 'bg-rose-500 text-white shadow-md shadow-rose-500/25 ring-1 ring-rose-400 font-bold'
-                : 'bg-[#181d28] text-rose-300 hover:bg-[#202738] border border-rose-900/50'
+                ? 'bg-[#ff4b4b] text-white shadow-md shadow-[#ff4b4b]/25 ring-1 ring-[#ff4b4b] font-bold'
+                : 'bg-[#0B0B0D] text-rose-300 hover:bg-[#1D1D22] border border-[#ff4b4b]/30'
             }`}
             title="Show only matches currently in-play"
           >
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#ff4b4b]" />
             </span>
             <span>Live Feed</span>
             {liveCount > 0 && (
-              <span className="ml-0.5 px-1.5 py-0.2 bg-rose-950 text-rose-300 rounded-full text-[10px] font-mono border border-rose-800">
+              <span className="ml-0.5 px-1.5 py-0.2 bg-[#ff4b4b]/20 text-rose-200 rounded-full text-[10px] font-mono border border-[#ff4b4b]/30">
                 {liveCount}
               </span>
             )}
@@ -171,13 +171,13 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
           {/* All Upcoming */}
           <button
             onClick={handleSelectAllUpcoming}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-sans font-medium transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all ${
               selectedStatus === 'SCHEDULED' && !selectedDate
-                ? 'bg-[#21e786] text-[#0a0d14] font-bold shadow-md shadow-[#21e786]/20'
-                : 'bg-[#181d28] text-slate-300 hover:text-white hover:bg-[#202738] border border-[#262e40]'
+                ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-md shadow-[#FEE100]/20'
+                : 'bg-[#0B0B0D] text-zinc-300 hover:text-white hover:bg-[#1D1D22] border border-[#2A2A32]'
             }`}
           >
-            <Radio className="w-3 h-3 text-[#21e786]" />
+            <Radio className={`w-3 h-3 ${selectedStatus === 'SCHEDULED' && !selectedDate ? 'text-[#0B0B0D]' : 'text-[#FEE100]'}`} />
             <span>All Upcoming</span>
           </button>
         </div>
@@ -188,7 +188,7 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
           {selectedDate && selectedDate !== todayStr && (
             <button
               onClick={() => handleSelectDay(todayStr)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-sans font-semibold bg-[#21e786]/10 text-[#21e786] hover:bg-[#21e786]/20 border border-[#21e786]/30 transition-all"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-sans font-semibold bg-[#FEE100]/10 text-[#FEE100] hover:bg-[#FEE100]/20 border border-[#FEE100]/30 transition-all"
               title="Jump directly to today's matchday"
             >
               <Sparkles className="w-3 h-3" />
@@ -197,8 +197,8 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
           )}
 
           {/* Direct Calendar Date Input */}
-          <div className="relative inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-sans font-medium bg-[#181d28] hover:bg-[#202738] border border-[#262e40] transition-colors cursor-pointer" title="Pick any matchday date">
-            <Calendar className="w-3.5 h-3.5 text-[#21e786] pointer-events-none" />
+          <div className="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-sans font-medium bg-[#0B0B0D] hover:bg-[#1D1D22] border border-[#2A2A32] transition-colors cursor-pointer" title="Pick any matchday date">
+            <Calendar className="w-3.5 h-3.5 text-[#FEE100] pointer-events-none" />
             <input
               type="date"
               value={selectedDate || ''}
@@ -209,22 +209,22 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
                   handleSelectDay(e.target.value);
                 }
               }}
-              className="bg-transparent text-slate-200 text-xs focus:outline-none cursor-pointer [color-scheme:dark] w-24 sm:w-28 font-mono"
+              className="bg-transparent text-zinc-200 text-xs focus:outline-none cursor-pointer [color-scheme:dark] w-24 sm:w-28 font-mono"
               title="Select custom matchday"
             />
           </div>
 
           {/* Timezone Indicator */}
-          <div className="flex items-center gap-1 text-[11px] font-mono bg-[#141822] px-2.5 py-1.5 rounded-xl border border-[#262e40]">
-            <Clock className="w-3 h-3 text-[#21e786]" />
-            <span className="text-slate-400">TZ:</span>
+          <div className="flex items-center gap-1 text-[11px] font-mono bg-[#0B0B0D] px-2.5 py-1.5 rounded-xl border border-[#2A2A32]">
+            <Clock className="w-3 h-3 text-[#FEE100]" />
+            <span className="text-[#9ca3af]">TZ:</span>
             <button
               onClick={() => {
                 if (!onTimeZoneChange) return;
                 const localTz = detectLocalTimeZone();
                 onTimeZoneChange(timeZone === 'UTC' ? (localTz === 'UTC' ? 'Asia/Kolkata' : localTz) : 'UTC');
               }}
-              className="text-[#21e786] font-bold hover:underline"
+              className="text-[#FEE100] font-bold hover:underline"
               title={`Detected timezone: ${detectLocalTimeZone()} (click to switch between Local and UTC)`}
             >
               {getTimeZoneShortLabel(timeZone)}
@@ -233,13 +233,13 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
         </div>
       </div>
 
-      {/* FotMob Horizontal Sliding Tabs Strip */}
+      {/* Parimatch Horizontal Sliding Tabs Strip */}
       <div className="relative flex items-center group">
         {/* Left Scroll Chevron */}
         <button
           onClick={() => handleScroll('left')}
           aria-label="Scroll dates backward"
-          className="absolute -left-1 z-10 p-1.5 rounded-full bg-[#181d28]/95 hover:bg-[#22293a] text-slate-300 hover:text-white border border-[#2b3448] shadow-lg backdrop-blur-sm transition-all opacity-80 group-hover:opacity-100 hidden sm:flex items-center justify-center"
+          className="absolute -left-1 z-10 p-1.5 rounded-full bg-[#1D1D22]/95 hover:bg-surface-border text-zinc-300 hover:text-white border border-[#3A3A45] shadow-lg backdrop-blur-sm transition-all opacity-80 group-hover:opacity-100 hidden sm:flex items-center justify-center"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -258,26 +258,26 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
                 key={item.dateStr}
                 ref={isSelected ? activeTabRef : undefined}
                 onClick={() => handleSelectDay(item.dateStr)}
-                className={`flex-shrink-0 flex flex-col items-center justify-center min-w-[62px] sm:min-w-[68px] h-[52px] sm:h-[56px] px-2 rounded-xl transition-all duration-150 ${
+                className={`flex-shrink-0 flex flex-col items-center justify-center min-w-[64px] sm:min-w-[70px] h-[52px] sm:h-[56px] px-2 rounded-xl transition-all duration-150 ${
                   isSelected
-                    ? 'bg-[#21e786] text-[#0a0d14] font-bold shadow-md shadow-[#21e786]/25 ring-1 ring-[#21e786] scale-[1.02]'
+                    ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-md shadow-[#FEE100]/25 ring-1 ring-[#FEE100] scale-[1.02]'
                     : item.isToday
-                    ? 'bg-[#181d28] text-white hover:bg-[#202738] border border-[#21e786]/50'
-                    : 'bg-[#141720] text-slate-300 hover:text-white hover:bg-[#1c2230] border border-[#222838]'
+                    ? 'bg-[#1D1D22] text-white hover:bg-surface-border border border-[#FEE100]/50'
+                    : 'bg-[#0B0B0D] text-zinc-300 hover:text-white hover:bg-[#1D1D22] border border-[#2A2A32]'
                 }`}
               >
                 {/* Top line: Relative / Weekday Label */}
                 <div className="flex items-center gap-1">
                   {item.isToday && !isSelected && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#21e786] inline-block" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FEE100] inline-block" />
                   )}
                   <span
                     className={`text-[10px] tracking-wider font-semibold uppercase ${
                       isSelected
-                        ? 'text-[#0a0d14] font-black'
+                        ? 'text-[#0B0B0D] font-black'
                         : item.isToday
-                        ? 'text-[#21e786] font-bold'
-                        : 'text-slate-400'
+                        ? 'text-[#FEE100] font-bold'
+                        : 'text-[#9ca3af]'
                     }`}
                   >
                     {item.relativeLabel}
@@ -287,7 +287,7 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
                 {/* Bottom line: Day Number and Month */}
                 <span
                   className={`text-xs sm:text-[13px] font-sans font-bold leading-tight mt-0.5 ${
-                    isSelected ? 'text-[#0a0d14]' : 'text-slate-200'
+                    isSelected ? 'text-[#0B0B0D]' : 'text-slate-200'
                   }`}
                 >
                   {item.dayMonthLabel}
@@ -301,7 +301,7 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
         <button
           onClick={() => handleScroll('right')}
           aria-label="Scroll dates forward"
-          className="absolute -right-1 z-10 p-1.5 rounded-full bg-[#181d28]/95 hover:bg-[#22293a] text-slate-300 hover:text-white border border-[#2b3448] shadow-lg backdrop-blur-sm transition-all opacity-80 group-hover:opacity-100 hidden sm:flex items-center justify-center"
+          className="absolute -right-1 z-10 p-1.5 rounded-full bg-[#1D1D22]/95 hover:bg-[#2A2A32] text-zinc-300 hover:text-white border border-[#3A3A45] shadow-lg backdrop-blur-sm transition-all opacity-80 group-hover:opacity-100 hidden sm:flex items-center justify-center"
         >
           <ChevronRight className="w-4 h-4" />
         </button>

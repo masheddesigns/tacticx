@@ -57,7 +57,7 @@ export const EvidencePage: React.FC = () => {
         </div>
         <button
           onClick={() => refetch()}
-          className="p-2 rounded-lg border border-surface-border bg-surface-cardMuted text-slate-300 hover:text-white transition-colors self-start sm:self-auto"
+          className="p-2 rounded-lg border border-[#2A2A32] bg-[#1D1D22] text-slate-300 hover:text-white transition-colors self-start sm:self-auto"
           title="Refresh evidence"
         >
           <RefreshCw className="w-3.5 h-3.5" />
@@ -66,7 +66,7 @@ export const EvidencePage: React.FC = () => {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-slate-100">Evidence Status</h2>
-        <div className="p-4 rounded-xl border border-surface-border bg-surface-card flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono">
+        <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono">
           <span className={`font-semibold ${tone}`}>{status?.state}</span>
           <span className="text-slate-400">paired: {status?.paired_observations ?? 0}</span>
           <span className="text-slate-400">champion evals: {status?.champion_evaluations ?? 0}</span>
@@ -91,7 +91,7 @@ export const EvidencePage: React.FC = () => {
                 className={`w-full text-left p-3 rounded-xl border transition-colors ${
                   shown?.snapshot_id === s.snapshot_id
                     ? 'border-teal-500/50 bg-teal-500/5'
-                    : 'border-surface-border bg-surface-card hover:border-slate-600'
+                    : 'border-[#2A2A32] bg-[#141417] hover:border-slate-600'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-mono">
@@ -112,7 +112,7 @@ export const EvidencePage: React.FC = () => {
       {shown && (
         <section className="space-y-3">
           <h2 className="text-base font-semibold text-slate-100">Paired Differences</h2>
-          <div className="p-4 rounded-xl border border-surface-border bg-surface-card space-y-3">
+          <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-3">
             <div className="grid grid-cols-4 gap-3 text-center text-xs font-mono">
               <div className="text-slate-500">metric</div>
               <div className="text-slate-500">champion</div>

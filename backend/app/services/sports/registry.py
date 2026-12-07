@@ -85,6 +85,12 @@ CURATED_CRICKET_TOURNAMENTS: List[CricketTournament] = [
     CricketTournament("super_smash", "8655", "Super Smash", "Super Smash", "domestic", "T20", "New Zealand"),
     CricketTournament("bpl", "8653", "Bangladesh Premier League", "BPL", "domestic", "T20", "Bangladesh"),
     CricketTournament("abu_dhabi_t10", "19572", "Abu Dhabi T10 League", "Abu Dhabi T10", "domestic", "T10", "UAE"),
+    CricketTournament("wpl", "21275", "Women's Premier League", "WPL", "domestic", "T20", "India"),
+    CricketTournament("wbbl", "8665", "Women's Big Bash League", "WBBL", "domestic", "T20", "Australia"),
+    CricketTournament("t20_blast", "8051", "Vitality T20 Blast", "T20 Blast", "domestic", "T20", "England"),
+    CricketTournament("lpl", "19574", "Lanka Premier League", "LPL", "domestic", "T20", "Sri Lanka"),
+    CricketTournament("mlc", "21304", "Major League Cricket", "MLC", "domestic", "T20", "USA"),
+    CricketTournament("npl", "22001", "Nepal Premier League", "NPL", "domestic", "T20", "Nepal"),
     # Main Domestic First-Class & List A
     CricketTournament("sheffield_shield", "8043", "Sheffield Shield", "Sheffield Shield", "domestic", "TEST", "Australia"),
     CricketTournament("county_champ", "8050", "County Championship", "County Champ", "domestic", "TEST", "England"),

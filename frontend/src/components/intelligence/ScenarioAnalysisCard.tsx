@@ -30,10 +30,10 @@ export const ScenarioAnalysisCard: React.FC<ScenarioAnalysisCardProps> = ({
   const diff = current.difference_from_baseline?.probabilities;
 
   return (
-    <section aria-labelledby="scenario-analysis-heading" className="rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-surface-border">
+    <section aria-labelledby="scenario-analysis-heading" className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded bg-fotmob-green/10 border border-fotmob-green/20 text-fotmob-green">
+          <div className="p-1.5 rounded bg-[#FEE100]/10 border border-[#FEE100]/20 text-[#FEE100]">
             <Sliders className="w-4 h-4" />
           </div>
           <div>
@@ -61,8 +61,8 @@ export const ScenarioAnalysisCard: React.FC<ScenarioAnalysisCardProps> = ({
               onClick={() => setSelectedIdx(idx)}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-all border ${
                 isSel
-                  ? 'bg-fotmob-green text-white border-fotmob-green font-semibold shadow-sm'
-                  : 'bg-surface-card text-slate-400 hover:text-slate-200 border-surface-border'
+                  ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100] font-semibold shadow-sm'
+                  : 'bg-[#141417] text-slate-400 hover:text-slate-200 border-[#2A2A32]'
               }`}
             >
               {sc.name.replace(/_/g, ' ')}
@@ -72,10 +72,10 @@ export const ScenarioAnalysisCard: React.FC<ScenarioAnalysisCardProps> = ({
       </div>
 
       {/* Selected Scenario Panel */}
-      <div className="p-4 rounded-xl bg-surface-base border border-surface-border space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-surface-border pb-3">
+      <div className="p-4 rounded-xl bg-[#0B0B0D] border border-[#2A2A32] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#2A2A32] pb-3">
           <div>
-            <span className="text-xs font-mono font-bold text-fotmob-green uppercase tracking-wide">
+            <span className="text-xs font-mono font-bold text-[#FEE100] uppercase tracking-wide">
               {current.name.replace(/_/g, ' ')}
             </span>
             <p className="text-xs text-slate-300 font-sans mt-0.5">
@@ -104,7 +104,7 @@ export const ScenarioAnalysisCard: React.FC<ScenarioAnalysisCardProps> = ({
 
         {/* Changed Expected Goals & Probabilities Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div className="p-3 rounded-lg bg-surface-card border border-surface-border">
+          <div className="p-3 rounded-lg bg-[#141417] border border-[#2A2A32]">
             <div className="flex items-center gap-1.5 mb-0.5">
               <TeamLogo teamName={homeTeamName} size="xs" />
               <span className="text-xs font-mono text-slate-300 font-semibold truncate">{homeTeamName} λ</span>
@@ -119,12 +119,12 @@ export const ScenarioAnalysisCard: React.FC<ScenarioAnalysisCardProps> = ({
             )}
           </div>
 
-          <div className="p-3 rounded-lg bg-surface-card border border-surface-border">
+          <div className="p-3 rounded-lg bg-[#141417] border border-[#2A2A32]">
             <div className="flex items-center gap-1.5 mb-0.5">
               <TeamLogo teamName={awayTeamName} size="xs" />
               <span className="text-xs font-mono text-slate-300 font-semibold truncate">{awayTeamName} λ</span>
             </div>
-            <div className="text-xl font-mono font-bold text-fotmob-green mt-0.5">
+            <div className="text-xl font-mono font-bold text-[#FEE100] mt-0.5">
               {formatLambda(current.goals.away_lambda)}
             </div>
             {!isBaseline && (
@@ -134,9 +134,9 @@ export const ScenarioAnalysisCard: React.FC<ScenarioAnalysisCardProps> = ({
             )}
           </div>
 
-          <div className="p-3 rounded-lg bg-surface-card border border-surface-border">
+          <div className="p-3 rounded-lg bg-[#141417] border border-[#2A2A32]">
             <span className="text-xs font-mono text-slate-400 block">Combined Total λ</span>
-            <div className="text-xl font-mono font-bold text-fotmob-blue mt-0.5">
+            <div className="text-xl font-mono font-bold text-[#3b82f6] mt-0.5">
               {formatLambda(current.goals.total_lambda)}
             </div>
             {!isBaseline && (
@@ -149,7 +149,7 @@ export const ScenarioAnalysisCard: React.FC<ScenarioAnalysisCardProps> = ({
 
         {/* Delta from Baseline */}
         {!isBaseline && diff && (
-          <div className="p-3 rounded-lg bg-surface-card border border-surface-border flex flex-wrap items-center justify-between text-xs font-mono gap-3">
+          <div className="p-3 rounded-lg bg-[#141417] border border-[#2A2A32] flex flex-wrap items-center justify-between text-xs font-mono gap-3">
             <span className="text-slate-400 font-semibold">Shift from baseline:</span>
             <div className="flex items-center gap-4">
               <span className={diff.home > 0 ? 'text-blue-400' : 'text-slate-300'}>
@@ -158,7 +158,7 @@ export const ScenarioAnalysisCard: React.FC<ScenarioAnalysisCardProps> = ({
               <span className={diff.draw > 0 ? 'text-blue-400' : 'text-slate-300'}>
                 Draw: {diff.draw > 0 ? `+${(diff.draw * 100).toFixed(1)}%` : `${(diff.draw * 100).toFixed(1)}%`}
               </span>
-              <span className={diff.away > 0 ? 'text-fotmob-green' : 'text-slate-300'}>
+              <span className={diff.away > 0 ? 'text-[#FEE100]' : 'text-slate-300'}>
                 Away: {diff.away > 0 ? `+${(diff.away * 100).toFixed(1)}%` : `${(diff.away * 100).toFixed(1)}%`}
               </span>
             </div>

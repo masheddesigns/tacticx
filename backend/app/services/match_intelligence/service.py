@@ -147,6 +147,20 @@ def _assemble(db: Session, match: Match, intel: Dict[str, Any],
     intel_prov = intel.get("provenance", {}) or {}
     intel_model = intel_prov.get("model", {}) or {}
     temporal = _temporal_quality(data_quality)
+    score_dist = intel.get("score_distribution", {}) or {}
+    ah_home: Dict[str, float] = {}
+    ah_away: Dict[str, float] = {}
+    if score_dist:
+        for line in (-1.5, -0.5, 0.5, 1.5):
+            key = f"line_{str(line).replace('.', '_').replace('-', 'm').replace('+', 'p')}"
+            p_home = sum(
+                float(p) for sk, p in score_dist.items()
+                if "-" in sk and (int(sk.split("-")[0]) - int(sk.split("-")[1]) + line) > 0
+            )
+            p_home = round(min(1.0, max(0.0, p_home)), 6)
+            ah_home[key] = p_home
+            ah_away[key] = round(1.0 - p_home, 6)
+
     doc = MatchIntelligence(
         match={
             "match_id": match.id,
@@ -202,6 +216,10 @@ def _assemble(db: Session, match: Match, intel: Dict[str, Any],
             "totals": (markets.get("totals") or {}).get("probabilities", {}),
             "btts": markets.get("btts", {}),
             "team_totals": markets.get("team_totals", {}),
+            "asian_handicap": (
+                {"status": "ok", "home": ah_home, "away": ah_away}
+                if ah_home else {"status": "unavailable"}
+            ),
         },
         expected_goals=dict(goals),
         correct_score={

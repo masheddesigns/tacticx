@@ -47,7 +47,7 @@ export const ShadowPage: React.FC = () => {
           <select
             value={challenger}
             onChange={(e) => setChallenger(e.target.value)}
-            className="px-2 py-1.5 rounded-lg border border-surface-border bg-surface-card text-xs font-mono text-slate-200"
+            className="px-2 py-1.5 rounded-lg border border-[#2A2A32] bg-[#141417] text-xs font-mono text-slate-200"
           >
             <option value="">Select challenger…</option>
             {(challengers?.challengers || []).map((c: string) => (
@@ -56,7 +56,7 @@ export const ShadowPage: React.FC = () => {
           </select>
           <button
             onClick={() => refetch()}
-            className="p-2 rounded-lg border border-surface-border bg-surface-cardMuted text-slate-300 hover:text-white transition-colors"
+            className="p-2 rounded-lg border border-[#2A2A32] bg-[#1D1D22] text-slate-300 hover:text-white transition-colors"
             title="Refresh shadow"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -67,19 +67,19 @@ export const ShadowPage: React.FC = () => {
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-slate-100">Shadow Status</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-          <div className="p-3 rounded-xl border border-surface-border bg-surface-card">
+          <div className="p-3 rounded-xl border border-[#2A2A32] bg-[#141417]">
             <div className="text-slate-500">Executed</div>
             <div className="text-slate-100 text-sm font-semibold">{summary?.shadow_executions ?? 0}</div>
           </div>
-          <div className="p-3 rounded-xl border border-surface-border bg-surface-card">
+          <div className="p-3 rounded-xl border border-[#2A2A32] bg-[#141417]">
             <div className="text-slate-500">Evaluated</div>
             <div className="text-slate-100 text-sm font-semibold">{summary?.shadow_evaluations ?? 0}</div>
           </div>
-          <div className="p-3 rounded-xl border border-surface-border bg-surface-card">
+          <div className="p-3 rounded-xl border border-[#2A2A32] bg-[#141417]">
             <div className="text-slate-500">Eval coverage</div>
             <div className="text-slate-100 text-sm font-semibold">{fmt(summary?.evaluation_coverage_rate)}</div>
           </div>
-          <div className="p-3 rounded-xl border border-surface-border bg-surface-card">
+          <div className="p-3 rounded-xl border border-[#2A2A32] bg-[#141417]">
             <div className="text-slate-500">Challengers</div>
             <div className="text-slate-100 text-sm font-semibold">
               {Object.keys(summary?.by_challenger || {}).length}
@@ -113,7 +113,7 @@ const ComparisonSection: React.FC<{ challengerId: string; comparison?: any }> = 
       <h2 className="text-base font-semibold text-slate-100">
         Champion vs Challenger <span className="text-slate-500 font-mono text-xs">{challengerId}</span>
       </h2>
-      <div className="p-4 rounded-xl border border-surface-border bg-surface-card space-y-3">
+      <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-3">
         <div className="text-[11px] font-mono text-slate-500">
           evaluated pairs: {comparison.evaluated_pairs ?? 0} · evidence: {agg.evidence || '—'}
         </div>

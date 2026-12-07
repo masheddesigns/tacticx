@@ -9,31 +9,45 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          400: '#34d399',
-          500: '#21e786', // FotMob Signature Green
-          600: '#10b981',
-          700: '#059669',
+          50: '#fefce8',
+          100: '#fef9c3',
+          400: '#fde047',
+          500: '#FEE100', // Parimatch Signature Electric Yellow
+          600: '#e5c900',
+          700: '#ca8a04',
         },
         surface: {
-          base: '#0e1015',        // FotMob true dark canvas
-          card: '#161922',        // FotMob primary card surface
-          cardMuted: '#1e222e',   // FotMob elevated / nested card
-          border: '#242938',      // FotMob subtle separator
-          borderLight: '#32394d', // FotMob hover highlight border
+          base: '#0B0B0D',        // Parimatch deep obsidian canvas
+          card: '#141417',        // Parimatch dark charcoal card
+          cardMuted: '#1D1D22',   // Parimatch elevated / nested surface
+          border: '#2A2A32',      // Parimatch crisp dark separator
+          borderLight: '#3A3A45', // Parimatch hover highlight border
         },
-        fotmob: {
-          bg: '#0e1015',
-          card: '#161922',
-          cardLight: '#1e222e',
-          green: '#21e786',
-          greenHover: '#1cd378',
+        parimatch: {
+          bg: '#0B0B0D',
+          card: '#141417',
+          cardLight: '#1D1D22',
+          yellow: '#FEE100',
+          yellowHover: '#e5c900',
           red: '#ff4b4b',
           amber: '#f59e0b',
           blue: '#3b82f6',
-          border: '#242938',
-          textMuted: '#94a3b8',
+          win: '#22c55e',
+          border: '#2A2A32',
+          textMuted: '#9ca3af',
+        },
+        // Semantic alias kept for existing utility classes; mapped to Parimatch palette
+        fotmob: {
+          bg: '#0B0B0D',
+          card: '#141417',
+          cardLight: '#1D1D22',
+          green: '#FEE100',
+          greenHover: '#e5c900',
+          red: '#ff4b4b',
+          amber: '#f59e0b',
+          blue: '#3b82f6',
+          border: '#2A2A32',
+          textMuted: '#9ca3af',
         }
       },
       fontFamily: {
@@ -44,4 +58,3 @@ export default {
   },
   plugins: [],
 }
-

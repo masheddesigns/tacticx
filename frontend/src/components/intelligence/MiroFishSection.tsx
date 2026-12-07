@@ -116,7 +116,7 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
   return (
     <section
       aria-labelledby="mirofish-heading"
-      className="rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm space-y-4"
+      className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -137,8 +137,8 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
           <span
             className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
               isOk
-                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
-                : 'bg-slate-800 text-slate-400 border-slate-700'
+                ? 'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/25'
+                : 'bg-[#1D1D22] text-slate-400 border-[#2A2A32]'
             }`}
           >
             {isOk ? 'Active' : 'Unavailable'}
@@ -158,7 +158,7 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
                 type="button"
                 onClick={handleRunBatch}
                 disabled={isRunning || isBatchRunning}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-surface-subtle text-slate-200 border border-surface-border hover:border-brand-primary/40 disabled:opacity-50 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-surface-subtle text-slate-200 border border-[#2A2A32] hover:border-brand-primary/40 disabled:opacity-50 transition-colors"
               >
                 <Layers className="w-3.5 h-3.5" />
                 {isBatchRunning ? 'Running 7...' : 'Run All 7'}
@@ -186,11 +186,11 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-colors ${
                 isSelected
                   ? 'bg-brand-primary/20 text-brand-primary border-brand-primary/40 font-medium'
-                  : 'bg-surface-subtle/60 text-slate-300 border-surface-border hover:text-slate-100'
+                  : 'bg-surface-subtle/60 text-slate-300 border-[#2A2A32] hover:text-slate-100'
               }`}
             >
               <span>{opt.label}</span>
-              {hasResult && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+              {hasResult && <CheckCircle2 className="w-3 h-3 text-[#FEE100]" />}
             </button>
           );
         })}
@@ -203,7 +203,7 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
       )}
 
       {!isOk || !activeScenario ? (
-        <div className="p-4 rounded-lg bg-surface-subtle/50 border border-surface-border text-xs text-slate-400 space-y-2">
+        <div className="p-4 rounded-lg bg-surface-subtle/50 border border-[#2A2A32] text-xs text-slate-400 space-y-2">
           <div className="flex items-center gap-2 text-slate-300 font-medium">
             <Info className="w-4 h-4 text-slate-400" />
             <span>Qualitative simulation is currently unavailable</span>
@@ -221,31 +221,31 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
         <div className="space-y-4">
           {simXg && deltaPp && (
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-surface-border">
+              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-[#2A2A32]">
                 <div className="text-[10px] uppercase tracking-wider text-slate-400">Sim xG</div>
                 <div className="text-sm font-semibold text-slate-100 tabular-nums mt-0.5">
                   {Number(simXg.home).toFixed(2)} - {Number(simXg.away).toFixed(2)}
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-surface-border">
+              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-[#2A2A32]">
                 <div className="text-[10px] uppercase tracking-wider text-slate-400">Home Δ</div>
                 <div className="text-sm font-semibold text-slate-100 tabular-nums mt-0.5">
                   {deltaPp.home >= 0 ? `+${deltaPp.home}` : deltaPp.home}pp
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-surface-border">
+              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-[#2A2A32]">
                 <div className="text-[10px] uppercase tracking-wider text-slate-400">Draw Δ</div>
                 <div className="text-sm font-semibold text-slate-100 tabular-nums mt-0.5">
                   {deltaPp.draw >= 0 ? `+${deltaPp.draw}` : deltaPp.draw}pp
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-surface-border">
+              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-[#2A2A32]">
                 <div className="text-[10px] uppercase tracking-wider text-slate-400">Away Δ</div>
                 <div className="text-sm font-semibold text-slate-100 tabular-nums mt-0.5">
                   {deltaPp.away >= 0 ? `+${deltaPp.away}` : deltaPp.away}pp
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-surface-border">
+              <div className="p-2.5 rounded-lg bg-surface-subtle/60 border border-[#2A2A32]">
                 <div className="text-[10px] uppercase tracking-wider text-slate-400">Over 2.5 Δ</div>
                 <div className="text-sm font-semibold text-slate-100 tabular-nums mt-0.5">
                   {deltaPp.over_2_5 >= 0 ? `+${deltaPp.over_2_5}` : deltaPp.over_2_5}pp
@@ -255,14 +255,14 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
           )}
 
           {activeScenario.narrative && (
-            <div className="p-3.5 rounded-lg bg-surface-subtle border border-surface-border space-y-1.5">
+            <div className="p-3.5 rounded-lg bg-surface-subtle border border-[#2A2A32] space-y-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
                   <Sparkles className="w-3.5 h-3.5 text-brand-primary" />
                   <span>Scenario Narrative ({activeScenario.scenario_id || selectedScenario})</span>
                 </div>
                 {activeScenario.narrative_safety?.scenario_framed && (
-                  <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                  <span className="text-[10px] text-[#FEE100] bg-[#FEE100]/10 px-1.5 py-0.5 rounded border border-[#FEE100]/20">
                     Scenario-framed
                   </span>
                 )}
@@ -278,7 +278,7 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
                 {observationList.map((obs, idx) => (
                   <div
                     key={idx}
-                    className="p-2.5 rounded-lg bg-surface-subtle/50 border border-surface-border text-xs space-y-1"
+                    className="p-2.5 rounded-lg bg-surface-subtle/50 border border-[#2A2A32] text-xs space-y-1"
                   >
                     <div className="font-semibold text-slate-200 uppercase text-[10px] tracking-wider">
                       {obs.kind}
@@ -290,7 +290,7 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1 border-t border-surface-border">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1 border-t border-[#2A2A32]">
             <span>
               Provider: {activeProvider} · Contract: {activeScenario.contract_version || mirofish.contract_version || 'v1'}
             </span>

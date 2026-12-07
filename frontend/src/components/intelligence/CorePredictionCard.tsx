@@ -20,10 +20,10 @@ export const CorePredictionCard: React.FC<CorePredictionCardProps> = ({
   awayTeamName = 'Away',
 }) => {
   return (
-    <section aria-labelledby="core-prediction-heading" className="rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-surface-border">
+    <section aria-labelledby="core-prediction-heading" className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded bg-fotmob-green/10 border border-fotmob-green/20 text-fotmob-green">
+          <div className="p-1.5 rounded bg-[#FEE100]/10 border border-[#FEE100]/20 text-[#FEE100]">
             <Percent className="w-4 h-4" />
           </div>
           <div>
@@ -60,84 +60,88 @@ export const CorePredictionCard: React.FC<CorePredictionCardProps> = ({
       />
 
       {/* 3 Outcome Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {/* Home */}
-        <div className="p-3.5 rounded-lg bg-surface-card border border-blue-900/40 text-center flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-mono font-semibold text-blue-400 uppercase tracking-wider flex items-center justify-center gap-1.5">
-              <TeamLogo teamName={homeTeamName} size="xs" />
-              <span>Home ({homeTeamName})</span>
-            </span>
-            <div className="text-2xl font-mono font-bold text-slate-100 mt-1">
-              {formatProbability(prediction.home)}
-            </div>
-            <span className="text-[10px] text-slate-400 font-mono mt-0.5 block">
-              Model probability
-            </span>
-            <div className="mt-1 flex items-center justify-center gap-1.5">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800">
-                {formatDecimalOdds(prediction.home, true)}
-              </span>
-              <span className="text-[10px] font-mono text-slate-400">Decimal Odds</span>
-            </div>
-          </div>
-          <div className="mt-2.5 pt-2 border-t border-surface-border text-[10px] text-slate-400 font-sans leading-tight">
-            Multiply bet by <span className="font-mono text-slate-200 font-semibold">{formatDecimalOdds(prediction.home, true)}</span> for total payout.
-          </div>
-        </div>
+      {(() => {
+        const h = prediction.home ?? 0;
+        const d = prediction.draw ?? 0;
+        const a = prediction.away ?? 0;
+        const topOutcome = h >= d && h >= a ? 'home' : d >= a ? 'draw' : 'away';
 
-        {/* Draw */}
-        <div className="p-3.5 rounded-lg bg-surface-card border border-surface-border text-center flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-mono font-semibold text-slate-300 uppercase tracking-wider block">
-              Draw (Tie)
-            </span>
-            <div className="text-2xl font-mono font-bold text-slate-100 mt-1">
-              {formatProbability(prediction.draw)}
-            </div>
-            <span className="text-[10px] text-slate-400 font-mono mt-0.5 block">
-              Model probability
-            </span>
-            <div className="mt-1 flex items-center justify-center gap-1.5">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-surface-cardMuted text-slate-200 border border-surface-border">
-                {formatDecimalOdds(prediction.draw, true)}
-              </span>
-              <span className="text-[10px] font-mono text-slate-400">Decimal Odds</span>
-            </div>
-          </div>
-          <div className="mt-2.5 pt-2 border-t border-surface-border text-[10px] text-slate-400 font-sans leading-tight">
-            Multiply bet by <span className="font-mono text-slate-200 font-semibold">{formatDecimalOdds(prediction.draw, true)}</span> for total payout.
-          </div>
-        </div>
+        const outcomes = [
+          {
+            key: 'home' as const,
+            label: `Home (${homeTeamName})`,
+            prob: prediction.home,
+            showLogo: true,
+            teamName: homeTeamName,
+            accentText: 'text-[#3b82f6]',
+          },
+          {
+            key: 'draw' as const,
+            label: 'Draw (Tie)',
+            prob: prediction.draw,
+            showLogo: false,
+            teamName: '',
+            accentText: 'text-zinc-300',
+          },
+          {
+            key: 'away' as const,
+            label: `Away (${awayTeamName})`,
+            prob: prediction.away,
+            showLogo: true,
+            teamName: awayTeamName,
+            accentText: 'text-[#FEE100]',
+          },
+        ];
 
-        {/* Away */}
-        <div className="p-3.5 rounded-lg bg-surface-card border border-emerald-900/40 text-center flex flex-col justify-between">
-          <div>
-            <span className="text-[11px] font-mono font-semibold text-fotmob-green uppercase tracking-wider flex items-center justify-center gap-1.5">
-              <TeamLogo teamName={awayTeamName} size="xs" />
-              <span>Away ({awayTeamName})</span>
-            </span>
-            <div className="text-2xl font-mono font-bold text-slate-100 mt-1">
-              {formatProbability(prediction.away)}
-            </div>
-            <span className="text-[10px] text-slate-400 font-mono mt-0.5 block">
-              Model probability
-            </span>
-            <div className="mt-1 flex items-center justify-center gap-1.5">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-fotmob-green border border-emerald-800">
-                {formatDecimalOdds(prediction.away, true)}
-              </span>
-              <span className="text-[10px] font-mono text-slate-400">Decimal Odds</span>
-            </div>
+        return (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {outcomes.map((o) => {
+              const isFavorite = topOutcome === o.key;
+              return (
+                <div
+                  key={o.key}
+                  className={`p-4 rounded-xl text-center flex flex-col justify-between transition-all ${
+                    isFavorite
+                      ? 'bg-[#FEE100]/[0.06] border border-[#FEE100]/50 shadow-sm'
+                      : 'bg-[#0B0B0D]/80 border border-[#2A2A32] hover:border-[#3A3A45]'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-center gap-1.5 min-h-[20px]">
+                      {o.showLogo && <TeamLogo teamName={o.teamName} size="xs" />}
+                      <span className={`text-[11px] font-mono font-semibold uppercase tracking-wider truncate ${o.accentText}`}>
+                        {o.label}
+                      </span>
+                    </div>
+                    <div className="text-2xl font-mono font-extrabold text-white mt-1.5">
+                      {formatProbability(o.prob)}
+                    </div>
+                    <span className="text-[10px] text-[#9ca3af] font-mono mt-0.5 block">
+                      Model probability
+                    </span>
+                    <div className="mt-2 inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#141417] border border-[#2A2A32]">
+                      <span className="text-[10px] font-mono text-[#9ca3af]">ODDS</span>
+                      <span
+                        className={`text-xs font-mono font-bold ${
+                          isFavorite ? 'text-[#FEE100]' : 'text-zinc-100'
+                        }`}
+                      >
+                        {formatDecimalOdds(o.prob, true)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-3 pt-2 border-t border-[#2A2A32]/70 text-[10px] text-[#9ca3af] font-sans leading-tight">
+                    Payout × <span className="font-mono text-zinc-200 font-semibold">{formatDecimalOdds(o.prob, true)}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <div className="mt-2.5 pt-2 border-t border-surface-border text-[10px] text-slate-400 font-sans leading-tight">
-            Multiply bet by <span className="font-mono text-slate-200 font-semibold">{formatDecimalOdds(prediction.away, true)}</span> for total payout.
-          </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {/* Technical Footnote: Mode & Cutoff */}
-      <div className="pt-3 border-t border-surface-border/80 flex flex-wrap items-center justify-between text-[11px] font-mono text-slate-400 gap-2">
+      <div className="pt-3 border-t border-[#2A2A32]/80 flex flex-wrap items-center justify-between text-[11px] font-mono text-slate-400 gap-2">
         <div className="flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
           <span>Mode: {prediction.prediction_mode || 'strict_prematch'}</span>

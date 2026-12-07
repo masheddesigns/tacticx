@@ -30,7 +30,7 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
   return (
     <section
       id={sport === 'football' ? 'football-futures' : 'cricket-futures'}
-      className="rounded-xl border border-[#242938] bg-[#111520] p-5 space-y-4"
+      className="rounded-xl border border-[#2A2A32] bg-[#111520] p-5 space-y-4"
     >
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -48,7 +48,7 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
           </p>
         </div>
 
-        <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#161b28] border border-[#242938] text-slate-300">
+        <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#161b28] border border-[#2A2A32] text-slate-300">
           {data?.league?.name || data?.tournament?.name || (sport === 'football' ? selectedFootballLeague : selectedCricketTournament)}
         </span>
       </div>
@@ -73,8 +73,8 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                 onClick={() => setSelectedFootballLeague(lg.code)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
                   selectedFootballLeague === lg.code
-                    ? 'bg-[#21e786]/20 text-[#21e786] border-[#21e786]/40'
-                    : 'bg-[#0e121b] text-slate-400 border-[#242938] hover:text-white'
+                    ? 'bg-[#FEE100]/20 text-[#FEE100] border-[#FEE100]/40'
+                    : 'bg-[#0e121b] text-slate-400 border-[#2A2A32] hover:text-white'
                 }`}
               >
                 {lg.name}
@@ -98,8 +98,8 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                 onClick={() => setSelectedCricketTournament(t.id)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
                   selectedCricketTournament === t.id
-                    ? 'bg-[#21e786]/20 text-[#21e786] border-[#21e786]/40'
-                    : 'bg-[#0e121b] text-slate-400 border-[#242938] hover:text-white'
+                    ? 'bg-[#FEE100]/20 text-[#FEE100] border-[#FEE100]/40'
+                    : 'bg-[#0e121b] text-slate-400 border-[#2A2A32] hover:text-white'
                 }`}
               >
                 {t.short_name || t.name}
@@ -140,8 +140,8 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
               </div>
             )}
 
-            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3.5 space-y-2">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+            <div className="rounded-xl border border-[#FEE100]/25 bg-[#FEE100]/5 p-3.5 space-y-2">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#FEE100]">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Projected Top-4 Finishes</span>
               </div>
@@ -149,12 +149,12 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                 {top4.map((t) => (
                   <div
                     key={t.team_name}
-                    className="flex items-center justify-between rounded-lg bg-[#0e121b] border border-[#242938] px-2.5 py-1.5 text-xs"
+                    className="flex items-center justify-between rounded-lg bg-[#0e121b] border border-[#2A2A32] px-2.5 py-1.5 text-xs"
                   >
                     <span className="font-medium text-slate-100 truncate mr-2">
                       {t.rank}. {t.team_name}
                     </span>
-                    <span className="font-mono font-semibold text-[#21e786] shrink-0">
+                    <span className="font-mono font-semibold text-[#FEE100] shrink-0">
                       {t.top4_prob}%
                     </span>
                   </div>
@@ -164,10 +164,10 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
           </div>
 
           {/* Standings & Probabilities Table */}
-          <div className="overflow-x-auto rounded-xl border border-[#242938] bg-[#0e121b]">
+          <div className="overflow-x-auto rounded-xl border border-[#2A2A32] bg-[#0e121b]">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#242938] text-[10px] uppercase tracking-wider text-slate-400 bg-[#141925]">
+                <tr className="border-b border-[#2A2A32] text-[10px] uppercase tracking-wider text-slate-400 bg-[#141925]">
                   <th className="py-2.5 px-3">#</th>
                   <th className="py-2.5 px-3">Team</th>
                   {sport === 'football' && <th className="py-2.5 px-2 text-center">P</th>}
@@ -186,7 +186,7 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                     <td className="py-2.5 px-3 font-semibold text-white whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         {row.rank <= 4 && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#21e786]" title="Top-4 Zone" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#FEE100]" title="Top-4 Zone" />
                         )}
                         <span>{row.team_name}</span>
                       </div>
@@ -204,7 +204,7 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div className="flex-1 h-1.5 rounded-full bg-[#1D1D22] overflow-hidden">
                           <div
                             className="h-full bg-amber-400"
                             style={{ width: `${Math.min(100, row.title_prob)}%` }}
@@ -217,13 +217,13 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                     </td>
                     <td className="py-2.5 px-3">
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div className="flex-1 h-1.5 rounded-full bg-[#1D1D22] overflow-hidden">
                           <div
-                            className="h-full bg-[#21e786]"
+                            className="h-full bg-[#FEE100]"
                             style={{ width: `${Math.min(100, row.top4_prob)}%` }}
                           />
                         </div>
-                        <span className="font-mono text-[#21e786] w-10 text-right tabular-nums">
+                        <span className="font-mono text-[#FEE100] w-10 text-right tabular-nums">
                           {row.top4_prob}%
                         </span>
                       </div>
@@ -233,7 +233,7 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                     </td>
                     <td className="py-2.5 px-3">
                       <span className="inline-flex items-center gap-1 text-[11px] text-slate-300 whitespace-nowrap">
-                        <TrendingUp className="w-3 h-3 text-[#21e786]" />
+                        <TrendingUp className="w-3 h-3 text-[#FEE100]" />
                         {row.best_outcome}
                       </span>
                     </td>
@@ -248,9 +248,9 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
               <button
                 type="button"
                 onClick={() => setShowAllRows(!showAllRows)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-[#161b28] text-slate-300 border border-[#242938] hover:text-white"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-[#161b28] text-slate-300 border border-[#2A2A32] hover:text-white"
               >
-                <Award className="w-3.5 h-3.5 text-[#21e786]" />
+                <Award className="w-3.5 h-3.5 text-[#FEE100]" />
                 <span>{showAllRows ? 'Show Top 8' : `Show All ${standings.length} Teams`}</span>
               </button>
             </div>

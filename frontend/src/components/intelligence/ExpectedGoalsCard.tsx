@@ -25,8 +25,8 @@ export const ExpectedGoalsCard: React.FC<ExpectedGoalsCardProps> = ({
   const awayPct = Math.min(100, (awayLambda / maxScale) * 100);
 
   return (
-    <section aria-labelledby="expected-goals-heading" className="rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-surface-border">
+    <section aria-labelledby="expected-goals-heading" className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-4">
+      <div className="flex items-center justify-between pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400">
             <Target className="w-4 h-4" />
@@ -44,76 +44,88 @@ export const ExpectedGoalsCard: React.FC<ExpectedGoalsCardProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Home Expected Goals */}
-        <div className="p-4 rounded-lg bg-surface-card border border-surface-border flex flex-col justify-between">
+        <div className="p-4 rounded-xl bg-[#0B0B0D]/80 border border-[#2A2A32] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <TeamLogo teamName={homeTeamName} size="xs" />
-              <span className="text-xs font-mono text-slate-300 font-semibold truncate" title={homeTeamName}>
+              <span className="text-xs font-mono text-zinc-300 font-semibold truncate" title={homeTeamName}>
                 {homeTeamName} (Home λ)
               </span>
             </div>
-            <div className="text-2xl font-mono font-bold text-blue-400 mt-1">
+            <div className="text-2xl font-mono font-black text-[#3b82f6] mt-1">
               {formatLambda(homeLambda)}
             </div>
-            <span className="text-[10px] text-slate-400 font-sans mt-0.5 block">
+            <span className="text-[10px] text-[#9ca3af] font-sans mt-0.5 block">
               Estimated scoring intensity
             </span>
           </div>
-          <div className="w-full bg-surface-base h-2 rounded-full mt-3 overflow-hidden border border-surface-border">
+          <div className="w-full bg-[#141417] h-2 rounded-full mt-3 overflow-hidden border border-[#2A2A32]">
             <div
               style={{ width: `${homePct}%` }}
-              className="bg-blue-500 h-full rounded-full transition-all"
+              className="bg-[#3b82f6] h-full rounded-full transition-all"
             />
           </div>
         </div>
 
         {/* Away Expected Goals */}
-        <div className="p-4 rounded-lg bg-surface-card border border-surface-border flex flex-col justify-between">
+        <div className="p-4 rounded-xl bg-[#0B0B0D]/80 border border-[#2A2A32] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <TeamLogo teamName={awayTeamName} size="xs" />
-              <span className="text-xs font-mono text-slate-300 font-semibold truncate" title={awayTeamName}>
+              <span className="text-xs font-mono text-zinc-300 font-semibold truncate" title={awayTeamName}>
                 {awayTeamName} (Away λ)
               </span>
             </div>
-            <div className="text-2xl font-mono font-bold text-fotmob-green mt-1">
+            <div className="text-2xl font-mono font-black text-[#FEE100] mt-1">
               {formatLambda(awayLambda)}
             </div>
-            <span className="text-[10px] text-slate-400 font-sans mt-0.5 block">
+            <span className="text-[10px] text-[#9ca3af] font-sans mt-0.5 block">
               Estimated scoring intensity
             </span>
           </div>
-          <div className="w-full bg-surface-base h-2 rounded-full mt-3 overflow-hidden border border-surface-border">
+          <div className="w-full bg-[#141417] h-2 rounded-full mt-3 overflow-hidden border border-[#2A2A32]">
             <div
               style={{ width: `${awayPct}%` }}
-              className="bg-fotmob-green h-full rounded-full transition-all"
+              className="bg-[#FEE100] h-full rounded-full transition-all"
             />
           </div>
         </div>
 
         {/* Combined Expected Goals */}
-        <div className="p-4 rounded-lg bg-surface-card border border-surface-border flex flex-col justify-between">
+        <div className="p-4 rounded-xl bg-[#0B0B0D]/80 border border-[#2A2A32] flex flex-col justify-between">
           <div>
-            <span className="text-xs font-mono text-slate-400 block">Combined Total λ</span>
-            <div className="text-2xl font-mono font-bold text-fotmob-blue mt-1">
+            <span className="text-xs font-mono text-[#9ca3af] block">Combined Total λ</span>
+            <div className="text-2xl font-mono font-black text-white mt-1">
               {formatLambda(totalLambda)}
             </div>
-            <span className="text-[10px] text-slate-400 font-sans mt-0.5 block">
+            <span className="text-[10px] text-[#9ca3af] font-sans mt-0.5 block">
               Expected total match goals
             </span>
           </div>
-          <div className="mt-3 text-[11px] font-mono text-slate-400 flex items-center justify-between">
-            <span>Rate split:</span>
-            <span>
-              {homeLambda + awayLambda > 0
-                ? `${Math.round((homeLambda / (homeLambda + awayLambda)) * 100)}% / ${Math.round((awayLambda / (homeLambda + awayLambda)) * 100)}%`
-                : '—'}
-            </span>
+          <div className="mt-3 space-y-1.5">
+            <div className="text-[11px] font-mono text-[#9ca3af] flex items-center justify-between">
+              <span>Rate split:</span>
+              <span className="text-zinc-200 font-semibold">
+                {homeLambda + awayLambda > 0
+                  ? `${Math.round((homeLambda / (homeLambda + awayLambda)) * 100)}% / ${Math.round((awayLambda / (homeLambda + awayLambda)) * 100)}%`
+                  : '—'}
+              </span>
+            </div>
+            <div className="w-full bg-[#141417] h-2 rounded-full overflow-hidden flex border border-[#2A2A32]">
+              <div
+                style={{ width: `${homeLambda + awayLambda > 0 ? Math.round((homeLambda / (homeLambda + awayLambda)) * 100) : 50}%` }}
+                className="bg-[#3b82f6] h-full"
+              />
+              <div
+                style={{ width: `${homeLambda + awayLambda > 0 ? Math.round((awayLambda / (homeLambda + awayLambda)) * 100) : 50}%` }}
+                className="bg-[#FEE100] h-full"
+              />
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 p-2.5 rounded bg-surface-base border border-surface-border text-[11px] text-slate-400 font-sans">
+      <div className="flex items-center gap-2 p-2.5 rounded bg-[#0B0B0D] border border-[#2A2A32] text-[11px] text-slate-400 font-sans">
         <Info className="w-3.5 h-3.5 text-slate-500 shrink-0" />
         <span>
           λ represents the Poisson distribution rate parameter. It is a continuous statistical intensity estimate, not a discrete prediction of the match result.

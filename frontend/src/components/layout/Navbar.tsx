@@ -128,22 +128,22 @@ export const Navbar: React.FC = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#242938] bg-[#0e1015]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-[#2A2A32] bg-[#0B0B0D]/95 backdrop-blur-md">
       {/* Row 1: Brand + Top-Level Sport Sections + Engine Status */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-14 items-center justify-between gap-4">
           <div className="flex items-center gap-5">
             <NavLink
               to="/"
-              className="flex items-center gap-2.5 focus:outline-none focus:ring-1 focus:ring-[#21e786] rounded-lg p-1"
+              className="flex items-center gap-2.5 focus:outline-none focus:ring-1 focus:ring-[#FEE100] rounded-lg p-1"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#21e786]/10 border border-[#21e786]/30 flex items-center justify-center text-[#21e786] font-bold text-base shadow-sm">
+              <div className="w-8 h-8 rounded-lg bg-[#FEE100]/10 border border-[#FEE100]/30 flex items-center justify-center text-[#FEE100] font-bold text-base shadow-sm">
                 TX
               </div>
               <div className="flex flex-col">
                 <span className="font-bold text-sm tracking-tight text-white flex items-center gap-1.5 font-sans">
                   TacticX
-                  <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#1e222e] text-slate-400 font-medium border border-[#242938]">
+                  <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#1D1D22] text-slate-400 font-medium border border-[#2A2A32]">
                     v{appVersion}
                   </span>
                 </span>
@@ -155,15 +155,15 @@ export const Navbar: React.FC = () => {
 
             {/* Primary Sport Sections */}
             <nav
-              className="flex items-center gap-1.5 pl-4 border-l border-[#242938]"
+              className="flex items-center gap-1.5 pl-4 border-l border-[#2A2A32]"
               aria-label="Sport Sections"
             >
               <Link
                 to="/"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
                   !isCricket
-                    ? 'bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-[#161922] border border-transparent'
+                    ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
                 }`}
               >
                 <Activity className="w-3.5 h-3.5" />
@@ -174,8 +174,8 @@ export const Navbar: React.FC = () => {
                 to="/cricket"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
                   isCricket
-                    ? 'bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-[#161922] border border-transparent'
+                    ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5" />
@@ -187,7 +187,7 @@ export const Navbar: React.FC = () => {
                 className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 bg-[#141821] border border-[#1f2433] cursor-not-allowed"
               >
                 <span>Basketball</span>
-                <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
+                <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-[#1D1D22] text-slate-400 font-mono">
                   Soon
                 </span>
               </span>
@@ -197,7 +197,7 @@ export const Navbar: React.FC = () => {
                 className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 bg-[#141821] border border-[#1f2433] cursor-not-allowed"
               >
                 <span>Tennis</span>
-                <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
+                <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-[#1D1D22] text-slate-400 font-mono">
                   Soon
                 </span>
               </span>
@@ -205,10 +205,10 @@ export const Navbar: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#161922] border border-[#242938] text-xs font-mono">
+            <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs font-mono">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  isHealthy ? 'bg-[#21e786] shadow-[0_0_8px_rgba(33,231,134,0.7)]' : 'bg-amber-400'
+                  isHealthy ? 'bg-[#FEE100] shadow-[0_0_8px_rgba(33,231,134,0.7)]' : 'bg-amber-400'
                 }`}
                 aria-hidden="true"
               />
@@ -237,8 +237,8 @@ export const Navbar: React.FC = () => {
                       to={tab.to}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                         tab.active
-                          ? 'bg-[#1e222e] text-[#21e786] border border-[#242938] font-semibold'
-                          : 'text-slate-400 hover:text-white hover:bg-[#161922]'
+                          ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
+                          : 'text-slate-400 hover:text-white hover:bg-[#141417]'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -259,8 +259,8 @@ export const Navbar: React.FC = () => {
                       className={({ isActive }) =>
                         `flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                           isActive
-                            ? 'bg-[#1e222e] text-[#21e786] border border-[#242938] font-semibold'
-                            : 'text-slate-400 hover:text-white hover:bg-[#161922]'
+                            ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
+                            : 'text-slate-400 hover:text-white hover:bg-[#141417]'
                         }`
                       }
                     >
@@ -272,12 +272,12 @@ export const Navbar: React.FC = () => {
 
                 <NavLink
                   to="/matches?status=SCHEDULED"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-slate-400 hover:text-white hover:bg-[#161922] transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-slate-400 hover:text-white hover:bg-[#141417] transition-colors"
                 >
-                  <Clock className="w-3.5 h-3.5 text-[#21e786]" />
+                  <Clock className="w-3.5 h-3.5 text-[#FEE100]" />
                   <span>Upcoming</span>
                   {upcomingCount > 0 && (
-                    <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded-full bg-fotmob-green/10 text-fotmob-green border border-fotmob-green/30 font-semibold">
+                    <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded-full bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30 font-semibold">
                       {upcomingCount}
                     </span>
                   )}
@@ -285,7 +285,7 @@ export const Navbar: React.FC = () => {
 
                 <a
                   href="/#football-futures"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-amber-300 hover:bg-[#161922] transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-amber-300 hover:bg-[#141417] transition-colors"
                 >
                   <Trophy className="w-3.5 h-3.5" />
                   <span>Title &amp; Top 4</span>
@@ -298,11 +298,11 @@ export const Navbar: React.FC = () => {
                     onClick={() => setPlatformMenuOpen(!platformMenuOpen)}
                     className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                       platformMenuOpen
-                        ? 'bg-[#1e222e] text-white border border-[#242938]'
-                        : 'text-slate-400 hover:text-white hover:bg-[#161922]'
+                        ? 'bg-[#1D1D22] text-white border border-[#2A2A32]'
+                        : 'text-slate-400 hover:text-white hover:bg-[#141417]'
                     }`}
                   >
-                    <Layers className="w-3.5 h-3.5 text-fotmob-blue" />
+                    <Layers className="w-3.5 h-3.5 text-[#3b82f6]" />
                     <span>Platform &amp; MLOps</span>
                     <ChevronDown
                       className={`w-3 h-3 transition-transform ${platformMenuOpen ? 'rotate-180' : ''}`}
@@ -310,7 +310,7 @@ export const Navbar: React.FC = () => {
                   </button>
 
                   {platformMenuOpen && (
-                    <div className="absolute left-0 mt-2 w-72 rounded-xl bg-[#161922] border border-[#242938] shadow-2xl py-2 z-50 divide-y divide-[#242938]">
+                    <div className="absolute left-0 mt-2 w-72 rounded-xl bg-[#141417] border border-[#2A2A32] shadow-2xl py-2 z-50 divide-y divide-[#2A2A32]">
                       <div className="px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
                         Platform Engineering &amp; Governance
                       </div>
@@ -322,9 +322,9 @@ export const Navbar: React.FC = () => {
                               key={tool.to}
                               to={tool.to}
                               onClick={() => setPlatformMenuOpen(false)}
-                              className="flex items-start gap-2.5 px-3 py-2 text-xs text-slate-300 hover:bg-[#1e222e] hover:text-white transition-colors"
+                              className="flex items-start gap-2.5 px-3 py-2 text-xs text-slate-300 hover:bg-[#1D1D22] hover:text-white transition-colors"
                             >
-                              <Icon className="w-4 h-4 text-[#21e786] mt-0.5 shrink-0" />
+                              <Icon className="w-4 h-4 text-[#FEE100] mt-0.5 shrink-0" />
                               <div>
                                 <div className="font-medium text-white">{tool.label}</div>
                                 <div className="text-[10px] text-slate-400 font-sans">{tool.desc}</div>

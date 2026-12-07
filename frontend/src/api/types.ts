@@ -450,6 +450,11 @@ export interface DerivedMarketsSection {
     home?: Record<string, number>;
     away?: Record<string, number>;
   };
+  asian_handicap?: {
+    status?: string;
+    home?: Record<string, number>;
+    away?: Record<string, number>;
+  };
 }
 
 export interface TeamStatBreakdown {

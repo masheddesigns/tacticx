@@ -112,7 +112,7 @@ export const MatchIntelligencePage: React.FC = () => {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Return to Explorer</span>
           </Link>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#21e786]">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#FEE100]">
             <RefreshCw className="w-3.5 h-3.5 animate-spin" />
             <span>Assembling AI Match Models...</span>
           </div>
@@ -121,14 +121,14 @@ export const MatchIntelligencePage: React.FC = () => {
         {loadingMatchSection ? (
           <MatchHeader match={loadingMatchSection} onShare={() => setShareOpen(true)} />
         ) : (
-          <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6 animate-pulse space-y-3">
-            <div className="h-4 w-48 bg-[#242938] rounded" />
+          <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-6 animate-pulse space-y-3">
+            <div className="h-4 w-48 bg-[#2A2A32] rounded" />
             <div className="h-8 w-3/4 bg-[#1e2433] rounded" />
-            <div className="h-3 w-40 bg-[#242938] rounded" />
+            <div className="h-3 w-40 bg-[#2A2A32] rounded" />
           </div>
         )}
 
-        <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6">
+        <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-6">
           <LoadingSpinner label={`Assembling Canonical Intelligence for Match #${idNum}...`} />
         </div>
       </div>
@@ -173,32 +173,32 @@ export const MatchIntelligencePage: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setShareOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-fotmob-green hover:bg-fotmob-greenHover text-surface-base shadow-sm transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[#FEE100] hover:bg-[#e5c900] text-[#0B0B0D] shadow-sm transition-colors"
             title="Share Match Prediction Snapshot"
           >
             <Share2 className="w-3.5 h-3.5" />
             <span>Share Prediction</span>
           </button>
 
-          <div className="flex items-center gap-2 text-xs font-mono bg-surface-card px-3 py-1.5 rounded-lg border border-surface-border">
-            <span className="text-fotmob-textMuted">Mode:</span>
+          <div className="flex items-center gap-2 text-xs font-mono bg-[#141417] px-3 py-1.5 rounded-lg border border-[#2A2A32]">
+            <span className="text-[#9ca3af]">Mode:</span>
             <select
               value={temporalMode}
               onChange={(e) => setTemporalMode(e.target.value)}
               className="bg-transparent text-slate-200 font-semibold focus:outline-none cursor-pointer"
             >
-              <option value="strict_prematch" className="bg-surface-card">Strict Prematch</option>
-              <option value="historical_estimated" className="bg-surface-card">Historical Estimated</option>
+              <option value="strict_prematch" className="bg-[#141417]">Strict Prematch</option>
+              <option value="historical_estimated" className="bg-[#141417]">Historical Estimated</option>
             </select>
           </div>
 
           <button
             onClick={() => refetch()}
             disabled={isFetching}
-            className="p-2 rounded-lg border border-surface-border bg-surface-card text-slate-300 hover:text-white hover:border-surface-borderLight transition-colors disabled:opacity-50"
+            className="p-2 rounded-lg border border-[#2A2A32] bg-[#141417] text-slate-300 hover:text-white hover:border-[#3A3A45] transition-colors disabled:opacity-50"
             title="Refresh Canonical Document"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin text-fotmob-green' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin text-[#FEE100]' : ''}`} />
           </button>
         </div>
       </div>
@@ -231,85 +231,127 @@ export const MatchIntelligencePage: React.FC = () => {
         statComparison={statComparison}
       />
 
-      {/* Navigation Tabs */}
-      <div className="border-b border-[#242938]">
-        <nav className="flex space-x-6 overflow-x-auto" aria-label="Tabs">
+      {/* Parimatch Segmented Navigation Tabs */}
+      <div className="rounded-2xl bg-[#141417] border border-[#2A2A32] p-1.5 shadow-sm">
+        <nav className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Tabs">
           <button
             onClick={() => setActiveTab('markets')}
-            className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
+            className={`px-3.5 py-2 rounded-xl font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'markets'
-                ? 'border-[#21e786] text-[#21e786]'
-                : 'border-transparent text-slate-400 hover:text-white hover:border-surface-borderLight'
+                ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                : 'text-[#9ca3af] hover:text-white hover:bg-[#1D1D22]'
             }`}
           >
             <span>Core Predictions & Markets</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-[#1e222e] text-[10px] text-slate-300 font-mono border border-[#242938]">1X2 / xG / Scores</span>
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono ${
+                activeTab === 'markets'
+                  ? 'bg-[#0B0B0D]/15 text-[#0B0B0D] font-semibold'
+                  : 'bg-[#0B0B0D] text-zinc-300 border border-[#2A2A32]'
+              }`}
+            >
+              1X2 / xG / Scores
+            </span>
           </button>
 
           <button
             onClick={() => setActiveTab('h2h')}
-            className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
+            className={`px-3.5 py-2 rounded-xl font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'h2h'
-                ? 'border-[#21e786] text-[#21e786]'
-                : 'border-transparent text-slate-400 hover:text-white hover:border-surface-borderLight'
+                ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                : 'text-[#9ca3af] hover:text-white hover:bg-[#1D1D22]'
             }`}
           >
             <span>History &amp; H2H (All Comps)</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-[#21e786]/10 text-[#21e786] text-[10px] font-mono border border-[#21e786]/30">
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono ${
+                activeTab === 'h2h'
+                  ? 'bg-[#0B0B0D]/15 text-[#0B0B0D] font-semibold'
+                  : 'bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/25'
+              }`}
+            >
               Leagues • Cups • UCL
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('table')}
-            className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
+            className={`px-3.5 py-2 rounded-xl font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'table'
-                ? 'border-[#21e786] text-[#21e786]'
-                : 'border-transparent text-slate-400 hover:text-white hover:border-surface-borderLight'
+                ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                : 'text-[#9ca3af] hover:text-white hover:bg-[#1D1D22]'
             }`}
           >
             <span>League Table &amp; Home/Away</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-sky-500/10 text-sky-300 text-[10px] font-mono border border-sky-500/30">
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono ${
+                activeTab === 'table'
+                  ? 'bg-[#0B0B0D]/15 text-[#0B0B0D] font-semibold'
+                  : 'bg-sky-500/10 text-sky-300 border border-sky-500/25'
+              }`}
+            >
               Standings • Splits
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('comparison')}
-            className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
+            className={`px-3.5 py-2 rounded-xl font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'comparison'
-                ? 'border-[#21e786] text-[#21e786]'
-                : 'border-transparent text-slate-400 hover:text-white hover:border-surface-borderLight'
+                ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                : 'text-[#9ca3af] hover:text-white hover:bg-[#1D1D22]'
             }`}
           >
             <span>Match Results vs Model</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-[#21e786]/10 text-[#21e786] text-[10px] font-mono border border-[#21e786]/30">
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono ${
+                activeTab === 'comparison'
+                  ? 'bg-[#0B0B0D]/15 text-[#0B0B0D] font-semibold'
+                  : 'bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/25'
+              }`}
+            >
               {statComparison?.is_finished ? 'Verified Actuals' : 'Projections Ready'}
             </span>
           </button>
 
           <button
             onClick={() => setActiveTab('analysis')}
-            className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
+            className={`px-3.5 py-2 rounded-xl font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'analysis'
-                ? 'border-[#21e786] text-[#21e786]'
-                : 'border-transparent text-slate-400 hover:text-white hover:border-surface-borderLight'
+                ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                : 'text-[#9ca3af] hover:text-white hover:bg-[#1D1D22]'
             }`}
           >
             <span>MiroFish & Scenarios</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-400 text-[10px] font-mono border border-amber-500/20">Qualitative AI</span>
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono ${
+                activeTab === 'analysis'
+                  ? 'bg-[#0B0B0D]/15 text-[#0B0B0D] font-semibold'
+                  : 'bg-amber-500/10 text-amber-400 border border-amber-500/25'
+              }`}
+            >
+              Qualitative AI
+            </span>
           </button>
 
           <button
             onClick={() => setActiveTab('telemetry')}
-            className={`py-3 px-1 border-b-2 font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-colors ${
+            className={`px-3.5 py-2 rounded-xl font-semibold text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-all ${
               activeTab === 'telemetry'
-                ? 'border-[#21e786] text-[#21e786]'
-                : 'border-transparent text-slate-400 hover:text-white hover:border-surface-borderLight'
+                ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                : 'text-[#9ca3af] hover:text-white hover:bg-[#1D1D22]'
             }`}
           >
             <span>Audit & Cryptographic Telemetry</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-[#1e222e] text-[10px] text-slate-300 font-mono border border-[#242938]">Provenance & Quality</span>
+            <span
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono ${
+                activeTab === 'telemetry'
+                  ? 'bg-[#0B0B0D]/15 text-[#0B0B0D] font-semibold'
+                  : 'bg-[#0B0B0D] text-zinc-300 border border-[#2A2A32]'
+              }`}
+            >
+              Provenance & Quality
+            </span>
           </button>
         </nav>
       </div>
@@ -402,7 +444,7 @@ export const MatchIntelligencePage: React.FC = () => {
       {activeTab === 'h2h' && (
         <div className="space-y-6">
           {h2hLoading || !h2hData ? (
-            <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6">
+            <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-6">
               <LoadingSpinner label={`Fetching League, Cup & Continental H2H for ${homeName} vs ${awayName}...`} />
             </div>
           ) : (
@@ -415,35 +457,35 @@ export const MatchIntelligencePage: React.FC = () => {
       {activeTab === 'table' && (
         <div className="space-y-6">
           {ctxLoading || !footballCtx ? (
-            <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6">
+            <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-6">
               <LoadingSpinner label={`Loading ${intel.match.competition?.name || 'League'} Table & Home/Away Splits...`} />
             </div>
           ) : (
             <>
               {/* Home & Away Split Stats */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-[#242938] bg-[#161922] p-4 space-y-3">
+                <div className="rounded-xl border border-[#2A2A32] bg-[#141417] p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-400">{homeName} · Home Form</span>
+                    <span className="text-xs font-bold text-[#FEE100]">{homeName} · Home Form</span>
                     <span className="text-xs font-mono text-slate-300">{footballCtx.home_splits.ppg} PPG</span>
                   </div>
                   <div className="grid grid-cols-5 gap-2 text-center text-xs">
                     <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">P</div><div className="font-bold text-white">{footballCtx.home_splits.played}</div></div>
-                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">W</div><div className="font-bold text-emerald-400">{footballCtx.home_splits.won}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">W</div><div className="font-bold text-[#FEE100]">{footballCtx.home_splits.won}</div></div>
                     <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">D</div><div className="font-bold text-amber-300">{footballCtx.home_splits.drawn}</div></div>
                     <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">L</div><div className="font-bold text-rose-400">{footballCtx.home_splits.lost}</div></div>
                     <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">GF:GA</div><div className="font-bold text-slate-200">{footballCtx.home_splits.gf}:{footballCtx.home_splits.ga}</div></div>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#242938] bg-[#161922] p-4 space-y-3">
+                <div className="rounded-xl border border-[#2A2A32] bg-[#141417] p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-sky-400">{awayName} · Away Form</span>
                     <span className="text-xs font-mono text-slate-300">{footballCtx.away_splits.ppg} PPG</span>
                   </div>
                   <div className="grid grid-cols-5 gap-2 text-center text-xs">
                     <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">P</div><div className="font-bold text-white">{footballCtx.away_splits.played}</div></div>
-                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">W</div><div className="font-bold text-emerald-400">{footballCtx.away_splits.won}</div></div>
+                    <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">W</div><div className="font-bold text-[#FEE100]">{footballCtx.away_splits.won}</div></div>
                     <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">D</div><div className="font-bold text-amber-300">{footballCtx.away_splits.drawn}</div></div>
                     <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">L</div><div className="font-bold text-rose-400">{footballCtx.away_splits.lost}</div></div>
                     <div className="rounded-lg bg-[#0e121b] p-2"><div className="text-[10px] text-slate-400">GF:GA</div><div className="font-bold text-slate-200">{footballCtx.away_splits.gf}:{footballCtx.away_splits.ga}</div></div>
@@ -454,24 +496,24 @@ export const MatchIntelligencePage: React.FC = () => {
               {/* Recent Matches History */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
-                  { title: `${homeName} Recent Matches`, rows: footballCtx.recent_home, color: 'text-emerald-400' },
+                  { title: `${homeName} Recent Matches`, rows: footballCtx.recent_home, color: 'text-[#FEE100]' },
                   { title: `${awayName} Recent Matches`, rows: footballCtx.recent_away, color: 'text-sky-400' },
                 ].map((side) => (
-                  <div key={side.title} className="rounded-xl border border-[#242938] bg-[#161922] p-4 space-y-2.5">
+                  <div key={side.title} className="rounded-xl border border-[#2A2A32] bg-[#141417] p-4 space-y-2.5">
                     <h3 className={`text-xs font-bold ${side.color}`}>{side.title}</h3>
                     {side.rows.length === 0 ? (
                       <p className="text-xs text-slate-400">No recent matches recorded.</p>
                     ) : (
                       <div className="space-y-1.5">
                         {side.rows.map((r) => (
-                          <div key={r.match_id} className="flex items-center justify-between text-xs bg-[#0e121b] border border-[#242938] rounded-lg px-3 py-1.5">
+                          <div key={r.match_id} className="flex items-center justify-between text-xs bg-[#0e121b] border border-[#2A2A32] rounded-lg px-3 py-1.5">
                             <div className="min-w-0 truncate">
                               <span className="font-mono text-slate-400 mr-1.5">[{r.venue}]</span>
                               <span className="text-slate-100 font-medium">{r.opponent}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
                               <span className="font-mono text-slate-200">{r.score}</span>
-                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${r.result === 'W' ? 'bg-emerald-500/20 text-emerald-400' : r.result === 'D' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-400'}`}>
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${r.result === 'W' ? 'bg-[#FEE100]/20 text-[#FEE100]' : r.result === 'D' ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-400'}`}>
                                 {r.result}
                               </span>
                             </div>
@@ -484,15 +526,15 @@ export const MatchIntelligencePage: React.FC = () => {
               </div>
 
               {/* League Standings Table */}
-              <div className="rounded-xl border border-[#242938] bg-[#161922] overflow-hidden">
-                <div className="px-4 py-3 border-b border-[#242938] flex items-center justify-between">
+              <div className="rounded-xl border border-[#2A2A32] bg-[#141417] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#2A2A32] flex items-center justify-between">
                   <h3 className="text-sm font-bold text-white">{footballCtx.league.name} · League Table</h3>
                   <span className="text-[11px] text-slate-400">{footballCtx.league_table.length} clubs</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-[#242938] text-[10px] uppercase text-slate-400 bg-[#111520]">
+                      <tr className="border-b border-[#2A2A32] text-[10px] uppercase text-slate-400 bg-[#111520]">
                         <th className="py-2 px-3">#</th>
                         <th className="py-2 px-3">Club</th>
                         <th className="py-2 px-2 text-center">P</th>
@@ -508,16 +550,16 @@ export const MatchIntelligencePage: React.FC = () => {
                       {footballCtx.league_table.map((row) => (
                         <tr
                           key={row.team_id}
-                          className={row.is_home_team ? 'bg-emerald-500/10' : row.is_away_team ? 'bg-sky-500/10' : ''}
+                          className={row.is_home_team ? 'bg-[#FEE100]/10' : row.is_away_team ? 'bg-sky-500/10' : ''}
                         >
                           <td className="py-2 px-3 font-mono text-slate-400">{row.rank}</td>
                           <td className="py-2 px-3 font-semibold text-white whitespace-nowrap">{row.team_name}</td>
                           <td className="py-2 px-2 text-center font-mono text-slate-300">{row.played}</td>
-                          <td className="py-2 px-2 text-center font-mono text-emerald-400">{row.won}</td>
+                          <td className="py-2 px-2 text-center font-mono text-[#FEE100]">{row.won}</td>
                           <td className="py-2 px-2 text-center font-mono text-amber-300">{row.drawn}</td>
                           <td className="py-2 px-2 text-center font-mono text-rose-400">{row.lost}</td>
                           <td className="py-2 px-2 text-center font-mono text-slate-300">{row.gd >= 0 ? `+${row.gd}` : row.gd}</td>
-                          <td className="py-2 px-3 text-right font-mono font-bold text-[#21e786]">{row.points}</td>
+                          <td className="py-2 px-3 text-right font-mono font-bold text-[#FEE100]">{row.points}</td>
                           <td className="py-2 px-3 font-mono text-[11px] text-slate-300">{row.form_l5}</td>
                         </tr>
                       ))}

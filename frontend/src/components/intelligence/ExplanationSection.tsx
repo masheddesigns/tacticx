@@ -11,8 +11,8 @@ export const ExplanationSection: React.FC<ExplanationSectionProps> = ({ explanat
   const factors = explanation.factors || [];
 
   return (
-    <section aria-labelledby="explanation-heading" className="rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm space-y-4">
-      <div className="flex items-center gap-2 pb-3 border-b border-surface-border">
+    <section aria-labelledby="explanation-heading" className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-4">
+      <div className="flex items-center gap-2 pb-3 border-b border-[#2A2A32]">
         <div className="p-1.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400">
           <FileText className="w-4 h-4" />
         </div>
@@ -27,8 +27,8 @@ export const ExplanationSection: React.FC<ExplanationSectionProps> = ({ explanat
       </div>
 
       {headline && (
-        <div className="p-3.5 rounded-lg bg-surface-card border border-surface-border text-xs text-slate-200 leading-relaxed font-sans">
-          <span className="font-semibold text-fotmob-green font-mono text-[11px] block mb-1 uppercase tracking-wider">
+        <div className="p-3.5 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs text-slate-200 leading-relaxed font-sans">
+          <span className="font-semibold text-[#FEE100] font-mono text-[11px] block mb-1 uppercase tracking-wider">
             Summary:
           </span>
           {headline}
@@ -42,7 +42,7 @@ export const ExplanationSection: React.FC<ExplanationSectionProps> = ({ explanat
           </span>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {factors.map((f, idx) => (
-              <div key={idx} className="p-3.5 rounded-lg bg-surface-base border border-surface-border space-y-1.5">
+              <div key={idx} className="p-3.5 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-bold text-slate-200 uppercase">
                     {f.factor.replace(/_/g, ' ')}
@@ -61,7 +61,7 @@ export const ExplanationSection: React.FC<ExplanationSectionProps> = ({ explanat
       )}
 
       {explanation.model_disagreement_note && (
-        <div className="text-[11px] font-mono text-slate-400 pt-2 border-t border-surface-border">
+        <div className="text-[11px] font-mono text-slate-400 pt-2 border-t border-[#2A2A32]">
           Note: {explanation.model_disagreement_note}
         </div>
       )}

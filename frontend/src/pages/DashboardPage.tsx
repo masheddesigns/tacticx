@@ -255,10 +255,10 @@ export const DashboardPage: React.FC = () => {
       {dashError && <ErrorCard error={dashError as Error} title="Dashboard Telemetry Degraded" />}
 
       {/* 1. FotMob Top Match Header & KPI Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[#242938]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[#2A2A32]">
         <div>
           <div className="flex items-center gap-2.5">
-            <Trophy className="w-6 h-6 text-[#21e786]" />
+            <Trophy className="w-6 h-6 text-[#FEE100]" />
             <h1 className="text-2xl font-extrabold tracking-tight text-white font-sans">
               Matches & Live Scores
             </h1>
@@ -273,26 +273,26 @@ export const DashboardPage: React.FC = () => {
 
         {/* Quick Stats Badges */}
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-card border border-surface-border text-xs font-mono tabular-nums">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs font-mono tabular-nums">
             <span
               className={`w-2 h-2 rounded-full bg-fotmob-red ${
                 liveMatches.length > 0 ? 'animate-ping' : 'opacity-60'
               }`}
             />
             <span className="text-fotmob-red font-bold">{liveMatches.length}</span>
-            <span className="text-fotmob-textMuted font-sans">Live In-Play</span>
+            <span className="text-[#9ca3af] font-sans">Live In-Play</span>
           </div>
 
-          <div className="px-3 py-1.5 rounded-lg bg-surface-card border border-surface-border text-xs font-mono tabular-nums">
-            <span className="text-fotmob-green font-bold">{totalFixtures}</span>
-            <span className="text-fotmob-textMuted ml-1.5 font-sans">Fixtures</span>
+          <div className="px-3 py-1.5 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs font-mono tabular-nums">
+            <span className="text-[#FEE100] font-bold">{totalFixtures}</span>
+            <span className="text-[#9ca3af] ml-1.5 font-sans">Fixtures</span>
           </div>
 
           <div
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-card border border-surface-border text-[11px] font-mono tabular-nums text-fotmob-green"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#141417] border border-[#2A2A32] text-[11px] font-mono tabular-nums text-[#FEE100]"
             title="Automatic live updates every 10 seconds"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-fotmob-green" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FEE100]" />
             <span>Auto-Sync 10s</span>
           </div>
 
@@ -302,10 +302,10 @@ export const DashboardPage: React.FC = () => {
               refetchMatches();
             }}
             disabled={isMatchesFetching}
-            className="p-2 rounded-lg border border-surface-border bg-surface-card text-slate-300 hover:text-white hover:border-fotmob-green/50 transition-colors disabled:opacity-50"
+            className="p-2 rounded-lg border border-[#2A2A32] bg-[#141417] text-slate-300 hover:text-white hover:border-[#FEE100]/50 transition-colors disabled:opacity-50"
             title="Refresh Live Scores"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isMatchesFetching ? 'animate-spin text-fotmob-green' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isMatchesFetching ? 'animate-spin text-[#FEE100]' : ''}`} />
           </button>
         </div>
       </div>
@@ -324,7 +324,7 @@ export const DashboardPage: React.FC = () => {
       />
 
       {/* 3. Search & Competition Filter */}
-      <div className="rounded-2xl border border-[#242938] bg-[#161922] p-3 sm:p-4 space-y-3 shadow-sm">
+      <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-3 sm:p-4 space-y-3 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="relative sm:col-span-2">
             <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-500" />
@@ -333,7 +333,7 @@ export const DashboardPage: React.FC = () => {
               placeholder="Search clubs e.g. Arsenal, Real Madrid, Kerala Blasters, Flamengo…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-[#11141c] border border-[#242938] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#21e786]/60 transition-colors"
+              className="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-[#0F0F12] border border-[#2A2A32] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#FEE100]/60 transition-colors"
             />
           </div>
 
@@ -341,7 +341,7 @@ export const DashboardPage: React.FC = () => {
             <select
               value={selectedLeague || ''}
               onChange={(e) => setSelectedLeague(e.target.value || undefined)}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-[#11141c] border border-[#242938] text-slate-200 focus:outline-none focus:border-[#21e786]/60 cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-[#0F0F12] border border-[#2A2A32] text-slate-200 focus:outline-none focus:border-[#FEE100]/60 cursor-pointer"
             >
               <option value="">All Leagues & Cups ({availableLeagueCodes.length})</option>
               {availableLeagueCodes.map((code) => {
@@ -357,7 +357,7 @@ export const DashboardPage: React.FC = () => {
             {(selectedStatus || selectedDate !== todayStr || selectedLeague || searchQuery) && (
               <button
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-sans text-slate-300 hover:text-white bg-[#1e222e] hover:bg-[#252b3a] border border-[#242938] transition-colors flex-shrink-0"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-sans text-slate-300 hover:text-white bg-[#1D1D22] hover:bg-[#252b3a] border border-[#2A2A32] transition-colors flex-shrink-0"
                 title="Reset all filters to Today"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -391,7 +391,7 @@ export const DashboardPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="divide-y divide-rose-950/60 rounded-xl overflow-hidden border border-rose-900/40 bg-surface-card">
+          <div className="divide-y divide-rose-950/60 rounded-xl overflow-hidden border border-rose-900/40 bg-[#141417]">
             {liveMatches.slice(0, 4).map((m) => (
               <MatchRow key={m.id} match={m} timeZone={timeZone} />
             ))}
@@ -414,14 +414,14 @@ export const DashboardPage: React.FC = () => {
       {/* 4. FotMob Hierarchical League-Grouped Fixture Cards */}
       <div className="space-y-4">
         {matchesLoading ? (
-          <div className="rounded-2xl border border-surface-border bg-surface-card p-12 text-center">
+          <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-12 text-center">
             <LoadingSpinner label="Fetching canonical fixtures..." />
           </div>
         ) : matchesError ? (
           <ErrorCard error={matchesError as Error} title="Unable to Load Matches" onRetry={() => refetchMatches()} />
         ) : homepageMatches.length === 0 ? (
-          <div className="rounded-2xl border border-surface-border bg-surface-card p-10 text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-full bg-surface-cardMuted border border-surface-border flex items-center justify-center text-slate-400">
+          <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-10 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#1D1D22] border border-[#2A2A32] flex items-center justify-center text-slate-400">
               <Clock className="w-6 h-6" />
             </div>
             <div>
@@ -435,13 +435,13 @@ export const DashboardPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
               <button
                 onClick={() => handleSelectDay(getTodayString(timeZone))}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#21e786] text-[#0e1015] hover:bg-[#1cd378] transition-colors shadow-sm"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900] transition-colors shadow-sm"
               >
                 View Today's Matches
               </button>
               <button
                 onClick={() => handleSelectDay(getDayOffsetString(1, timeZone))}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#1e222e] text-white hover:bg-[#242938] border border-[#242938] transition-colors"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#1D1D22] text-white hover:bg-[#2A2A32] border border-[#2A2A32] transition-colors"
               >
                 View Tomorrow's Slate
               </button>
@@ -450,7 +450,7 @@ export const DashboardPage: React.FC = () => {
                   setSelectedStatus('SCHEDULED');
                   setSelectedDate(undefined);
                 }}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-medium bg-[#1e222e] text-slate-200 hover:text-white border border-[#242938] transition-colors"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-medium bg-[#1D1D22] text-slate-200 hover:text-white border border-[#2A2A32] transition-colors"
               >
                 View All Upcoming
               </button>
@@ -461,7 +461,7 @@ export const DashboardPage: React.FC = () => {
                   setSelectedLeague(undefined);
                   setSearchQuery('');
                 }}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-medium bg-[#1e222e] text-slate-400 hover:text-slate-200 border border-[#242938] transition-colors"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-medium bg-[#1D1D22] text-slate-400 hover:text-slate-200 border border-[#2A2A32] transition-colors"
               >
                 Clear Date Filter
               </button>
@@ -475,10 +475,10 @@ export const DashboardPage: React.FC = () => {
               return (
                 <div
                   key={leagueKey}
-                  className="rounded-2xl border border-surface-border bg-surface-card overflow-hidden shadow-sm"
+                  className="rounded-2xl border border-[#2A2A32] bg-[#141417] overflow-hidden shadow-sm"
                 >
                   {/* FotMob League Header Banner */}
-                  <div className="px-4 py-2.5 bg-surface-card border-b border-surface-border flex items-center justify-between">
+                  <div className="px-4 py-2.5 bg-[#141417] border-b border-[#2A2A32] flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <span className="text-lg select-none">{lMeta.flag}</span>
                       <div className="flex items-center gap-2">
@@ -491,7 +491,7 @@ export const DashboardPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <span className="text-[11px] font-mono text-slate-400 bg-surface-base px-2 py-0.5 rounded-md border border-surface-border">
+                    <span className="text-[11px] font-mono text-slate-400 bg-[#0B0B0D] px-2 py-0.5 rounded-md border border-[#2A2A32]">
                       {matchesInLeague.length} {matchesInLeague.length === 1 ? 'match' : 'matches'}
                     </span>
                   </div>
@@ -513,15 +513,15 @@ export const DashboardPage: React.FC = () => {
       <TournamentFuturesSection sport="football" />
 
       {/* 5. Competitions Overview Grid */}
-      <section className="space-y-4 pt-4 border-t border-surface-border/70">
+      <section className="space-y-4 pt-4 border-t border-[#2A2A32]/70">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-slate-100 flex items-center gap-2">
-              <Database className="w-4 h-4 text-fotmob-green" />
+              <Database className="w-4 h-4 text-[#FEE100]" />
               <span>Supported Competitions Overview</span>
             </h2>
             {seasonRecordNote && (
-              <p className="text-xs font-mono text-emerald-300 mt-1">{seasonRecordNote}</p>
+              <p className="text-xs font-mono text-[#FEE100] mt-1">{seasonRecordNote}</p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -531,7 +531,7 @@ export const DashboardPage: React.FC = () => {
             <button
               onClick={() => handleRecordSeasonData(0)}
               disabled={isRecordingSeason}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#141a24] hover:bg-[#1a2230] text-[#21e786] border border-[#21e786]/35 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#141a24] hover:bg-[#1a2230] text-[#FEE100] border border-[#FEE100]/35 disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRecordingSeason ? 'animate-spin' : ''}`} />
               <span>{isRecordingSeason ? 'Recording…' : 'Sync 2026/27'}</span>

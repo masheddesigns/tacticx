@@ -64,7 +64,7 @@ export const App: React.FC = () => {
       <QueryClientProvider client={queryClient}>
         <SlipBuilderProvider>
         <BrowserRouter>
-          <div className="flex flex-col min-h-screen bg-[#090d16] text-slate-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-300">
+          <div className="flex flex-col min-h-screen bg-[#0B0B0D] text-slate-100 font-sans selection:bg-[#FEE100]/20 selection:text-[#FEE100]">
             <Navbar />
             <main className="flex-1">
               <Suspense

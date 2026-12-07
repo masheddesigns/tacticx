@@ -43,7 +43,7 @@ export const ModelPerformanceSection: React.FC<ModelPerformanceSectionProps> = (
         </span>
       </h2>
 
-      <div className="p-4 rounded-xl border border-surface-border bg-surface-card space-y-3">
+      <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-3">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
           <div>
             <div className="text-slate-500">Evaluated</div>
@@ -85,7 +85,7 @@ export const ModelPerformanceSection: React.FC<ModelPerformanceSectionProps> = (
         )}
       </div>
 
-      <div className="p-4 rounded-xl border border-surface-border bg-surface-card space-y-3">
+      <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-3">
         <div className="text-xs font-mono font-semibold text-slate-300">
           Calibration (1X2 reliability, 10 bins)
         </div>
@@ -101,7 +101,7 @@ export const ModelPerformanceSection: React.FC<ModelPerformanceSectionProps> = (
         })}
       </div>
 
-      <div className="p-4 rounded-xl border border-surface-border bg-surface-card space-y-3">
+      <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-3">
         <div className="text-xs font-mono font-semibold text-slate-300 flex items-center gap-2">
           Drift (recent {drift?.recent_n_requested ?? 50} vs baseline)
           {!drift?.sufficient_sample && (

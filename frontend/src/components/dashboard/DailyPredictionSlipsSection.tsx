@@ -61,8 +61,13 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
   onDateChange,
 }) => {
   const [selectedSlipForShare, setSelectedSlipForShare] = useState<DailyPredictionSlip | null>(null);
+  const [expandedSlipKeys, setExpandedSlipKeys] = useState<Record<string, boolean>>({});
   const [activeFilter, setActiveFilter] = useState<SlipFilterType>('ALL');
   const [activeSort, setActiveSort] = useState<SlipSortType>('RANK');
+
+  const toggleSlipDetails = (key: string) => {
+    setExpandedSlipKeys((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   // Filter and sort slips
   const filteredAndSortedSlips = useMemo(() => {
@@ -128,12 +133,12 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
 
   if (isLoading) {
     return (
-      <div className="rounded-2xl border border-[#242938] bg-[#161922] p-6 animate-pulse space-y-4">
-        <div className="h-5 w-48 bg-surface-cardMuted rounded-lg" />
+      <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-6 animate-pulse space-y-4">
+        <div className="h-5 w-48 bg-[#1D1D22] rounded-lg" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div className="h-52 bg-surface-cardMuted rounded-xl" />
-          <div className="h-52 bg-surface-cardMuted rounded-xl" />
-          <div className="h-52 bg-surface-cardMuted rounded-xl" />
+          <div className="h-52 bg-[#1D1D22] rounded-xl" />
+          <div className="h-52 bg-[#1D1D22] rounded-xl" />
+          <div className="h-52 bg-[#1D1D22] rounded-xl" />
         </div>
       </div>
     );
@@ -146,19 +151,19 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
   const getSlipIcon = (type: string) => {
     switch (type) {
       case 'banker':
-        return <ShieldCheck className="w-4 h-4 text-[#21e786]" />;
+        return <ShieldCheck className="w-4 h-4 text-[#FEE100]" />;
       case 'accumulator':
         return <Zap className="w-4 h-4 text-amber-400" />;
       case 'corners_cards':
-        return <Flag className="w-4 h-4 text-fotmob-blue" />;
+        return <Flag className="w-4 h-4 text-[#3b82f6]" />;
       case 'goals':
         return <Flame className="w-4 h-4 text-rose-400" />;
       case 'value':
-        return <TrendingUp className="w-4 h-4 text-fotmob-green" />;
+        return <TrendingUp className="w-4 h-4 text-[#FEE100]" />;
       case 'mega':
         return <Sparkles className="w-4 h-4 text-cyan-400" />;
       case 'single_match':
-        return <Target className="w-4 h-4 text-[#21e786]" />;
+        return <Target className="w-4 h-4 text-[#FEE100]" />;
       default:
         return <Ticket className="w-4 h-4 text-blue-400" />;
     }
@@ -167,21 +172,21 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
   const getSlipBorder = (type: string) => {
     switch (type) {
       case 'banker':
-        return 'border-[#21e786]/30 hover:border-[#21e786]/60 shadow-[0_0_15px_rgba(33,231,134,0.06)]';
+        return 'border-[#FEE100]/30 hover:border-[#FEE100]/60 shadow-[0_0_15px_rgba(33,231,134,0.06)]';
       case 'accumulator':
         return 'border-amber-400/30 hover:border-amber-400/60 shadow-[0_0_15px_rgba(251,191,36,0.06)]';
       case 'corners_cards':
-        return 'border-fotmob-blue/30 hover:border-fotmob-blue/60 shadow-[0_0_15px_rgba(192,132,252,0.06)]';
+        return 'border-[#3b82f6]/30 hover:border-[#3b82f6]/60 shadow-[0_0_15px_rgba(192,132,252,0.06)]';
       case 'goals':
         return 'border-rose-400/30 hover:border-rose-400/60 shadow-[0_0_15px_rgba(244,63,94,0.06)]';
       case 'value':
-        return 'border-fotmob-green/30 hover:border-fotmob-green/60 shadow-[0_0_15px_rgba(52,211,153,0.06)]';
+        return 'border-[#FEE100]/30 hover:border-[#FEE100]/60 shadow-[0_0_15px_rgba(52,211,153,0.06)]';
       case 'mega':
         return 'border-cyan-400/30 hover:border-cyan-400/60 shadow-[0_0_15px_rgba(34,211,238,0.06)]';
       case 'single_match':
-        return 'border-[#21e786]/30 hover:border-[#21e786]/60 shadow-[0_0_15px_rgba(33,231,134,0.06)]';
+        return 'border-[#FEE100]/30 hover:border-[#FEE100]/60 shadow-[0_0_15px_rgba(33,231,134,0.06)]';
       default:
-        return 'border-[#242938] hover:border-surface-borderLight';
+        return 'border-[#2A2A32] hover:border-[#3A3A45]';
     }
   };
 
@@ -189,8 +194,8 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
     switch (status) {
       case 'WON':
         return (
-          <span className="flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-fotmob-green/20 text-[#21e786] border border-fotmob-green/30">
-            <CheckCircle2 className="w-3 h-3 text-[#21e786]" />
+          <span className="flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30">
+            <CheckCircle2 className="w-3 h-3 text-[#FEE100]" />
             <span>WON</span>
           </span>
         );
@@ -210,7 +215,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
         );
       default:
         return (
-          <span className="flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#1e222e] text-slate-400 border border-[#242938]">
+          <span className="flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#1D1D22] text-slate-400 border border-[#2A2A32]">
             <Clock className="w-3 h-3 text-slate-400" />
             <span>UPCOMING</span>
           </span>
@@ -219,18 +224,18 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
   };
 
   return (
-    <div className="rounded-2xl border border-[#242938] bg-[#161922] p-5 sm:p-6 space-y-5 shadow-sm">
+    <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-5 sm:p-6 space-y-5 shadow-sm">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#242938]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#21e786]/10 border border-[#21e786]/20 flex items-center justify-center text-[#21e786]">
+          <div className="w-8 h-8 rounded-lg bg-[#FEE100]/10 border border-[#FEE100]/20 flex items-center justify-center text-[#FEE100]">
             <Ticket className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base sm:text-lg font-bold text-white font-sans flex items-center gap-2">
                 <span>Daily AI Prediction Slips</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#21e786]/20 text-[#21e786] border border-[#21e786]/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30">
                   Parimatch Aligned
                 </span>
               </h2>
@@ -243,8 +248,8 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
 
         <div className="flex flex-wrap items-center gap-2">
           {onDateChange && (
-            <div className="flex items-center gap-1.5 bg-[#0e1015] px-2.5 py-1 rounded-lg border border-[#242938]">
-              <Calendar className="w-3.5 h-3.5 text-[#21e786]" />
+            <div className="flex items-center gap-1.5 bg-[#0B0B0D] px-2.5 py-1 rounded-lg border border-[#2A2A32]">
+              <Calendar className="w-3.5 h-3.5 text-[#FEE100]" />
               <input
                 type="date"
                 value={dateStr}
@@ -261,14 +266,14 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             </div>
           )}
 
-          <span className="text-[11px] font-mono text-[#21e786] bg-[#21e786]/10 px-2.5 py-1 rounded-md border border-[#21e786]/20 font-bold">
+          <span className="text-[11px] font-mono text-[#FEE100] bg-[#FEE100]/10 px-2.5 py-1 rounded-md border border-[#FEE100]/20 font-bold">
             {slips.length} Slips Available
           </span>
         </div>
       </div>
 
       {/* Interactive Controls: Filter Tabs & Sort Dropdown */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-xl bg-[#0e1015] border border-[#242938]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
         {/* Filter Pills */}
         <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
           <span className="text-[11px] font-mono text-slate-500 uppercase mr-1 flex items-center gap-1">
@@ -278,8 +283,8 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('ALL')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'ALL'
-                ? 'bg-[#21e786] text-[#0e1015] shadow-sm font-bold'
-                : 'bg-[#161922] text-slate-300 hover:text-white border border-[#242938]'
+                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
             <span>All</span>
@@ -290,8 +295,8 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('SINGLE')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'SINGLE'
-                ? 'bg-[#21e786] text-[#0e1015] shadow-sm font-bold'
-                : 'bg-[#161922] text-slate-300 hover:text-white border border-[#242938]'
+                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
             <Target className="w-3 h-3" />
@@ -303,8 +308,8 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('MULTI')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'MULTI'
-                ? 'bg-[#21e786] text-[#0e1015] shadow-sm font-bold'
-                : 'bg-[#161922] text-slate-300 hover:text-white border border-[#242938]'
+                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
             <Layers className="w-3 h-3" />
@@ -316,11 +321,11 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('HIGH_WIN')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'HIGH_WIN'
-                ? 'bg-[#21e786] text-[#0e1015] shadow-sm font-bold'
-                : 'bg-[#161922] text-slate-300 hover:text-white border border-[#242938]'
+                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
-            <ShieldCheck className="w-3 h-3 text-[#21e786]" />
+            <ShieldCheck className="w-3 h-3 text-[#FEE100]" />
             <span>75%+ Win Prob</span>
             <span className="text-[10px] font-mono opacity-80">({counts.highWin})</span>
           </button>
@@ -329,8 +334,8 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('HIGH_ODDS')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'HIGH_ODDS'
-                ? 'bg-[#21e786] text-[#0e1015] shadow-sm font-bold'
-                : 'bg-[#161922] text-slate-300 hover:text-white border border-[#242938]'
+                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
             <Zap className="w-3 h-3 text-amber-400" />
@@ -343,11 +348,11 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
               onClick={() => setActiveFilter('WON')}
               className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
                 activeFilter === 'WON'
-                  ? 'bg-emerald-400 text-[#0e1015] shadow-sm font-bold'
-                  : 'bg-[#161922] text-fotmob-green hover:text-emerald-200 border border-fotmob-green/30'
+                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                  : 'bg-[#141417] text-[#FEE100] hover:text-[#FEE100] border border-[#FEE100]/30'
               }`}
             >
-              <CheckCircle2 className="w-3 h-3 text-[#21e786]" />
+              <CheckCircle2 className="w-3 h-3 text-[#FEE100]" />
               <span>Won Slips ({counts.won})</span>
             </button>
           )}
@@ -358,7 +363,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
               className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
                 activeFilter === 'LOST'
                   ? 'bg-rose-500 text-white shadow-sm font-bold'
-                  : 'bg-[#161922] text-rose-300 hover:text-rose-200 border border-rose-500/30'
+                  : 'bg-[#141417] text-rose-300 hover:text-rose-200 border border-rose-500/30'
               }`}
             >
               <XCircle className="w-3 h-3 text-rose-400" />
@@ -370,13 +375,13 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
         {/* Sort Controls */}
         <div className="flex items-center gap-2 shrink-0">
           <label htmlFor="slip-sort-select" className="text-[11px] font-mono text-slate-400 flex items-center gap-1 whitespace-nowrap">
-            <ArrowUpDown className="w-3 h-3 text-[#21e786]" /> Sort by:
+            <ArrowUpDown className="w-3 h-3 text-[#FEE100]" /> Sort by:
           </label>
           <select
             id="slip-sort-select"
             value={activeSort}
             onChange={(e) => setActiveSort(e.target.value as SlipSortType)}
-            className="bg-[#161922] border border-[#242938] text-slate-200 hover:text-white text-xs font-sans font-semibold rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[#21e786] transition-colors cursor-pointer"
+            className="bg-[#141417] border border-[#2A2A32] text-slate-200 hover:text-white text-xs font-sans font-semibold rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[#FEE100] transition-colors cursor-pointer"
           >
             <option value="RANK">AI Rank (Top Recommended)</option>
             <option value="ODDS_DESC">Highest Odds (Most Multiplier)</option>
@@ -389,53 +394,55 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
 
       {/* Slips Grid */}
       {filteredAndSortedSlips.length === 0 ? (
-        <div className="p-8 text-center rounded-xl bg-[#0e1015] border border-[#242938] space-y-3">
+        <div className="p-8 text-center rounded-xl bg-[#0B0B0D] border border-[#2A2A32] space-y-3">
           <Ticket className="w-8 h-8 text-slate-600 mx-auto" />
           <p className="text-sm text-slate-400 font-sans">
             No slips match the current filter selection.
           </p>
           <button
             onClick={() => setActiveFilter('ALL')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#1e222e] hover:bg-[#242938] text-white border border-[#242938] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#1D1D22] hover:bg-[#2A2A32] text-white border border-[#2A2A32] transition-colors"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[#21e786]" />
+            <RotateCcw className="w-3.5 h-3.5 text-[#FEE100]" />
             <span>Reset to All Slips</span>
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {filteredAndSortedSlips.map((slip, idx) => (
+          {filteredAndSortedSlips.map((slip, idx) => {
+            const slipKey = `${slip.rank ?? idx}-${slip.title}`;
+            const isExpanded = Boolean(expandedSlipKeys[slipKey]);
+            return (
             <div
-              key={idx}
-              className={`rounded-xl bg-[#0e1015] border p-4 flex flex-col justify-between transition-all space-y-4 ${getSlipBorder(
+              key={slipKey}
+              className={`rounded-2xl bg-[#0B0B0D] border overflow-hidden flex flex-col justify-between transition-all shadow-lg ${getSlipBorder(
                 slip.type
               )}`}
             >
-              {/* Slip Header & AI Ranking Bar */}
+              {/* Compact Parimatch Ticket Header */}
               <div>
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#242938]">
-                  <div className="flex items-center gap-2">
-                    {/* Rank Badge */}
+                <div className="px-4 py-3 bg-[#141417] border-b border-[#2A2A32] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <div
-                      className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${
+                      className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border shrink-0 ${
                         slip.rank === 1
-                          ? 'bg-amber-400/20 text-amber-300 border-amber-400/40 shadow-[0_0_8px_rgba(251,191,36,0.2)]'
+                          ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100]'
                           : slip.rank === 2
-                          ? 'bg-slate-300/20 text-slate-200 border-slate-300/30'
+                          ? 'bg-zinc-200/15 text-zinc-100 border-zinc-300/30'
                           : slip.rank === 3
-                          ? 'bg-amber-600/20 text-amber-400 border-amber-600/30'
-                          : 'bg-[#1e222e] text-slate-400 border-[#242938]'
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/35'
+                          : 'bg-[#1D1D22] text-slate-400 border-[#2A2A32]'
                       }`}
                     >
                       {slip.rank && slip.rank <= 3 ? (
-                        <Trophy className="w-3 h-3 text-amber-400 shrink-0" />
+                        <Trophy className={`w-3 h-3 shrink-0 ${slip.rank === 1 ? 'text-[#0B0B0D]' : 'text-amber-400'}`} />
                       ) : (
                         <Award className="w-3 h-3 text-slate-400 shrink-0" />
                       )}
                       <span>#{slip.rank || idx + 1}</span>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 min-w-0">
                       {getSlipIcon(slip.type)}
                       <h3 className="font-bold text-sm text-white font-sans truncate">{slip.title}</h3>
                     </div>
@@ -443,178 +450,198 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     {renderOutcomeBadge(slip.outcome_status)}
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#1e222e] border border-[#242938] text-slate-300">
-                      {slip.selections_count} {slip.selections_count === 1 ? 'Pick' : 'Picks'}
+                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#1D1D22] border border-[#2A2A32] text-zinc-200">
+                      {slip.selections_count} {slip.selections_count === 1 ? 'Leg' : 'Legs'}
                     </span>
                   </div>
                 </div>
 
-                {/* Badges strip: EV Edge & Risk level */}
-                <div className="flex items-center justify-between gap-2 mt-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {slip.ev_edge && (
-                      <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#21e786]/10 text-[#21e786] border border-[#21e786]/20">
-                        {slip.ev_edge}
-                      </span>
-                    )}
-                    {slip.recommended_stake && (
-                      <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300 border border-amber-400/20" title="Quarter-Kelly Recommended Stake">
-                        🎯 {slip.recommended_stake}
-                      </span>
-                    )}
-                    {slip.risk_level && (
-                      <span
-                        className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border ${
-                          slip.risk_level === 'LOW'
-                            ? 'bg-fotmob-green/10 text-fotmob-green border-fotmob-green/20'
-                            : slip.risk_level === 'BALANCED'
-                            ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                            : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                        }`}
-                      >
-                        {slip.risk_level} Risk
-                      </span>
-                    )}
-                    {slip.is_single_match && (
-                      <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-fotmob-blue/10 text-fotmob-blue border border-fotmob-blue/20">
-                        Single Bet
-                      </span>
-                    )}
-                  </div>
-
-                  {slip.ai_score && (
-                    <div className="text-[10px] font-mono text-slate-400 whitespace-nowrap">
-                      AI Score: <strong className="text-white">{slip.ai_score}</strong>
-                    </div>
-                  )}
-                </div>
-
-                <p className="text-[11px] text-slate-400 font-sans mt-2 line-clamp-2">
-                  {slip.description}
-                </p>
-
-                {/* Picks List */}
-                <div className="space-y-2 mt-3.5">
-                  {slip.picks.map((pick, pIdx) => (
-                    <div
-                      key={pIdx}
-                      className="p-2.5 rounded-lg bg-[#161922] border border-[#242938] hover:border-surface-borderLight transition-colors flex flex-col gap-1.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <LeagueLogo league={pick.league_code || pick.league} size="xs" />
-                            <span className="text-[10px] font-mono text-slate-300 font-semibold truncate">
-                              {pick.league || pick.league_code}
-                            </span>
-                            <span className="text-[10px] text-slate-600">•</span>
-                            <span className="text-[10px] font-mono font-semibold text-[#21e786]">
-                              {Math.round(pick.probability * 100)}% Win
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-200 truncate mt-0.5">
-                            {(() => {
-                              const [home, away] = pick.fixture.includes(' vs ')
-                                ? pick.fixture.split(' vs ')
-                                : [pick.fixture, ''];
-                              return (
-                                <>
-                                  {home && <TeamLogo teamName={home.trim()} logoUrl={pick.home_team_logo} size="xs" />}
-                                  <span className="truncate">{home.trim()}</span>
-                                  {away && (
-                                    <>
-                                      <span className="text-slate-500 text-[10px] font-mono">vs</span>
-                                      <TeamLogo teamName={away.trim()} logoUrl={pick.away_team_logo} size="xs" />
-                                      <span className="truncate">{away.trim()}</span>
-                                    </>
-                                  )}
-                                </>
-                              );
-                            })()}
-                          </div>
-                          <div className="text-[11px] font-sans font-bold text-white mt-0.5 flex items-center gap-1">
-                            {pick.status === 'WON' ? (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#21e786] shrink-0" />
-                            ) : pick.status === 'LOST' ? (
-                              <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                            ) : (
-                              <CheckCircle2 className="w-3 h-3 text-[#21e786] shrink-0" />
-                            )}
-                            <span className="truncate">{pick.pick}</span>
-                          </div>
-                        </div>
-
-                        <div className="text-right shrink-0">
-                          <div className="text-[10px] text-slate-400 font-sans">Odds</div>
-                          <div className="text-xs font-mono font-bold text-[#21e786] bg-[#0e1015] px-2 py-1 rounded border border-[#242938] mt-0.5">
-                            {pick.odds.toFixed(2)}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Projected Stats Bar (Corners, Cards, Shots on Target) */}
-                      {pick.projected_stats && (
-                        <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#242938]/60 text-[10px] font-mono">
-                          {pick.projected_stats.corners_total !== undefined && (
-                            <div className="flex items-center gap-1 bg-[#0e1015] px-1.5 py-0.5 rounded border border-[#242938] text-fotmob-blue">
-                              <Flag className="w-2.5 h-2.5 text-fotmob-blue" />
-                              <span>~{pick.projected_stats.corners_total} Corn</span>
-                              {pick.projected_stats.corners_home !== undefined && pick.projected_stats.corners_away !== undefined && (
-                                <span className="text-slate-500 text-[9px]">({pick.projected_stats.corners_home}-{pick.projected_stats.corners_away})</span>
-                              )}
-                            </div>
-                          )}
-                          {pick.projected_stats.cards_total !== undefined && (
-                            <div className="flex items-center gap-1 bg-[#0e1015] px-1.5 py-0.5 rounded border border-[#242938] text-amber-300">
-                              <span className="w-2 h-2.5 bg-amber-400 rounded-[1px] inline-block shadow-[0_0_4px_rgba(251,191,36,0.5)]" />
-                              <span>~{pick.projected_stats.cards_total} Cards</span>
-                            </div>
-                          )}
-                          {pick.projected_stats.shots_on_target !== undefined && (
-                            <div className="flex items-center gap-1 bg-[#0e1015] px-1.5 py-0.5 rounded border border-[#242938] text-cyan-300">
-                              <Target className="w-2.5 h-2.5 text-cyan-400" />
-                              <span>~{pick.projected_stats.shots_on_target} SoT</span>
-                            </div>
-                          )}
-                        </div>
+                <div className="p-3.5 space-y-2.5">
+                  {/* Compact Metadata Strip + Details Toggle */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {slip.ev_edge && (
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/25">
+                          {slip.ev_edge}
+                        </span>
+                      )}
+                      {slip.recommended_stake && (
+                        <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#141417] text-amber-300 border border-[#2A2A32]" title="Quarter-Kelly Recommended Stake">
+                          {slip.recommended_stake}
+                        </span>
                       )}
                     </div>
-                  ))}
+
+                    <button
+                      type="button"
+                      onClick={() => toggleSlipDetails(slipKey)}
+                      className="inline-flex items-center gap-1 text-[10px] font-mono text-[#9ca3af] hover:text-white px-2 py-0.5 rounded-md bg-[#141417] border border-[#2A2A32] transition-colors shrink-0"
+                    >
+                      <span>{isExpanded ? 'Hide' : 'Details'}</span>
+                      <ChevronRight className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-90 text-[#FEE100]' : ''}`} />
+                    </button>
+                  </div>
+
+                  {/* Expandable Rationale & Risk Info */}
+                  {isExpanded && (
+                    <div className="p-2.5 rounded-xl bg-[#141417] border border-[#2A2A32] space-y-2">
+                      <p className="text-[11px] text-[#9ca3af] font-sans leading-relaxed">
+                        {slip.description}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#2A2A32]/70">
+                        <div className="flex items-center gap-1.5">
+                          {slip.risk_level && (
+                            <span
+                              className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border ${
+                                slip.risk_level === 'LOW'
+                                  ? 'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/25'
+                                  : slip.risk_level === 'BALANCED'
+                                  ? 'bg-blue-500/10 text-blue-400 border-blue-500/25'
+                                  : 'bg-amber-500/10 text-amber-400 border-amber-500/25'
+                              }`}
+                            >
+                              {slip.risk_level} Risk
+                            </span>
+                          )}
+                          {slip.is_single_match && (
+                            <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#3b82f6]/10 text-[#3b82f6] border border-[#3b82f6]/25">
+                              Single Bet
+                            </span>
+                          )}
+                        </div>
+                        {slip.ai_score && (
+                          <div className="text-[10px] font-mono text-[#9ca3af]">
+                            AI Score: <strong className="text-white">{slip.ai_score}</strong>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Tight Ticket Legs */}
+                  <div className="space-y-1.5">
+                    {slip.picks.map((pick, pIdx) => (
+                      <div
+                        key={pIdx}
+                        className="p-2.5 rounded-xl bg-[#141417] border border-[#2A2A32] hover:border-[#3A3A45] transition-colors flex flex-col gap-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <LeagueLogo league={pick.league_code || pick.league} size="xs" />
+                              <span className="text-[10px] font-mono text-[#9ca3af] truncate">
+                                {pick.league || pick.league_code}
+                              </span>
+                              <span className="text-[10px] text-zinc-600">•</span>
+                              <span className="text-[10px] font-mono font-bold text-[#FEE100]">
+                                {Math.round(pick.probability * 100)}%
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-100 truncate mt-0.5">
+                              {(() => {
+                                const [home, away] = pick.fixture.includes(' vs ')
+                                  ? pick.fixture.split(' vs ')
+                                  : [pick.fixture, ''];
+                                return (
+                                  <>
+                                    {home && <TeamLogo teamName={home.trim()} logoUrl={pick.home_team_logo} size="xs" />}
+                                    <span className="truncate">{home.trim()}</span>
+                                    {away && (
+                                      <>
+                                        <span className="text-zinc-500 text-[10px] font-mono">vs</span>
+                                        <TeamLogo teamName={away.trim()} logoUrl={pick.away_team_logo} size="xs" />
+                                        <span className="truncate">{away.trim()}</span>
+                                      </>
+                                    )}
+                                  </>
+                                );
+                              })()}
+                            </div>
+                            <div className="text-[11px] font-sans font-bold text-white mt-0.5 flex items-center gap-1">
+                              {pick.status === 'WON' ? (
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#FEE100] shrink-0" />
+                              ) : pick.status === 'LOST' ? (
+                                <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                              ) : (
+                                <CheckCircle2 className="w-3 h-3 text-[#FEE100] shrink-0" />
+                              )}
+                              <span className="truncate">{pick.pick}</span>
+                            </div>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            <div className="text-xs font-mono font-extrabold text-[#FEE100] bg-[#0B0B0D] px-2.5 py-1.5 rounded-lg border border-[#FEE100]/25">
+                              @{pick.odds.toFixed(2)}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Compact Projected Stats Bar (only when expanded or single-leg) */}
+                        {pick.projected_stats && (isExpanded || slip.picks.length === 1) && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#2A2A32]/60 text-[10px] font-mono">
+                            {pick.projected_stats.corners_total !== undefined && (
+                              <div className="flex items-center gap-1 bg-[#0B0B0D] px-1.5 py-0.5 rounded border border-[#2A2A32] text-[#3b82f6]">
+                                <Flag className="w-2.5 h-2.5 text-[#3b82f6]" />
+                                <span>~{pick.projected_stats.corners_total} Corn</span>
+                              </div>
+                            )}
+                            {pick.projected_stats.cards_total !== undefined && (
+                              <div className="flex items-center gap-1 bg-[#0B0B0D] px-1.5 py-0.5 rounded border border-[#2A2A32] text-amber-300">
+                                <span className="w-2 h-2.5 bg-amber-400 rounded-[1px] inline-block" />
+                                <span>~{pick.projected_stats.cards_total} Cards</span>
+                              </div>
+                            )}
+                            {pick.projected_stats.shots_on_target !== undefined && (
+                              <div className="flex items-center gap-1 bg-[#0B0B0D] px-1.5 py-0.5 rounded border border-[#2A2A32] text-cyan-300">
+                                <Target className="w-2.5 h-2.5 text-cyan-400" />
+                                <span>~{pick.projected_stats.shots_on_target} SoT</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Slip Summary / Total Odds Footer & Share Button */}
-              <div className="pt-3 border-t border-[#242938] space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
+              {/* Perforated Ticket Footer */}
+              <div className="px-4 py-3 bg-[#141417] border-t border-dashed border-[#3A3A45] space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-[10px] text-slate-400 font-sans uppercase tracking-wider">
-                      {slip.is_single_match ? 'Single Odds' : 'Combined Odds'}
+                    <div className="text-[10px] text-[#9ca3af] font-mono uppercase tracking-wider">
+                      {slip.is_single_match ? 'Single Odds' : 'Total Odds'}
                     </div>
-                    <div className="text-lg font-black font-mono text-[#21e786]">
+                    <div className="text-xl font-black font-mono text-[#FEE100] leading-tight">
                       {slip.total_odds.toFixed(2)}x
                     </div>
                   </div>
 
-                  <div className="text-right">
-                    <div className="text-[10px] text-slate-400 font-sans uppercase tracking-wider">
-                      Win Probability
+                  <div className="flex-1 max-w-[130px] text-right space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-[#9ca3af]">Win %</span>
+                      <span className="font-bold text-white">{slip.win_probability}%</span>
                     </div>
-                    <div className="text-xs font-bold font-mono text-slate-200">
-                      {slip.win_probability}%
+                    <div className="h-1.5 w-full rounded-full bg-[#0B0B0D] overflow-hidden border border-[#2A2A32]">
+                      <div
+                        className="h-full bg-[#FEE100] rounded-full"
+                        style={{ width: `${Math.min(100, Math.max(4, slip.win_probability))}%` }}
+                      />
                     </div>
                   </div>
                 </div>
 
                 <button
                   onClick={() => setSelectedSlipForShare(slip)}
-                  className="w-full py-1.5 px-3 rounded-lg text-xs font-sans font-semibold bg-[#1e222e] hover:bg-[#242938] text-slate-200 hover:text-white border border-[#242938] transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                  className="w-full py-2 px-3 rounded-xl text-xs font-sans font-bold bg-[#1D1D22] hover:bg-[#FEE100] text-zinc-100 hover:text-[#0B0B0D] border border-[#2A2A32] hover:border-[#FEE100] transition-all flex items-center justify-center gap-1.5 shadow-sm"
                 >
-                  <Share2 className="w-3.5 h-3.5 text-[#21e786]" />
+                  <Share2 className="w-3.5 h-3.5" />
                   <span>Share &amp; Copy Image</span>
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

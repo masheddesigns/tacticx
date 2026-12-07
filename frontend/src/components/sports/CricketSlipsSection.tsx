@@ -71,22 +71,22 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
     return (
       <div
         key={p.event_id}
-        className="rounded-xl border border-[#242938] bg-[#0e121b] p-3.5 space-y-2.5"
+        className="rounded-xl border border-[#2A2A32] bg-[#0B0B0D] hover:border-[#3A3A45] p-3.5 space-y-2.5 transition-colors"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">
               {p.format_label}
             </span>
-            <span className="text-[11px] text-slate-400 truncate">{p.league}</span>
+            <span className="text-[11px] text-[#9ca3af] truncate">{p.league}</span>
           </div>
           {p.status === 'LIVE' ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#ff4b4b]/15 text-[#ff4b4b] border border-[#ff4b4b]/30 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff4b4b] animate-ping" />
               LIVE
             </span>
           ) : isWon ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30 shrink-0">
               <CheckCircle2 className="w-3 h-3" />
               WON
             </span>
@@ -96,7 +96,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
               LOST
             </span>
           ) : (
-            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-[#1D1D22] text-zinc-300 border border-[#2A2A32] shrink-0">
               UPCOMING
             </span>
           )}
@@ -105,27 +105,27 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
         <div className="flex items-center justify-between gap-2">
           <Link
             to={`/cricket/matches/${p.event_id}`}
-            className="text-sm font-semibold text-white hover:text-[#21e786] truncate transition-colors"
+            className="text-sm font-semibold text-white hover:text-[#FEE100] truncate transition-colors"
           >
             {p.fixture}
           </Link>
-          <span className="text-xs font-mono text-amber-300 shrink-0">@{p.odds.toFixed(2)}</span>
+          <span className="text-xs font-mono font-bold text-[#FEE100] bg-[#141417] px-2 py-0.5 rounded border border-[#2A2A32] shrink-0">@{p.odds.toFixed(2)}</span>
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-[#151a26] border border-[#242938] px-3 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-[#141417] border border-[#2A2A32] px-3 py-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="w-3.5 h-3.5 text-[#21e786] shrink-0" />
-            <span className="text-xs font-semibold text-[#21e786] truncate">{p.pick}</span>
+            <Sparkles className="w-3.5 h-3.5 text-[#FEE100] shrink-0" />
+            <span className="text-xs font-semibold text-[#FEE100] truncate">{p.pick}</span>
           </div>
           <span className="text-xs font-bold text-white tabular-nums shrink-0">
             {p.probability}%
           </span>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-slate-400 gap-2">
+        <div className="flex items-center justify-between text-[11px] text-[#9ca3af] gap-2">
           <span className="truncate">{p.tactical_edge}</span>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="font-mono text-slate-300">{p.projected_total}</span>
+            <span className="font-mono text-zinc-300">{p.projected_total}</span>
             {p.status !== 'FINISHED' && (
               <button
                 type="button"
@@ -144,10 +144,10 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                     kickoff_utc: p.start_time_utc,
                   })
                 }
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
                   hasLeg(`cricket-${p.event_id}`)
-                    ? 'bg-[#21e786]/20 text-[#21e786] border-[#21e786]/40'
-                    : 'bg-[#161b28] text-slate-300 border-[#242938] hover:text-white'
+                    ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100]'
+                    : 'bg-[#141417] text-zinc-200 border-[#2A2A32] hover:border-[#FEE100]/50 hover:text-white'
                 }`}
               >
                 {hasLeg(`cricket-${p.event_id}`) ? (
@@ -172,34 +172,34 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
   return (
     <section
       id="cricket-slips"
-      className="rounded-xl border border-[#242938] bg-[#111520] p-5 space-y-4"
+      className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-5 space-y-4"
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-[#21e786]" />
+            <Trophy className="w-4 h-4 text-[#FEE100]" />
             <h2 className="text-base font-bold text-white">
               Cricket Live Predictions, Betting Slips &amp; Outcomes
             </h2>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#9ca3af] mt-0.5">
             High-return accumulators, high-probability bankers, live chase edges &amp; shareable bet slips.
           </p>
         </div>
 
         {summary && (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="px-2.5 py-1 rounded-lg bg-[#161b28] border border-[#242938] text-slate-300">
-              Live Edges: <strong className="text-emerald-400">{summary.live_edges}</strong>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-zinc-300">
+              Live Edges: <strong className="text-[#FEE100]">{summary.live_edges}</strong>
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-[#161b28] border border-[#242938] text-slate-300">
-              Slips: <strong className="text-amber-300">{summary.slips_count}</strong>
+            <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-zinc-300">
+              Slips: <strong className="text-white">{summary.slips_count}</strong>
             </span>
             {summary.settled_count > 0 && (
-              <span className="px-2.5 py-1 rounded-lg bg-[#161b28] border border-[#242938] text-slate-300">
+              <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-zinc-300">
                 Track Record:{' '}
-                <strong className="text-[#21e786]">
+                <strong className="text-[#FEE100]">
                   {summary.win_rate_pct}% ({summary.won_count}/{summary.settled_count})
                 </strong>
               </span>
@@ -209,13 +209,13 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
       </div>
 
       {/* Sub-Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-[#0d111a] p-1 border border-[#242938]">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#0B0B0D] p-1 border border-[#2A2A32]">
         <button
           type="button"
           onClick={() => setActiveTab('slips')}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
             activeTab === 'slips'
-              ? 'bg-[#21e786] text-[#090d16]'
+              ? 'bg-[#FEE100] text-[#0B0B0D]'
               : 'text-slate-400 hover:text-white'
           }`}
         >
@@ -228,7 +228,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
           onClick={() => setActiveTab('live')}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
             activeTab === 'live'
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
+              ? 'bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/35'
               : 'text-slate-400 hover:text-white'
           }`}
         >
@@ -273,86 +273,107 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
           {(data?.curated_slips || []).map((slip) => (
             <div
               key={slip.id || slip.title}
-              className="rounded-xl border border-[#242938] bg-[#0e121b] p-4 flex flex-col justify-between space-y-3"
+              className="rounded-2xl border border-[#2A2A32] bg-[#0B0B0D] overflow-hidden flex flex-col justify-between shadow-lg"
             >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
+              <div>
+                <div className="px-4 py-3 bg-[#141417] border-b border-[#2A2A32] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/30">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-[#FEE100] text-[#0B0B0D]">
                         {slip.badge}
                       </span>
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-[10px] font-mono text-[#9ca3af]">
                         Stake: {slip.recommended_stake}
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-white mt-1.5">{slip.title}</h3>
-                    <p className="text-[11px] text-slate-400">{slip.description}</p>
+                    <h3 className="text-sm font-bold text-white mt-1.5 truncate">{slip.title}</h3>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <div className="text-lg font-extrabold text-amber-300 tabular-nums">
-                      {slip.total_odds.toFixed(2)}x
-                    </div>
-                    <div className="text-[10px] text-slate-400">
-                      Win Prob: <span className="text-emerald-400 font-semibold">{slip.win_probability}%</span>
-                    </div>
-                  </div>
+                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#1D1D22] border border-[#2A2A32] text-zinc-200 shrink-0">
+                    {slip.picks.length} {slip.picks.length === 1 ? 'Leg' : 'Legs'}
+                  </span>
                 </div>
 
-                {/* Legs */}
-                <div className="space-y-1.5 pt-2 border-t border-[#1e2433]">
-                  {slip.picks.map((leg, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-[#141925] px-3 py-2 text-xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-semibold text-slate-100 truncate">{leg.fixture}</div>
-                        <div className="text-[10px] text-slate-400 truncate">{leg.league}</div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <div className="font-semibold text-[#21e786]">{leg.pick}</div>
-                        <div className="text-[10px] font-mono text-slate-400">
-                          @{leg.odds.toFixed(2)} · {Math.round(leg.probability * 100)}%
+                <div className="p-3.5 space-y-2">
+                  <p className="text-[11px] text-[#9ca3af] line-clamp-2">{slip.description}</p>
+
+                  {/* Tight Legs */}
+                  <div className="space-y-1.5 pt-1">
+                    {slip.picks.map((leg, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between gap-2 rounded-xl bg-[#141417] border border-[#2A2A32] px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold text-zinc-100 truncate">{leg.fixture}</div>
+                          <div className="text-[10px] text-[#9ca3af] truncate">{leg.league}</div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="font-bold text-[#FEE100]">{leg.pick}</div>
+                          <div className="text-[10px] font-mono text-[#9ca3af]">
+                            @{leg.odds.toFixed(2)} · {Math.round(leg.probability * 100)}%
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Footer Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1e2433]">
-                <span className="text-[11px] font-mono text-emerald-400">
-                  {slip.ev_edge || `10u -> ${(slip.total_odds * 10).toFixed(1)}u`}
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleCopySlip(slip)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#161b28] text-slate-200 border border-[#242938] hover:border-slate-500 transition-colors"
-                  >
-                    {copiedId === (slip.id || slip.title) ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-[#21e786]" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Copy Text</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShareSlip(slip)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 hover:bg-[#21e786]/25 transition-colors"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>Share &amp; Copy Image</span>
-                  </button>
+              {/* Perforated Ticket Footer */}
+              <div className="px-4 py-3 bg-[#141417] border-t border-dashed border-[#3A3A45] space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[10px] text-[#9ca3af] font-mono uppercase">Total Odds</div>
+                    <div className="text-lg font-black font-mono text-[#FEE100] tabular-nums">
+                      {slip.total_odds.toFixed(2)}x
+                    </div>
+                  </div>
+                  <div className="flex-1 max-w-[140px] space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-[#9ca3af]">Win %</span>
+                      <span className="font-bold text-white">{slip.win_probability}%</span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-[#0B0B0D] overflow-hidden border border-[#2A2A32]">
+                      <div
+                        className="h-full bg-[#FEE100] rounded-full"
+                        style={{ width: `${Math.min(100, Math.max(4, slip.win_probability))}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono text-[#FEE100]">
+                    {slip.ev_edge || `10u -> ${(slip.total_odds * 10).toFixed(1)}u`}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleCopySlip(slip)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#1D1D22] text-zinc-200 border border-[#2A2A32] hover:border-[#3A3A45] transition-colors"
+                    >
+                      {copiedId === (slip.id || slip.title) ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-[#FEE100]" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShareSlip(slip)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900] transition-colors"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>Share &amp; Image</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

@@ -33,15 +33,15 @@ const getTeamInitials = (name?: string | null): string => {
 };
 
 const getTeamColorStyle = (name?: string | null): string => {
-  if (!name) return 'bg-surface-cardMuted text-slate-300 border-surface-border';
+  if (!name) return 'bg-[#1D1D22] text-slate-300 border-[#2A2A32]';
   const colors = [
     'bg-red-950/80 text-red-300 border-red-800/60',
     'bg-blue-950/80 text-blue-300 border-blue-800/60',
-    'bg-emerald-950/80 text-fotmob-green border-emerald-800/60',
+    'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/30',
     'bg-amber-950/80 text-amber-300 border-amber-800/60',
-    'bg-purple-950/80 text-fotmob-blue border-purple-800/60',
+    'bg-purple-950/80 text-[#3b82f6] border-purple-800/60',
     'bg-cyan-950/80 text-cyan-300 border-cyan-800/60',
-    'bg-indigo-950/80 text-fotmob-blue border-indigo-800/60',
+    'bg-indigo-950/80 text-[#3b82f6] border-indigo-800/60',
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) & 0xffffffff;
@@ -59,17 +59,17 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
 
   if (isLoading) {
     return (
-      <div className="bg-surface-card border border-surface-border rounded-2xl p-6 shadow-sm animate-pulse space-y-4">
-        <div className="h-6 bg-surface-cardMuted rounded w-1/3" />
-        <div className="h-4 bg-surface-cardMuted rounded w-2/3" />
+      <div className="bg-[#141417] border border-[#2A2A32] rounded-2xl p-6 shadow-sm animate-pulse space-y-4">
+        <div className="h-6 bg-[#1D1D22] rounded w-1/3" />
+        <div className="h-4 bg-[#1D1D22] rounded w-2/3" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-          <div className="h-28 bg-surface-cardMuted rounded-xl" />
-          <div className="h-28 bg-surface-cardMuted rounded-xl" />
+          <div className="h-28 bg-[#1D1D22] rounded-xl" />
+          <div className="h-28 bg-[#1D1D22] rounded-xl" />
         </div>
         <div className="space-y-3 pt-4">
-          <div className="h-12 bg-surface-cardMuted rounded-lg" />
-          <div className="h-12 bg-surface-cardMuted rounded-lg" />
-          <div className="h-12 bg-surface-cardMuted rounded-lg" />
+          <div className="h-12 bg-[#1D1D22] rounded-lg" />
+          <div className="h-12 bg-[#1D1D22] rounded-lg" />
+          <div className="h-12 bg-[#1D1D22] rounded-lg" />
         </div>
       </div>
     );
@@ -190,7 +190,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
     switch (status) {
       case 'HIT':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-950/80 text-fotmob-green border border-emerald-800/50">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Hit
           </span>
@@ -211,7 +211,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
         );
       case 'AWAITING_SYNC':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-cardMuted text-slate-400 border border-surface-border">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1D1D22] text-slate-400 border border-[#2A2A32]">
             <Clock className="w-3.5 h-3.5" />
             Sync Pending
           </span>
@@ -219,7 +219,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
       case 'PENDING':
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-cardMuted text-slate-300 border border-surface-border">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1D1D22] text-slate-300 border border-[#2A2A32]">
             <Clock className="w-3.5 h-3.5" />
             {is_finished ? 'Sync Pending' : 'Pending Kickoff'}
           </span>
@@ -228,9 +228,9 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
   };
 
   return (
-    <div className="bg-surface-card border border-surface-border rounded-2xl p-5 sm:p-6 shadow-md space-y-6">
+    <div className="bg-[#141417] border border-[#2A2A32] rounded-2xl p-5 sm:p-6 shadow-md space-y-6">
       {/* 1. Header Banner & Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-surface-border/80">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#2A2A32]/80">
         <div>
           <div className="flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-400" />
@@ -246,10 +246,10 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
         {/* Accuracy & Grade Badges */}
         <div className="flex items-center gap-3 shrink-0">
           {is_finished && accuracy_summary.accuracy_percentage !== null ? (
-            <div className="flex items-center gap-2.5 bg-surface-card border border-surface-border px-3.5 py-2 rounded-xl shadow-inner">
+            <div className="flex items-center gap-2.5 bg-[#141417] border border-[#2A2A32] px-3.5 py-2 rounded-xl shadow-inner">
               <div className="text-right">
                 <div className="text-[10px] text-slate-400 font-mono uppercase tracking-wider">Prediction Accuracy</div>
-                <div className="text-base font-bold text-fotmob-green font-mono">
+                <div className="text-base font-bold text-[#FEE100] font-mono">
                   {accuracy_summary.accuracy_percentage}%
                   <span className="text-xs text-slate-400 ml-1 font-normal font-sans">
                     ({accuracy_summary.correct_hits}/{accuracy_summary.total_evaluated})
@@ -259,7 +259,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
               <div
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono ${
                   accuracy_summary.grade === 'EXCELLENT'
-                    ? 'bg-emerald-950 text-fotmob-green border border-emerald-800'
+                    ? 'bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30'
                     : accuracy_summary.grade === 'GOOD'
                     ? 'bg-blue-950 text-blue-300 border border-blue-800'
                     : 'bg-amber-950 text-amber-300 border border-amber-800'
@@ -269,7 +269,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 bg-surface-card border border-surface-border px-3.5 py-2 rounded-xl text-xs text-amber-400 font-mono">
+            <div className="flex items-center gap-2 bg-[#141417] border border-[#2A2A32] px-3.5 py-2 rounded-xl text-xs text-amber-400 font-mono">
               <Clock className="w-4 h-4 animate-spin" />
               <span>Pre-Match Projections Active</span>
             </div>
@@ -279,14 +279,14 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
 
       {/* 2. FotMob Match Score & Overview Banner */}
       {is_finished && has_score && actual_score && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-surface-card p-4 sm:p-5 rounded-xl border border-surface-border">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#141417] p-4 sm:p-5 rounded-xl border border-[#2A2A32]">
           {/* Actual Final Score */}
-          <div className="flex flex-col justify-center items-center p-3.5 bg-surface-base rounded-xl border border-surface-border">
+          <div className="flex flex-col justify-center items-center p-3.5 bg-[#0B0B0D] rounded-xl border border-[#2A2A32]">
             <span className="text-[11px] font-mono uppercase text-slate-400 tracking-wider">Verified Match Score</span>
             <div className="text-3xl font-black text-white mt-1 font-mono tracking-tight">
               {actual_score.home} - {actual_score.away}
             </div>
-            <span className="text-xs text-fotmob-green font-semibold mt-0.5">
+            <span className="text-xs text-[#FEE100] font-semibold mt-0.5">
               {actual_score.home > actual_score.away
                 ? `${home} Won`
                 : actual_score.away > actual_score.home
@@ -296,19 +296,19 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
           </div>
 
           {/* Actual Ball Possession */}
-          <div className="flex flex-col justify-center p-3.5 bg-surface-base rounded-xl border border-surface-border">
+          <div className="flex flex-col justify-center p-3.5 bg-[#0B0B0D] rounded-xl border border-[#2A2A32]">
             <span className="text-[11px] font-mono uppercase text-slate-400 tracking-wider text-center md:text-left">
               Ball Possession
             </span>
             {actual_possession && actual_possession.home && actual_possession.away ? (
               <div className="mt-1 space-y-1.5">
                 <div className="flex justify-between text-xs font-bold text-slate-200 font-mono">
-                  <span className="text-fotmob-green">{home}: {actual_possession.home}%</span>
+                  <span className="text-[#FEE100]">{home}: {actual_possession.home}%</span>
                   <span className="text-blue-400">{away}: {actual_possession.away}%</span>
                 </div>
-                <div className="h-2.5 w-full bg-surface-cardMuted rounded-full overflow-hidden flex gap-0.5">
+                <div className="h-2.5 w-full bg-[#1D1D22] rounded-full overflow-hidden flex gap-0.5">
                   <div
-                    className="bg-fotmob-green h-full rounded-l-full transition-all duration-500"
+                    className="bg-[#FEE100] h-full rounded-l-full transition-all duration-500"
                     style={{ width: `${actual_possession.home}%` }}
                   />
                   <div
@@ -325,10 +325,10 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
           </div>
 
           {/* Calibration / Brier Record */}
-          <div className="flex flex-col justify-center p-3.5 bg-surface-base rounded-xl border border-surface-border">
+          <div className="flex flex-col justify-center p-3.5 bg-[#0B0B0D] rounded-xl border border-[#2A2A32]">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-mono uppercase text-slate-400 tracking-wider">Calibration Score</span>
-              <Shield className="w-3.5 h-3.5 text-fotmob-green" />
+              <Shield className="w-3.5 h-3.5 text-[#FEE100]" />
             </div>
             <div className="text-lg font-bold text-slate-200 mt-1 font-mono">
               {accuracy_summary.brier_score !== null && accuracy_summary.brier_score !== undefined
@@ -343,9 +343,9 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
       )}
 
       {/* 3. FotMob Signature Head-to-Head Comparative Stat Bars */}
-      <div className="bg-surface-card rounded-2xl p-5 border border-surface-border space-y-4">
+      <div className="bg-[#141417] rounded-2xl p-5 border border-[#2A2A32] space-y-4">
         {/* Teams Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-surface-border">
+        <div className="flex items-center justify-between pb-3 border-b border-[#2A2A32]">
           <div className="flex items-center gap-2.5 min-w-0">
             <TeamLogo teamName={home} size="md" />
             <span className="text-sm font-bold text-white truncate max-w-[120px] sm:max-w-[200px]" title={home}>
@@ -353,7 +353,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
             </span>
           </div>
 
-          <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold px-2 py-0.5 rounded bg-surface-base border border-surface-border shrink-0">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-semibold px-2 py-0.5 rounded bg-[#0B0B0D] border border-[#2A2A32] shrink-0">
             Head-to-Head Match Stats
           </span>
 
@@ -367,9 +367,9 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
 
         {/* 3-Way Outcome Win / Draw / Loss Probability Ribbon */}
         {winItem && lossItem && (
-          <div className="bg-surface-base p-3 rounded-xl border border-surface-border space-y-2">
+          <div className="bg-[#0B0B0D] p-3 rounded-xl border border-[#2A2A32] space-y-2">
             <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span className="text-fotmob-green font-bold">
+              <span className="text-[#FEE100] font-bold">
                 {home} Win: {winItem.probability_pct ?? winItem.engine_predicted}%
                 {winItem.decimal_odds && <span className="text-amber-400 ml-1">(@{winItem.decimal_odds.toFixed(2)})</span>}
               </span>
@@ -384,9 +384,9 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
                 {lossItem.decimal_odds && <span className="text-amber-400 ml-1">(@{lossItem.decimal_odds.toFixed(2)})</span>}
               </span>
             </div>
-            <div className="h-2 w-full bg-surface-cardMuted rounded-full overflow-hidden flex gap-0.5">
+            <div className="h-2 w-full bg-[#1D1D22] rounded-full overflow-hidden flex gap-0.5">
               <div
-                className="bg-fotmob-green h-full rounded-l-full"
+                className="bg-[#FEE100] h-full rounded-l-full"
                 style={{ width: `${winItem.probability_pct ?? 45}%` }}
                 title={`${home} Win`}
               />
@@ -423,7 +423,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span
                     className={`w-14 text-left font-bold ${
-                      hLeading ? 'text-fotmob-green font-extrabold text-sm' : 'text-slate-300'
+                      hLeading ? 'text-[#FEE100] font-extrabold text-sm' : 'text-slate-300'
                     }`}
                   >
                     {vals.h}
@@ -439,10 +439,10 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
                     {unit}
                   </span>
                 </div>
-                <div className="h-2 w-full bg-surface-cardMuted rounded-full overflow-hidden flex gap-0.5">
+                <div className="h-2 w-full bg-[#1D1D22] rounded-full overflow-hidden flex gap-0.5">
                   <div
                     className={`h-full transition-all duration-500 rounded-l-full ${
-                      hLeading ? 'bg-fotmob-green' : 'bg-fotmob-green/70'
+                      hLeading ? 'bg-[#FEE100]' : 'bg-[#FEE100]/70'
                     }`}
                     style={{ width: `${isPct ? vals.h : hPct}%` }}
                   />
@@ -460,18 +460,18 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
       </div>
 
       {/* 4. Search and Category Filter Tabs */}
-      <div className="space-y-3 border-b border-surface-border/60 pb-3">
+      <div className="space-y-3 border-b border-[#2A2A32]/60 pb-3">
         {/* User Guide Card for Normal Users */}
-        <div className="bg-surface-base border border-surface-border rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-3 font-mono">
+        <div className="bg-[#0B0B0D] border border-[#2A2A32] rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-3 font-mono">
           <div className="flex items-center gap-2 text-slate-300">
-            <Info className="w-4 h-4 text-fotmob-green shrink-0" />
+            <Info className="w-4 h-4 text-[#FEE100] shrink-0" />
             <span>
               <strong className="text-white">FotMob Match Engine Guide:</strong> Look at{' '}
-              <span className="text-fotmob-green font-bold">What To Choose</span> for clear analytical signals.
+              <span className="text-[#FEE100] font-bold">What To Choose</span> for clear analytical signals.
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-950 text-fotmob-green border border-emerald-700">
+            <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30">
               Strong Yes (&gt;65%)
             </span>
             <span className="inline-flex items-center px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-700">
@@ -492,12 +492,12 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search metric (e.g. Win, Handicap, Over 2.5, Corners, 1st Half)..."
-            className="w-full sm:max-w-md px-3.5 py-2 rounded-lg bg-surface-card border border-surface-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-fotmob-green font-mono transition-colors"
+            className="w-full sm:max-w-md px-3.5 py-2 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#FEE100] font-mono transition-colors"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="px-2.5 py-1.5 text-xs text-slate-400 hover:text-white font-mono bg-surface-cardMuted rounded-lg shrink-0"
+              className="px-2.5 py-1.5 text-xs text-slate-400 hover:text-white font-mono bg-[#1D1D22] rounded-lg shrink-0"
             >
               Clear
             </button>
@@ -514,8 +514,8 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors whitespace-nowrap ${
                 selectedCategory === cat
-                  ? 'bg-fotmob-green/20 text-fotmob-green border border-fotmob-green/40 shadow-sm'
-                  : 'bg-surface-card text-slate-400 hover:text-slate-200 border border-surface-border'
+                  ? 'bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/40 shadow-sm'
+                  : 'bg-[#141417] text-slate-400 hover:text-slate-200 border border-[#2A2A32]'
               }`}
             >
               {cat === 'ALL' ? 'All Metrics' : cat}
@@ -525,13 +525,13 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
       </div>
 
       {/* 5. FotMob-Style 44+ Market Comparison Table */}
-      <div className="overflow-x-auto rounded-xl border border-surface-border bg-surface-base">
+      <div className="overflow-x-auto rounded-xl border border-[#2A2A32] bg-[#0B0B0D]">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-surface-card text-slate-400 font-mono text-[11px] border-b border-surface-border">
+            <tr className="bg-[#141417] text-slate-400 font-mono text-[11px] border-b border-[#2A2A32]">
               <th className="py-3 px-4">Metric & Market</th>
               <th className="py-3 px-4 text-blue-400">Model Probability & Odds</th>
-              <th className="py-3 px-4 text-fotmob-green">What To Choose (Signal)</th>
+              <th className="py-3 px-4 text-[#FEE100]">What To Choose (Signal)</th>
               <th className="py-3 px-4 text-slate-300">Match Original Data (Actual)</th>
               <th className="py-3 px-4 text-amber-400">MiroFish AI Take</th>
               <th className="py-3 px-4 text-right">Verification</th>
@@ -543,7 +543,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
               const rec = item.recommendation;
 
               return (
-                <tr key={idx} className="hover:bg-surface-cardMuted transition-colors">
+                <tr key={idx} className="hover:bg-[#1D1D22] transition-colors">
                   {/* Metric */}
                   <td className="py-3.5 px-4">
                     <div className="font-semibold text-white flex items-center gap-1.5">
@@ -568,11 +568,11 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
                         )}
                       </div>
                       {prob !== undefined && (
-                        <div className="w-28 h-1.5 bg-surface-cardMuted rounded-full overflow-hidden">
+                        <div className="w-28 h-1.5 bg-[#1D1D22] rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
                               prob >= 65
-                                ? 'bg-emerald-400'
+                                ? 'bg-[#FEE100]'
                                 : prob >= 50
                                 ? 'bg-blue-400'
                                 : prob >= 40
@@ -591,14 +591,14 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold border ${
                         rec === 'HIGH_CONFIDENCE'
-                          ? 'bg-emerald-950/90 text-fotmob-green border-emerald-700/80'
+                          ? 'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/30'
                           : rec === 'LEAN_YES'
                           ? 'bg-blue-950/90 text-blue-300 border-blue-700/80'
                           : rec === 'TOSS_UP'
                           ? 'bg-amber-950/90 text-amber-300 border-amber-700/80'
                           : rec === 'LEAN_NO'
                           ? 'bg-rose-950/80 text-rose-300 border-rose-800/80'
-                          : 'bg-surface-card text-slate-400 border-surface-border'
+                          : 'bg-[#141417] text-slate-400 border-[#2A2A32]'
                       }`}
                     >
                       {item.user_choice || (prob && prob >= 50 ? 'Favored' : 'Unlikely')}
@@ -610,7 +610,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
                     <span
                       className={`px-2 py-1 rounded inline-block ${
                         is_finished || is_live
-                          ? 'bg-surface-card text-slate-100 font-bold border border-surface-border'
+                          ? 'bg-[#141417] text-slate-100 font-bold border border-[#2A2A32]'
                           : 'text-slate-500 italic'
                       }`}
                     >
@@ -662,7 +662,7 @@ export const MatchStatComparisonCard: React.FC<MatchStatComparisonCardProps> = (
       {/* 7. Transparency Footer */}
       <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono pt-2">
         <div className="flex items-center gap-1.5">
-          <Shield className="w-3.5 h-3.5 text-fotmob-green" />
+          <Shield className="w-3.5 h-3.5 text-[#FEE100]" />
           <span>Immutable Pre-Match Cutoff Snapshot — Predictions frozen prior to kickoff</span>
         </div>
         <span>Phase 27 Canonical Verification</span>

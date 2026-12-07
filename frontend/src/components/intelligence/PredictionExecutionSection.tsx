@@ -12,7 +12,7 @@ const STATUS_META: Record<string, { label: string; icon: React.ReactNode; tone: 
   GENERATED: {
     label: 'Generated',
     icon: <CheckCircle2 className="w-4 h-4" />,
-    tone: 'text-fotmob-green',
+    tone: 'text-[#FEE100]',
   },
   DEGRADED: {
     label: 'Generated (Degraded)',
@@ -37,7 +37,7 @@ export const PredictionExecutionSection: React.FC<PredictionExecutionSectionProp
 }) => {
   if (isLoading) {
     return (
-      <section className="rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm">
+      <section className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm">
         <span className="text-xs font-mono text-slate-400">Loading prediction execution…</span>
       </section>
     );
@@ -54,9 +54,9 @@ export const PredictionExecutionSection: React.FC<PredictionExecutionSectionProp
   return (
     <section
       aria-labelledby="prediction-execution-heading"
-      className="rounded-xl border border-surface-border bg-surface-card p-5 shadow-sm space-y-4"
+      className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-surface-border">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded bg-violet-500/10 border border-violet-500/20 text-violet-400">
             <Zap className="w-4 h-4" />
@@ -120,7 +120,7 @@ export const PredictionExecutionSection: React.FC<PredictionExecutionSectionProp
             { label: 'Draw', value: payload.draw_probability },
             { label: 'Away', value: payload.away_win_probability },
           ].map((row) => (
-            <div key={row.label} className="rounded-lg border border-surface-border bg-surface-card px-3 py-2">
+            <div key={row.label} className="rounded-lg border border-[#2A2A32] bg-[#141417] px-3 py-2">
               <div className="text-[11px] font-mono text-slate-500">{row.label}</div>
               <div className="text-sm font-mono font-semibold text-slate-100">
                 {typeof row.value === 'number' ? row.value.toFixed(4) : '—'}

@@ -75,6 +75,14 @@ export function getLeagueMeta(leagueKey?: string | null): LeagueInfo {
   if (upper.includes('FRIENDLIES') || upper.includes('FRIENDLY')) {
     return { name: 'Club Friendlies', country: 'International', flag: '🌍' };
   }
+  if (upper.includes('FA_CUP')) return { name: 'FA Cup', country: 'England', flag: '🏆' };
+  if (upper.includes('CARABAO_CUP')) return { name: 'EFL Carabao Cup', country: 'England', flag: '🏆' };
+  if (upper.includes('CHAMPIONSHIP')) return { name: 'EFL Championship', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' };
+  if (upper.includes('COUPE_DE_FRANCE')) return { name: 'Coupe de France', country: 'France', flag: '🏆' };
+  if (upper.includes('EREDIVISIE')) return { name: 'Eredivisie', country: 'Netherlands', flag: '🇳🇱' };
+  if (upper.includes('PRIMEIRA_LIGA')) return { name: 'Primeira Liga', country: 'Portugal', flag: '🇵🇹' };
+  if (upper.includes('SUPER_LIG')) return { name: 'Turkish Süper Lig', country: 'Turkey', flag: '🇹🇷' };
+  if (upper.includes('COPA_LIBERTADORES')) return { name: 'Copa Libertadores', country: 'South America', flag: '🏆' };
   return { name: leagueKey.replace(/_/g, ' '), country: 'Football', flag: '⚽' };
 }
 
@@ -233,9 +241,9 @@ export const MatchExplorerPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2 font-sans">
-            <Database className="w-6 h-6 text-[#21e786]" />
+            <Database className="w-6 h-6 text-[#FEE100]" />
             <span>Match Explorer</span>
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#21e786]/10 text-[#21e786] border border-[#21e786]/30">
+            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30">
               IST Default
             </span>
           </h1>
@@ -251,10 +259,10 @@ export const MatchExplorerPage: React.FC = () => {
           <button
             onClick={() => refetch()}
             disabled={isFetching}
-            className="p-2 rounded-lg border border-[#242938] bg-[#161922] text-slate-300 hover:text-white transition-colors disabled:opacity-50"
+            className="p-2 rounded-lg border border-[#2A2A32] bg-[#141417] text-slate-300 hover:text-white transition-colors disabled:opacity-50"
             title="Refresh Fixture List"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin text-[#21e786]' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin text-[#FEE100]' : ''}`} />
           </button>
         </div>
       </div>
@@ -276,7 +284,7 @@ export const MatchExplorerPage: React.FC = () => {
       />
 
       {/* 2. Search & Filter Toolbar */}
-      <div className="rounded-2xl border border-[#242938] bg-[#141822] p-3 sm:p-4 space-y-3 shadow-sm">
+      <div className="rounded-2xl border border-[#2A2A32] bg-[#141822] p-3 sm:p-4 space-y-3 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {/* Team Search */}
           <div className="relative">
@@ -286,7 +294,7 @@ export const MatchExplorerPage: React.FC = () => {
               placeholder="Search team name..."
               value={filters.team || ''}
               onChange={(e) => handleFilterChange({ ...filters, team: e.target.value || undefined })}
-              className="w-full bg-[#0d1017] border border-[#242938] rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#21e786]/60 transition-colors font-sans"
+              className="w-full bg-[#0d1017] border border-[#2A2A32] rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#FEE100]/60 transition-colors font-sans"
             />
           </div>
 
@@ -295,7 +303,7 @@ export const MatchExplorerPage: React.FC = () => {
             <select
               value={filters.league || ''}
               onChange={(e) => handleFilterChange({ ...filters, league: e.target.value || undefined })}
-              className="w-full bg-[#0d1017] border border-[#242938] rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#21e786]/60 transition-colors font-sans"
+              className="w-full bg-[#0d1017] border border-[#2A2A32] rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#FEE100]/60 transition-colors font-sans"
             >
               <option value="">All Competitions</option>
               {availableLeagueCodes.map((code) => {
@@ -314,7 +322,7 @@ export const MatchExplorerPage: React.FC = () => {
             <select
               value={filters.status || ''}
               onChange={(e) => handleFilterChange({ ...filters, status: e.target.value || undefined })}
-              className="w-full bg-[#0d1017] border border-[#242938] rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#21e786]/60 transition-colors font-sans"
+              className="w-full bg-[#0d1017] border border-[#2A2A32] rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#FEE100]/60 transition-colors font-sans"
             >
               <option value="">All Statuses</option>
               <option value="LIVE">Live In-Play</option>
@@ -329,7 +337,7 @@ export const MatchExplorerPage: React.FC = () => {
             <select
               value={filters.sort_order || (filters.date ? 'asc' : 'desc')}
               onChange={(e) => handleFilterChange({ ...filters, sort_order: e.target.value as 'asc' | 'desc' })}
-              className="w-full bg-[#0d1017] border border-[#242938] rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#21e786]/60 transition-colors font-sans"
+              className="w-full bg-[#0d1017] border border-[#2A2A32] rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-[#FEE100]/60 transition-colors font-sans"
             >
               <option value="asc">Kickoff: Earliest First</option>
               <option value="desc">Kickoff: Latest First</option>
@@ -340,7 +348,7 @@ export const MatchExplorerPage: React.FC = () => {
           <div className="flex items-center">
             <button
               onClick={handleResetFilters}
-              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-mono bg-[#1a202c] hover:bg-[#222a3a] text-slate-300 hover:text-white border border-[#2b354a] transition-colors"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-mono bg-[#18181D] hover:bg-[#222a3a] text-slate-300 hover:text-white border border-[#2b354a] transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset to Today</span>
@@ -350,7 +358,7 @@ export const MatchExplorerPage: React.FC = () => {
       </div>
 
       {/* 3. Fixtures List with FotMob Date & League Groupings */}
-      <div className="rounded-2xl border border-[#242938] bg-[#161922] overflow-hidden shadow-sm">
+      <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] overflow-hidden shadow-sm">
         {isLoading ? (
           <div className="p-12 text-center">
             <LoadingSpinner label="Fetching fixtures from canonical store..." />
@@ -369,13 +377,13 @@ export const MatchExplorerPage: React.FC = () => {
             </p>
             <button
               onClick={handleResetFilters}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-sans font-semibold bg-[#21e786] text-[#0a0d14] hover:bg-[#1cd378] transition-colors"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-sans font-semibold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900] transition-colors"
             >
               View Today's Matches ({formatDayDisplay(todayStr, timeZone)})
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-[#242938]">
+          <div className="divide-y divide-[#2A2A32]">
             {Object.entries(groupedMatches).map(([dateLabel, dayMatches]) => {
               // Sub-group dayMatches by league
               const leagueGroups = dayMatches.reduce<Record<string, typeof dayMatches>>((acc, m) => {
@@ -393,19 +401,19 @@ export const MatchExplorerPage: React.FC = () => {
               });
 
               return (
-                <div key={dateLabel} className="border-b border-[#242938] last:border-b-0">
+                <div key={dateLabel} className="border-b border-[#2A2A32] last:border-b-0">
                   {/* FotMob Date Ribbon */}
-                  <div className="bg-[#0e1015] px-4 py-2.5 border-b border-[#242938] flex items-center justify-between">
+                  <div className="bg-[#0B0B0D] px-4 py-2.5 border-b border-[#2A2A32] flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span
                         className={`text-xs font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-lg ${
                           dateLabel === 'Today'
-                            ? 'bg-[#21e786]/15 text-[#21e786] border border-[#21e786]/35 font-bold'
+                            ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 font-bold'
                             : dateLabel === 'Tomorrow'
                             ? 'bg-blue-500/15 text-blue-400 border border-blue-500/35'
                             : dateLabel === 'Yesterday'
                             ? 'bg-amber-500/15 text-amber-400 border border-amber-500/35'
-                            : 'bg-[#1e222e] text-slate-300 border border-[#242938]'
+                            : 'bg-[#1D1D22] text-slate-300 border border-[#2A2A32]'
                         }`}
                       >
                         {dateLabel}
@@ -420,13 +428,13 @@ export const MatchExplorerPage: React.FC = () => {
                   </div>
 
                   {/* FotMob League Sections */}
-                  <div className="divide-y divide-[#242938]">
+                  <div className="divide-y divide-[#2A2A32]">
                     {sortedLeagues.map(([leagueKey, leagueMatches]) => {
                       const lMeta = getLeagueMeta(leagueKey);
                       return (
-                        <div key={leagueKey} className="bg-[#161922]">
+                        <div key={leagueKey} className="bg-[#141417]">
                           {/* FotMob League Banner Header */}
-                          <div className="px-4 py-2 bg-[#12151d] border-b border-[#242938] flex items-center justify-between">
+                          <div className="px-4 py-2 bg-[#12151d] border-b border-[#2A2A32] flex items-center justify-between">
                             <div className="flex items-center gap-2.5">
                               <LeagueLogo league={leagueKey} size="sm" />
                               <div className="flex items-center gap-2">
@@ -438,7 +446,7 @@ export const MatchExplorerPage: React.FC = () => {
                                 </span>
                               </div>
                             </div>
-                            <span className="text-[10px] font-mono text-slate-400 bg-[#0e1015] px-2 py-0.5 rounded-md border border-[#242938]">
+                            <span className="text-[10px] font-mono text-slate-400 bg-[#0B0B0D] px-2 py-0.5 rounded-md border border-[#2A2A32]">
                               {leagueMatches.length} {leagueMatches.length === 1 ? 'fixture' : 'fixtures'}
                             </span>
                           </div>
@@ -461,7 +469,7 @@ export const MatchExplorerPage: React.FC = () => {
 
         {/* Pagination Bar */}
         {meta.total > 0 && (
-          <div className="p-4 border-t border-[#242938] bg-[#0f121a] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono">
+          <div className="p-4 border-t border-[#2A2A32] bg-[#0f121a] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono">
             <span className="text-slate-400">
               Showing {(page - 1) * pageSize + 1} – {Math.min(page * pageSize, meta.total)} of{' '}
               {meta.total} fixtures

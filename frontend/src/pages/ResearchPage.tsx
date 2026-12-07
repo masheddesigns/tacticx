@@ -48,7 +48,7 @@ export const ResearchPage: React.FC = () => {
         </div>
         <button
           onClick={() => refetchExps()}
-          className="p-2 rounded-lg border border-surface-border bg-surface-cardMuted text-slate-300 hover:text-white transition-colors self-start sm:self-auto"
+          className="p-2 rounded-lg border border-[#2A2A32] bg-[#1D1D22] text-slate-300 hover:text-white transition-colors self-start sm:self-auto"
           title="Refresh registry"
         >
           <RefreshCw className="w-3.5 h-3.5" />
@@ -59,7 +59,7 @@ export const ResearchPage: React.FC = () => {
         <h2 className="text-base font-semibold text-slate-100">Candidates</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {(candidates?.candidates || []).map((c) => (
-            <div key={c.candidate_id} className="p-4 rounded-xl border border-surface-border bg-surface-card">
+            <div key={c.candidate_id} className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417]">
               <div className="text-sm font-semibold text-slate-100">{c.name}</div>
               <div className="text-[11px] font-mono text-slate-500 mt-1">
                 {c.candidate_id} · {c.model_family} · {c.status}
@@ -97,7 +97,7 @@ export const ResearchPage: React.FC = () => {
               className={`w-full text-left p-4 rounded-xl border transition-colors ${
                 shown?.experiment_id === e.experiment_id
                   ? 'border-violet-500/50 bg-violet-500/5'
-                  : 'border-surface-border bg-surface-card hover:border-slate-600'
+                  : 'border-[#2A2A32] bg-[#141417] hover:border-slate-600'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -119,10 +119,10 @@ export const ResearchPage: React.FC = () => {
       {shown && (
         <section className="space-y-3">
           <h2 className="text-base font-semibold text-slate-100">Comparison</h2>
-          <div className="p-4 rounded-xl border border-surface-border bg-surface-card space-y-3">
+          <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-3">
             <div className="flex items-center gap-2 text-xs font-mono">
               {shown.leakage_status === 'PASS' ? (
-                <CheckCircle2 className="w-4 h-4 text-fotmob-green" />
+                <CheckCircle2 className="w-4 h-4 text-[#FEE100]" />
               ) : (
                 <ShieldAlert className="w-4 h-4 text-red-400" />
               )}

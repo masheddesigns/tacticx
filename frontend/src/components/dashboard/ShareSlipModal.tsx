@@ -59,7 +59,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
   const captureOptions = {
     quality: 0.95,
     pixelRatio: 2,
-    backgroundColor: '#0e1015',
+    backgroundColor: '#0B0B0D',
     cacheBust: true,
     imagePlaceholder: IMAGE_PLACEHOLDER,
   };
@@ -146,12 +146,12 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
 
   const outcomeBadgeClass =
     slip.outcome_status === 'WON'
-      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+      ? 'bg-[#FEE100]/20 text-[#FEE100] border-[#FEE100]/40'
       : slip.outcome_status === 'LOST'
       ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
       : slip.outcome_status === 'LIVE'
       ? 'bg-rose-500 text-white border-rose-400'
-      : 'bg-slate-800 text-slate-300 border-slate-700';
+      : 'bg-[#1D1D22] text-slate-300 border-[#2A2A32]';
 
   return (
     <div
@@ -162,12 +162,12 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg bg-[#161922] border border-[#242938] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-lg bg-[#141417] border border-[#2A2A32] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
       >
         {/* Sticky Modal Header with Title & Close Button */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#242938] bg-[#161922] shrink-0 sticky top-0 z-20">
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#2A2A32] bg-[#141417] shrink-0 sticky top-0 z-20">
           <div className="flex items-center gap-2">
-            <Ticket className="w-5 h-5 text-[#21e786]" />
+            <Ticket className="w-5 h-5 text-[#FEE100]" />
             <h3 className="font-bold text-sm sm:text-base text-white font-sans">
               Share &amp; Copy Betting Slip
             </h3>
@@ -175,7 +175,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1e222e] transition-colors focus:outline-none focus:ring-1 focus:ring-[#21e786]"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1D1D22] transition-colors focus:outline-none focus:ring-1 focus:ring-[#FEE100]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -185,16 +185,16 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
           <div
             ref={cardRef}
-            className="rounded-2xl border border-[#242938] bg-[#0e1015] p-4 sm:p-5 space-y-4 shadow-xl text-left"
+            className="rounded-2xl border border-[#2A2A32] bg-[#0B0B0D] p-4 sm:p-5 space-y-4 shadow-xl text-left"
           >
             {/* Card Top Branding */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#242938]">
+            <div className="flex items-center justify-between pb-3 border-b border-[#2A2A32]">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#21e786] shadow-[0_0_8px_#21e786]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FEE100] shadow-[0_0_8px_#FEE100]" />
                 <span className="font-black text-sm tracking-wider text-white font-sans">
-                  TACTIC<span className="text-[#21e786]">X</span>
+                  TACTIC<span className="text-[#FEE100]">X</span>
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#161922] text-[#21e786] border border-[#242938]">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141417] text-[#FEE100] border border-[#2A2A32]">
                   {slip.source_tag || 'AI Slip'}
                 </span>
                 {slip.outcome_status && slip.outcome_status !== 'PENDING' && (
@@ -209,7 +209,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
             </div>
 
             {/* Slip Title & Combined Odds Banner */}
-            <div className="p-3.5 rounded-xl bg-gradient-to-r from-[#161922] via-[#1e222e] to-[#161922] border border-[#242938] flex items-center justify-between gap-2">
+            <div className="p-3.5 rounded-xl bg-gradient-to-r from-[#141417] via-[#1D1D22] to-[#141417] border border-[#2A2A32] flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {slip.rank && (
@@ -218,11 +218,11 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
                       <span>Rank #{slip.rank}</span>
                     </span>
                   )}
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#21e786] font-bold">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#FEE100] font-bold">
                     {slip.badge}
                   </span>
                   {slip.ev_edge && (
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#21e786]/10 text-[#21e786] border border-[#21e786]/20">
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/20">
                       {slip.ev_edge}
                     </span>
                   )}
@@ -234,7 +234,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
                   {slip.clv_pct !== undefined && slip.clv_pct !== null && (
                     <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border font-bold ${
                       slip.clv_pct >= 0
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/30'
                         : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
                     }`}>
                       CLV {slip.clv_pct >= 0 ? '+' : ''}{slip.clv_pct}%
@@ -249,7 +249,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
                 <div className="text-[10px] font-mono text-slate-400 uppercase">
                   {slip.is_single_match ? 'Single Odds' : 'Total Odds'}
                 </div>
-                <div className="text-xl font-black font-mono text-[#21e786]">
+                <div className="text-xl font-black font-mono text-[#FEE100]">
                   {slip.total_odds.toFixed(2)}x
                 </div>
               </div>
@@ -262,19 +262,19 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
                 return (
                   <div
                     key={pIdx}
-                    className="p-3 rounded-xl bg-[#161922] border border-[#242938] flex flex-col gap-2"
+                    className="p-3 rounded-xl bg-[#141417] border border-[#2A2A32] flex flex-col gap-2"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
                           {slip.source_tag?.toUpperCase().includes('CRICKET') ? (
-                            <Trophy className="w-3.5 h-3.5 text-[#21e786] shrink-0" />
+                            <Trophy className="w-3.5 h-3.5 text-[#FEE100] shrink-0" />
                           ) : (
                             <LeagueLogo league={pick.league_code || pick.league} size="xs" />
                           )}
                           <span>{pick.league}</span>
                           <span>•</span>
-                          <span className="text-[#21e786] font-bold">
+                          <span className="text-[#FEE100] font-bold">
                             {probPct}% Model Prob
                           </span>
                           {pick.ev_edge && (
@@ -302,24 +302,24 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
                           })()}
                         </div>
                         <div className="text-xs font-bold text-white mt-0.5 flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#21e786] shrink-0" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#FEE100] shrink-0" />
                           <span className="truncate">{pick.pick}</span>
                         </div>
                       </div>
 
                       <div className="text-right shrink-0">
                         <div className="text-[10px] text-slate-400 font-sans">Odds</div>
-                        <div className="text-xs font-mono font-bold text-[#21e786] bg-[#0e1015] px-2 py-1 rounded border border-[#242938] mt-0.5">
+                        <div className="text-xs font-mono font-bold text-[#FEE100] bg-[#0B0B0D] px-2 py-1 rounded border border-[#2A2A32] mt-0.5">
                           {pick.odds.toFixed(2)}
                         </div>
                       </div>
                     </div>
 
                     {pick.projected_stats && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#242938]/60 text-[10px] font-mono">
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#2A2A32]/60 text-[10px] font-mono">
                         {pick.projected_stats.corners_total !== undefined && (
-                          <div className="flex items-center gap-1 bg-[#0e1015] px-1.5 py-0.5 rounded border border-[#242938] text-fotmob-blue">
-                            <Flag className="w-2.5 h-2.5 text-fotmob-blue" />
+                          <div className="flex items-center gap-1 bg-[#0B0B0D] px-1.5 py-0.5 rounded border border-[#2A2A32] text-[#3b82f6]">
+                            <Flag className="w-2.5 h-2.5 text-[#3b82f6]" />
                             <span>~{pick.projected_stats.corners_total} Corn</span>
                             {pick.projected_stats.corners_home !== undefined && pick.projected_stats.corners_away !== undefined && (
                               <span className="text-slate-500 text-[9px]">({pick.projected_stats.corners_home}-{pick.projected_stats.corners_away})</span>
@@ -327,13 +327,13 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
                           </div>
                         )}
                         {pick.projected_stats.cards_total !== undefined && (
-                          <div className="flex items-center gap-1 bg-[#0e1015] px-1.5 py-0.5 rounded border border-[#242938] text-amber-300">
+                          <div className="flex items-center gap-1 bg-[#0B0B0D] px-1.5 py-0.5 rounded border border-[#2A2A32] text-amber-300">
                             <span className="w-2 h-2.5 bg-amber-400 rounded-[1px] inline-block shadow-[0_0_4px_rgba(251,191,36,0.5)]" />
                             <span>~{pick.projected_stats.cards_total} Cards</span>
                           </div>
                         )}
                         {pick.projected_stats.shots_on_target !== undefined && (
-                          <div className="flex items-center gap-1 bg-[#0e1015] px-1.5 py-0.5 rounded border border-[#242938] text-cyan-300">
+                          <div className="flex items-center gap-1 bg-[#0B0B0D] px-1.5 py-0.5 rounded border border-[#2A2A32] text-cyan-300">
                             <Target className="w-2.5 h-2.5 text-cyan-400" />
                             <span>~{pick.projected_stats.shots_on_target} SoT</span>
                           </div>
@@ -348,7 +348,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
             {slip.signals && slip.signals.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {slip.signals.map((s, sIdx) => (
-                  <span key={sIdx} className="px-2 py-0.5 rounded bg-[#161922] border border-[#242938] text-[10px] font-mono text-slate-300">
+                  <span key={sIdx} className="px-2 py-0.5 rounded bg-[#141417] border border-[#2A2A32] text-[10px] font-mono text-slate-300">
                     {s}
                   </span>
                 ))}
@@ -356,7 +356,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
             )}
 
             {/* Card Footer */}
-            <div className="pt-3 border-t border-[#242938] flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <div className="pt-3 border-t border-[#2A2A32] flex items-center justify-between text-[11px] font-mono text-slate-400">
               <span>Win Probability: <strong className="text-white">{slip.win_probability}%</strong></span>
               <span>{slip.source_tag || 'TacticX Quant Engine'}</span>
             </div>
@@ -364,30 +364,30 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
         </div>
 
         {/* Sticky Footer: Action Buttons */}
-        <div className="p-4 border-t border-[#242938] bg-[#161922] shrink-0 sticky bottom-0 z-20 space-y-2">
+        <div className="p-4 border-t border-[#2A2A32] bg-[#141417] shrink-0 sticky bottom-0 z-20 space-y-2">
           <div className="grid grid-cols-3 gap-2">
             <button
               onClick={handleCopyImage}
               disabled={isCapturing}
-              className="py-2.5 px-3 rounded-xl text-xs font-sans font-bold bg-[#1e222e] hover:bg-[#242938] text-white border border-[#242938] transition-colors flex items-center justify-center gap-1.5"
+              className="py-2.5 px-3 rounded-xl text-xs font-sans font-bold bg-[#1D1D22] hover:bg-[#2A2A32] text-white border border-[#2A2A32] transition-colors flex items-center justify-center gap-1.5"
             >
-              {copiedImage ? <Check className="w-4 h-4 text-[#21e786]" /> : <Copy className="w-4 h-4 text-[#21e786]" />}
+              {copiedImage ? <Check className="w-4 h-4 text-[#FEE100]" /> : <Copy className="w-4 h-4 text-[#FEE100]" />}
               <span>{copiedImage ? 'Copied!' : 'Copy Image'}</span>
             </button>
 
             <button
               onClick={handleCopyText}
               disabled={isCapturing}
-              className="py-2.5 px-3 rounded-xl text-xs font-sans font-bold bg-[#1e222e] hover:bg-[#242938] text-slate-200 border border-[#242938] transition-colors flex items-center justify-center gap-1.5"
+              className="py-2.5 px-3 rounded-xl text-xs font-sans font-bold bg-[#1D1D22] hover:bg-[#2A2A32] text-slate-200 border border-[#2A2A32] transition-colors flex items-center justify-center gap-1.5"
             >
-              {copiedText ? <Check className="w-4 h-4 text-[#21e786]" /> : <FileText className="w-4 h-4" />}
+              {copiedText ? <Check className="w-4 h-4 text-[#FEE100]" /> : <FileText className="w-4 h-4" />}
               <span>{copiedText ? 'Copied!' : 'Copy Text'}</span>
             </button>
 
             <button
               onClick={handleDownload}
               disabled={isCapturing}
-              className="py-2.5 px-3 rounded-xl text-xs font-sans font-bold bg-[#21e786] hover:bg-[#1cd378] text-[#0e1015] transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+              className="py-2.5 px-3 rounded-xl text-xs font-sans font-bold bg-[#FEE100] hover:bg-[#e5c900] text-[#0B0B0D] transition-colors flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Download className="w-4 h-4" />
               <span>Save PNG</span>
@@ -395,7 +395,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
           </div>
 
           {statusMessage && (
-            <div className="text-xs font-mono text-center text-[#21e786]">
+            <div className="text-xs font-mono text-center text-[#FEE100]">
               {statusMessage}
             </div>
           )}

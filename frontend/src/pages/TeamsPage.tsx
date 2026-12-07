@@ -128,9 +128,9 @@ export const TeamsPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Header */}
-      <div className="bg-[#161922] border border-[#242938] rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[#21e786] text-xs font-mono uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-[#FEE100] text-xs font-mono uppercase tracking-wider mb-1">
             <Activity className="w-4 h-4" />
             <span>Team-Wise Game Analysis & Dossier</span>
           </div>
@@ -146,7 +146,7 @@ export const TeamsPage: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search any club (e.g. Liverpool)..."
-            className="w-full pl-9 pr-3 py-2 text-xs bg-[#0f131d] border border-[#242938] rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-[#21e786]"
+            className="w-full pl-9 pr-3 py-2 text-xs bg-[#0f131d] border border-[#2A2A32] rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-[#FEE100]"
           />
         </div>
       </div>
@@ -162,8 +162,8 @@ export const TeamsPage: React.FC = () => {
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
               selectedLeague === tab.code
-                ? 'bg-[#21e786]/15 text-[#21e786] border-[#21e786]/40 font-semibold'
-                : 'bg-[#161922] text-slate-400 border-[#242938] hover:text-white'
+                ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/40 font-semibold'
+                : 'bg-[#141417] text-slate-400 border-[#2A2A32] hover:text-white'
             }`}
           >
             {tab.label}
@@ -173,8 +173,8 @@ export const TeamsPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Club Selector List */}
-        <div className="lg:col-span-4 bg-[#161922] border border-[#242938] rounded-xl overflow-hidden flex flex-col max-h-[760px]">
-          <div className="px-4 py-3 border-b border-[#242938] flex items-center justify-between text-xs font-mono text-slate-400">
+        <div className="lg:col-span-4 bg-[#141417] border border-[#2A2A32] rounded-xl overflow-hidden flex flex-col max-h-[760px]">
+          <div className="px-4 py-3 border-b border-[#2A2A32] flex items-center justify-between text-xs font-mono text-slate-400">
             <span>Clubs ({clubs.length})</span>
             <span>PPG • Goals</span>
           </div>
@@ -193,7 +193,7 @@ export const TeamsPage: React.FC = () => {
                     key={c.id}
                     onClick={() => handleSelectClub(c.id)}
                     className={`w-full px-4 py-3 flex items-center justify-between text-left transition-colors ${
-                      isSelected ? 'bg-[#1e2536] border-l-2 border-l-[#21e786]' : 'hover:bg-[#1a1f2c]'
+                      isSelected ? 'bg-[#1e2536] border-l-2 border-l-[#FEE100]' : 'hover:bg-[#1a1f2c]'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -210,7 +210,7 @@ export const TeamsPage: React.FC = () => {
                                 key={i}
                                 className={`px-1 rounded text-[9px] font-bold ${
                                   f === 'W'
-                                    ? 'bg-[#21e786]/20 text-[#21e786]'
+                                    ? 'bg-[#FEE100]/20 text-[#FEE100]'
                                     : f === 'D'
                                     ? 'bg-amber-400/20 text-amber-300'
                                     : 'bg-rose-500/20 text-rose-400'
@@ -224,7 +224,7 @@ export const TeamsPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="text-right font-mono shrink-0 ml-2">
-                      <div className="text-xs font-bold text-[#21e786]">{c.ppg.toFixed(2)}</div>
+                      <div className="text-xs font-bold text-[#FEE100]">{c.ppg.toFixed(2)}</div>
                       <div className="text-[10px] text-slate-400">
                         {c.avg_scored}/{c.avg_conceded}
                       </div>
@@ -239,12 +239,12 @@ export const TeamsPage: React.FC = () => {
         {/* Full Team Dossier Detail */}
         <div className="lg:col-span-8 space-y-5">
           {/* Sub-view Switcher: Dossier vs All Competitions vs Head-to-Head */}
-          <div className="bg-[#161922] border border-[#242938] rounded-xl p-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-1.5 flex flex-wrap items-center gap-1.5">
             <button
               onClick={() => setClubViewTab('DOSSIER')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
                 clubViewTab === 'DOSSIER'
-                  ? 'bg-[#21e786] text-[#0a0d14] font-bold'
+                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -255,7 +255,7 @@ export const TeamsPage: React.FC = () => {
               onClick={() => setClubViewTab('ALL_COMPS')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
                 clubViewTab === 'ALL_COMPS'
-                  ? 'bg-[#21e786] text-[#0a0d14] font-bold'
+                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -266,7 +266,7 @@ export const TeamsPage: React.FC = () => {
               onClick={() => setClubViewTab('H2H')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
                 clubViewTab === 'H2H'
-                  ? 'bg-[#21e786] text-[#0a0d14] font-bold'
+                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -277,13 +277,13 @@ export const TeamsPage: React.FC = () => {
 
           {clubViewTab === 'ALL_COMPS' ? (
             loadingAllComps || !allCompsHistory ? (
-              <div className="bg-[#161922] border border-[#242938] rounded-xl p-8 flex justify-center">
+              <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-8 flex justify-center">
                 <LoadingSpinner label="Loading club match history across leagues, cups & Europe..." />
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="bg-[#161922] border border-[#242938] rounded-xl p-5 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#242938]">
+                <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
                     <div className="flex items-center gap-3">
                       <TeamLogo teamName={allCompsHistory.team.name} logoUrl={allCompsHistory.team.logo_url} size="lg" />
                       <div>
@@ -300,7 +300,7 @@ export const TeamsPage: React.FC = () => {
                           onClick={() => setCompGroupFilter(grp)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border ${
                             compGroupFilter === grp
-                              ? 'bg-[#21e786] text-[#0a0d14] border-[#21e786] font-bold'
+                              ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100] font-bold'
                               : 'bg-[#0b0e14] text-slate-300 border-[#232b3d]'
                           }`}
                         >
@@ -315,9 +315,9 @@ export const TeamsPage: React.FC = () => {
                     {allCompsHistory.competitions
                       .filter((c) => compGroupFilter === 'ALL' || c.group === compGroupFilter)
                       .map((c) => (
-                        <div key={c.name} className="p-3 rounded-xl bg-[#0f131d] border border-[#242938] space-y-1">
+                        <div key={c.name} className="p-3 rounded-xl bg-[#0f131d] border border-[#2A2A32] space-y-1">
                           <div className="text-xs font-bold text-white truncate">{c.name}</div>
-                          <div className="text-xs font-mono text-[#21e786] font-bold">
+                          <div className="text-xs font-mono text-[#FEE100] font-bold">
                             {c.wins}W-{c.draws}D-{c.losses}L ({c.ppg} PPG)
                           </div>
                           <div className="text-[10px] font-mono text-slate-400">
@@ -329,8 +329,8 @@ export const TeamsPage: React.FC = () => {
                 </div>
 
                 {/* All-Competitions Match History Table */}
-                <div className="bg-[#161922] border border-[#242938] rounded-xl overflow-hidden">
-                  <div className="px-5 py-3 border-b border-[#242938] flex items-center justify-between text-xs font-mono text-slate-300">
+                <div className="bg-[#141417] border border-[#2A2A32] rounded-xl overflow-hidden">
+                  <div className="px-5 py-3 border-b border-[#2A2A32] flex items-center justify-between text-xs font-mono text-slate-300">
                     <span>Cross-Competition Match Log</span>
                     <span className="text-slate-400">
                       {allCompsHistory.matches.filter((m) => compGroupFilter === 'ALL' || m.competition_group === compGroupFilter).length} matches
@@ -363,7 +363,7 @@ export const TeamsPage: React.FC = () => {
                                 <span
                                   className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
                                     m.result === 'W'
-                                      ? 'bg-[#21e786]/15 text-[#21e786]'
+                                      ? 'bg-[#FEE100]/15 text-[#FEE100]'
                                       : m.result === 'D'
                                       ? 'bg-amber-400/15 text-amber-300'
                                       : 'bg-rose-500/15 text-rose-400'
@@ -385,9 +385,9 @@ export const TeamsPage: React.FC = () => {
             )
           ) : clubViewTab === 'H2H' ? (
             <div className="space-y-4">
-              <div className="bg-[#161922] border border-[#242938] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs font-mono text-slate-300">
-                  Compare <strong className="text-[#21e786]">{profile?.team.name || 'Selected Club'}</strong> vs Opponent (All Leagues &amp; Cups):
+                  Compare <strong className="text-[#FEE100]">{profile?.team.name || 'Selected Club'}</strong> vs Opponent (All Leagues &amp; Cups):
                 </div>
                 <select
                   aria-label="H2H Opponent Selector"
@@ -405,7 +405,7 @@ export const TeamsPage: React.FC = () => {
                 </select>
               </div>
               {loadingH2h || !h2hCrossData ? (
-                <div className="bg-[#161922] border border-[#242938] rounded-xl p-8 flex justify-center">
+                <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-8 flex justify-center">
                   <LoadingSpinner label="Loading cross-competition Head-to-Head clashes..." />
                 </div>
               ) : (
@@ -413,14 +413,14 @@ export const TeamsPage: React.FC = () => {
               )}
             </div>
           ) : loadingProfile || !profile ? (
-            <div className="bg-[#161922] border border-[#242938] rounded-xl p-12 flex justify-center">
+            <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-12 flex justify-center">
               <LoadingSpinner label="Loading club tactical dossier..." />
             </div>
           ) : (
             <>
               {/* Team Summary Card */}
-              <div className="bg-[#161922] border border-[#242938] rounded-xl p-5">
-                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#242938]">
+              <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-5">
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#2A2A32]">
                   <div className="flex items-center gap-3">
                     <TeamLogo teamName={profile.team.name} logoUrl={profile.team.logo_url} size="lg" />
                     <div>
@@ -441,7 +441,7 @@ export const TeamsPage: React.FC = () => {
                         key={idx}
                         className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold border ${
                           f === 'W'
-                            ? 'bg-[#21e786]/15 text-[#21e786] border-[#21e786]/40'
+                            ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/40'
                             : f === 'D'
                             ? 'bg-amber-400/15 text-amber-300 border-amber-400/40'
                             : 'bg-rose-500/15 text-rose-400 border-rose-500/40'
@@ -455,7 +455,7 @@ export const TeamsPage: React.FC = () => {
 
                 {/* Home vs Away Splits */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
-                  <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
+                  <div className="bg-[#0f131d] border border-[#2A2A32] rounded-lg p-3">
                     <div className="text-[10px] font-mono text-slate-400 uppercase">Home Scoring</div>
                     <div className="text-base font-bold text-white font-mono mt-1">
                       {profile.splits.home.avg_scored} <span className="text-xs text-slate-400">/ {profile.splits.home.avg_conceded} con</span>
@@ -464,7 +464,7 @@ export const TeamsPage: React.FC = () => {
                       {profile.splits.home.played} {profile.splits.home.played === 1 ? 'match' : 'matches'}
                     </div>
                   </div>
-                  <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
+                  <div className="bg-[#0f131d] border border-[#2A2A32] rounded-lg p-3">
                     <div className="text-[10px] font-mono text-slate-400 uppercase">Away Scoring</div>
                     <div className="text-base font-bold text-white font-mono mt-1">
                       {profile.splits.away.avg_scored} <span className="text-xs text-slate-400">/ {profile.splits.away.avg_conceded} con</span>
@@ -473,9 +473,9 @@ export const TeamsPage: React.FC = () => {
                       {profile.splits.away.played} {profile.splits.away.played === 1 ? 'match' : 'matches'}
                     </div>
                   </div>
-                  <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
+                  <div className="bg-[#0f131d] border border-[#2A2A32] rounded-lg p-3">
                     <div className="text-[10px] font-mono text-slate-400 uppercase">Avg Corners</div>
-                    <div className="text-base font-bold text-[#21e786] font-mono mt-1">
+                    <div className="text-base font-bold text-[#FEE100] font-mono mt-1">
                       {profile.situational_stats.avg_corners_for ?? '—'}{' '}
                       <span className="text-xs text-slate-400">/ {profile.situational_stats.avg_corners_against ?? '—'} ag</span>
                     </div>
@@ -483,7 +483,7 @@ export const TeamsPage: React.FC = () => {
                       SoT: {profile.situational_stats.avg_shots_on_target ?? '—'} • Poss: {profile.situational_stats.avg_possession ? `${profile.situational_stats.avg_possession}%` : '—'}
                     </div>
                   </div>
-                  <div className="bg-[#0f131d] border border-[#242938] rounded-lg p-3">
+                  <div className="bg-[#0f131d] border border-[#2A2A32] rounded-lg p-3">
                     <div className="text-[10px] font-mono text-slate-400 uppercase">Discipline</div>
                     <div className="text-base font-bold text-amber-300 font-mono mt-1">
                       {profile.situational_stats.avg_yellow_cards ?? '—'} <span className="text-xs text-slate-400">YC/game</span>
@@ -496,9 +496,9 @@ export const TeamsPage: React.FC = () => {
               </div>
 
               {/* Game Patterns & Market Tendency Rates */}
-              <div className="bg-[#161922] border border-[#242938] rounded-xl p-5">
+              <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-5">
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300 mb-3">
-                  <TrendingUp className="w-4 h-4 text-[#21e786]" />
+                  <TrendingUp className="w-4 h-4 text-[#FEE100]" />
                   <span>Most Frequent Team Game Patterns</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 font-mono">
@@ -509,19 +509,19 @@ export const TeamsPage: React.FC = () => {
                     { label: 'Clean Sheet', val: `${profile.probabilities_and_trends.clean_sheet_pct}%` },
                     { label: '1st Half Goal', val: profile.probabilities_and_trends.first_half_goal_pct != null ? `${profile.probabilities_and_trends.first_half_goal_pct}%` : '—' },
                   ].map((item, i) => (
-                    <div key={i} className="bg-[#0f131d] border border-[#242938] rounded-lg p-2.5 text-center">
+                    <div key={i} className="bg-[#0f131d] border border-[#2A2A32] rounded-lg p-2.5 text-center">
                       <div className="text-[10px] text-slate-400">{item.label}</div>
-                      <div className="text-sm font-bold text-[#21e786] mt-0.5">{item.val}</div>
+                      <div className="text-sm font-bold text-[#FEE100] mt-0.5">{item.val}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* Game-by-Game Match History Log */}
-              <div className="bg-[#161922] border border-[#242938] rounded-xl overflow-hidden">
-                <div className="px-5 py-3 border-b border-[#242938] flex items-center justify-between">
+              <div className="bg-[#141417] border border-[#2A2A32] rounded-xl overflow-hidden">
+                <div className="px-5 py-3 border-b border-[#2A2A32] flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300">
-                    <Flag className="w-4 h-4 text-[#21e786]" />
+                    <Flag className="w-4 h-4 text-[#FEE100]" />
                     <span>Game-by-Game Boxscore History</span>
                   </div>
                   <span className="text-[11px] font-mono text-slate-400">
@@ -553,7 +553,7 @@ export const TeamsPage: React.FC = () => {
                             <span
                               className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
                                 rm.result === 'W'
-                                  ? 'bg-[#21e786]/15 text-[#21e786]'
+                                  ? 'bg-[#FEE100]/15 text-[#FEE100]'
                                   : rm.result === 'D'
                                   ? 'bg-amber-400/15 text-amber-300'
                                   : 'bg-rose-500/15 text-rose-400'
@@ -588,9 +588,9 @@ export const TeamsPage: React.FC = () => {
 
               {/* Upcoming Schedule */}
               {profile.upcoming_matches.length > 0 && (
-                <div className="bg-[#161922] border border-[#242938] rounded-xl p-5">
+                <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-5">
                   <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300 mb-3">
-                    <Calendar className="w-4 h-4 text-[#21e786]" />
+                    <Calendar className="w-4 h-4 text-[#FEE100]" />
                     <span>Upcoming Schedule</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -598,7 +598,7 @@ export const TeamsPage: React.FC = () => {
                       <div
                         key={um.match_id}
                         onClick={() => navigate(`/matches/${um.match_id}`)}
-                        className="bg-[#0f131d] border border-[#242938] hover:border-[#21e786]/40 rounded-lg p-3 flex items-center justify-between cursor-pointer transition-colors"
+                        className="bg-[#0f131d] border border-[#2A2A32] hover:border-[#FEE100]/40 rounded-lg p-3 flex items-center justify-between cursor-pointer transition-colors"
                       >
                         <div>
                           <div className="text-xs font-semibold text-white">
@@ -608,7 +608,7 @@ export const TeamsPage: React.FC = () => {
                             {um.league_code} • {um.kickoff_at ? formatDateTime(um.kickoff_at).full : 'TBD'}
                           </div>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#21e786]/10 text-[#21e786] border border-[#21e786]/20">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/20">
                           Analyze →
                         </span>
                       </div>
