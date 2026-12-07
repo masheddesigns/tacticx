@@ -46,6 +46,7 @@ export const TeamsPage: React.FC = () => {
   const [clubViewTab, setClubViewTab] = useState<'DOSSIER' | 'ANALYZER' | 'ALL_COMPS' | 'H2H'>('DOSSIER');
   const [compGroupFilter, setCompGroupFilter] = useState<'ALL' | 'LEAGUE' | 'CONTINENTAL' | 'CUP'>('ALL');
   const [h2hOpponentId, setH2hOpponentId] = useState<number | null>(null);
+  const [clubSort, setClubSort] = useState<'ppg' | 'goals_for' | 'goals_against' | 'played' | 'name'>('ppg');
 
   useEffect(() => {
     if (teamId) setActiveTeamId(Number(teamId));
@@ -73,6 +74,18 @@ export const TeamsPage: React.FC = () => {
   });
 
   const clubs = useMemo(() => teamsData?.data || [], [teamsData]);
+
+  const sortedClubs = useMemo(() => {
+    const list = [...clubs];
+    list.sort((a, b) => {
+      if (clubSort === 'goals_for') return b.avg_scored - a.avg_scored;
+      if (clubSort === 'goals_against') return a.avg_conceded - b.avg_conceded;
+      if (clubSort === 'played') return b.played - a.played;
+      if (clubSort === 'name') return a.name.localeCompare(b.name);
+      return b.ppg - a.ppg || b.played - a.played;
+    });
+    return list;
+  }, [clubs, clubSort]);
 
   useEffect(() => {
     if (!activeTeamId && clubs.length > 0) {
@@ -188,19 +201,30 @@ export const TeamsPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Club Selector List */}
         <div className="lg:col-span-4 bg-[#141417] border border-[#2A2A32] rounded-xl overflow-hidden flex flex-col max-h-[760px]">
-          <div className="px-4 py-3 border-b border-[#2A2A32] flex items-center justify-between text-xs font-mono text-slate-400">
-            <span>Clubs ({clubs.length})</span>
-            <span>PPG • Goals</span>
+          <div className="px-4 py-2.5 border-b border-[#2A2A32] flex items-center justify-between gap-2 text-xs font-mono text-[#9ca3af]">
+            <span>Clubs ({sortedClubs.length})</span>
+            <select
+              value={clubSort}
+              onChange={(e) => setClubSort(e.target.value as typeof clubSort)}
+              aria-label="Sort clubs"
+              className="bg-[#0B0B0D] border border-[#2A2A32] rounded-lg px-2 py-1 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-[#FEE100] cursor-pointer"
+            >
+              <option value="ppg">Sort: PPG</option>
+              <option value="goals_for">Sort: Goals For</option>
+              <option value="goals_against">Sort: Best Defense</option>
+              <option value="played">Sort: Matches</option>
+              <option value="name">Sort: Name (A-Z)</option>
+            </select>
           </div>
-          <div className="overflow-y-auto divide-y divide-[#1e2434] flex-1">
+          <div className="overflow-y-auto divide-y divide-[#2A2A32]/60 flex-1">
             {loadingList ? (
               <div className="p-8 flex justify-center">
                 <LoadingSpinner />
               </div>
-            ) : clubs.length === 0 ? (
+            ) : sortedClubs.length === 0 ? (
               <div className="p-6 text-center text-xs text-slate-400">No matching clubs found.</div>
             ) : (
-              clubs.map((c) => {
+              sortedClubs.map((c) => {
                 const isSelected = c.id === activeTeamId;
                 return (
                   <button

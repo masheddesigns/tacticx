@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Award, Crown, ShieldCheck, TrendingUp } from 'lucide-react';
+import { Award, Crown, Search, ShieldCheck, TrendingUp } from 'lucide-react';
 import { apiClient } from '../../api/client';
 
 export interface TournamentFuturesSectionProps {
@@ -12,6 +12,8 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
   const [selectedFootballLeague, setSelectedFootballLeague] = useState<string>('EPL');
   const [selectedCricketTournament, setSelectedCricketTournament] = useState<string>('ipl');
   const [showAllRows, setShowAllRows] = useState(false);
+  const [tableSearch, setTableSearch] = useState('');
+  const [tableSort, setTableSort] = useState<'rank' | 'proj_pts' | 'title_prob' | 'top4_prob' | 'name'>('rank');
 
   const query = useQuery({
     queryKey: ['tournament-futures', sport, sport === 'football' ? selectedFootballLeague : selectedCricketTournament],
@@ -24,7 +26,23 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
 
   const data = query.data;
   const standings = data?.standings || [];
-  const displayedStandings = showAllRows ? standings : standings.slice(0, 8);
+  const filteredAndSortedStandings = useMemo(() => {
+    const q = tableSearch.trim().toLowerCase();
+    const list = q
+      ? standings.filter((r) => r.team_name.toLowerCase().includes(q))
+      : [...standings];
+    list.sort((a, b) => {
+      if (tableSort === 'proj_pts') return b.projected_points - a.projected_points;
+      if (tableSort === 'title_prob') return b.title_prob - a.title_prob;
+      if (tableSort === 'top4_prob') return b.top4_prob - a.top4_prob;
+      if (tableSort === 'name') return a.team_name.localeCompare(b.team_name);
+      return a.rank - b.rank;
+    });
+    return list;
+  }, [standings, tableSearch, tableSort]);
+  const displayedStandings = showAllRows || tableSearch.trim()
+    ? filteredAndSortedStandings
+    : filteredAndSortedStandings.slice(0, 8);
   const champion = data?.champion_favorite;
   const top4 = data?.top4_locks || [];
 
@@ -182,6 +200,33 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                 ))}
               </div>
             </div>
+          </div>
+
+          {/* Table Search & Sort Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="relative flex-1 min-w-[200px] max-w-xs">
+              <Search className="w-3.5 h-3.5 text-[#9ca3af] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={tableSearch}
+                onChange={(e) => setTableSearch(e.target.value)}
+                placeholder="Search team in table..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#FEE100]"
+              />
+            </div>
+
+            <select
+              value={tableSort}
+              onChange={(e) => setTableSort(e.target.value as typeof tableSort)}
+              aria-label="Sort standings table"
+              className="bg-[#0B0B0D] border border-[#2A2A32] rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-[#FEE100] cursor-pointer"
+            >
+              <option value="rank">Sort: Table Rank</option>
+              <option value="proj_pts">Sort: Projected Pts</option>
+              <option value="title_prob">Sort: Winner %</option>
+              <option value="top4_prob">Sort: Top-4 %</option>
+              <option value="name">Sort: Name (A-Z)</option>
+            </select>
           </div>
 
           {/* Standings & Probabilities Table */}
