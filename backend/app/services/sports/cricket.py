@@ -753,6 +753,8 @@ def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
         parsed_h=_parse_score_numbers(target["home_team"].get("score", "")),
         parsed_a=_parse_score_numbers(target["away_team"].get("score", "")),
         summary_data=summary_data,
+        home_form=target["home_team"].get("form_l5", ""),
+        away_form=target["away_team"].get("form_l5", ""),
     )
 
     enriched = dict(target)

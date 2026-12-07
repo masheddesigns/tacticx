@@ -1444,6 +1444,15 @@ export interface CricketMatchDetail extends CricketMatch {
   }[];
   micromarkets?: {
     phase_now: string;
+    top_recommendations?: {
+      market: string;
+      pick: string;
+      prob: number;
+      odds: number;
+      confidence: string;
+      reason: string;
+      slip_key: string;
+    }[];
     over_runs: {
       expected_runs: number;
       line: number;
@@ -1451,6 +1460,14 @@ export interface CricketMatchDetail extends CricketMatch {
       over_odds: number;
       under_prob: number;
       under_odds: number;
+      recommendation?: {
+        pick: string;
+        side: string;
+        confidence: string;
+        prob: number;
+        odds: number;
+        reason: string;
+      };
     };
     odd_even: {
       over_odd_prob: number;
@@ -1459,11 +1476,121 @@ export interface CricketMatchDetail extends CricketMatch {
       over_even_odds: number;
       innings_odd_prob: number;
       innings_even_prob: number;
+      recommendation?: {
+        pick: string;
+        side: string;
+        confidence: string;
+        prob: number;
+        odds: number;
+        reason: string;
+      };
     };
     next_wicket: {
       in_next_2_overs_prob: number;
       in_next_2_overs_odds: number;
+      two_way?: { method: string; prob: number; odds: number }[];
+      six_way?: { method: string; prob: number; odds: number }[];
       methods: { method: string; prob: number; odds: number }[];
+      runs_before_dismissal?: {
+        line: number;
+        over_prob: number;
+        over_odds: number;
+        under_prob: number;
+        under_odds: number;
+        even_prob: number;
+        even_odds: number;
+        odd_prob: number;
+        odd_odds: number;
+      };
+      recommendation?: {
+        pick: string;
+        side: string;
+        timing_pick?: string;
+        confidence: string;
+        prob: number;
+        odds: number;
+        reason: string;
+      };
+    };
+    delivery_runs?: {
+      exact: { outcome: string; prob: number; odds: number }[];
+      totals: {
+        line: number;
+        over_prob: number;
+        over_odds: number;
+        under_prob: number;
+        under_odds: number;
+      }[];
+      recommendation?: {
+        pick: string;
+        side: string;
+        confidence: string;
+        prob: number;
+        odds: number;
+        reason: string;
+      };
+    };
+    innings_total_ladder?: {
+      projected_total: number;
+      lines: {
+        line: number;
+        over_prob: number;
+        over_odds: number;
+        under_prob: number;
+        under_odds: number;
+      }[];
+      recommendation?: {
+        pick: string;
+        side: string;
+        confidence: string;
+        prob: number;
+        odds: number;
+        reason: string;
+      };
+    };
+    session_overs?: {
+      first_5: {
+        overs: number;
+        expected_runs: number;
+        line: number;
+        over_prob: number;
+        over_odds: number;
+        under_prob: number;
+        under_odds: number;
+        odd_prob: number;
+        odd_odds: number;
+        even_prob: number;
+        even_odds: number;
+        recommendation?: {
+          pick: string;
+          side: string;
+          confidence: string;
+          prob: number;
+          odds: number;
+          reason: string;
+        };
+      };
+      first_10: {
+        overs: number;
+        expected_runs: number;
+        line: number;
+        over_prob: number;
+        over_odds: number;
+        under_prob: number;
+        under_odds: number;
+        odd_prob: number;
+        odd_odds: number;
+        even_prob: number;
+        even_odds: number;
+        recommendation?: {
+          pick: string;
+          side: string;
+          confidence: string;
+          prob: number;
+          odds: number;
+          reason: string;
+        };
+      };
     };
     boundaries: {
       sixes_line: number;
@@ -1471,13 +1598,55 @@ export interface CricketMatchDetail extends CricketMatch {
       over_sixes_odds: number;
       under_sixes_prob: number;
       under_sixes_odds: number;
+      recommendation?: {
+        pick: string;
+        side: string;
+        confidence: string;
+        prob: number;
+        odds: number;
+        reason: string;
+      };
     };
     player_to_score: {
       player: string;
       current_score: string;
       market: string;
+      expected_runs?: number;
+      expected_fours?: number;
+      expected_sixes?: number;
+      expected_sr?: number;
       prob: number;
       odds: number;
+      line?: number;
+      over_prob?: number;
+      over_odds?: number;
+      under_prob?: number;
+      under_odds?: number;
+      even_prob?: number;
+      even_odds?: number;
+      odd_prob?: number;
+      odd_odds?: number;
+      caught_prob?: number;
+      caught_odds?: number;
+      not_caught_prob?: number;
+      not_caught_odds?: number;
+      recommendation?: {
+        verdict: string;
+        confidence: string;
+        reason: string;
+      };
+    }[];
+    bowler_projections?: {
+      player: string;
+      current_figures: string;
+      expected_wickets: number;
+      expected_economy: number;
+      one_plus_prob: number;
+      one_plus_odds: number;
+      two_plus_prob: number;
+      two_plus_odds: number;
+      verdict: string;
+      reason: string;
     }[];
     visualizations: {
       phases: { phase: string; rpo: number; wicket_risk: number }[];
@@ -1543,6 +1712,106 @@ export interface FootballMatchContextResponse {
     league: string;
     date: string;
   }[];
+  player_scoring?: {
+    methodology: string;
+    team_xg: {
+      home_team: string;
+      away_team: string;
+      home_xg: number;
+      away_xg: number;
+      total_xg: number;
+    };
+    top_picks: FootballPlayerScoringEntry[];
+    players: FootballPlayerScoringEntry[];
+  };
+  card_analytics?: FootballCardAnalytics;
+}
+
+export interface FootballPlayerBookingEntry {
+  player: string;
+  team: string;
+  role: string;
+  expected_fouls: number;
+  yellow_prob: number;
+  yellow_odds: number;
+  red_prob: number;
+  red_odds: number;
+  verdict: string;
+  reason: string;
+}
+
+export interface FootballCardAnalytics {
+  methodology: string;
+  summary: {
+    home_team: string;
+    away_team: string;
+    home_yellow_xg: number;
+    away_yellow_xg: number;
+    total_yellow_xg: number;
+    home_red_xg: number;
+    away_red_xg: number;
+    total_red_xg: number;
+    booking_points: number;
+  };
+  total_cards_ladder: {
+    line: number;
+    over_prob: number;
+    over_odds: number;
+    under_prob: number;
+    under_odds: number;
+  }[];
+  cards_recommendation: {
+    pick: string;
+    confidence: string;
+    prob: number;
+    odds: number;
+    reason: string;
+  };
+  red_card_market: {
+    yes_prob: number;
+    yes_odds: number;
+    no_prob: number;
+    no_odds: number;
+    recommendation: {
+      pick: string;
+      prob: number;
+      odds: number;
+      reason: string;
+    };
+  };
+  team_most_cards: {
+    home_prob: number;
+    home_odds: number;
+    tie_prob: number;
+    tie_odds: number;
+    away_prob: number;
+    away_odds: number;
+    recommendation: {
+      pick: string;
+      prob: number;
+      odds: number;
+      reason: string;
+    };
+  };
+  top_booking_picks: FootballPlayerBookingEntry[];
+  possible_bookings: FootballPlayerBookingEntry[];
+}
+
+export interface FootballPlayerScoringEntry {
+  player: string;
+  team: string;
+  role: string;
+  expected_xg: number;
+  expected_shots: number;
+  expected_sot: number;
+  anytime_prob: number;
+  anytime_odds: number;
+  first_goal_prob: number;
+  first_goal_odds: number;
+  brace_prob: number;
+  brace_odds: number;
+  verdict: string;
+  reason: string;
 }
 
 export interface CricketMatchesResponse {

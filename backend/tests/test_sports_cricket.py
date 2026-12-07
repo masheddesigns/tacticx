@@ -140,9 +140,60 @@ def test_unified_engines_math_and_status(client):
         par_delta=12,
         parsed_h=(85, 2, 9.2, None),
         parsed_a=None,
+        home_form="WWWLW",
+        away_form="LWLWL",
     )
     assert mm["over_runs"]["expected_runs"] > 0
     assert abs((mm["odd_even"]["over_odd_prob"] + mm["odd_even"]["over_even_prob"]) - 100.0) < 0.2
     assert len(mm["next_wicket"]["methods"]) == 4
     assert len(mm["player_to_score"]) == 4
     assert len(mm["visualizations"]["worm_series"]) == 10
+    assert len(mm["top_recommendations"]) >= 3
+    for key in ("over_runs", "odd_even", "next_wicket", "boundaries"):
+        assert mm[key]["recommendation"]["pick"]
+        assert mm[key]["recommendation"]["reason"]
+    for pm in mm["player_to_score"]:
+        assert pm["recommendation"]["verdict"]
+        assert pm["recommendation"]["reason"]
+        assert pm["line"] > 0
+        assert abs((pm["caught_prob"] + pm["not_caught_prob"]) - 100.0) < 0.2
+    assert len(mm["delivery_runs"]["exact"]) == 6
+    assert len(mm["delivery_runs"]["totals"]) == 3
+    assert len(mm["innings_total_ladder"]["lines"]) == 5
+    assert mm["session_overs"]["first_5"]["overs"] == 5
+    assert mm["session_overs"]["first_10"]["overs"] == 10
+    assert len(mm["next_wicket"]["two_way"]) == 2
+    assert len(mm["next_wicket"]["six_way"]) == 6
+    assert mm["next_wicket"]["runs_before_dismissal"]["line"] > 0
+    assert len(mm["bowler_projections"]) == 4
+    assert mm["bowler_projections"][0]["expected_wickets"] > 0
+    assert mm["player_to_score"][0]["expected_runs"] > 0
+
+    from app.services.predictions.player_scoring_engine import (
+        compute_football_card_analytics,
+        compute_football_player_scoring,
+    )
+    ps = compute_football_player_scoring(
+        home_team="Arsenal",
+        away_team="Chelsea",
+        home_split={"played": 10, "gf": 22, "ga": 8},
+        away_split={"played": 10, "gf": 16, "ga": 14},
+    )
+    assert ps["team_xg"]["home_xg"] > 0
+    assert len(ps["players"]) == 8
+    assert ps["players"][0]["anytime_prob"] > 0
+    assert ps["players"][0]["expected_shots"] > 0
+
+    ca = compute_football_card_analytics(
+        home_team="Arsenal",
+        away_team="Chelsea",
+        home_yc_avg=1.9,
+        away_yc_avg=2.4,
+        home_rc_avg=0.09,
+        away_rc_avg=0.14,
+    )
+    assert ca["summary"]["total_yellow_xg"] > 0
+    assert len(ca["total_cards_ladder"]) == 4
+    assert ca["red_card_market"]["yes_prob"] > 0
+    assert len(ca["possible_bookings"]) == 8
+    assert ca["possible_bookings"][0]["yellow_prob"] > 0

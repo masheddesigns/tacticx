@@ -427,6 +427,71 @@ def get_football_match_context(db: Session, match_id: int) -> Optional[Dict[str,
     home_split["ppg"] = round(home_split["points"] / max(1, home_split["played"]), 2)
     away_split["ppg"] = round(away_split["points"] / max(1, away_split["played"]), 2)
 
+    from app.services.predictions.player_scoring_engine import (
+        compute_football_card_analytics,
+        compute_football_player_scoring,
+    )
+    from app.db.models import MatchStatistic
+
+    def _avg_card_stat(tid: int, default_yc: float, default_rc: float) -> tuple[float, float]:
+        try:
+            recent_ids = [
+                r[0]
+                for r in db.query(Match.id)
+                .filter(((Match.home_team_id == tid) | (Match.away_team_id == tid)), Match.status == "FINISHED")
+                .order_by(Match.kickoff_at.desc())
+                .limit(10)
+                .all()
+            ]
+            if not recent_ids:
+                return default_yc, default_rc
+            yc_vals, rc_vals = [], []
+            rows = (
+                db.query(MatchStatistic)
+                .filter(MatchStatistic.match_id.in_(recent_ids), MatchStatistic.stat_name.in_(["yellow_cards", "red_cards"]))
+                .all()
+            )
+            m_map = {
+                m_row.id: (m_row.home_team_id == tid)
+                for m_row in db.query(Match).filter(Match.id.in_(recent_ids)).all()
+            }
+            for s in rows:
+                is_h = m_map.get(s.match_id, True)
+                if (is_h and s.team == "home") or (not is_h and s.team == "away"):
+                    try:
+                        v = float(s.stat_value)
+                        if s.stat_name == "yellow_cards":
+                            yc_vals.append(v)
+                        elif s.stat_name == "red_cards":
+                            rc_vals.append(v)
+                    except (TypeError, ValueError):
+                        pass
+            yc = (sum(yc_vals) / len(yc_vals)) if yc_vals else default_yc
+            rc = (sum(rc_vals) / len(rc_vals)) if rc_vals else default_rc
+            return yc, rc
+        except Exception:
+            return default_yc, default_rc
+
+    h_name = t_names.get(target.home_team_id, f"Club {target.home_team_id}")
+    a_name = t_names.get(target.away_team_id, f"Club {target.away_team_id}")
+    h_yc, h_rc = _avg_card_stat(target.home_team_id, 1.85, 0.08)
+    a_yc, a_rc = _avg_card_stat(target.away_team_id, 2.05, 0.10)
+
+    player_scoring = compute_football_player_scoring(
+        home_team=h_name,
+        away_team=a_name,
+        home_split=home_split,
+        away_split=away_split,
+    )
+    card_analytics = compute_football_card_analytics(
+        home_team=h_name,
+        away_team=a_name,
+        home_yc_avg=h_yc,
+        away_yc_avg=a_yc,
+        home_rc_avg=h_rc,
+        away_rc_avg=a_rc,
+    )
+
     return {
         "match_id": match_id,
         "league": {"code": league.code, "name": league.name},
@@ -435,4 +500,6 @@ def get_football_match_context(db: Session, match_id: int) -> Optional[Dict[str,
         "away_splits": away_split,
         "recent_home": _recent_for(target.home_team_id),
         "recent_away": _recent_for(target.away_team_id),
+        "player_scoring": player_scoring,
+        "card_analytics": card_analytics,
     }

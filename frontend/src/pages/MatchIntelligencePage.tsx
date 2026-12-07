@@ -10,6 +10,8 @@ import { CorePredictionCard } from '../components/intelligence/CorePredictionCar
 import { ExpectedGoalsCard } from '../components/intelligence/ExpectedGoalsCard';
 import { DerivedMarketsCard } from '../components/intelligence/DerivedMarketsCard';
 import { SituationalStatsCard } from '../components/intelligence/SituationalStatsCard';
+import { FootballPlayerScoringCard } from '../components/intelligence/FootballPlayerScoringCard';
+import { FootballCardsAnalyticsCard } from '../components/intelligence/FootballCardsAnalyticsCard';
 import { MatchStatComparisonCard } from '../components/intelligence/MatchStatComparisonCard';
 import { CorrectScoreGrid } from '../components/intelligence/CorrectScoreGrid';
 import { UncertaintySection } from '../components/intelligence/UncertaintySection';
@@ -357,6 +359,24 @@ export const MatchIntelligencePage: React.FC = () => {
             homeTeamName={homeName}
             awayTeamName={awayName}
             isLoading={statProjLoading}
+          />
+
+          {/* 4c. Who Will Score? Player Goalscorer & Expected Goals (xG) */}
+          <FootballPlayerScoringCard
+            playerScoring={footballCtx?.player_scoring}
+            matchId={idNum}
+            fixture={`${homeName} v ${awayName}`}
+            league={intel.match.competition?.name || 'Football'}
+            kickoffUtc={intel.match.kickoff}
+          />
+
+          {/* 4d. Yellow Cards, Red Cards & Possible Player Bookings */}
+          <FootballCardsAnalyticsCard
+            cardAnalytics={footballCtx?.card_analytics}
+            matchId={idNum}
+            fixture={`${homeName} v ${awayName}`}
+            league={intel.match.competition?.name || 'Football'}
+            kickoffUtc={intel.match.kickoff}
           />
 
           {/* 5. Correct Score Heatmap & Rankings */}
