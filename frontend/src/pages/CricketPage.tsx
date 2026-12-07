@@ -140,7 +140,7 @@ export const CricketPage: React.FC = () => {
         search,
         signal,
       }),
-    refetchInterval: 45_000,
+    refetchInterval: 20_000,
   });
 
   const data = cricketQuery.data;

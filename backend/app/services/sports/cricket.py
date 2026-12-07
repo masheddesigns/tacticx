@@ -25,7 +25,8 @@ _ESPN_LEAGUE_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/cri
 # Major leagues to poll in addition to the global scorepanel so key tournaments stay visible
 _POLL_LEAGUE_IDS = ("8048", "8044", "8679", "21258", "20921", "8661", "8054", "8043", "21185", "21320")
 
-_CACHE_TTL_SECONDS = 120
+_CACHE_TTL_SECONDS = 90
+_LIVE_CACHE_TTL_SECONDS = 20
 _CACHE: Dict[str, Any] = {"ts": 0.0, "matches": []}
 _DATE_CACHE: Dict[str, Dict[str, Any]] = {}
 
@@ -457,7 +458,9 @@ def _parse_espn_event(
 def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
     """Fetch and merge ESPN global cricket scorepanel + major tournament scoreboards."""
     now = time.time()
-    if not force_refresh and _CACHE["matches"] and (now - _CACHE["ts"] < _CACHE_TTL_SECONDS):
+    has_live = any(m.get("status") == "LIVE" for m in (_CACHE.get("matches") or []))
+    ttl = _LIVE_CACHE_TTL_SECONDS if has_live else _CACHE_TTL_SECONDS
+    if not force_refresh and _CACHE["matches"] and (now - _CACHE["ts"] < ttl):
         return _CACHE["matches"]
 
     by_id: Dict[str, Dict[str, Any]] = {}
@@ -543,7 +546,9 @@ def fetch_cricket_matches_for_date(
 
     now = time.time()
     cached = _DATE_CACHE.get(compact)
-    if not force_refresh and cached and (now - cached["ts"] < 90):
+    date_has_live = bool(cached and any(m.get("status") == "LIVE" for m in (cached.get("matches") or [])))
+    date_ttl = _LIVE_CACHE_TTL_SECONDS if date_has_live else 90
+    if not force_refresh and cached and (now - cached["ts"] < date_ttl):
         return cached["matches"]
 
     form_adj, h2h_map, form_l5 = _load_recent_form_and_h2h()
@@ -755,6 +760,9 @@ def get_cricket_match_detail(event_id: str) -> Optional[Dict[str, Any]]:
         summary_data=summary_data,
         home_form=target["home_team"].get("form_l5", ""),
         away_form=target["away_team"].get("form_l5", ""),
+        home_splits=home_splits,
+        away_splits=away_splits,
+        h2h_matches=h2h_matches,
     )
 
     enriched = dict(target)

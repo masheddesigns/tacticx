@@ -12,14 +12,15 @@ from typing import Any, Dict, List, Optional, Tuple
 logger = logging.getLogger(__name__)
 
 _SUMMARY_CACHE: Dict[str, Dict[str, Any]] = {}
-_SUMMARY_TTL = 45
+_SUMMARY_TTL = 15
 
 
 def _poisson_cdf(k: int, lam: float) -> float:
     lam = max(0.05, lam)
+    log_lam = math.log(lam)
     total = 0.0
     for i in range(k + 1):
-        total += math.exp(-lam) * (lam ** i) / math.factorial(i)
+        total += math.exp(-lam + i * log_lam - math.lgamma(i + 1))
     return min(0.999, max(0.001, total))
 
 
@@ -119,8 +120,23 @@ def compute_cricket_micromarkets(
     summary_data: Optional[Dict[str, Any]] = None,
     home_form: str = "",
     away_form: str = "",
+    home_splits: Optional[Dict[str, Any]] = None,
+    away_splits: Optional[Dict[str, Any]] = None,
+    h2h_matches: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Generate Parimatch-style micro-market predictions, stat-backed recommendations & visualizations."""
+    h_sp = home_splits or {"played": 0, "won": 0, "lost": 0, "win_pct": 50.0}
+    a_sp = away_splits or {"played": 0, "won": 0, "lost": 0, "win_pct": 50.0}
+    h_played = int(h_sp.get("played") or 0)
+    a_played = int(a_sp.get("played") or 0)
+    h_win_pct = float(h_sp.get("win_pct") or 50.0) if h_played > 0 else 55.0
+    a_win_pct = float(a_sp.get("win_pct") or 50.0) if a_played > 0 else 45.0
+
+    h2h_list = h2h_matches or []
+    h2h_total = len(h2h_list)
+    h2h_home_wins = sum(1 for m in h2h_list if m.get("winner") == home_team)
+    h2h_away_wins = sum(1 for m in h2h_list if m.get("winner") == away_team)
+    h2h_edge = ((h2h_home_wins - h2h_away_wins) / h2h_total) if h2h_total > 0 else 0.0
     max_overs = 20.0 if fmt_family == "T20" else (50.0 if fmt_family == "ODI" else 90.0)
     base_rpo = (8.5 + par_delta * 0.08) if fmt_family == "T20" else ((5.7 + par_delta * 0.03) if fmt_family == "ODI" else 3.45)
 
@@ -155,6 +171,18 @@ def compute_cricket_micromarkets(
     p_under_main = _poisson_cdf(int(math.floor(line_main)), lam_over) * 100.0
     p_over_main = round(100.0 - p_under_main, 1)
     p_under_main = round(p_under_main, 1)
+    over_runs_lines = []
+    for _ov_off in (-1.0, 0.0, 1.0):
+        _ln = max(0.5, line_main + _ov_off)
+        _pu = round(_poisson_cdf(int(math.floor(_ln)), lam_over) * 100.0, 1)
+        _po = round(100.0 - _pu, 1)
+        over_runs_lines.append({
+            "line": _ln,
+            "over_prob": _po,
+            "over_odds": _fair_odds(_po),
+            "under_prob": _pu,
+            "under_odds": _fair_odds(_pu),
+        })
 
     over_runs_pick_over = p_over_main >= p_under_main
     over_runs_rec_prob = p_over_main if over_runs_pick_over else p_under_main
@@ -177,7 +205,7 @@ def compute_cricket_micromarkets(
         "confidence": _confidence_label(odd_rec_prob),
         "prob": odd_rec_prob,
         "odds": _fair_odds(odd_rec_prob),
-        "reason": f"Poisson parity at λ={round(lam_over, 1)} runs/ov gives {'Odd' if odd_pick else 'Even'} {odd_rec_prob}%",
+        "reason": f"At ~{round(lam_over, 1)} expected runs this over, {'Odd' if odd_pick else 'Even'} has a {odd_rec_prob}% chance",
     }
 
     # Innings total Odd/Even
@@ -218,7 +246,7 @@ def compute_cricket_micromarkets(
         "confidence": _confidence_label(caught_p),
         "prob": caught_p,
         "odds": _fair_odds(caught_p),
-        "reason": f"{pitch_label or 'Standard'} track · Caught accounts for {caught_p}% of {fmt_family} dismissals (2-ov hazard {p_wkt_next2}%)",
+        "reason": f"{pitch_label or 'Standard'} pitch · Caught makes up {caught_p}% of {fmt_family} wickets ({p_wkt_next2}% wicket chance in next 2 overs)",
     }
 
     # Parimatch Exact Runs off Next Delivery & Delivery Over/Under (0.5 / 1.5 / 3.5)
@@ -310,24 +338,44 @@ def compute_cricket_micromarkets(
         "reason": f"Projected innings total {proj_innings_mid} (Venue par {innings_lam}, CRR {round(crr, 2)})",
     }
 
-    # Parimatch First 5 Overs & First 10 Overs (Over/Under + Even/Odd)
+    # Parimatch Session Over-Brackets (Over/Under 3-line ladder + Even/Odd)
     def _session_block(overs_n: int) -> Dict[str, Any]:
-        exp_n = round(max(6.0, base_rpo * overs_n * (1.02 if fmt_family == "T20" else 0.96)), 1)
+        if active_ov > 0 and overs_n > active_ov:
+            live_proj = active_runs + crr * (overs_n - active_ov)
+            base_proj = base_rpo * overs_n * (1.02 if fmt_family == "T20" else 0.96)
+            exp_n = round(max(6.0, 0.72 * live_proj + 0.28 * base_proj), 1)
+        else:
+            exp_n = round(max(6.0, base_rpo * overs_n * (1.02 if fmt_family == "T20" else 0.96)), 1)
         ln = float(int(round(exp_n))) - 0.5
         p_u = round(_poisson_cdf(int(math.floor(ln)), exp_n) * 100.0, 1)
         p_o = round(100.0 - p_u, 1)
+        step = 2.0 if overs_n >= 35 else 1.0
+        sess_lines = []
+        for _off in (-step, 0.0, step):
+            _sln = max(1.5, ln + _off)
+            _spu = round(_poisson_cdf(int(math.floor(_sln)), exp_n) * 100.0, 1)
+            _spo = round(100.0 - _spu, 1)
+            sess_lines.append({
+                "line": _sln,
+                "over_prob": _spo,
+                "over_odds": _fair_odds(_spo),
+                "under_prob": _spu,
+                "under_odds": _fair_odds(_spu),
+            })
         p_odd_n = round(_odd_prob_poisson(exp_n) * 100.0, 1)
         p_even_n = round(100.0 - p_odd_n, 1)
         pick_o = p_o >= p_u
         best_p = p_o if pick_o else p_u
         return {
             "overs": overs_n,
+            "is_upcoming": (active_ov <= 0 or overs_n >= int(active_ov)),
             "expected_runs": exp_n,
             "line": ln,
             "over_prob": p_o,
             "over_odds": _fair_odds(p_o),
             "under_prob": p_u,
             "under_odds": _fair_odds(p_u),
+            "lines": sess_lines,
             "odd_prob": p_odd_n,
             "odd_odds": _fair_odds(p_odd_n),
             "even_prob": p_even_n,
@@ -338,13 +386,127 @@ def compute_cricket_micromarkets(
                 "confidence": _confidence_label(best_p),
                 "prob": best_p,
                 "odds": _fair_odds(best_p),
-                "reason": f"Powerplay pace projects {exp_n} runs in first {overs_n} overs",
+                "reason": f"Pace projects {exp_n} runs in first {overs_n} overs",
             },
         }
 
-    session_overs = {
-        "first_5": _session_block(5),
-        "first_10": _session_block(10),
+    if fmt_family == "ODI":
+        candidate_brackets = [5, 10, 15, 20, 25, 30, 35, 40, 45]
+    elif fmt_family == "T20":
+        candidate_brackets = [5, 10, 15]
+    else:
+        candidate_brackets = [5, 10]
+
+    session_overs = {f"first_{b}": _session_block(b) for b in candidate_brackets}
+
+    # Next-over boundary & dismissal specials
+    p_four_ov = round(min(72.0, max(26.0, (1.0 - (1.0 - (w4 / w_sum)) ** 6) * 100.0)), 1)
+    p_six_ov = round(min(45.0, max(12.0, (1.0 - (1.0 - (w5p / w_sum)) ** 6) * 100.0)), 1)
+    p_wkt_next1 = round(min(48.0, max(8.0, wkt_hazard_per_ov * 100.0)), 1)
+
+    # First partnership best result (3-way: Home / Draw / Away) driven by Home/Away splits + Form + H2H
+    p_part_draw = 1.2
+    _hf = _form_score(home_form)
+    _af = _form_score(away_form)
+    _h_split_factor = (h_win_pct / 100.0) if h_played > 0 else 0.54
+    _a_split_factor = (a_win_pct / 100.0) if a_played > 0 else 0.46
+    _home_strength = max(0.2, min(0.85, 0.45 * _hf + 0.40 * _h_split_factor + 0.15 * (0.5 + h2h_edge * 0.5) + 0.03))
+    _away_strength = max(0.2, min(0.85, 0.45 * _af + 0.40 * _a_split_factor + 0.15 * (0.5 - h2h_edge * 0.5) - 0.02))
+    p_part_home = round((100.0 - p_part_draw) * (0.5 + (_home_strength - _away_strength) * 0.45), 1)
+    p_part_home = max(28.0, min(70.0, p_part_home))
+    p_part_away = round(100.0 - p_part_draw - p_part_home, 1)
+    part_pick_home = p_part_home >= p_part_away
+    part_best_p = p_part_home if part_pick_home else p_part_away
+    part_rec = {
+        "pick": f"1st Partnership: {home_team if part_pick_home else away_team}",
+        "side": "home" if part_pick_home else "away",
+        "confidence": _confidence_label(part_best_p),
+        "prob": part_best_p,
+        "odds": _fair_odds(part_best_p),
+        "reason": f"Home split {h_win_pct}% ({h_played}g) vs Away split {a_win_pct}% ({a_played}g) · Form {home_form or '—'} vs {away_form or '—'}",
+    }
+
+    # Parimatch Match Total Runs & Team Innings #1 Totals (Home & Away)
+    def _team_innings_ladder(
+        team_name: str,
+        team_strength: float,
+        venue_role: str,
+        split_pct: float,
+        split_played: int,
+        form_str: str,
+        active_team_runs: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        team_mid = int(round(innings_lam * (0.93 + team_strength * 0.15)))
+        if active_team_runs and active_team_runs > team_mid * 0.6:
+            team_mid = max(team_mid, int(round(active_team_runs + max(15, (max_overs - active_ov) * base_rpo * 0.9))))
+        t_lines = []
+        t_step = 10
+        for off in (-2, -1, 0, 1, 2):
+            ln_t = max(40.5, float(team_mid + off * t_step) - 0.5)
+            z_t = (ln_t - team_mid) / innings_sigma
+            pu = round(max(8.0, min(92.0, (1.0 / (1.0 + math.exp(-1.7 * z_t))) * 100.0)), 1)
+            po = round(100.0 - pu, 1)
+            t_lines.append({
+                "line": ln_t,
+                "over_prob": po,
+                "over_odds": _fair_odds(po),
+                "under_prob": pu,
+                "under_odds": _fair_odds(pu),
+            })
+        team_sixes_line = 3.5 if fmt_family == "ODI" else (5.5 if fmt_family == "T20" else 2.5)
+        lam_t_sixes = max(1.5, team_sixes_line + (team_strength - 0.5) * 2.2 + par_delta * 0.08)
+        p_t_six_o = round((1.0 - _poisson_cdf(int(math.floor(team_sixes_line)), lam_t_sixes)) * 100.0, 1)
+        p_t_six_u = round(100.0 - p_t_six_o, 1)
+        main_o = t_lines[2]["over_prob"]
+        main_u = t_lines[2]["under_prob"]
+        pick_o = main_o >= main_u
+        best_p = main_o if pick_o else main_u
+        return {
+            "team": team_name,
+            "projected_total": team_mid,
+            "main_line": t_lines[2]["line"],
+            "over_prob": main_o,
+            "over_odds": t_lines[2]["over_odds"],
+            "under_prob": main_u,
+            "under_odds": t_lines[2]["under_odds"],
+            "lines": t_lines,
+            "sixes_line": team_sixes_line,
+            "sixes_over_prob": p_t_six_o,
+            "sixes_over_odds": _fair_odds(p_t_six_o),
+            "sixes_under_prob": p_t_six_u,
+            "sixes_under_odds": _fair_odds(p_t_six_u),
+            "recommendation": {
+                "pick": f"{team_name}: {'Over' if pick_o else 'Under'} {t_lines[2]['line']}",
+                "side": "over" if pick_o else "under",
+                "confidence": _confidence_label(best_p),
+                "prob": best_p,
+                "reason": f"{venue_role} win% {split_pct}% ({split_played}g) · Form {form_str or '—'} · {pitch_label or 'Balanced'} pitch (Par {'+' if par_delta >= 0 else ''}{par_delta})",
+            },
+        }
+
+    home_inn_total = _team_innings_ladder(home_team, _home_strength, "Home", h_win_pct, h_played, home_form, parsed_h[0] if parsed_h else None)
+    away_inn_total = _team_innings_ladder(away_team, _away_strength, "Away", a_win_pct, a_played, away_form, parsed_a[0] if parsed_a else None)
+    match_total_mid = home_inn_total["projected_total"] + away_inn_total["projected_total"]
+    match_total_line = float(match_total_mid) - 0.5
+    z_m = (match_total_line - match_total_mid) / (innings_sigma * 1.4)
+    p_match_u = round(max(8.0, min(92.0, (1.0 / (1.0 + math.exp(-1.7 * z_m))) * 100.0)), 1)
+    p_match_o = round(100.0 - p_match_u, 1)
+    match_pick_o = p_match_o >= p_match_u
+    match_best_p = p_match_o if match_pick_o else p_match_u
+    match_total_runs = {
+        "projected_total": match_total_mid,
+        "line": match_total_line,
+        "over_prob": p_match_o,
+        "over_odds": _fair_odds(p_match_o),
+        "under_prob": p_match_u,
+        "under_odds": _fair_odds(p_match_u),
+        "recommendation": {
+            "pick": f"Match Total: {'Over' if match_pick_o else 'Under'} {match_total_line}",
+            "side": "over" if match_pick_o else "under",
+            "confidence": _confidence_label(match_best_p),
+            "prob": match_best_p,
+            "reason": f"Combined {home_team} ({home_inn_total['projected_total']}) + {away_team} ({away_inn_total['projected_total']}) on {pitch_label or 'Balanced'} pitch",
+        },
     }
 
     # Boundaries & Sixes
@@ -599,6 +761,7 @@ def compute_cricket_micromarkets(
             "over_odds": _fair_odds(p_over_main),
             "under_prob": p_under_main,
             "under_odds": _fair_odds(p_under_main),
+            "lines": over_runs_lines,
             "recommendation": over_runs_rec,
         },
         "odd_even": {
@@ -607,7 +770,9 @@ def compute_cricket_micromarkets(
             "over_even_prob": p_even_over,
             "over_even_odds": _fair_odds(p_even_over),
             "innings_odd_prob": p_odd_inn,
+            "innings_odd_odds": _fair_odds(p_odd_inn),
             "innings_even_prob": p_even_inn,
+            "innings_even_odds": _fair_odds(p_even_inn),
             "recommendation": odd_even_rec,
         },
         "delivery_runs": {
@@ -620,8 +785,17 @@ def compute_cricket_micromarkets(
             "lines": ladder_lines,
             "recommendation": ladder_rec,
         },
+        "match_total_runs": match_total_runs,
+        "team_innings_totals": {
+            "home": home_inn_total,
+            "away": away_inn_total,
+        },
         "session_overs": session_overs,
         "next_wicket": {
+            "in_next_over_yes_prob": p_wkt_next1,
+            "in_next_over_yes_odds": _fair_odds(p_wkt_next1),
+            "in_next_over_no_prob": round(100.0 - p_wkt_next1, 1),
+            "in_next_over_no_odds": _fair_odds(100.0 - p_wkt_next1),
             "in_next_2_overs_prob": p_wkt_next2,
             "in_next_2_overs_odds": _fair_odds(p_wkt_next2),
             "two_way": [
@@ -661,7 +835,44 @@ def compute_cricket_micromarkets(
             "over_sixes_odds": _fair_odds(p_over_sixes),
             "under_sixes_prob": p_under_sixes,
             "under_sixes_odds": _fair_odds(p_under_sixes),
+            "next_over_four_yes_prob": p_four_ov,
+            "next_over_four_yes_odds": _fair_odds(p_four_ov),
+            "next_over_four_no_prob": round(100.0 - p_four_ov, 1),
+            "next_over_four_no_odds": _fair_odds(100.0 - p_four_ov),
+            "next_over_six_yes_prob": p_six_ov,
+            "next_over_six_yes_odds": _fair_odds(p_six_ov),
+            "next_over_six_no_prob": round(100.0 - p_six_ov, 1),
+            "next_over_six_no_odds": _fair_odds(100.0 - p_six_ov),
+            "total_fours_even_prob": 50.0,
+            "total_fours_even_odds": 1.81,
+            "total_sixes_even_prob": 50.0,
+            "total_sixes_even_odds": 1.81,
+            "total_extras_even_prob": 50.0,
+            "total_extras_even_odds": 1.85,
             "recommendation": boundaries_rec,
+        },
+        "first_partnership": {
+            "home_team": home_team,
+            "away_team": away_team,
+            "home_prob": p_part_home,
+            "home_odds": _fair_odds(p_part_home),
+            "draw_prob": p_part_draw,
+            "draw_odds": _fair_odds(p_part_draw),
+            "away_prob": p_part_away,
+            "away_odds": _fair_odds(p_part_away),
+            "recommendation": part_rec,
+        },
+        "prediction_context": {
+            "pitch_label": pitch_label or "Balanced Pitch",
+            "venue_par_delta": par_delta,
+            "home_record": {"team": home_team, "played": h_played, "won": int(h_sp.get("won") or 0), "win_pct": h_win_pct, "form": home_form or "—"},
+            "away_record": {"team": away_team, "played": a_played, "won": int(a_sp.get("won") or 0), "win_pct": a_win_pct, "form": away_form or "—"},
+            "h2h_record": {"total": h2h_total, "home_wins": h2h_home_wins, "away_wins": h2h_away_wins},
+            "key_drivers": [
+                f"Venue & Pitch: {pitch_label or 'Balanced'} ({'+' if par_delta >= 0 else ''}{par_delta} runs vs par)",
+                f"Home/Away Splits: {home_team} {h_win_pct}% at home ({h_played}g) vs {away_team} {a_win_pct}% away ({a_played}g)",
+                f"Recent Form & H2H: {home_form or '—'} vs {away_form or '—'}" + (f" · H2H {h2h_home_wins}-{h2h_away_wins} ({h2h_total}g)" if h2h_total > 0 else ""),
+            ],
         },
         "player_to_score": player_markets,
         "bowler_projections": bowler_projections,

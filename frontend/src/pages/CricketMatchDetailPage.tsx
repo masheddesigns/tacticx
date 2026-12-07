@@ -64,7 +64,7 @@ export const CricketMatchDetailPage: React.FC = () => {
     queryKey: ['cricket-match-detail', eventId],
     queryFn: ({ signal }) => apiClient.getCricketMatchDetail(eventId, signal),
     enabled: Boolean(eventId),
-    refetchInterval: 30_000,
+    refetchInterval: 15_000,
   });
 
   if (query.isLoading) {

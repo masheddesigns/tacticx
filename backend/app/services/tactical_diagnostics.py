@@ -325,9 +325,9 @@ def analyze_team_weaknesses(
     if not team:
         return None
 
-    from app.services.espn_match_details import backfill_recent_team_details
+    from app.services.espn_match_details import backfill_recent_team_details_async
 
-    backfill_recent_team_details(db, team_id, limit=min(limit, 8))
+    backfill_recent_team_details_async(team_id, limit=min(limit, 8))
 
     finished = (
         db.query(Match)
@@ -560,9 +560,9 @@ def analyze_match_tactics(db: Session, match_id: int) -> Optional[Dict[str, Any]
     has_score = match.home_score is not None and match.away_score is not None
 
     if is_finished or has_score:
-        from app.services.espn_match_details import sync_espn_match_details
+        from app.services.espn_match_details import sync_espn_match_details_async
 
-        sync_espn_match_details(db, match)
+        sync_espn_match_details_async(match.id)
         h_stats, a_stats = _extract_match_stats_map(db, match.id)
         events = db.query(MatchEvent).filter(MatchEvent.match_id == match.id).all()
         lineups = db.query(Lineup).filter(Lineup.match_id == match.id).all()

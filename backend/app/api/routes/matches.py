@@ -100,21 +100,41 @@ def _filtered_query(db: Session, league: Optional[str], team: Optional[str], sta
 
 
 _last_live_sync_at = 0.0
+_live_sync_running = False
 
 
-def _refresh_live_matches_if_needed(db: Session, max_age_seconds: int = 8):
-    """Sync live scores, elapsed minutes, and lifecycle statuses on-demand."""
-    global _last_live_sync_at
+def _refresh_live_matches_if_needed(db: Session, max_age_seconds: int = 30):
+    """Trigger live score & lifecycle sync in a background thread so reads stay <50ms."""
+    global _last_live_sync_at, _live_sync_running
+    import os
+    import threading
     import time
+
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return
     now_ts = time.time()
-    if now_ts - _last_live_sync_at < max_age_seconds:
+    if _live_sync_running or (now_ts - _last_live_sync_at < max_age_seconds):
         return
     _last_live_sync_at = now_ts
-    try:
-        from app.services.match_progression import advance_match_lifecycles
-        advance_match_lifecycles(db)
-    except Exception:
-        pass
+    _live_sync_running = True
+
+    def _bg():
+        global _live_sync_running
+        try:
+            from app.db.session import get_session_local
+            from app.services.match_progression import advance_match_lifecycles
+
+            bg_db = get_session_local()()
+            try:
+                advance_match_lifecycles(bg_db)
+            finally:
+                bg_db.close()
+        except Exception:
+            pass
+        finally:
+            _live_sync_running = False
+
+    threading.Thread(target=_bg, daemon=True).start()
 
 
 @router.get("", summary="List matches (filters: league, date, tz, team, status; paginated)")

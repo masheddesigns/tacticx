@@ -1465,6 +1465,13 @@ export interface CricketMatchDetail extends CricketMatch {
       over_odds: number;
       under_prob: number;
       under_odds: number;
+      lines?: {
+        line: number;
+        over_prob: number;
+        over_odds: number;
+        under_prob: number;
+        under_odds: number;
+      }[];
       recommendation?: {
         pick: string;
         side: string;
@@ -1480,7 +1487,9 @@ export interface CricketMatchDetail extends CricketMatch {
       over_even_prob: number;
       over_even_odds: number;
       innings_odd_prob: number;
+      innings_odd_odds?: number;
       innings_even_prob: number;
+      innings_even_odds?: number;
       recommendation?: {
         pick: string;
         side: string;
@@ -1491,6 +1500,10 @@ export interface CricketMatchDetail extends CricketMatch {
       };
     };
     next_wicket: {
+      in_next_over_yes_prob?: number;
+      in_next_over_yes_odds?: number;
+      in_next_over_no_prob?: number;
+      in_next_over_no_odds?: number;
       in_next_2_overs_prob: number;
       in_next_2_overs_odds: number;
       two_way?: { method: string; prob: number; odds: number }[];
@@ -1553,56 +1566,87 @@ export interface CricketMatchDetail extends CricketMatch {
         reason: string;
       };
     };
-    session_overs?: {
-      first_5: {
-        overs: number;
-        expected_runs: number;
-        line: number;
+    match_total_runs?: {
+      projected_total: number;
+      line: number;
+      over_prob: number;
+      over_odds: number;
+      under_prob: number;
+      under_odds: number;
+      recommendation?: {
+        pick: string;
+        side: string;
+        confidence: string;
+        prob: number;
+        reason: string;
+      };
+    };
+    team_innings_totals?: {
+      home: {
+        team: string;
+        projected_total: number;
+        main_line: number;
         over_prob: number;
         over_odds: number;
         under_prob: number;
         under_odds: number;
-        odd_prob: number;
-        odd_odds: number;
-        even_prob: number;
-        even_odds: number;
+        lines: { line: number; over_prob: number; over_odds: number; under_prob: number; under_odds: number }[];
+        sixes_line: number;
+        sixes_over_prob: number;
+        sixes_over_odds: number;
+        sixes_under_prob: number;
+        sixes_under_odds: number;
         recommendation?: {
           pick: string;
           side: string;
           confidence: string;
           prob: number;
-          odds: number;
           reason: string;
         };
       };
-      first_10: {
-        overs: number;
-        expected_runs: number;
-        line: number;
+      away: {
+        team: string;
+        projected_total: number;
+        main_line: number;
         over_prob: number;
         over_odds: number;
         under_prob: number;
         under_odds: number;
-        odd_prob: number;
-        odd_odds: number;
-        even_prob: number;
-        even_odds: number;
+        lines: { line: number; over_prob: number; over_odds: number; under_prob: number; under_odds: number }[];
+        sixes_line: number;
+        sixes_over_prob: number;
+        sixes_over_odds: number;
+        sixes_under_prob: number;
+        sixes_under_odds: number;
         recommendation?: {
           pick: string;
           side: string;
           confidence: string;
           prob: number;
-          odds: number;
           reason: string;
         };
       };
     };
-    boundaries: {
-      sixes_line: number;
-      over_sixes_prob: number;
-      over_sixes_odds: number;
-      under_sixes_prob: number;
-      under_sixes_odds: number;
+    session_overs?: Record<string, {
+      overs: number;
+      is_upcoming?: boolean;
+      expected_runs: number;
+      line: number;
+      over_prob: number;
+      over_odds: number;
+      under_prob: number;
+      under_odds: number;
+      lines?: {
+        line: number;
+        over_prob: number;
+        over_odds: number;
+        under_prob: number;
+        under_odds: number;
+      }[];
+      odd_prob: number;
+      odd_odds: number;
+      even_prob: number;
+      even_odds: number;
       recommendation?: {
         pick: string;
         side: string;
@@ -1611,6 +1655,61 @@ export interface CricketMatchDetail extends CricketMatch {
         odds: number;
         reason: string;
       };
+    }>;
+    boundaries: {
+      sixes_line: number;
+      over_sixes_prob: number;
+      over_sixes_odds: number;
+      under_sixes_prob: number;
+      under_sixes_odds: number;
+      next_over_four_yes_prob?: number;
+      next_over_four_yes_odds?: number;
+      next_over_four_no_prob?: number;
+      next_over_four_no_odds?: number;
+      next_over_six_yes_prob?: number;
+      next_over_six_yes_odds?: number;
+      next_over_six_no_prob?: number;
+      next_over_six_no_odds?: number;
+      total_fours_even_prob?: number;
+      total_fours_even_odds?: number;
+      total_sixes_even_prob?: number;
+      total_sixes_even_odds?: number;
+      total_extras_even_prob?: number;
+      total_extras_even_odds?: number;
+      recommendation?: {
+        pick: string;
+        side: string;
+        confidence: string;
+        prob: number;
+        odds: number;
+        reason: string;
+      };
+    };
+    first_partnership?: {
+      home_team: string;
+      away_team: string;
+      home_prob: number;
+      home_odds: number;
+      draw_prob: number;
+      draw_odds: number;
+      away_prob: number;
+      away_odds: number;
+      recommendation?: {
+        pick: string;
+        side: string;
+        confidence: string;
+        prob: number;
+        odds: number;
+        reason: string;
+      };
+    };
+    prediction_context?: {
+      pitch_label: string;
+      venue_par_delta: number;
+      home_record: { team: string; played: number; won: number; win_pct: number; form: string };
+      away_record: { team: string; played: number; won: number; win_pct: number; form: string };
+      h2h_record: { total: number; home_wins: number; away_wins: number };
+      key_drivers: string[];
     };
     player_to_score: {
       player: string;

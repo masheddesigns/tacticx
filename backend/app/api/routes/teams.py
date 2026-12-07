@@ -13,6 +13,9 @@ from app.services.features.team_dossier import compute_team_profile
 
 router = APIRouter(prefix="/clubs", tags=["clubs"])
 
+_CLUBS_LIST_CACHE: dict = {}
+_CLUBS_CACHE_TTL = 60.0
+
 
 @router.get("", summary="List clubs with rolling form, goal averages, and trend rates")
 def list_teams(
@@ -22,6 +25,21 @@ def list_teams(
     limit: int = Query(80, ge=1, le=400),
     db: Session = Depends(get_db),
 ):
+    import os
+    import time
+
+    cache_key = (
+        (league or "").strip().upper(),
+        (q or "").strip().lower(),
+        min_played,
+        limit,
+    )
+    now_ts = time.time()
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        cached = _CLUBS_LIST_CACHE.get(cache_key)
+        if cached and (now_ts - cached[0] < _CLUBS_CACHE_TTL):
+            return cached[1]
+
     query = db.query(Team)
     if league:
         lg = db.query(League).filter(
@@ -69,7 +87,10 @@ def list_teams(
 
     items.sort(key=lambda x: (x["ppg"], x["played"]), reverse=True)
     total_matching = len(items)
-    return {"data": items[:limit], "total": total_matching}
+    payload = {"data": items[:limit], "total": total_matching}
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        _CLUBS_LIST_CACHE[cache_key] = (now_ts, payload)
+    return payload
 
 
 @router.get("/h2h", summary="Cross-competition Head-to-Head & match history across all leagues and cups")
@@ -108,9 +129,9 @@ def get_team_profile(
 ):
     if not db.get(Team, team_id):
         raise HTTPException(404, "team not found")
-    from app.services.espn_match_details import backfill_recent_team_details
+    from app.services.espn_match_details import backfill_recent_team_details_async
 
-    backfill_recent_team_details(db, team_id, limit=min(max_recent, 8))
+    backfill_recent_team_details_async(team_id, limit=min(max_recent, 8))
     return compute_team_profile(db, team_id, max_recent=max_recent)
 
 

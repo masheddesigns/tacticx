@@ -1,56 +1,96 @@
-import React from 'react';
-import { Activity, BarChart3, Check, Flame, Plus, Target, TrendingUp, UserCheck, Zap } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Activity,
+  Award,
+  BarChart3,
+  Compass,
+  Flame,
+  Home,
+  Plane,
+  ShieldCheck,
+  Target,
+  TrendingUp,
+  UserCheck,
+  Zap,
+} from 'lucide-react';
 import { CricketMatchDetail } from '../../api/types';
-import { useSlipBuilder } from '../../context/SlipBuilderContext';
 
 export interface CricketMicroMarketsSectionProps {
   match: CricketMatchDetail;
 }
 
+type MarketTab = 'overview' | 'over' | 'sessions' | 'players' | 'specials';
+
+function overThreshold(line: number, unit = 'runs'): string {
+  const n = Math.ceil(line);
+  return `${n}+ ${unit}`;
+}
+
+function underThreshold(line: number, unit = 'runs'): string {
+  const n = Math.floor(line);
+  if (n <= 0) return `0 ${unit} (Dot)`;
+  if (n <= 10) return `0–${n} ${unit}`;
+  return `Under ${n + 1} ${unit}`;
+}
+
+const ProbBar: React.FC<{
+  labelLeft: string;
+  probLeft: number;
+  labelRight: string;
+  probRight: number;
+  highlight?: 'left' | 'right' | null;
+}> = ({ labelLeft, probLeft, labelRight, probRight, highlight }) => {
+  const leftW = Math.max(4, Math.min(96, probLeft));
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between text-[11px] font-mono">
+        <span className={highlight === 'left' ? 'text-[#FEE100] font-bold' : 'text-slate-300'}>
+          {labelLeft} · <strong>{probLeft}%</strong>
+        </span>
+        <span className={highlight === 'right' ? 'text-sky-300 font-bold' : 'text-slate-400'}>
+          <strong>{probRight}%</strong> · {labelRight}
+        </span>
+      </div>
+      <div className="h-1.5 w-full rounded-full bg-[#1a2234] overflow-hidden flex">
+        <div
+          className={highlight === 'left' ? 'bg-[#FEE100] h-full' : 'bg-[#FEE100]/65 h-full'}
+          style={{ width: `${leftW}%` }}
+        />
+        <div
+          className={highlight === 'right' ? 'bg-sky-400 h-full flex-1' : 'bg-sky-500/45 h-full flex-1'}
+        />
+      </div>
+    </div>
+  );
+};
+
+const RationaleBox: React.FC<{ pick: string; reason: string; confidence?: string }> = ({
+  pick,
+  reason,
+  confidence,
+}) => (
+  <div className="rounded-lg bg-[#131926] border border-[#222b3d] px-3 py-2 text-[11px] space-y-0.5">
+    <div className="flex items-center justify-between gap-2">
+      <span className="font-bold text-[#FEE100]">Model Pick: {pick}</span>
+      {confidence && (
+        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30">
+          {confidence}
+        </span>
+      )}
+    </div>
+    <p className="text-slate-400 leading-snug">{reason}</p>
+  </div>
+);
+
 export const CricketMicroMarketsSection: React.FC<CricketMicroMarketsSectionProps> = ({ match }) => {
   const mm = match.micromarkets;
-  const { toggleLeg, hasLeg } = useSlipBuilder();
+  const [activeTab, setActiveTab] = useState<MarketTab>('overview');
   if (!mm) return null;
 
-  const isFinished = match.status === 'FINISHED';
+  const ctx = mm.prediction_context;
   const worm = mm.visualizations?.worm_series || [];
   const maxRuns = Math.max(10, ...worm.map((w) => Math.max(w.par_runs, w.projected_runs)));
 
-  const renderAddBtn = (key: string, market: string, pick: string, prob: number, odds: number) => {
-    if (isFinished) return null;
-    const legId = `cricket-mm-${match.event_id}-${key}`;
-    const added = hasLeg(legId);
-    return (
-      <button
-        type="button"
-        onClick={() =>
-          toggleLeg({
-            id: legId,
-            sport: 'cricket',
-            match_id: Number(match.event_id) || 0,
-            fixture: match.name,
-            league: `${match.format_label} · ${match.league.name}`,
-            market,
-            pick,
-            odds,
-            probability: prob / 100,
-            ev_edge: `${prob}% Model`,
-            kickoff_utc: match.start_time_utc,
-          })
-        }
-        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
-          added
-            ? 'bg-[#FEE100]/20 text-[#FEE100] border-[#FEE100]/40'
-            : 'bg-[#161b28] text-slate-300 border-[#2A2A32] hover:text-white'
-        }`}
-      >
-        {added ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
-        <span>{added ? 'In Slip' : 'Slip'}</span>
-      </button>
-    );
-  };
-
-  // Build SVG polyline points for worm chart
   const W = 400;
   const H = 120;
   const parPoints = worm
@@ -68,285 +108,422 @@ export const CricketMicroMarketsSection: React.FC<CricketMicroMarketsSectionProp
     })
     .join(' ');
 
+  const tabs: { id: MarketTab; label: string }[] = [
+    { id: 'overview', label: 'Top Picks & Overview' },
+    { id: 'over', label: 'Over & Delivery' },
+    { id: 'sessions', label: 'Innings & Sessions' },
+    { id: 'players', label: 'Batters & Bowlers' },
+    { id: 'specials', label: 'Boundaries & Partnerships' },
+  ];
+
+  const allSessions = Object.values(mm.session_overs || {})
+    .filter(Boolean)
+    .sort((a, b) => a.overs - b.overs);
+  const upcomingSessions = allSessions.filter((s) => s.is_upcoming !== false);
+  const displaySessions = (upcomingSessions.length > 0 ? upcomingSessions : allSessions).slice(0, 4);
+
   return (
-    <div className="space-y-5">
-      {/* 1. Scoring Visualizations (Worm Chart + Phase Pace) */}
-      <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-4">
+    <div className="space-y-4">
+      {/* Statistical Drivers Banner: Team History + Pitch + Home/Away */}
+      <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-[#FEE100]" />
-            <h2 className="text-sm font-bold text-white">Innings Pace &amp; Scoring Visualizations</h2>
+            <Compass className="w-4 h-4 text-[#FEE100]" />
+            <h2 className="text-sm font-bold text-white">Prediction Context: Team History, Pitch &amp; Home/Away Splits</h2>
           </div>
           <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30">
-            Phase: {mm.phase_now}
+            Stage: {mm.phase_now}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Projected Run Worm SVG */}
-          <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-200 flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-[#FEE100]" />
-                Projected Scoring Worm
-              </span>
-              <div className="flex items-center gap-3 text-[10px] font-mono">
-                <span className="text-[#FEE100]">● Projected</span>
-                <span className="text-slate-400">● Venue Par</span>
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-3 space-y-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
+              <Home className="w-3.5 h-3.5" />
+              <span>{ctx?.home_record.team || match.home_team.name} · Home Split</span>
             </div>
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-32 overflow-visible">
-              <line x1="10" y1={H - 12} x2={W - 10} y2={H - 12} stroke="#1f2637" strokeWidth="1" />
-              <line x1="10" y1={H / 2} x2={W - 10} y2={H / 2} stroke="#1a2030" strokeDasharray="3 3" strokeWidth="1" />
-              {parPoints && (
-                <polyline fill="none" stroke="#64748b" strokeWidth="2" strokeDasharray="4 3" points={parPoints} />
-              )}
-              {projPoints && (
-                <polyline fill="none" stroke="#FEE100" strokeWidth="2.5" points={projPoints} />
-              )}
-            </svg>
-            <div className="flex justify-between text-[10px] font-mono text-slate-500">
-              <span>Ov {worm[0]?.over ?? 1}</span>
-              <span>Ov {worm[Math.floor(worm.length / 2)]?.over ?? 10}</span>
-              <span>Ov {worm[worm.length - 1]?.over ?? 20} ({worm[worm.length - 1]?.projected_runs ?? 0} runs)</span>
+            <div className="text-sm font-bold text-white font-mono">
+              {ctx ? `${ctx.home_record.win_pct}% Win` : `${match.home_splits?.win_pct ?? 55}% Win`}
+              <span className="text-xs font-normal text-slate-400 ml-2">
+                ({ctx ? `${ctx.home_record.won}/${ctx.home_record.played}` : `${match.home_splits?.won ?? 0}/${match.home_splits?.played ?? 0}`})
+              </span>
+            </div>
+            <div className="text-[11px] text-slate-400 font-mono">
+              Recent Form: <span className="text-slate-200">{ctx?.home_record.form || match.home_team.form_l5 || '—'}</span>
             </div>
           </div>
 
-          {/* Phase Pace & Wicket Hazard Bars */}
-          <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-3">
-            <div className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-sky-400" />
-              Phase Scoring Rate &amp; Wicket Risk
+          <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-3 space-y-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-sky-300">
+              <Plane className="w-3.5 h-3.5" />
+              <span>{ctx?.away_record.team || match.away_team.name} · Away Split</span>
             </div>
-            <div className="space-y-2.5">
-              {(mm.visualizations?.phases || []).map((ph) => (
-                <div key={ph.phase} className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-slate-300 font-medium">{ph.phase}</span>
-                    <span className="font-mono text-slate-300">
-                      <strong className="text-[#FEE100]">{ph.rpo} RPO</strong> · Wkt Risk{' '}
-                      <strong className="text-amber-300">{ph.wicket_risk}%</strong>
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#1D1D22] overflow-hidden flex">
-                    <div
-                      className="h-full bg-[#FEE100]"
-                      style={{ width: `${Math.min(100, (ph.rpo / 12) * 100)}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+            <div className="text-sm font-bold text-white font-mono">
+              {ctx ? `${ctx.away_record.win_pct}% Win` : `${match.away_splits?.win_pct ?? 45}% Win`}
+              <span className="text-xs font-normal text-slate-400 ml-2">
+                ({ctx ? `${ctx.away_record.won}/${ctx.away_record.played}` : `${match.away_splits?.won ?? 0}/${match.away_splits?.played ?? 0}`})
+              </span>
+            </div>
+            <div className="text-[11px] text-slate-400 font-mono">
+              Recent Form: <span className="text-slate-200">{ctx?.away_record.form || match.away_team.form_l5 || '—'}</span>
             </div>
           </div>
+
+          <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-3 space-y-1">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Pitch &amp; H2H Edge</span>
+            </div>
+            <div className="text-sm font-bold text-white">
+              {ctx?.pitch_label || match.venue_profile?.pitch_label || 'Balanced Pitch'}
+            </div>
+            <div className="text-[11px] text-slate-400 font-mono">
+              Pitch Scoring: {(ctx?.venue_par_delta ?? match.venue_profile?.par_delta ?? 0) >= 0 ? '+' : ''}
+              {ctx?.venue_par_delta ?? match.venue_profile?.par_delta ?? 0} runs vs average
+              {ctx && ctx.h2h_record.total > 0
+                ? ` · H2H ${ctx.h2h_record.home_wins}-${ctx.h2h_record.away_wins}`
+                : ''}
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[#2A2A32]">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border ${
+                activeTab === tab.id
+                  ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100]'
+                  : 'bg-[#0e121b] text-slate-300 border-[#2A2A32] hover:text-white hover:border-[#3c4254]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </section>
 
-      {/* 2. Parimatch-Style Micro-Market Predictions */}
-      <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-amber-300" />
-            <h2 className="text-sm font-bold text-white">
-              Live Micro-Markets &amp; Stat-Backed Recommendations
-            </h2>
-          </div>
-          <span className="text-[11px] font-mono text-slate-400">
-            Poisson + DLS Phase Hazard Model
-          </span>
-        </div>
-
-        {/* Top Stat-Backed Micro-Market Picks */}
-        {mm.top_recommendations && mm.top_recommendations.length > 0 && (
-          <div className="rounded-xl border border-[#FEE100]/30 bg-[#0d1a16] p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#FEE100]">
-                Top Recommended Micro-Bets (Based on Live Stats &amp; Venue)
-              </span>
-              <span className="text-[10px] font-mono text-slate-400">Model Best Picks</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-              {mm.top_recommendations.map((rec) => (
-                <div
-                  key={rec.slip_key}
-                  className="rounded-lg border border-[#FEE100]/25 bg-[#111922] p-2.5 flex flex-col justify-between gap-2"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] font-mono uppercase text-slate-400">{rec.market}</span>
+      {/* TAB 1: TOP PICKS & OVERVIEW */}
+      {activeTab === 'overview' && (
+        <div className="space-y-4">
+          {mm.top_recommendations && mm.top_recommendations.length > 0 && (
+            <section className="rounded-2xl border border-[#FEE100]/30 bg-[#111520] p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Award className="w-4 h-4 text-[#FEE100]" />
+                  <h3 className="text-sm font-bold text-white">Top Model Predictions</h3>
+                </div>
+                <span className="text-[11px] text-slate-400">Driven by form, pitch par &amp; home/away splits</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {mm.top_recommendations.map((rec) => (
+                  <div
+                    key={rec.slip_key}
+                    className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-3.5 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        {rec.market}
+                      </span>
                       <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#FEE100]/20 text-[#FEE100]">
                         {rec.confidence}
                       </span>
                     </div>
-                    <div className="text-xs font-bold text-white">{rec.pick}</div>
-                    <div className="text-[10px] text-slate-400 leading-snug">{rec.reason}</div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-sm font-bold text-white">{rec.pick}</span>
+                      <span className="text-sm font-mono font-bold text-[#FEE100]">{rec.prob}%</span>
+                    </div>
+                    <div className="h-1.5 w-full rounded-full bg-[#1a2234] overflow-hidden">
+                      <div className="h-full bg-[#FEE100]" style={{ width: `${Math.min(100, rec.prob)}%` }} />
+                    </div>
+                    <p className="text-[11px] text-slate-400 leading-snug">{rec.reason}</p>
                   </div>
-                  <div className="flex items-center justify-between pt-1 border-t border-[#1e2636]">
-                    <span className="text-xs font-mono">
-                      <strong className="text-[#FEE100]">{rec.prob}%</strong>{' '}
-                      <span className="text-amber-300">@{rec.odds.toFixed(2)}</span>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Match Total + Team Innings Summary */}
+          {(mm.match_total_runs || mm.team_innings_totals) && (
+            <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-[#FEE100]" />
+                <h3 className="text-sm font-bold text-white">Projected Match &amp; Team Innings #1 Totals</h3>
+              </div>
+              {mm.match_total_runs && (
+                <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-white">
+                      Total Runs in Match ({overThreshold(mm.match_total_runs.line)} vs {underThreshold(mm.match_total_runs.line)})
                     </span>
-                    {renderAddBtn(rec.slip_key, rec.market, rec.pick, rec.prob, rec.odds)}
+                    <span className="text-xs font-mono text-[#FEE100] font-bold">
+                      Expected: {mm.match_total_runs.projected_total} runs
+                    </span>
+                  </div>
+                  <ProbBar
+                    labelLeft={overThreshold(mm.match_total_runs.line)}
+                    probLeft={mm.match_total_runs.over_prob}
+                    labelRight={underThreshold(mm.match_total_runs.line)}
+                    probRight={mm.match_total_runs.under_prob}
+                    highlight={mm.match_total_runs.over_prob >= mm.match_total_runs.under_prob ? 'left' : 'right'}
+                  />
+                  {mm.match_total_runs.recommendation && (
+                    <RationaleBox
+                      pick={mm.match_total_runs.recommendation.pick}
+                      reason={mm.match_total_runs.recommendation.reason}
+                      confidence={mm.match_total_runs.recommendation.confidence}
+                    />
+                  )}
+                </div>
+              )}
+              {mm.team_innings_totals && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {[mm.team_innings_totals.home, mm.team_innings_totals.away].map((tm) => (
+                    <div key={tm.team} className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-white">{tm.team} 1st Innings Score</span>
+                        <span className="text-xs font-mono text-sky-300 font-bold">Expected: {tm.projected_total}</span>
+                      </div>
+                      <ProbBar
+                        labelLeft={overThreshold(tm.main_line)}
+                        probLeft={tm.over_prob}
+                        labelRight={underThreshold(tm.main_line)}
+                        probRight={tm.under_prob}
+                        highlight={tm.over_prob >= tm.under_prob ? 'left' : 'right'}
+                      />
+                      {tm.recommendation && (
+                        <RationaleBox
+                          pick={tm.recommendation.pick}
+                          reason={tm.recommendation.reason}
+                          confidence={tm.recommendation.confidence}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Scoring Worm & Phase Pace */}
+          <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-4">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#FEE100]" />
+              <h3 className="text-sm font-bold text-white">Innings Pace &amp; Scoring Visualizations</h3>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-200">Projected Run Worm vs Venue Par</span>
+                  <div className="flex items-center gap-3 text-[10px] font-mono">
+                    <span className="text-[#FEE100]">● Projected</span>
+                    <span className="text-slate-400">● Venue Par</span>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+                <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-32 overflow-visible">
+                  <line x1="10" y1={H - 12} x2={W - 10} y2={H - 12} stroke="#1e2433" strokeWidth="1" />
+                  <line x1="10" y1={H / 2} x2={W - 10} y2={H / 2} stroke="#1e2433" strokeDasharray="3 3" strokeWidth="1" />
+                  {parPoints && (
+                    <polyline fill="none" stroke="#64748b" strokeWidth="2" strokeDasharray="4 4" points={parPoints} />
+                  )}
+                  {projPoints && <polyline fill="none" stroke="#FEE100" strokeWidth="2.5" points={projPoints} />}
+                </svg>
+                <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+                  <span>Ov 1</span>
+                  <span>Mid-Innings</span>
+                  <span>Ov {worm[worm.length - 1]?.over ?? 20} ({worm[worm.length - 1]?.projected_runs ?? 0} runs)</span>
+                </div>
+              </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Runs in This / Next Over */}
-          <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-3">
+              <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-200 flex items-center gap-1.5">
+                    <Activity className="w-3.5 h-3.5 text-sky-400" />
+                    Phase Run-Rate Projection
+                  </span>
+                  <span className="text-[10px] text-slate-400">Runs / Over</span>
+                </div>
+                <div className="space-y-2.5">
+                  {(mm.visualizations?.phases || []).map((ph) => {
+                    const pct = Math.min(100, Math.round((ph.rpo / 14) * 100));
+                    return (
+                      <div key={ph.phase} className="space-y-1">
+                        <div className="flex justify-between text-[11px]">
+                          <span className="text-slate-300 font-medium">{ph.phase}</span>
+                          <span className="font-mono text-[#FEE100]">{ph.rpo} RPO</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-[#1a2234] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[#FEE100] to-amber-400"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 2: OVER & DELIVERY */}
+      {activeTab === 'over' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Runs in Over */}
+          <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5 text-[#FEE100]" />
                 Runs in This / Next Over
               </span>
-              <span className="text-[11px] font-mono text-sky-300">
-                Proj: {mm.over_runs.expected_runs} runs
-              </span>
+              <span className="text-[11px] font-mono text-sky-300">Expected: {mm.over_runs.expected_runs} runs</span>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div
-                className={`rounded-lg bg-[#141925] p-2.5 space-y-1.5 border ${
-                  mm.over_runs.recommendation?.side === 'over'
-                    ? 'border-[#FEE100]/60 ring-1 ring-[#FEE100]/25'
-                    : 'border-[#2A2A32]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] text-slate-300 font-semibold">Over {mm.over_runs.line} Runs</span>
-                  {mm.over_runs.recommendation?.side === 'over' && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#FEE100]/20 text-[#FEE100]">
-                      REC
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-[#FEE100]">{mm.over_runs.over_prob}%</span>
-                  <span className="text-xs font-mono text-amber-300">@{mm.over_runs.over_odds.toFixed(2)}</span>
-                </div>
-                {renderAddBtn('over-hi', 'Runs in Over', `Over ${mm.over_runs.line} Runs`, mm.over_runs.over_prob, mm.over_runs.over_odds)}
+            <ProbBar
+              labelLeft={overThreshold(mm.over_runs.line)}
+              probLeft={mm.over_runs.over_prob}
+              labelRight={underThreshold(mm.over_runs.line)}
+              probRight={mm.over_runs.under_prob}
+              highlight={mm.over_runs.recommendation?.side === 'over' ? 'left' : 'right'}
+            />
+            {mm.over_runs.lines && mm.over_runs.lines.length > 0 && (
+              <div className="space-y-2 pt-1">
+                {mm.over_runs.lines.map((ln) => (
+                  <div key={ln.line} className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-2.5">
+                    <ProbBar
+                      labelLeft={overThreshold(ln.line)}
+                      probLeft={ln.over_prob}
+                      labelRight={underThreshold(ln.line)}
+                      probRight={ln.under_prob}
+                      highlight={ln.over_prob >= ln.under_prob ? 'left' : 'right'}
+                    />
+                  </div>
+                ))}
               </div>
-              <div
-                className={`rounded-lg bg-[#141925] p-2.5 space-y-1.5 border ${
-                  mm.over_runs.recommendation?.side === 'under'
-                    ? 'border-[#FEE100]/60 ring-1 ring-[#FEE100]/25'
-                    : 'border-[#2A2A32]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] text-slate-300 font-semibold">Under {mm.over_runs.line} Runs</span>
-                  {mm.over_runs.recommendation?.side === 'under' && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#FEE100]/20 text-[#FEE100]">
-                      REC
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-sky-300">{mm.over_runs.under_prob}%</span>
-                  <span className="text-xs font-mono text-amber-300">@{mm.over_runs.under_odds.toFixed(2)}</span>
-                </div>
-                {renderAddBtn('over-lo', 'Runs in Over', `Under ${mm.over_runs.line} Runs`, mm.over_runs.under_prob, mm.over_runs.under_odds)}
-              </div>
-            </div>
+            )}
             {mm.over_runs.recommendation && (
-              <div className="text-[11px] text-slate-300 bg-[#131926] rounded-lg px-2.5 py-1.5 border border-[#222b3d]">
-                <strong className="text-[#FEE100]">Pick: {mm.over_runs.recommendation.pick}</strong>{' '}
-                <span className="text-slate-400">— {mm.over_runs.recommendation.reason}</span>
-              </div>
+              <RationaleBox
+                pick={mm.over_runs.recommendation.pick}
+                reason={mm.over_runs.recommendation.reason}
+                confidence={mm.over_runs.recommendation.confidence}
+              />
             )}
           </div>
 
-          {/* Odd / Even Markets */}
-          <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-3">
+          {/* Over & Innings Odd/Even */}
+          <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Flame className="w-3.5 h-3.5 text-amber-300" />
-                Over &amp; Innings Odd / Even
-              </span>
-              <span className="text-[11px] font-mono text-slate-400">
-                Innings: {mm.odd_even.innings_odd_prob}% Odd
+                Over &amp; Innings #1 Odd / Even
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div
-                className={`rounded-lg bg-[#141925] p-2.5 space-y-1.5 border ${
-                  mm.odd_even.recommendation?.side === 'odd'
-                    ? 'border-[#FEE100]/60 ring-1 ring-[#FEE100]/25'
-                    : 'border-[#2A2A32]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] text-slate-300 font-semibold">Over Runs: Odd</span>
-                  {mm.odd_even.recommendation?.side === 'odd' && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#FEE100]/20 text-[#FEE100]">
-                      REC
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-[#FEE100]">{mm.odd_even.over_odd_prob}%</span>
-                  <span className="text-xs font-mono text-amber-300">@{mm.odd_even.over_odd_odds.toFixed(2)}</span>
-                </div>
-                {renderAddBtn('odd', 'Over Odd/Even', 'Over Runs Odd', mm.odd_even.over_odd_prob, mm.odd_even.over_odd_odds)}
-              </div>
-              <div
-                className={`rounded-lg bg-[#141925] p-2.5 space-y-1.5 border ${
-                  mm.odd_even.recommendation?.side === 'even'
-                    ? 'border-[#FEE100]/60 ring-1 ring-[#FEE100]/25'
-                    : 'border-[#2A2A32]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] text-slate-300 font-semibold">Over Runs: Even</span>
-                  {mm.odd_even.recommendation?.side === 'even' && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#FEE100]/20 text-[#FEE100]">
-                      REC
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-sky-300">{mm.odd_even.over_even_prob}%</span>
-                  <span className="text-xs font-mono text-amber-300">@{mm.odd_even.over_even_odds.toFixed(2)}</span>
-                </div>
-                {renderAddBtn('even', 'Over Odd/Even', 'Over Runs Even', mm.odd_even.over_even_prob, mm.odd_even.over_even_odds)}
-              </div>
+            <div className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-3">
+              <div className="text-[11px] text-slate-300 font-semibold mb-1.5">Runs in Next Over: Odd or Even</div>
+              <ProbBar
+                labelLeft="Odd total"
+                probLeft={mm.odd_even.over_odd_prob}
+                labelRight="Even total"
+                probRight={mm.odd_even.over_even_prob}
+                highlight={mm.odd_even.recommendation?.side === 'odd' ? 'left' : 'right'}
+              />
+            </div>
+            <div className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-3">
+              <div className="text-[11px] text-slate-300 font-semibold mb-1.5">1st Innings Final Score: Even or Odd</div>
+              <ProbBar
+                labelLeft="Even total"
+                probLeft={mm.odd_even.innings_even_prob}
+                labelRight="Odd total"
+                probRight={mm.odd_even.innings_odd_prob}
+                highlight={mm.odd_even.innings_even_prob >= mm.odd_even.innings_odd_prob ? 'left' : 'right'}
+              />
             </div>
             {mm.odd_even.recommendation && (
-              <div className="text-[11px] text-slate-300 bg-[#131926] rounded-lg px-2.5 py-1.5 border border-[#222b3d]">
-                <strong className="text-[#FEE100]">Pick: {mm.odd_even.recommendation.pick}</strong>{' '}
-                <span className="text-slate-400">— {mm.odd_even.recommendation.reason}</span>
-              </div>
+              <RationaleBox
+                pick={mm.odd_even.recommendation.pick}
+                reason={mm.odd_even.recommendation.reason}
+                confidence={mm.odd_even.recommendation.confidence}
+              />
             )}
           </div>
 
-          {/* Next Wicket Method (2-Way & 6-Way) + Runs Before Dismissal */}
-          <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-white">Next Dismissal (2-Way, 6-Way &amp; Runs)</span>
-              <span className="text-[11px] font-mono text-rose-300 shrink-0">
-                Next 2 Ov: {mm.next_wicket.in_next_2_overs_prob}% (@{mm.next_wicket.in_next_2_overs_odds.toFixed(2)})
+          {/* Next Delivery Exact & O/U */}
+          {mm.delivery_runs && (
+            <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5 text-[#FEE100]" />
+                  Next Ball (Exact Runs &amp; Targets)
+                </span>
+                <span className="text-[10px] font-mono text-sky-300">Next Delivery</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {mm.delivery_runs.exact.map((ex) => {
+                  const isRec = mm.delivery_runs?.recommendation?.side === ex.outcome;
+                  return (
+                    <div
+                      key={ex.outcome}
+                      className={`rounded-lg bg-[#0e121b] p-2.5 border ${
+                        isRec ? 'border-[#FEE100]/60' : 'border-[#2A2A32]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-white">{ex.outcome}</span>
+                        {isRec && <span className="text-[9px] font-bold text-[#FEE100]">PICK</span>}
+                      </div>
+                      <div className="text-sm font-mono font-bold text-[#FEE100] mt-1">{ex.prob}%</div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="space-y-2 pt-1">
+                {mm.delivery_runs.totals.map((dt) => (
+                  <div key={dt.line} className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-2.5">
+                    <ProbBar
+                      labelLeft={overThreshold(dt.line)}
+                      probLeft={dt.over_prob}
+                      labelRight={underThreshold(dt.line)}
+                      probRight={dt.under_prob}
+                      highlight={dt.over_prob >= dt.under_prob ? 'left' : 'right'}
+                    />
+                  </div>
+                ))}
+              </div>
+              {mm.delivery_runs.recommendation && (
+                <RationaleBox
+                  pick={mm.delivery_runs.recommendation.pick}
+                  reason={mm.delivery_runs.recommendation.reason}
+                  confidence={mm.delivery_runs.recommendation.confidence}
+                />
+              )}
+            </div>
+          )}
+
+          {/* Next Wicket Method & Runs Before Dismissal */}
+          <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-[#ff4b4b]" />
+                Next Wicket Method &amp; Runs Before Dismissal
+              </span>
+              <span className="text-[11px] font-mono text-amber-300">
+                Wicket in next 2 overs: {mm.next_wicket.in_next_2_overs_prob}%
               </span>
             </div>
 
             {mm.next_wicket.two_way && (
-              <div className="grid grid-cols-2 gap-2">
-                {mm.next_wicket.two_way.map((tw) => (
-                  <div
-                    key={tw.method}
-                    className={`rounded-lg bg-[#141925] p-2 flex items-center justify-between gap-1.5 border ${
-                      mm.next_wicket.recommendation?.side === tw.method ? 'border-[#FEE100]/60' : 'border-[#2A2A32]'
-                    }`}
-                  >
-                    <div>
-                      <div className="text-[10px] font-semibold text-slate-200">2-Way: {tw.method}</div>
-                      <div className="text-[10px] font-mono text-slate-400">
-                        <span className="text-[#FEE100]">{tw.prob}%</span> · @{tw.odds.toFixed(2)}
-                      </div>
-                    </div>
-                    {renderAddBtn(`wkt2-${tw.method}`, 'Dismissal 2-Way', `Dismissal: ${tw.method}`, tw.prob, tw.odds)}
-                  </div>
-                ))}
+              <div className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-2.5">
+                <ProbBar
+                  labelLeft={mm.next_wicket.two_way[0].method}
+                  probLeft={mm.next_wicket.two_way[0].prob}
+                  labelRight={mm.next_wicket.two_way[1].method}
+                  probRight={mm.next_wicket.two_way[1].prob}
+                  highlight={mm.next_wicket.two_way[0].prob >= mm.next_wicket.two_way[1].prob ? 'left' : 'right'}
+                />
               </div>
             )}
 
@@ -356,412 +533,428 @@ export const CricketMicroMarketsSection: React.FC<CricketMicroMarketsSectionProp
                 return (
                   <div
                     key={wm.method}
-                    className={`rounded-lg bg-[#141925] p-2 flex items-center justify-between gap-1.5 border ${
-                      isRec ? 'border-[#FEE100]/60 ring-1 ring-[#FEE100]/25' : 'border-[#2A2A32]'
+                    className={`rounded-lg bg-[#0e121b] p-2.5 border ${
+                      isRec ? 'border-[#FEE100]/60' : 'border-[#2A2A32]'
                     }`}
                   >
-                    <div>
-                      <div className="text-[11px] font-semibold text-slate-200 flex items-center gap-1">
-                        <span>{wm.method}</span>
-                        {isRec && (
-                          <span className="px-1 py-0.2 rounded text-[8px] font-bold bg-[#FEE100]/20 text-[#FEE100]">
-                            REC
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[10px] font-mono text-slate-400">
-                        <span className="text-[#FEE100]">{wm.prob}%</span> · @{wm.odds.toFixed(2)}
-                      </div>
-                    </div>
-                    {renderAddBtn(`wkt-${wm.method}`, 'Next Wicket Method', `Next Wicket: ${wm.method}`, wm.prob, wm.odds)}
+                    <div className="text-[11px] text-slate-300 font-semibold">{wm.method}</div>
+                    <div className="text-sm font-mono font-bold text-[#FEE100] mt-0.5">{wm.prob}%</div>
                   </div>
                 );
               })}
             </div>
 
             {mm.next_wicket.runs_before_dismissal && (
-              <div className="rounded-lg bg-[#141925] border border-[#2A2A32] p-2.5 space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                  <span className="font-semibold text-slate-200">Runs Before Next Dismissal</span>
-                  <span>Line {mm.next_wicket.runs_before_dismissal.line}</span>
+              <div className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-3 space-y-2">
+                <div className="text-[11px] font-semibold text-white">
+                  Runs Scored Before Next Wicket
                 </div>
-                <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
-                  <div className="flex items-center justify-between bg-[#0e121b] rounded px-2 py-1">
-                    <span className="text-[#FEE100]">O @{mm.next_wicket.runs_before_dismissal.over_odds.toFixed(2)}</span>
-                    {renderAddBtn(
-                      'rbd-over',
-                      'Runs Before Dismissal',
-                      `Over ${mm.next_wicket.runs_before_dismissal.line}`,
-                      mm.next_wicket.runs_before_dismissal.over_prob,
-                      mm.next_wicket.runs_before_dismissal.over_odds
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between bg-[#0e121b] rounded px-2 py-1">
-                    <span className="text-sky-300">U @{mm.next_wicket.runs_before_dismissal.under_odds.toFixed(2)}</span>
-                    {renderAddBtn(
-                      'rbd-under',
-                      'Runs Before Dismissal',
-                      `Under ${mm.next_wicket.runs_before_dismissal.line}`,
-                      mm.next_wicket.runs_before_dismissal.under_prob,
-                      mm.next_wicket.runs_before_dismissal.under_odds
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between bg-[#0e121b] rounded px-2 py-1">
-                    <span className="text-slate-300">Even @{mm.next_wicket.runs_before_dismissal.even_odds.toFixed(2)}</span>
-                    {renderAddBtn(
-                      'rbd-even',
-                      'Runs Before Dismissal E/O',
-                      'Even',
-                      mm.next_wicket.runs_before_dismissal.even_prob,
-                      mm.next_wicket.runs_before_dismissal.even_odds
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between bg-[#0e121b] rounded px-2 py-1">
-                    <span className="text-slate-300">Odd @{mm.next_wicket.runs_before_dismissal.odd_odds.toFixed(2)}</span>
-                    {renderAddBtn(
-                      'rbd-odd',
-                      'Runs Before Dismissal E/O',
-                      'Odd',
-                      mm.next_wicket.runs_before_dismissal.odd_prob,
-                      mm.next_wicket.runs_before_dismissal.odd_odds
-                    )}
-                  </div>
-                </div>
+                <ProbBar
+                  labelLeft={overThreshold(mm.next_wicket.runs_before_dismissal.line)}
+                  probLeft={mm.next_wicket.runs_before_dismissal.over_prob}
+                  labelRight={underThreshold(mm.next_wicket.runs_before_dismissal.line)}
+                  probRight={mm.next_wicket.runs_before_dismissal.under_prob}
+                  highlight={
+                    mm.next_wicket.runs_before_dismissal.over_prob >= mm.next_wicket.runs_before_dismissal.under_prob
+                      ? 'left'
+                      : 'right'
+                  }
+                />
+                <ProbBar
+                  labelLeft="Even total"
+                  probLeft={mm.next_wicket.runs_before_dismissal.even_prob}
+                  labelRight="Odd total"
+                  probRight={mm.next_wicket.runs_before_dismissal.odd_prob}
+                />
               </div>
             )}
 
             {mm.next_wicket.recommendation && (
-              <div className="text-[11px] text-slate-300 bg-[#131926] rounded-lg px-2.5 py-1.5 border border-[#222b3d]">
-                <strong className="text-[#FEE100]">Pick: {mm.next_wicket.recommendation.pick}</strong>{' '}
-                <span className="text-slate-400">— {mm.next_wicket.recommendation.reason}</span>
-              </div>
+              <RationaleBox
+                pick={mm.next_wicket.recommendation.pick}
+                reason={mm.next_wicket.recommendation.reason}
+                confidence={mm.next_wicket.recommendation.confidence}
+              />
             )}
           </div>
+        </div>
+      )}
 
-          {/* Match Boundaries / Sixes */}
-          <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-white">Total Match Sixes</span>
-              <span className="text-[11px] font-mono text-slate-400">Line {mm.boundaries.sixes_line}</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div
-                className={`rounded-lg bg-[#141925] p-2.5 space-y-1.5 border ${
-                  mm.boundaries.recommendation?.side === 'over'
-                    ? 'border-[#FEE100]/60 ring-1 ring-[#FEE100]/25'
-                    : 'border-[#2A2A32]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] text-slate-300 font-semibold">Over {mm.boundaries.sixes_line} Sixes</span>
-                  {mm.boundaries.recommendation?.side === 'over' && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#FEE100]/20 text-[#FEE100]">
-                      REC
+      {/* TAB 3: INNINGS & SESSIONS */}
+      {activeTab === 'sessions' && (
+        <div className="space-y-4">
+          {mm.team_innings_totals && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[mm.team_innings_totals.home, mm.team_innings_totals.away].map((tm) => (
+                <div key={tm.team} className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#2A2A32]">
+                    <div>
+                      <div className="text-xs font-bold text-white">{tm.team} 1st Innings Total</div>
+                      <div className="text-[11px] font-mono text-[#9ca3af]">Expected Score: {tm.projected_total} runs</div>
+                    </div>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141925] border border-[#2A2A32] text-[#FEE100]">
+                      Main Target: {overThreshold(tm.main_line)}
                     </span>
+                  </div>
+                  <div className="space-y-2">
+                    {tm.lines.map((ln) => (
+                      <div key={ln.line} className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-2.5">
+                        <ProbBar
+                          labelLeft={overThreshold(ln.line)}
+                          probLeft={ln.over_prob}
+                          labelRight={underThreshold(ln.line)}
+                          probRight={ln.under_prob}
+                          highlight={ln.over_prob >= ln.under_prob ? 'left' : 'right'}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-2.5">
+                    <ProbBar
+                      labelLeft={`${tm.team}: ${overThreshold(tm.sixes_line, 'sixes')}`}
+                      probLeft={tm.sixes_over_prob}
+                      labelRight={underThreshold(tm.sixes_line, 'sixes')}
+                      probRight={tm.sixes_under_prob}
+                      highlight={tm.sixes_over_prob >= tm.sixes_under_prob ? 'left' : 'right'}
+                    />
+                  </div>
+                  {tm.recommendation && (
+                    <RationaleBox
+                      pick={tm.recommendation.pick}
+                      reason={tm.recommendation.reason}
+                      confidence={tm.recommendation.confidence}
+                    />
                   )}
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-[#FEE100]">{mm.boundaries.over_sixes_prob}%</span>
-                  <span className="text-xs font-mono text-amber-300">@{mm.boundaries.over_sixes_odds.toFixed(2)}</span>
-                </div>
-                {renderAddBtn('six-hi', 'Total Sixes', `Over ${mm.boundaries.sixes_line} Sixes`, mm.boundaries.over_sixes_prob, mm.boundaries.over_sixes_odds)}
-              </div>
-              <div
-                className={`rounded-lg bg-[#141925] p-2.5 space-y-1.5 border ${
-                  mm.boundaries.recommendation?.side === 'under'
-                    ? 'border-[#FEE100]/60 ring-1 ring-[#FEE100]/25'
-                    : 'border-[#2A2A32]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] text-slate-300 font-semibold">Under {mm.boundaries.sixes_line} Sixes</span>
-                  {mm.boundaries.recommendation?.side === 'under' && (
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#FEE100]/20 text-[#FEE100]">
-                      REC
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-sky-300">{mm.boundaries.under_sixes_prob}%</span>
-                  <span className="text-xs font-mono text-amber-300">@{mm.boundaries.under_sixes_odds.toFixed(2)}</span>
-                </div>
-                {renderAddBtn('six-lo', 'Total Sixes', `Under ${mm.boundaries.sixes_line} Sixes`, mm.boundaries.under_sixes_prob, mm.boundaries.under_sixes_odds)}
-              </div>
+              ))}
             </div>
-            {mm.boundaries.recommendation && (
-              <div className="text-[11px] text-slate-300 bg-[#131926] rounded-lg px-2.5 py-1.5 border border-[#222b3d]">
-                <strong className="text-[#FEE100]">Pick: {mm.boundaries.recommendation.pick}</strong>{' '}
-                <span className="text-slate-400">— {mm.boundaries.recommendation.reason}</span>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {mm.innings_total_ladder && (
+              <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white">Active Innings Total Targets</span>
+                  <span className="text-[11px] font-mono text-[#FEE100]">Expected: {mm.innings_total_ladder.projected_total}</span>
+                </div>
+                <div className="space-y-2">
+                  {mm.innings_total_ladder.lines.map((ln) => (
+                    <div key={ln.line} className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-2.5">
+                      <ProbBar
+                        labelLeft={overThreshold(ln.line)}
+                        probLeft={ln.over_prob}
+                        labelRight={underThreshold(ln.line)}
+                        probRight={ln.under_prob}
+                        highlight={ln.over_prob >= ln.under_prob ? 'left' : 'right'}
+                      />
+                    </div>
+                  ))}
+                </div>
+                {mm.innings_total_ladder.recommendation && (
+                  <RationaleBox
+                    pick={mm.innings_total_ladder.recommendation.pick}
+                    reason={mm.innings_total_ladder.recommendation.reason}
+                    confidence={mm.innings_total_ladder.recommendation.confidence}
+                  />
+                )}
+              </div>
+            )}
+
+            {mm.session_overs && (
+              <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-white">Innings Over-Bracket Sessions</span>
+                  <span className="text-[10px] font-mono text-amber-300">Upcoming Brackets</span>
+                </div>
+                <div className="space-y-3">
+                  {displaySessions.map((sess) => (
+                    <div key={sess.overs} className="rounded-lg bg-[#0e121b] border border-[#2A2A32] p-3 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-white">First {sess.overs} Overs</span>
+                        <span className="font-mono text-sky-300">Expected: {sess.expected_runs} runs</span>
+                      </div>
+                      {(sess.lines && sess.lines.length > 0 ? sess.lines : [{
+                        line: sess.line,
+                        over_prob: sess.over_prob,
+                        under_prob: sess.under_prob,
+                      }]).map((ln) => (
+                        <ProbBar
+                          key={ln.line}
+                          labelLeft={overThreshold(ln.line)}
+                          probLeft={ln.over_prob}
+                          labelRight={underThreshold(ln.line)}
+                          probRight={ln.under_prob}
+                          highlight={ln.over_prob >= ln.under_prob ? 'left' : 'right'}
+                        />
+                      ))}
+                      <ProbBar
+                        labelLeft="Even"
+                        probLeft={sess.even_prob}
+                        labelRight="Odd"
+                        probRight={sess.odd_prob}
+                      />
+                      {sess.recommendation && (
+                        <RationaleBox
+                          pick={sess.recommendation.pick}
+                          reason={sess.recommendation.reason}
+                          confidence={sess.recommendation.confidence}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
         </div>
+      )}
 
-        {/* Parimatch Delivery Runs, Innings Total Ladder & First 5/10 Overs */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {mm.delivery_runs && (
-            <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white">Next Delivery (Exact &amp; O/U)</span>
-                <span className="text-[10px] font-mono text-sky-300">Ball-by-Ball</span>
+      {/* TAB 4: BATTERS & BOWLERS */}
+      {activeTab === 'players' && (
+        <div className="space-y-4">
+          {mm.player_to_score.length > 0 && (
+            <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-3">
+              <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                <UserCheck className="w-4 h-4 text-[#FEE100]" />
+                Individual Batter Predictions (Milestones · Runs O/U · Even/Odd · Catch Out)
               </div>
-              <div className="grid grid-cols-3 gap-1.5">
-                {mm.delivery_runs.exact.map((ex) => {
-                  const isRec = mm.delivery_runs?.recommendation?.side === ex.outcome;
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {mm.player_to_score.map((pm, idx) => {
+                  const isBest = pm.recommendation?.verdict === 'Recommended' || pm.recommendation?.verdict === 'Cleared';
                   return (
                     <div
-                      key={ex.outcome}
-                      className={`rounded-lg bg-[#141925] p-2 space-y-1 border ${
-                        isRec ? 'border-[#FEE100]/60' : 'border-[#2A2A32]'
+                      key={`${pm.player}-${idx}`}
+                      className={`rounded-xl bg-[#0e121b] p-4 space-y-2.5 border ${
+                        isBest ? 'border-[#FEE100]/50' : 'border-[#2A2A32]'
                       }`}
                     >
-                      <div className="text-[10px] font-semibold text-slate-200 flex items-center justify-between">
-                        <span>{ex.outcome}</span>
-                        {isRec && <span className="text-[8px] font-bold text-[#FEE100]">REC</span>}
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <span className="text-sm font-bold text-white">{pm.player}</span>
+                          <span className="text-[11px] font-mono text-slate-400 ml-2">{pm.current_score}</span>
+                        </div>
+                        {pm.recommendation && (
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                              isBest ? 'bg-[#FEE100]/20 text-[#FEE100]' : 'bg-slate-700/40 text-slate-300'
+                            }`}
+                          >
+                            {pm.recommendation.verdict}
+                          </span>
+                        )}
                       </div>
-                      <div className="text-[10px] font-mono text-slate-400">
-                        <span className="text-[#FEE100]">{ex.prob}%</span> · @{ex.odds.toFixed(2)}
+
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-sky-300 font-semibold">{pm.market}</span>
+                        <span className="font-mono font-bold text-[#FEE100]">{pm.prob}%</span>
                       </div>
-                      {renderAddBtn(`del-${ex.outcome}`, 'Exact Delivery Runs', `Next Ball: ${ex.outcome}`, ex.prob, ex.odds)}
+
+                      {pm.expected_runs !== undefined && (
+                        <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-mono bg-[#141925] rounded-lg py-1.5 px-2 text-slate-300">
+                          <span>Exp Runs <strong className="text-[#FEE100]">{pm.expected_runs}</strong></span>
+                          <span>4s / 6s <strong className="text-sky-300">{pm.expected_fours ?? 0} / {pm.expected_sixes ?? 0}</strong></span>
+                          <span>Strike Rate <strong className="text-amber-300">{pm.expected_sr ?? 100}</strong></span>
+                        </div>
+                      )}
+
+                      {pm.line !== undefined && pm.over_prob !== undefined && pm.under_prob !== undefined && (
+                        <div className="space-y-2 pt-1">
+                          <ProbBar
+                            labelLeft={overThreshold(pm.line)}
+                            probLeft={pm.over_prob}
+                            labelRight={underThreshold(pm.line)}
+                            probRight={pm.under_prob}
+                            highlight={pm.over_prob >= pm.under_prob ? 'left' : 'right'}
+                          />
+                          {pm.even_prob !== undefined && pm.odd_prob !== undefined && (
+                            <ProbBar
+                              labelLeft="Runs Even"
+                              probLeft={pm.even_prob}
+                              labelRight="Odd"
+                              probRight={pm.odd_prob}
+                            />
+                          )}
+                          {pm.caught_prob !== undefined && pm.not_caught_prob !== undefined && (
+                            <ProbBar
+                              labelLeft="Dismissed Caught"
+                              probLeft={pm.caught_prob}
+                              labelRight="Not Caught"
+                              probRight={pm.not_caught_prob}
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      {pm.recommendation && (
+                        <p className="text-[11px] text-slate-400 leading-snug">{pm.recommendation.reason}</p>
+                      )}
                     </div>
                   );
                 })}
               </div>
-              <div className="space-y-1 pt-1 border-t border-[#1e2433]">
-                {mm.delivery_runs.totals.map((dt) => (
-                  <div
-                    key={dt.line}
-                    className="flex items-center justify-between text-[10px] font-mono bg-[#141925] rounded px-2 py-1 border border-[#2A2A32]"
-                  >
-                    <span className="text-slate-300 font-semibold">Ball O/U {dt.line}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[#FEE100]">O @{dt.over_odds.toFixed(2)}</span>
-                      <span className="text-sky-300">U @{dt.under_odds.toFixed(2)}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              {mm.delivery_runs.recommendation && (
-                <div className="text-[11px] text-slate-300 bg-[#131926] rounded-lg px-2.5 py-1.5 border border-[#222b3d]">
-                  <strong className="text-[#FEE100]">Pick: {mm.delivery_runs.recommendation.pick}</strong>{' '}
-                  <span className="text-slate-400">— {mm.delivery_runs.recommendation.reason}</span>
-                </div>
-              )}
-            </div>
+            </section>
           )}
 
-          {mm.innings_total_ladder && (
-            <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white">Innings Total Runs Ladder</span>
-                <span className="text-[10px] font-mono text-[#FEE100]">
-                  Proj: {mm.innings_total_ladder.projected_total}
-                </span>
+          {mm.bowler_projections && mm.bowler_projections.length > 0 && (
+            <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-3">
+              <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                <Zap className="w-4 h-4 text-[#FEE100]" />
+                Bowler Wicket Predictions (Expected Wickets · 1+ Wkt · 2+ Wkts · Economy)
               </div>
-              <div className="space-y-1.5">
-                {mm.innings_total_ladder.lines.map((ln) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {mm.bowler_projections.map((bw, idx) => (
                   <div
-                    key={ln.line}
-                    className="grid grid-cols-12 items-center gap-1.5 rounded-lg bg-[#141925] border border-[#2A2A32] px-2 py-1.5 text-[10px] font-mono"
-                  >
-                    <span className="col-span-2 text-slate-200 font-bold">{ln.line}</span>
-                    <div className="col-span-5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <span className="text-[#FEE100] whitespace-nowrap">O @{ln.over_odds.toFixed(2)}</span>
-                      {renderAddBtn(`lad-o-${ln.line}`, 'Innings Total', `Over ${ln.line} Runs`, ln.over_prob, ln.over_odds)}
-                    </div>
-                    <div className="col-span-5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <span className="text-sky-300 whitespace-nowrap">U @{ln.under_odds.toFixed(2)}</span>
-                      {renderAddBtn(`lad-u-${ln.line}`, 'Innings Total', `Under ${ln.line} Runs`, ln.under_prob, ln.under_odds)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              {mm.innings_total_ladder.recommendation && (
-                <div className="text-[11px] text-slate-300 bg-[#131926] rounded-lg px-2.5 py-1.5 border border-[#222b3d]">
-                  <strong className="text-[#FEE100]">Pick: {mm.innings_total_ladder.recommendation.pick}</strong>{' '}
-                  <span className="text-slate-400">— {mm.innings_total_ladder.recommendation.reason}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {mm.session_overs && (
-            <div className="rounded-xl border border-[#2A2A32] bg-[#0e121b] p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white">First 5 &amp; 10 Overs Sessions</span>
-                <span className="text-[10px] font-mono text-amber-300">O/U + Even/Odd</span>
-              </div>
-              {[mm.session_overs.first_5, mm.session_overs.first_10].map((sess) => (
-                <div key={sess.overs} className="rounded-lg bg-[#141925] border border-[#2A2A32] p-2.5 space-y-2">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-bold text-white">First {sess.overs} Overs (Line {sess.line})</span>
-                    <span className="font-mono text-sky-300">Proj {sess.expected_runs}</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
-                    <div className="flex flex-wrap items-center justify-between gap-1 bg-[#0e121b] rounded px-2 py-1">
-                      <span className="text-[#FEE100] whitespace-nowrap">O @{sess.over_odds.toFixed(2)}</span>
-                      {renderAddBtn(`s${sess.overs}-o`, `First ${sess.overs} Ov`, `Over ${sess.line}`, sess.over_prob, sess.over_odds)}
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1 bg-[#0e121b] rounded px-2 py-1">
-                      <span className="text-sky-300 whitespace-nowrap">U @{sess.under_odds.toFixed(2)}</span>
-                      {renderAddBtn(`s${sess.overs}-u`, `First ${sess.overs} Ov`, `Under ${sess.line}`, sess.under_prob, sess.under_odds)}
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1 bg-[#0e121b] rounded px-2 py-1">
-                      <span className="text-slate-300 whitespace-nowrap">Even @{sess.even_odds.toFixed(2)}</span>
-                      {renderAddBtn(`s${sess.overs}-ev`, `First ${sess.overs} Ov E/O`, 'Even', sess.even_prob, sess.even_odds)}
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1 bg-[#0e121b] rounded px-2 py-1">
-                      <span className="text-slate-300 whitespace-nowrap">Odd @{sess.odd_odds.toFixed(2)}</span>
-                      {renderAddBtn(`s${sess.overs}-od`, `First ${sess.overs} Ov E/O`, 'Odd', sess.odd_prob, sess.odd_odds)}
-                    </div>
-                  </div>
-                  {sess.recommendation && (
-                    <div className="text-[10px] text-slate-400">
-                      <strong className="text-[#FEE100]">Pick: {sess.recommendation.pick}</strong> — {sess.recommendation.reason}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Player To Score Milestones & Individual Batter Props */}
-        {mm.player_to_score.length > 0 && (
-          <div className="space-y-2 pt-2 border-t border-[#1e2433]">
-            <div className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-              <UserCheck className="w-3.5 h-3.5 text-[#FEE100]" />
-              Individual Batter Props (Milestones · Runs O/U · Even/Odd · Catch Out)
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {mm.player_to_score.map((pm, idx) => {
-                const isBestPlayer = pm.recommendation?.verdict === 'Recommended' || pm.recommendation?.verdict === 'Cleared';
-                return (
-                  <div
-                    key={`${pm.player}-${idx}`}
-                    className={`rounded-xl bg-[#0e121b] p-3 space-y-2 border ${
-                      isBestPlayer ? 'border-[#FEE100]/50' : 'border-[#2A2A32]'
+                    key={`${bw.player}-${idx}`}
+                    className={`rounded-xl bg-[#0e121b] p-4 space-y-2.5 border ${
+                      bw.verdict === 'Top Wicket Pick' ? 'border-[#FEE100]/50' : 'border-[#2A2A32]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-white truncate">{pm.player}</span>
-                      <span className="text-[10px] font-mono text-slate-400 shrink-0">{pm.current_score}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[11px] text-sky-300 font-medium">{pm.market}</span>
-                      {pm.recommendation && (
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
-                            isBestPlayer
-                              ? 'bg-[#FEE100]/20 text-[#FEE100]'
-                              : pm.recommendation.verdict === 'Value Pick'
-                                ? 'bg-amber-400/15 text-amber-300'
-                                : 'bg-slate-700/40 text-slate-400'
-                          }`}
-                        >
-                          {pm.recommendation.verdict}
-                        </span>
-                      )}
-                    </div>
-                    {pm.recommendation && (
-                      <div className="text-[10px] text-slate-400 leading-snug">
-                        {pm.recommendation.reason}
+                      <div>
+                        <span className="text-sm font-bold text-white">{bw.player}</span>
+                        <span className="text-[11px] font-mono text-slate-400 ml-2">{bw.current_figures}</span>
                       </div>
-                    )}
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="text-xs font-mono">
-                        <strong className="text-[#FEE100]">{pm.prob}%</strong>{' '}
-                        <span className="text-amber-300">@{pm.odds.toFixed(2)}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          bw.verdict === 'Top Wicket Pick'
+                            ? 'bg-[#FEE100]/20 text-[#FEE100]'
+                            : 'bg-slate-700/40 text-slate-300'
+                        }`}
+                      >
+                        {bw.verdict}
                       </span>
-                      {renderAddBtn(`pl-${idx}`, 'Player Milestone', `${pm.player} — ${pm.market}`, pm.prob, pm.odds)}
                     </div>
-                    {pm.expected_runs !== undefined && (
-                      <div className="flex items-center justify-between text-[10px] font-mono bg-[#141925] rounded px-2 py-1 text-slate-300">
-                        <span>xR <strong className="text-[#FEE100]">{pm.expected_runs}</strong></span>
-                        <span>4s/6s <strong className="text-sky-300">{pm.expected_fours ?? 0}/{pm.expected_sixes ?? 0}</strong></span>
-                        <span>SR <strong className="text-amber-300">{pm.expected_sr ?? 100}</strong></span>
-                      </div>
-                    )}
-                    {pm.line !== undefined && pm.over_odds !== undefined && pm.under_odds !== undefined && (
-                      <div className="pt-2 border-t border-[#1e2433] space-y-1 text-[10px] font-mono">
-                        <div className="flex items-center justify-between text-slate-300">
-                          <span>Runs O/U {pm.line}</span>
-                          <span>
-                            <span className="text-[#FEE100]">O @{pm.over_odds.toFixed(2)}</span> ·{' '}
-                            <span className="text-sky-300">U @{pm.under_odds.toFixed(2)}</span>
-                          </span>
-                        </div>
-                        {pm.even_odds !== undefined && pm.odd_odds !== undefined && (
-                          <div className="flex items-center justify-between text-slate-400">
-                            <span>Runs E/O</span>
-                            <span>Even @{pm.even_odds.toFixed(2)} · Odd @{pm.odd_odds.toFixed(2)}</span>
-                          </div>
-                        )}
-                        {pm.caught_odds !== undefined && pm.not_caught_odds !== undefined && (
-                          <div className="flex items-center justify-between text-slate-400">
-                            <span>Catch Out</span>
-                            <span>Caught @{pm.caught_odds.toFixed(2)} · No @{pm.not_caught_odds.toFixed(2)}</span>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    <div className="flex items-center justify-between text-xs font-mono bg-[#141925] rounded-lg px-3 py-1.5">
+                      <span>Expected Wickets: <strong className="text-[#FEE100]">{bw.expected_wickets}</strong></span>
+                      <span>Economy: <strong className="text-sky-300">{bw.expected_economy}/ov</strong></span>
+                    </div>
+                    <ProbBar
+                      labelLeft="1+ Wicket"
+                      probLeft={bw.one_plus_prob}
+                      labelRight="2+ Wkts"
+                      probRight={bw.two_plus_prob}
+                      highlight="left"
+                    />
+                    <p className="text-[11px] text-slate-400 leading-snug">{bw.reason}</p>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
 
-        {/* Bowler Wicket-Taker Projections (Cricsheet / Beyond-Instinct Hazard Model) */}
-        {mm.bowler_projections && mm.bowler_projections.length > 0 && (
-          <div className="space-y-2 pt-2 border-t border-[#1e2433]">
-            <div className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-              <Target className="w-3.5 h-3.5 text-amber-300" />
-              Bowler Wicket-Taker Projections (xW · 1+ Wkt · 2+ Wkts · Economy)
+      {/* TAB 5: BOUNDARIES & PARTNERSHIPS */}
+      {activeTab === 'specials' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-white">Total Match Sixes</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {mm.bowler_projections.map((bw, idx) => (
-                <div
-                  key={`${bw.player}-${idx}`}
-                  className={`rounded-xl bg-[#0e121b] p-3 space-y-2 border ${
-                    bw.verdict === 'Top Wicket Pick' ? 'border-[#FEE100]/50' : 'border-[#2A2A32]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-white truncate">{bw.player}</span>
-                    <span className="text-[10px] font-mono text-slate-400 shrink-0">{bw.current_figures}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-sky-300">xW: <strong>{bw.expected_wickets}</strong> · Econ {bw.expected_economy}</span>
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
-                        bw.verdict === 'Top Wicket Pick'
-                          ? 'bg-[#FEE100]/20 text-[#FEE100]'
-                          : bw.verdict === 'Value Bowler'
-                            ? 'bg-amber-400/15 text-amber-300'
-                            : 'bg-slate-700/40 text-slate-400'
-                      }`}
-                    >
-                      {bw.verdict}
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-slate-400">{bw.reason}</div>
-                  <div className="pt-1 border-t border-[#1e2433] space-y-1 text-[10px] font-mono">
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-300">1+ Wkt <strong className="text-[#FEE100]">{bw.one_plus_prob}%</strong> @{bw.one_plus_odds.toFixed(2)}</span>
-                      {renderAddBtn(`bw1-${idx}`, 'Bowler 1+ Wicket', `${bw.player} — 1+ Wicket`, bw.one_plus_prob, bw.one_plus_odds)}
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">2+ Wkts <strong className="text-sky-300">{bw.two_plus_prob}%</strong> @{bw.two_plus_odds.toFixed(2)}</span>
-                      {renderAddBtn(`bw2-${idx}`, 'Bowler 2+ Wickets', `${bw.player} — 2+ Wickets`, bw.two_plus_prob, bw.two_plus_odds)}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ProbBar
+              labelLeft={overThreshold(mm.boundaries.sixes_line, 'sixes')}
+              probLeft={mm.boundaries.over_sixes_prob}
+              labelRight={underThreshold(mm.boundaries.sixes_line, 'sixes')}
+              probRight={mm.boundaries.under_sixes_prob}
+              highlight={mm.boundaries.recommendation?.side === 'over' ? 'left' : 'right'}
+            />
+            {mm.boundaries.recommendation && (
+              <RationaleBox
+                pick={mm.boundaries.recommendation.pick}
+                reason={mm.boundaries.recommendation.reason}
+                confidence={mm.boundaries.recommendation.confidence}
+              />
+            )}
           </div>
-        )}
-      </section>
+
+          {mm.first_partnership && (
+            <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
+              <div className="text-xs font-bold text-white">Best 1st Partnership (3-Way)</div>
+              <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
+                <div className="p-2.5 rounded-lg bg-[#0e121b] border border-[#2A2A32]">
+                  <div className="text-[11px] text-slate-400 truncate">{mm.first_partnership.home_team}</div>
+                  <div className="text-sm font-bold text-[#FEE100] mt-0.5">{mm.first_partnership.home_prob}%</div>
+                </div>
+                <div className="p-2.5 rounded-lg bg-[#0e121b] border border-[#2A2A32]">
+                  <div className="text-[11px] text-slate-400">Draw</div>
+                  <div className="text-sm font-bold text-slate-300 mt-0.5">{mm.first_partnership.draw_prob}%</div>
+                </div>
+                <div className="p-2.5 rounded-lg bg-[#0e121b] border border-[#2A2A32]">
+                  <div className="text-[11px] text-slate-400 truncate">{mm.first_partnership.away_team}</div>
+                  <div className="text-sm font-bold text-sky-300 mt-0.5">{mm.first_partnership.away_prob}%</div>
+                </div>
+              </div>
+              {mm.first_partnership.recommendation && (
+                <RationaleBox
+                  pick={mm.first_partnership.recommendation.pick}
+                  reason={mm.first_partnership.recommendation.reason}
+                  confidence={mm.first_partnership.recommendation.confidence}
+                />
+              )}
+            </div>
+          )}
+
+          {mm.boundaries.next_over_four_yes_prob !== undefined && (
+            <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
+              <div className="text-xs font-bold text-white">Next Over Boundary &amp; Dismissal Probabilities</div>
+              <ProbBar
+                labelLeft="Boundary Four: Yes"
+                probLeft={mm.boundaries.next_over_four_yes_prob}
+                labelRight="No"
+                probRight={mm.boundaries.next_over_four_no_prob ?? roundPct(100 - mm.boundaries.next_over_four_yes_prob)}
+              />
+              {mm.boundaries.next_over_six_yes_prob !== undefined && (
+                <ProbBar
+                  labelLeft="Boundary Six: Yes"
+                  probLeft={mm.boundaries.next_over_six_yes_prob}
+                  labelRight="No"
+                  probRight={mm.boundaries.next_over_six_no_prob ?? roundPct(100 - mm.boundaries.next_over_six_yes_prob)}
+                />
+              )}
+              {mm.next_wicket.in_next_over_yes_prob !== undefined && (
+                <ProbBar
+                  labelLeft="Dismissal in Over: Yes"
+                  probLeft={mm.next_wicket.in_next_over_yes_prob}
+                  labelRight="No"
+                  probRight={mm.next_wicket.in_next_over_no_prob ?? roundPct(100 - mm.next_wicket.in_next_over_yes_prob)}
+                />
+              )}
+            </div>
+          )}
+
+          {mm.boundaries.total_fours_even_prob !== undefined && (
+            <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
+              <div className="text-xs font-bold text-white">Match Totals: Even / Odd Splits</div>
+              <ProbBar
+                labelLeft="Total Fours: Even"
+                probLeft={mm.boundaries.total_fours_even_prob}
+                labelRight="Odd"
+                probRight={roundPct(100 - mm.boundaries.total_fours_even_prob)}
+              />
+              {mm.boundaries.total_sixes_even_prob !== undefined && (
+                <ProbBar
+                  labelLeft="Total Sixes: Even"
+                  probLeft={mm.boundaries.total_sixes_even_prob}
+                  labelRight="Odd"
+                  probRight={roundPct(100 - mm.boundaries.total_sixes_even_prob)}
+                />
+              )}
+              {mm.boundaries.total_extras_even_prob !== undefined && (
+                <ProbBar
+                  labelLeft="Total Extras: Even"
+                  probLeft={mm.boundaries.total_extras_even_prob}
+                  labelRight="Odd"
+                  probRight={roundPct(100 - mm.boundaries.total_extras_even_prob)}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
+
+function roundPct(val: number): number {
+  return Math.round(val * 10) / 10;
+}

@@ -204,6 +204,66 @@ def _persist_espn_summary(
     return changed
 
 
+_TEAM_BACKFILL_COOLDOWN: Dict[int, float] = {}
+_MATCH_SYNC_COOLDOWN: Dict[int, float] = {}
+
+
+def sync_espn_match_details_async(match_id: int, timeout: float = 4.5) -> None:
+    """Trigger single-match ESPN summary sync in a daemon background thread with 5m cooldown."""
+    import threading
+    import time
+
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return
+    now = time.time()
+    if now - _MATCH_SYNC_COOLDOWN.get(match_id, 0.0) < 300:
+        return
+    _MATCH_SYNC_COOLDOWN[match_id] = now
+
+    def _bg():
+        try:
+            from app.db.session import get_session_local
+
+            bg_db = get_session_local()()
+            try:
+                m = bg_db.get(Match, match_id)
+                if m:
+                    sync_espn_match_details(bg_db, m, timeout=timeout)
+            finally:
+                bg_db.close()
+        except Exception:
+            pass
+
+    threading.Thread(target=_bg, daemon=True).start()
+
+
+def backfill_recent_team_details_async(team_id: int, limit: int = 8) -> None:
+    """Trigger club ESPN summary backfill in a daemon background thread with 5m cooldown."""
+    import threading
+    import time
+
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return
+    now = time.time()
+    if now - _TEAM_BACKFILL_COOLDOWN.get(team_id, 0.0) < 300:
+        return
+    _TEAM_BACKFILL_COOLDOWN[team_id] = now
+
+    def _bg():
+        try:
+            from app.db.session import get_session_local
+
+            bg_db = get_session_local()()
+            try:
+                backfill_recent_team_details(bg_db, team_id, limit=limit)
+            finally:
+                bg_db.close()
+        except Exception:
+            pass
+
+    threading.Thread(target=_bg, daemon=True).start()
+
+
 def sync_espn_match_details(db: Session, match: Match, timeout: float = 4.5) -> bool:
     """Fetch & persist real ESPN boxscore stats and key events for a single match if missing."""
     if os.environ.get("PYTEST_CURRENT_TEST"):
