@@ -15,6 +15,7 @@ import { TennisMatchItem } from '../api/types';
 import { DateSliderTabs } from '../components/matches/DateSliderTabs';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { MultiSportLedgerCard } from '../components/sports/MultiSportLedgerCard';
+import { CrossSportSlipsBanner } from '../components/sports/CrossSportSlipsBanner';
 import {
   TxBadge,
   TxCard,
@@ -101,18 +102,28 @@ export const TennisPage: React.FC = () => {
   const liveMatches = filteredMatches.filter((m) => m.status === 'LIVE');
   const otherMatches = filteredMatches.filter((m) => m.status !== 'LIVE');
 
-  // Curated Tennis Slips from active/upcoming matches
-  const activeMatches = useMemo(() => rawMatches.filter((m) => m.status !== 'FINISHED'), [rawMatches]);
+  // Curated Tennis Slips from selected date's matches (active on today/future, settled on past dates)
+  const slipPool = useMemo(() => {
+    const active = rawMatches.filter((m) => m.status !== 'FINISHED');
+    return active.length > 0 ? active : rawMatches;
+  }, [rawMatches]);
   const curatedSlips = useMemo(() => {
-    if (!activeMatches.length) return [];
-    const sortedFav = [...activeMatches].sort(
+    if (!slipPool.length) return [];
+    const sortedFav = [...slipPool].sort(
       (a, b) => Math.max(b.prediction.winner.home_prob, b.prediction.winner.away_prob) - Math.max(a.prediction.winner.home_prob, a.prediction.winner.away_prob),
     );
     const banker = sortedFav.slice(0, 3);
-    const gamesPicks = activeMatches.slice(0, 3);
+    const gamesPicks = slipPool.slice(0, 3);
     const buildSlip = (title: string, badge: string, items: TennisMatchItem[], pickMode: 'winner' | 'games') => {
       const legs = items.map((m) => {
         const rec = pickMode === 'games' ? m.prediction.top_recommendations[1] : m.prediction.top_recommendations[0];
+        const favSide = m.prediction.winner.home_prob >= m.prediction.winner.away_prob ? 'home' : 'away';
+        const legOutcome =
+          m.status === 'FINISHED'
+            ? (favSide === 'home' && m.home_team.winner) || (favSide === 'away' && m.away_team.winner)
+              ? 'WON'
+              : 'LOST'
+            : 'PENDING';
         return {
           event_id: m.event_id,
           fixture: m.name,
@@ -122,6 +133,7 @@ export const TennisPage: React.FC = () => {
           prob: rec?.prob || 55,
           odds: rec?.odds || 1.75,
           kickoff: m.start_time_utc,
+          outcome: legOutcome,
         };
       });
       const totalOdds = legs.reduce((acc, l) => acc * l.odds, 1);
@@ -132,7 +144,7 @@ export const TennisPage: React.FC = () => {
       buildSlip('Tennis Safe Banker Treble', 'Surface Elo', banker, 'winner'),
       buildSlip('Total Games & Tiebreak Acca', 'Hold/Break', gamesPicks, 'games'),
     ];
-  }, [activeMatches]);
+  }, [slipPool]);
 
   const renderCard = (m: TennisMatchItem) => {
     const w = m.prediction.winner;
@@ -365,7 +377,12 @@ export const TennisPage: React.FC = () => {
                           <div className="font-semibold text-white truncate">{lg.fixture}</div>
                           <div className="text-[10px] font-mono text-slate-400 truncate">{lg.league} · {lg.pick}</div>
                         </div>
-                        <span className="font-mono font-bold text-brand-500 shrink-0">@{lg.odds.toFixed(2)}</span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {lg.outcome !== 'PENDING' && (
+                            <TxBadge tone={lg.outcome === 'WON' ? 'success' : 'danger'}>{lg.outcome}</TxBadge>
+                          )}
+                          <span className="font-mono font-bold text-brand-500">@{lg.odds.toFixed(2)}</span>
+                        </div>
                       </Link>
                     ))}
                   </div>
@@ -373,6 +390,7 @@ export const TennisPage: React.FC = () => {
               ))}
             </div>
           )}
+          <CrossSportSlipsBanner selectedDate={allSlateMode ? todayStr : (selectedDate || todayStr)} />
         </div>
       )}
 

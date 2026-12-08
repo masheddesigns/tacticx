@@ -61,7 +61,8 @@ def fetch_tennis_matches(
 ) -> Dict[str, Any]:
     """Fetch live & upcoming ATP/WTA tennis matches from ESPN Tennis Scoreboard."""
     tzinfo = _resolve_tz(tz)
-    cache_key = f"tn:{tour or 'all'}"
+    date_param = f"?dates={date.replace('-', '')}" if date else ""
+    cache_key = f"tn:{tour or 'all'}:{date or 'today'}"
     now = time.time()
     cached = _CACHE.get(cache_key)
     if cached and (now - cached["ts"] < _TTL):
@@ -71,7 +72,7 @@ def fetch_tennis_matches(
         for t in CURATED_TENNIS_TOURNAMENTS:
             if tour and tour.lower() not in ("all", t.key, t.espn_slug):
                 continue
-            raw = _fetch_json(f"https://site.api.espn.com/apis/site/v2/sports/tennis/{t.espn_slug}/scoreboard")
+            raw = _fetch_json(f"https://site.api.espn.com/apis/site/v2/sports/tennis/{t.espn_slug}/scoreboard{date_param}")
             if not raw:
                 continue
             for ev in raw.get("events") or []:
