@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0B0B0D" />
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#2A2A32" stroke-width="12" />
+  <rect x="76" y="136" width="360" height="240" rx="44" fill="#FEE100" />
+  <text
+    x="256"
+    y="296"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, sans-serif"
+    font-weight="900"
+    font-size="168"
+    letter-spacing="-6"
+    fill="#0B0B0D"
+  >TX</text>
+</svg>

@@ -32,12 +32,14 @@ import { MatchRow } from '../components/matches/MatchRow';
 import { DateSliderTabs } from '../components/matches/DateSliderTabs';
 import { DailyAIPredictionsSection } from '../components/dashboard/DailyAIPredictionsSection';
 import { TournamentFuturesSection } from '../components/sports/TournamentFuturesSection';
+import { CrossSportSlipsBanner } from '../components/sports/CrossSportSlipsBanner';
 import { getLeagueMeta } from './MatchExplorerPage';
 import { getLeaguePriority } from '../lib/leagueLogos';
 import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay, detectLocalTimeZone, getSavedTimeZone, setSavedTimeZone } from '../lib/utils';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 import { Badge } from '../components/common/Badge';
+import { TxTabBar } from '../components/ui/DesignSystem';
 
 const TRACKED_COMPETITION_CARDS: Array<{ code: string; name: string; season: string; aliasCode?: string }> = [
   { code: 'EPL', name: 'Premier League', season: '2026/27 Season' },
@@ -80,6 +82,7 @@ export const DashboardPage: React.FC = () => {
   const [selectedStatus, setSelectedStatus] = useState<string | undefined>(undefined);
   const [selectedLeague, setSelectedLeague] = useState<string | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [footballTab, setFootballTab] = useState<'fixtures' | 'slips' | 'futures'>('fixtures');
 
   // Automatically keep date in sync when midnight rolls over or time advances
   useEffect(() => {
@@ -251,50 +254,41 @@ export const DashboardPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
       {dashError && <ErrorCard error={dashError as Error} title="Dashboard Telemetry Degraded" />}
 
-      {/* 1. FotMob Top Match Header & KPI Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-[#2A2A32]">
+      {/* Header (Aligned with Cricket & Basketball) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2.5">
-            <Trophy className="w-6 h-6 text-[#FEE100]" />
-            <h1 className="text-2xl font-extrabold tracking-tight text-white font-sans">
-              Matches & Live Scores
-            </h1>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
+            <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-brand-500" />
+            <span>Football Intelligence &amp; Matchups</span>
             <Badge variant={isEngineReady ? 'success' : 'warning'} size="sm">
-              {isEngineReady ? 'FotMob Live Feed' : 'Degraded'}
+              {isEngineReady ? 'Live Feed' : 'Degraded'}
             </Badge>
-          </div>
-          <p className="text-xs text-slate-400 mt-1 font-sans">
-            Real-time live fixtures, minutes, scores, mathematical market probabilities & MiroFish AI.
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Real-time fixtures, scores, mathematical market probabilities &amp; MiroFish AI predictions
           </p>
         </div>
 
-        {/* Quick Stats Badges */}
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs font-mono tabular-nums">
-            <span
-              className={`w-2 h-2 rounded-full bg-fotmob-red ${
-                liveMatches.length > 0 ? 'animate-ping' : 'opacity-60'
-              }`}
-            />
-            <span className="text-fotmob-red font-bold">{liveMatches.length}</span>
-            <span className="text-[#9ca3af] font-sans">Live In-Play</span>
-          </div>
-
-          <div className="px-3 py-1.5 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs font-mono tabular-nums">
-            <span className="text-[#FEE100] font-bold">{totalFixtures}</span>
-            <span className="text-[#9ca3af] ml-1.5 font-sans">Fixtures</span>
-          </div>
-
-          <div
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#141417] border border-[#2A2A32] text-[11px] font-mono tabular-nums text-[#FEE100]"
-            title="Automatic live updates every 10 seconds"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FEE100]" />
-            <span>Auto-Sync 10s</span>
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <TxTabBar
+            activeTab={footballTab}
+            onChange={(next) => {
+              setFootballTab(next);
+              if (next === 'slips') {
+                document.getElementById('football-slips')?.scrollIntoView({ behavior: 'smooth' });
+              } else if (next === 'futures') {
+                document.getElementById('football-futures')?.scrollIntoView({ behavior: 'smooth' });
+              }
+            }}
+            tabs={[
+              { id: 'fixtures', label: 'Fixtures', icon: Calendar, count: totalFixtures },
+              { id: 'slips', label: 'Slips & Picks', icon: Sparkles },
+              { id: 'futures', label: 'Title & Top 4', icon: Trophy },
+            ]}
+          />
 
           <button
             onClick={() => {
@@ -302,10 +296,10 @@ export const DashboardPage: React.FC = () => {
               refetchMatches();
             }}
             disabled={isMatchesFetching}
-            className="p-2 rounded-lg border border-[#2A2A32] bg-[#141417] text-slate-300 hover:text-white hover:border-[#FEE100]/50 transition-colors disabled:opacity-50"
+            className="p-2 rounded-xl border border-surface-border bg-surface-card text-slate-300 hover:text-white hover:border-brand-500/50 transition-colors disabled:opacity-50"
             title="Refresh Live Scores"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isMatchesFetching ? 'animate-spin text-[#FEE100]' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isMatchesFetching ? 'animate-spin text-brand-500' : ''}`} />
           </button>
         </div>
       </div>
@@ -400,7 +394,9 @@ export const DashboardPage: React.FC = () => {
       )}
 
       {/* 3. Daily AI Predictions & Rankings Section (Ranked Outcomes, Top Bankers, League-Wise) */}
-      <DailyAIPredictionsSection
+      <div id="football-slips" className="space-y-5">
+        <CrossSportSlipsBanner selectedDate={selectedDate || todayStr} />
+        <DailyAIPredictionsSection
         rankedPredictions={dailySlipsData?.ranked_predictions || []}
         slips={dailySlipsData?.slips || []}
         dateStr={selectedDate || todayStr}
@@ -410,6 +406,7 @@ export const DashboardPage: React.FC = () => {
         onRetry={() => refetchDailySlips()}
         onDateChange={handleSelectDay}
       />
+      </div>
 
       {/* 4. FotMob Hierarchical League-Grouped Fixture Cards */}
       <div className="space-y-4">

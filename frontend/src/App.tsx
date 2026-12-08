@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navbar } from './components/layout/Navbar';
+import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { Footer } from './components/layout/Footer';
 import { ApplicationErrorBoundary } from './components/common/ApplicationErrorBoundary';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
@@ -72,7 +73,7 @@ export const App: React.FC = () => {
         <BrowserRouter>
           <div className="flex flex-col min-h-screen bg-[#0B0B0D] text-slate-100 font-sans selection:bg-[#FEE100]/20 selection:text-[#FEE100]">
             <Navbar />
-            <main className="flex-1">
+            <main className="flex-1 pb-20 md:pb-0">
               <Suspense
                 fallback={
                   <div className="max-w-7xl mx-auto px-4 py-16 flex items-center justify-center">
@@ -103,6 +104,7 @@ export const App: React.FC = () => {
               </Suspense>
             </main>
             <Footer />
+            <MobileBottomNav />
             <SlipBuilderDrawer />
           </div>
         </BrowserRouter>

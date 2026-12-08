@@ -10,7 +10,6 @@ import {
   Plus,
   Radio,
   RefreshCw,
-  Search,
   Sparkles,
   Trophy,
 } from 'lucide-react';
@@ -20,6 +19,14 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { DateSliderTabs } from '../components/matches/DateSliderTabs';
 import { CricketSlipsSection } from '../components/sports/CricketSlipsSection';
 import { TournamentFuturesSection } from '../components/sports/TournamentFuturesSection';
+import {
+  TxBadge,
+  TxCard,
+  TxEmptyState,
+  TxSearchInput,
+  TxSectionHeader,
+  TxTabBar,
+} from '../components/ui/DesignSystem';
 import { useSlipBuilder } from '../context/SlipBuilderContext';
 import { formatDayDisplay, getSavedTimeZone, getTodayString } from '../lib/utils';
 
@@ -181,52 +188,73 @@ export const CricketPage: React.FC = () => {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      {/* 1. Date Navigation Bar (Matching Football DashboardPage) */}
-      <DateSliderTabs
-        selectedDate={selectedDate}
-        onSelectDate={(d) => {
-          setSelectedDate(d || todayStr);
-          if (status === 'LIVE') setStatus('all');
-        }}
-        selectedStatus={status === 'LIVE' ? 'LIVE' : undefined}
-        onSelectStatus={(s) => setStatus(s === 'LIVE' ? 'LIVE' : 'all')}
-        timeZone={timeZone}
-        onTimeZoneChange={setTimeZone}
-        liveCount={counts?.live || 0}
-      />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+      {/* Header (Aligned with Basketball & Football) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
+            <Trophy className="w-5 h-5 sm:w-6 sm:h-6 text-brand-500" />
+            <span>Cricket Intelligence &amp; Matchups</span>
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Test · ODI · T20I · IPL · BBL — Live Win Probabilities, Session Targets, Player Props &amp; Slips
+          </p>
+        </div>
+
+        <TxTabBar
+          activeTab={activeTab}
+          onChange={switchTab}
+          tabs={[
+            { id: 'fixtures', label: 'Fixtures', icon: Calendar, count: data?.matches?.length ?? 0 },
+            { id: 'slips', label: 'Slips & Picks', icon: Sparkles },
+            { id: 'futures', label: 'Title & Top 4', icon: Crown },
+          ]}
+        />
+      </div>
+
+      {/* 1. Date Navigation Bar (Matching Basketball & Football) */}
+      {(activeTab === 'fixtures' || activeTab === 'slips') && (
+        <DateSliderTabs
+          selectedDate={selectedDate}
+          onSelectDate={(d) => {
+            setSelectedDate(d || todayStr);
+            if (status === 'LIVE') setStatus('all');
+          }}
+          selectedStatus={status === 'LIVE' ? 'LIVE' : undefined}
+          onSelectStatus={(s) => setStatus(s === 'LIVE' ? 'LIVE' : 'all')}
+          timeZone={timeZone}
+          onTimeZoneChange={setTimeZone}
+          liveCount={counts?.live || 0}
+        />
+      )}
 
       {/* 2. Live In-Play Cricket Banner on Top (Whenever live matches exist) */}
-      {liveMatches.length > 0 && (
-        <section className="rounded-2xl border border-[#FEE100]/25 bg-[#0e1518] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Radio className="w-4 h-4 text-[#FEE100] animate-pulse" />
-              <h2 className="text-sm font-bold text-white">
-                Live In-Play Cricket ({liveMatches.length})
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => cricketQuery.refetch()}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#141c20] text-slate-300 border border-[#2A2A32] hover:text-white"
-            >
-              <RefreshCw className={`w-3 h-3 ${cricketQuery.isFetching ? 'animate-spin text-[#FEE100]' : ''}`} />
-              <span>Sync Live</span>
-            </button>
-          </div>
+      {activeTab === 'fixtures' && liveMatches.length > 0 && (
+        <TxCard variant="accent" className="space-y-3">
+          <TxSectionHeader
+            icon={Radio}
+            title={`Live In-Play Cricket (${liveMatches.length})`}
+            right={
+              <button
+                type="button"
+                onClick={() => cricketQuery.refetch()}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-surface-cardMuted text-slate-300 border border-surface-border hover:text-white transition-colors"
+              >
+                <RefreshCw className={`w-3 h-3 ${cricketQuery.isFetching ? 'animate-spin text-brand-500' : ''}`} />
+                <span>Sync Live</span>
+              </button>
+            }
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {liveMatches.slice(0, 6).map((m) => (
               <Link
                 key={m.event_id}
                 to={`/cricket/matches/${m.event_id}`}
-                className="rounded-xl border border-[#FEE100]/20 bg-[#11191d] hover:border-[#FEE100]/50 p-3.5 space-y-2.5 transition-all"
+                className="rounded-xl border border-brand-500/25 bg-surface-base hover:border-brand-500/55 p-3.5 space-y-2.5 transition-all"
               >
                 <div className="flex items-center justify-between text-[10px]">
-                  <span className="font-mono uppercase text-[#FEE100] font-semibold">
-                    ● LIVE · {m.format_label}
-                  </span>
+                  <TxBadge tone="live">● LIVE · {m.format_label}</TxBadge>
                   <span className="text-slate-400 truncate max-w-[160px]">{m.league.name}</span>
                 </div>
                 <div className="space-y-1.5">
@@ -240,8 +268,8 @@ export const CricketPage: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between text-[10px] pt-1.5 border-t border-white/5">
-                  <span className="text-[#FEE100] font-semibold">
+                <div className="flex items-center justify-between text-[10px] pt-1.5 border-t border-surface-border">
+                  <span className="text-brand-500 font-semibold">
                     {m.home_team.short_name} {m.intelligence.home_win_prob}% · {m.away_team.short_name} {m.intelligence.away_win_prob}%
                   </span>
                   <span className="text-slate-400 truncate ml-2">{m.intelligence.projected_total}</span>
@@ -249,143 +277,89 @@ export const CricketPage: React.FC = () => {
               </Link>
             ))}
           </div>
-        </section>
+        </TxCard>
       )}
 
-      {/* 3. Workspace Switcher & Day Summary */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2A2A32] bg-[#111520] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => switchTab('fixtures')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === 'fixtures'
-                ? 'bg-[#FEE100] text-[#0B0B0D]'
-                : 'text-slate-300 hover:text-white bg-[#0d111a]'
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>{dayDisplay} Fixtures &amp; Predictions ({data?.matches?.length ?? 0})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => switchTab('slips')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === 'slips'
-                ? 'bg-[#FEE100] text-[#0B0B0D]'
-                : 'text-slate-300 hover:text-white bg-[#0d111a]'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Slips &amp; High Return</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => switchTab('futures')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              activeTab === 'futures'
-                ? 'bg-[#FEE100] text-[#0B0B0D]'
-                : 'text-slate-300 hover:text-white bg-[#0d111a]'
-            }`}
-          >
-            <Crown className="w-3.5 h-3.5" />
-            <span>Title &amp; Top 4 Forecast</span>
-          </button>
-        </div>
-
-        {counts && (
-          <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400">
-            <span>Intl <strong className="text-amber-300">{counts.international}</strong></span>
-            <span>Test <strong className="text-amber-300">{counts.test}</strong></span>
-            <span>ODI <strong className="text-sky-300">{counts.odi}</strong></span>
-            <span>T20 <strong className="text-[#FEE100]">{counts.t20}</strong></span>
-          </div>
-        )}
-      </div>
-
-      {/* 4. Day's Predictions & Slips + Day's Fixtures (Fixtures Tab) */}
+      {/* 3. Day's Fixtures (Fixtures Tab) */}
       {activeTab === 'fixtures' && (
-        <div className="space-y-6">
-          {/* That Day's AI Predictions & Curated Slips */}
-          <CricketSlipsSection selectedDate={selectedDate} />
+        <div className="space-y-4">
+          {/* Clean Filter Toolbar (Matching BasketballPage) */}
+          <TxCard className="p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center rounded-xl bg-surface-base p-1 border border-surface-border">
+                  {(
+                    [
+                      { id: 'all', label: 'All' },
+                      { id: 'international', label: 'International' },
+                      { id: 'major_domestic', label: 'Main Domestic' },
+                      { id: 'domestic', label: 'All Domestic' },
+                    ] as { id: ScopeFilter; label: string }[]
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => updateScope(item.id)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                        scope === item.id ? 'bg-brand-500 text-surface-base' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
 
-          {/* Clean Filter Toolbar */}
-          <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center rounded-lg bg-[#0d111a] p-1 border border-[#2A2A32]">
-                {(
-                  [
-                    { id: 'all', label: 'All' },
-                    { id: 'international', label: 'International' },
-                    { id: 'major_domestic', label: 'Main Domestic' },
-                    { id: 'domestic', label: 'All Domestic' },
-                  ] as { id: ScopeFilter; label: string }[]
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => updateScope(item.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                      scope === item.id ? 'bg-[#FEE100]/20 text-[#FEE100]' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+                <div className="flex items-center rounded-xl bg-surface-base p-1 border border-surface-border">
+                  {(
+                    [
+                      { id: 'all', label: 'All' },
+                      { id: 'TEST', label: 'Test' },
+                      { id: 'ODI', label: 'ODI' },
+                      { id: 'T20', label: 'T20' },
+                    ] as { id: FormatFilter; label: string }[]
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => updateFormat(item.id)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                        format === item.id ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="flex items-center rounded-lg bg-[#0d111a] p-1 border border-[#2A2A32]">
-                {(
-                  [
-                    { id: 'all', label: 'All' },
-                    { id: 'TEST', label: 'Test / FC' },
-                    { id: 'ODI', label: 'ODI / List A' },
-                    { id: 'T20', label: 'T20 / T20I' },
-                  ] as { id: FormatFilter; label: string }[]
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => updateFormat(item.id)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
-                      format === item.id ? 'bg-sky-500/20 text-sky-300' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative w-full sm:w-60">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
+              <TxSearchInput
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={setSearch}
                 placeholder="Search team, series, Test, ODI..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#0d111a] border border-[#2A2A32] text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-[#FEE100]/50"
+                className="w-full sm:w-64"
               />
             </div>
-          </div>
+          </TxCard>
 
-          {/* Day's Fixtures Grouped by Series/League (FotMob-style rows) */}
+          {/* Day's Fixtures Grouped by Series/League */}
           {cricketQuery.isLoading ? (
             <div className="py-12 flex justify-center">
               <LoadingSpinner label={`Loading Cricket fixtures for ${dayDisplay}...`} />
             </div>
           ) : groupedByLeague.length === 0 ? (
-            <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-8 text-center text-sm text-slate-400">
-              No cricket fixtures found for {dayDisplay} with the current filters.
-            </div>
+            <TxEmptyState
+              icon={Trophy}
+              title={`No Cricket fixtures found for ${dayDisplay}`}
+              description="Try another date on the calendar or reset the scope/format filters."
+            />
           ) : (
             <div className="space-y-4">
               {groupedByLeague.map((group) => (
                 <section
                   key={`${group.leagueName}-${group.scope}`}
-                  className="rounded-xl border border-[#2A2A32] bg-[#111520] overflow-hidden"
+                  className="rounded-2xl border border-surface-border bg-surface-card overflow-hidden"
                 >
-                  <div className="flex items-center justify-between px-4 py-2.5 bg-[#161b28] border-b border-[#2A2A32]">
+                  <div className="flex items-center justify-between px-4 py-2.5 bg-surface-cardMuted border-b border-surface-border">
                     <div className="flex items-center gap-2">
                       <Globe className="w-3.5 h-3.5 text-[#FEE100]" />
                       <h2 className="text-xs font-semibold text-white">{group.leagueName}</h2>

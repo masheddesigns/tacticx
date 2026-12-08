@@ -9,15 +9,18 @@ import {
   History,
   MapPin,
   Plus,
+  Share2,
   ShieldCheck,
   Sparkles,
   Swords,
 } from 'lucide-react';
 import { apiClient } from '../api/client';
-import { CricketHistoryItem } from '../api/types';
+import { CricketHistoryItem, DailyPredictionSlip } from '../api/types';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { ShareSlipModal } from '../components/dashboard/ShareSlipModal';
 import { CricketMicroMarketsSection } from '../components/sports/CricketMicroMarketsSection';
 import { useSlipBuilder } from '../context/SlipBuilderContext';
+import { getSavedTimeZone } from '../lib/utils';
 
 function formatLocalTime(iso: string): string {
   if (!iso) return 'TBD';
@@ -58,6 +61,7 @@ const TeamBadge: React.FC<{ logo: string; name: string; shortName: string }> = (
 export const CricketMatchDetailPage: React.FC = () => {
   const { eventId = '' } = useParams<{ eventId: string }>();
   const [historyTab, setHistoryTab] = useState<'h2h' | 'recent' | 'table'>('h2h');
+  const [shareOpen, setShareOpen] = useState(false);
   const { toggleLeg, hasLeg } = useSlipBuilder();
 
   const query = useQuery({
@@ -159,6 +163,14 @@ export const CricketMatchDetailPage: React.FC = () => {
             <Globe className="w-3.5 h-3.5 text-[#FEE100]" />
             {m.league.name}
           </span>
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900] transition-colors"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>Share Match</span>
+          </button>
         </div>
       </div>
 
@@ -494,6 +506,45 @@ export const CricketMatchDetailPage: React.FC = () => {
           </div>
         )}
       </section>
+
+      <ShareSlipModal
+        isOpen={shareOpen}
+        onClose={() => setShareOpen(false)}
+        slip={{
+          type: 'cricket_match',
+          selections_count: 1,
+          title: `${m.name} (${m.format_label})`,
+          badge: m.status === 'LIVE' ? 'LIVE CRICKET' : m.format_label,
+          description: m.intelligence.projected_total || m.league.name,
+          source_tag: 'TACTICX CRICKET AI',
+          total_odds: Number(
+            Math.max(1.04, (100 / Math.max(m.intelligence.home_win_prob, m.intelligence.away_win_prob, 10)) * 0.96).toFixed(2),
+          ),
+          win_probability: Math.max(m.intelligence.home_win_prob, m.intelligence.away_win_prob),
+          recommended_stake: '3u',
+          ev_edge: m.intelligence.projected_total,
+          outcome_status: 'PENDING',
+          picks: [
+            {
+              match_id: Number(m.event_id) || 0,
+              fixture: m.name,
+              league: `${m.format_label} · ${m.league.name}`,
+              league_code: 'CRICKET',
+              market: 'Match Winner',
+              pick: `${m.intelligence.home_win_prob >= m.intelligence.away_win_prob ? m.home_team.name : m.away_team.name} Win`,
+              odds: Number(
+                Math.max(1.04, (100 / Math.max(m.intelligence.home_win_prob, m.intelligence.away_win_prob, 10)) * 0.96).toFixed(2),
+              ),
+              probability: Math.max(m.intelligence.home_win_prob, m.intelligence.away_win_prob) / 100,
+              confidence: 'HIGH',
+              ev_edge: m.intelligence.projected_total,
+              kickoff_at: m.start_time_utc,
+            },
+          ],
+        } as DailyPredictionSlip}
+        dateStr={(m.start_time_utc || new Date().toISOString()).slice(0, 10)}
+        timeZone={getSavedTimeZone()}
+      />
     </div>
   );
 };

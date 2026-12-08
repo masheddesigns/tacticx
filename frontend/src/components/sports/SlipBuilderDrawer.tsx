@@ -34,20 +34,31 @@ export const SlipBuilderDrawer: React.FC = () => {
 
   const hasCricket = legs.some((l) => l.sport === 'cricket');
   const hasFootball = legs.some((l) => l.sport === 'football');
+  const hasBasketball = legs.some((l) => l.sport === 'basketball');
+  const sportCount = [hasCricket, hasFootball, hasBasketball].filter(Boolean).length;
 
   const builtSlip: DailyPredictionSlip = useMemo(
     () => ({
       type: 'custom',
       selections_count: legs.length,
       title:
-        hasCricket && hasFootball
-          ? 'Custom Multi-Sport Accumulator'
+        sportCount > 1
+          ? 'Custom Merged Multi-Sport Slip'
           : hasCricket
           ? 'Custom Cricket Accumulator'
+          : hasBasketball
+          ? 'Custom Basketball Accumulator'
           : 'Custom Football Accumulator',
-      badge: `${legs.length}-Leg Custom Slip`,
+      badge: `${legs.length}-Leg ${sportCount > 1 ? 'Merged' : 'Custom'} Slip`,
       description: `User-curated ${legs.length}-leg slip (${stakeUnits}u -> ${potentialReturn}u)`,
-      source_tag: hasCricket && !hasFootball ? 'TACTICX CRICKET AI' : 'TACTICX CUSTOM SLIP',
+      source_tag:
+        sportCount > 1
+          ? 'TACTICX MERGED SLIP'
+          : hasCricket
+          ? 'TACTICX CRICKET AI'
+          : hasBasketball
+          ? 'TACTICX BASKETBALL AI'
+          : 'TACTICX CUSTOM SLIP',
       total_odds: totalOdds,
       win_probability: winProbPct,
       recommended_stake: `${stakeUnits}u`,
@@ -57,7 +68,12 @@ export const SlipBuilderDrawer: React.FC = () => {
         match_id: l.match_id,
         fixture: l.fixture,
         league: l.league,
-        league_code: l.sport === 'cricket' ? 'CRICKET' : l.league,
+        league_code:
+          l.sport === 'cricket'
+            ? 'CRICKET'
+            : l.sport === 'basketball'
+            ? 'BASKETBALL'
+            : l.league,
         market: l.market,
         pick: l.pick,
         odds: l.odds,
@@ -67,7 +83,7 @@ export const SlipBuilderDrawer: React.FC = () => {
         kickoff_utc: l.kickoff_utc,
       })),
     }),
-    [legs, stakeUnits, potentialReturn, totalOdds, winProbPct, hasCricket, hasFootball],
+    [legs, stakeUnits, potentialReturn, totalOdds, winProbPct, hasCricket, hasFootball, hasBasketball, sportCount],
   );
 
   if (legs.length === 0) {
@@ -91,7 +107,7 @@ export const SlipBuilderDrawer: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#FEE100] text-[#0B0B0D] font-bold text-xs shadow-2xl hover:bg-[#e5c900] transition-all"
+          className="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#FEE100] text-[#0B0B0D] font-bold text-xs shadow-2xl hover:bg-[#e5c900] transition-all"
         >
           <Ticket className="w-4 h-4" />
           <span>

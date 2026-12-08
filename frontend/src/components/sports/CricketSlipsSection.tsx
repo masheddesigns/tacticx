@@ -19,6 +19,7 @@ import { apiClient } from '../../api/client';
 import { CricketPickItem, DailyPredictionSlip } from '../../api/types';
 import { ShareSlipModal, buildSlipShareText } from '../dashboard/ShareSlipModal';
 import { useSlipBuilder } from '../../context/SlipBuilderContext';
+import { CrossSportSlipsBanner } from './CrossSportSlipsBanner';
 
 type SlipTab = 'slips' | 'live' | 'high_prob' | 'outcomes';
 
@@ -53,6 +54,43 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
 
   const data = query.data;
   const summary = data?.summary;
+
+  const curatedWithLive = useMemo(() => {
+    const base = data?.curated_slips || [];
+    const livePicks = (data?.live_picks || []).slice(0, 4);
+    const hasLiveSlip = base.some((s) => s.title.toLowerCase().includes('live'));
+    if (livePicks.length === 0 || hasLiveSlip) return base;
+    const totalOdds = Number(livePicks.reduce((acc, p) => acc * Math.max(1.02, p.odds), 1).toFixed(2));
+    const winProb = Number((livePicks.reduce((acc, p) => acc * (p.probability / 100), 1) * 100).toFixed(1));
+    const liveSlip: DailyPredictionSlip & { id?: string } = {
+      id: 'cricket-live-only',
+      type: 'live_only',
+      selections_count: livePicks.length,
+      title: 'Live Cricket Only Slip',
+      badge: 'Just Live Games',
+      description: 'Strictly currently LIVE in-play Cricket fixtures.',
+      source_tag: 'TACTICX CRICKET LIVE',
+      total_odds: totalOdds,
+      win_probability: winProb,
+      recommended_stake: '3u',
+      ev_edge: `${livePicks.length} Live Legs`,
+      outcome_status: 'PENDING',
+      picks: livePicks.map((p) => ({
+        match_id: Number(p.event_id) || 0,
+        fixture: p.fixture,
+        league: `${p.format_label} · ${p.league}`,
+        league_code: 'CRICKET',
+        market: p.market,
+        pick: p.pick,
+        odds: p.odds,
+        probability: p.probability / 100,
+        confidence: p.probability >= 75 ? 'VERY HIGH' : p.probability >= 62 ? 'HIGH' : 'MEDIUM',
+        ev_edge: p.tactical_edge,
+        kickoff_utc: p.start_time_utc,
+      })),
+    };
+    return [liveSlip, ...base];
+  }, [data]);
 
   const handleCopySlip = async (slip: DailyPredictionSlip & { id?: string }) => {
     const text = buildSlipShareText(slip, todayStr);
@@ -220,7 +258,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Curated Slips &amp; High Return ({data?.curated_slips?.length ?? 0})</span>
+          <span>Curated &amp; Live Slips ({curatedWithLive.length})</span>
         </button>
 
         <button
@@ -270,7 +308,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
         </div>
       ) : activeTab === 'slips' ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {(data?.curated_slips || []).map((slip) => (
+          {curatedWithLive.map((slip) => (
             <div
               key={slip.id || slip.title}
               className="rounded-2xl border border-[#2A2A32] bg-[#0B0B0D] overflow-hidden flex flex-col justify-between shadow-lg"
@@ -404,6 +442,8 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
           )}
         </div>
       )}
+
+      <CrossSportSlipsBanner selectedDate={selectedDate} />
 
       <ShareSlipModal
         isOpen={Boolean(shareSlip)}

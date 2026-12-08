@@ -144,7 +144,7 @@ export const Navbar: React.FC = () => {
               <div className="flex flex-col">
                 <span className="font-bold text-sm tracking-tight text-white flex items-center gap-1.5 font-sans">
                   TacticX
-                  <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#1D1D22] text-slate-400 font-medium border border-[#2A2A32]">
+                  <span className="hidden sm:inline-block text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#1D1D22] text-slate-400 font-medium border border-[#2A2A32]">
                     v{appVersion}
                   </span>
                 </span>
@@ -156,7 +156,7 @@ export const Navbar: React.FC = () => {
 
             {/* Primary Sport Sections */}
             <nav
-              className="flex items-center gap-1.5 pl-4 border-l border-[#2A2A32]"
+              className="flex items-center gap-1 sm:gap-1.5 pl-2 sm:pl-4 border-l border-[#2A2A32] overflow-x-auto no-scrollbar"
               aria-label="Sport Sections"
             >
               <Link
@@ -207,7 +207,15 @@ export const Navbar: React.FC = () => {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="sm:hidden flex items-center justify-center w-7 h-7 rounded-lg bg-[#141417] border border-[#2A2A32]" title={isHealthy ? 'Engine: Operational' : 'Engine: Degraded'}>
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isHealthy ? 'bg-[#FEE100] shadow-[0_0_8px_rgba(33,231,134,0.7)]' : 'bg-amber-400'
+                }`}
+                aria-hidden="true"
+              />
+            </div>
             <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs font-mono">
               <span
                 className={`w-2 h-2 rounded-full ${
@@ -223,8 +231,8 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Row 2: Context-Aware Sub-Tabs for Active Sport */}
-      <div className="border-t border-[#1c212e] bg-[#0b0e14]/95">
+      {/* Row 2: Context-Aware Sub-Tabs for Active Sport (Desktop always; Mobile for Cricket & Basketball filters) */}
+      <div className={`border-t border-[#1c212e] bg-[#0b0e14]/95 ${isCricket || isBasketball ? 'block' : 'hidden md:block'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
             className="flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar"
@@ -253,14 +261,53 @@ export const Navbar: React.FC = () => {
             ) : isBasketball ? (
               <>
                 {[
-                  { to: '/basketball', label: 'All Basketball', icon: Trophy },
+                  {
+                    to: '/basketball',
+                    label: 'All Fixtures',
+                    icon: Trophy,
+                    active: isBasketball && currentTab === 'fixtures' && !searchParams.get('league'),
+                  },
+                  {
+                    to: '/basketball?league=nba',
+                    label: 'NBA',
+                    icon: Flame,
+                    active: isBasketball && currentTab === 'fixtures' && searchParams.get('league') === 'nba',
+                  },
+                  {
+                    to: '/basketball?league=euroleague',
+                    label: 'EuroLeague',
+                    icon: Globe,
+                    active: isBasketball && currentTab === 'fixtures' && searchParams.get('league') === 'euroleague',
+                  },
+                  {
+                    to: '/basketball?tab=slips',
+                    label: 'Slips & Live Picks',
+                    icon: Sparkles,
+                    active: isBasketball && currentTab === 'slips',
+                  },
+                  {
+                    to: '/basketball?tab=standings',
+                    label: 'Standings',
+                    icon: BarChart2,
+                    active: isBasketball && currentTab === 'standings',
+                  },
+                  {
+                    to: '/basketball?tab=tournaments',
+                    label: 'Leagues',
+                    icon: Calendar,
+                    active: isBasketball && currentTab === 'tournaments',
+                  },
                 ].map((tab) => {
                   const Icon = tab.icon;
                   return (
                     <Link
                       key={tab.to}
                       to={tab.to}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold"
+                      className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                        tab.active
+                          ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
+                          : 'text-slate-400 hover:text-white hover:bg-[#141417]'
+                      }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
                       <span>{tab.label}</span>
