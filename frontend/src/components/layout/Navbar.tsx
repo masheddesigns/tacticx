@@ -21,6 +21,12 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useReadyProbe, useUpcomingMatches } from '../../api/queries';
 import { API_BASE_URL } from '../../api/client';
+import {
+  FootballIcon,
+  CricketIcon,
+  BasketballIcon,
+  TennisIcon,
+} from '../ui/SportIcons';
 
 export const Navbar: React.FC = () => {
   const location = useLocation();
@@ -168,7 +174,7 @@ export const Navbar: React.FC = () => {
                     : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
                 }`}
               >
-                <Activity className="w-3.5 h-3.5" />
+                <FootballIcon className="w-3.5 h-3.5" />
                 <span>Football</span>
               </Link>
 
@@ -180,7 +186,7 @@ export const Navbar: React.FC = () => {
                     : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
                 }`}
               >
-                <Trophy className="w-3.5 h-3.5" />
+                <CricketIcon className="w-3.5 h-3.5" />
                 <span>Cricket</span>
               </Link>
 
@@ -192,7 +198,7 @@ export const Navbar: React.FC = () => {
                     : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
                 }`}
               >
-                <Activity className="w-3.5 h-3.5" />
+                <BasketballIcon className="w-3.5 h-3.5" />
                 <span>Basketball</span>
               </Link>
 
@@ -204,7 +210,7 @@ export const Navbar: React.FC = () => {
                     : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
                 }`}
               >
-                <Trophy className="w-3.5 h-3.5" />
+                <TennisIcon className="w-3.5 h-3.5" />
                 <span>Tennis</span>
               </Link>
             </nav>

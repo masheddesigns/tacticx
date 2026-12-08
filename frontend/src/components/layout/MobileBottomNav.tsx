@@ -15,6 +15,11 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import {
+  CricketIcon,
+  BasketballIcon,
+  TennisIcon,
+} from '../ui/SportIcons';
 
 export const MobileBottomNav: React.FC = () => {
   const location = useLocation();
@@ -39,12 +44,13 @@ export const MobileBottomNav: React.FC = () => {
   const tabs = [
     { to: '/', label: 'Matches', icon: Database, active: isHome },
     { to: '/matches', label: 'Explorer', icon: BarChart2, active: isExplorer },
-    { to: '/cricket', label: 'Cricket', icon: Trophy, active: isCricket },
+    { to: '/cricket', label: 'Cricket', icon: CricketIcon, active: isCricket },
     { to: '/teams', label: 'Teams', icon: Activity, active: isTeams },
   ];
 
   const moreLinks = [
-    { to: '/basketball', label: 'Basketball', desc: 'NBA & EuroLeague matchups', icon: Activity },
+    { to: '/basketball', label: 'Basketball', desc: 'NBA & EuroLeague matchups', icon: BasketballIcon },
+    { to: '/tennis', label: 'Tennis', desc: 'ATP & WTA tours & slips', icon: TennisIcon },
     { to: '/matches?status=SCHEDULED', label: 'Upcoming Fixtures', desc: 'Next 72h schedule', icon: Clock },
     { to: '/system', label: 'System Status', desc: 'Health & database checks', icon: ShieldCheck },
     { to: '/monitoring', label: 'Monitoring', desc: 'Live drift & calibration', icon: BarChart2 },
