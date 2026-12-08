@@ -17,7 +17,7 @@ export const Footer: React.FC = () => {
 
   const commit = versionInfo?.commit || 'latest';
   const buildNum = versionInfo?.build_number ? ` · Build #${versionInfo.build_number}` : '';
-  const phase = versionInfo?.phase || 'Phase 40 · Multi-Sport Engine v2';
+  const phase = versionInfo?.phase || 'Phase 41 · Multi-Sport Basketball & Player Props';
 
   return (
     <footer className="w-full border-t border-[#2A2A32] bg-[#0B0B0D] py-6 text-xs text-slate-500 font-sans mt-auto">

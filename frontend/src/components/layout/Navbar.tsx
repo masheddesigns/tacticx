@@ -42,7 +42,7 @@ export const Navbar: React.FC = () => {
     },
     staleTime: 300_000,
   });
-  const appVersion = versionInfo?.version || '2.5.0';
+  const appVersion = versionInfo?.version || '2.6.0';
   const isHealthy = ready?.status === 'ok' || ready?.checks?.database === 'ok';
   const upcomingCount = upcoming?.data?.length || 0;
 
