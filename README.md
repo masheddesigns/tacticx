@@ -1,104 +1,102 @@
 # TacticX — Multi-Sport Match Intelligence & Probability Engine
 
-**TacticX** is a multi-sport quantitative match intelligence, probability modeling, and scenario simulation platform covering **Football** and **Cricket** (with **Basketball** and **Tennis** on the roadmap).
+**Version:** `v2.6.0` · **Phase:** `Phase 41 · Multi-Sport Basketball & Player Props`
 
-> **Live Web App:** https://tacticx-five.vercel.app
+TacticX is a deterministic, multi-sport quantitative analytics and probability engine covering **Football**, **Cricket**, and **Basketball** with live fixtures, league tables, Parimatch-style micro-markets, player scoring & booking projections, and a cross-sport Custom Slip Builder with PNG image export.
 
----
-
-## Key Capabilities
-
-### 1. Football Intelligence & Market Analytics
-- **Global Coverage (16+ Competitions, 2024–2027)**: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, UEFA Champions League, Saudi Pro League, MLS, Japanese J.League, Brasileirão Série A, Liga Profesional Argentina, ISL, UEFA Nations League, and International Friendlies.
-- **Unified Football Engine v2**:
-  - **Dixon-Coles & Poisson Goal Models**: Expected goals ($\lambda_H, \lambda_A$), low-score correlation adjustments ($\tau$), 1X2 probabilities, Over/Under totals, BTTS, and exact scoreline distributions.
-  - **Time-Decay Elo & Bayesian Shrinkage**: Exponential recency weighting across multi-season match history with shrinkage toward league priors for thin histories.
-  - **Shin (1991) Bookmaker Margin Stripping**: Removes bookmaker overround and favorite-longshot bias to compute true implied probabilities and `+EV` market edges.
-  - **Live In-Play Pace Scanner**: Non-linear second-half decay, red-card xG multipliers, shots on target, and corner surges.
-- **Cross-Competition Match History & H2H**: Full league, cup, and continental head-to-head records and recent form on `/matches/:matchId`.
-- **Football Tournament Winner & Top-4 Forecast**: 400-iteration Monte Carlo season simulation combining Time-Decay Elo, Dixon-Coles match probabilities, and pairwise H2H across remaining fixtures.
-
-### 2. Cricket Intelligence (International & Major Domestic)
-- **Formats & Competitions**: International **Tests**, **ODIs**, and **T20Is**, plus major domestic tournaments including **IPL**, **Big Bash League (BBL)**, **PSL**, **SA20**, **ILT20**, **Syed Mushtaq Ali Trophy (SMAT)**, **Ranji Trophy**, **Sheffield Shield**, **County Championship**, and **CSA 4-Day Series**.
-- **Unified Cricket ML & DLS Resource Engine v2**:
-  - **DLS Remaining Batting Resource Curve**: Smooth resource-remaining model calibrated for Test, ODI, and T20 formats.
-  - **Live Chase & Test Lead Modeling**: Real-time Required Run Rate (RRR) & wickets-in-hand chase win probabilities, 1st-innings run-rate projections, and multi-innings Test lead/deficit modeling.
-  - **21-Day Persisted Match History & Power Rankings**: Tracks recent L5 form (`WWW`, `LLL`), pairwise H2H records, venue pitch/par-score profiles, and live Cricket Power Rankings.
-  - **Live Bookmaker Odds Blending**: Integrates live Cricket `h2h` odds (Shin margin-stripped) with the statistical ensemble.
-- **Dedicated Cricket Match Detail Screen (`/cricket/matches/:eventId`)**: Full scoreboard, DLS resource breakdown, model agreement, market consensus, H2H history, and recent form.
-- **Cricket Tournament Winner & Top-4 Playoff Forecast**: 400-iteration Monte Carlo round-robin + Top-4 knockout simulation.
-
-### 3. MiroFish Qualitative Scenario Simulation
-- Isolated tactical scenario stress-testing layer (`mirofish_contract_v1`) running locally across 7 whitelisted scenarios (`baseline`, `home_strength_up/down`, `away_strength_up/down`, `high_scoring`, `low_scoring`) without mutating core statistical probabilities.
-
-### 4. Betting Slips, Custom Slip Builder & Share Cards
-- **Curated Slips & Accas**: High-Probability Bankers, High-Return Value Accumulators, Live In-Play Momentum Slips, and Verified Outcomes Track Record.
-- **Interactive Custom Slip Builder**: Add picks from Cricket or Football into the floating **My Slip** drawer with live combined odds, win probability, and unit return estimates.
-- **Share & Copy Betting Slip**: Export any slip as a styled **PNG image**, copy image to clipboard, or copy formatted text.
-- **Automatic Local Timezone Detection**: Displays fixtures and schedules in your browser's detected timezone (with manual override).
+> **Analytical Disclaimer:** TacticX provides objective model probabilities, expected goal/run/point projections, and market consensus for research and analytics. Strictly no betting execution or wagering advice.
 
 ---
 
-## System Architecture
+## Key Features by Sport
 
-```
-                      Internet / Client
-                              │
-                              ▼
-                 ┌─────────────────────────┐
-                 │  React + Vite Frontend  │
-                 │  Tailwind + TanStack Q  │
-                 └────────────┬────────────┘
-                              │ REST API (/api/v1)
-                              ▼
-                 ┌─────────────────────────┐
-                 │     FastAPI Backend     │
-                 │  Uvicorn · RateLimit ·  │
-                 │  Unified Engines v2     │
-                 └──────┬────────────┬─────┘
-                        │            │
-            SQLAlchemy  ▼            ▼  External Feeds
-         ┌─────────────────┐      ┌─────────────────────────┐
-         │ SQLite / PG DB  │      │ ESPN Football & Cricket │
-         │ + Cricket Hist  │      │ The Odds API (Shin)     │
-         └─────────────────┘      └─────────────────────────┘
+### 1. Football (`/` · `/matches/:matchId`)
+- **Core Match Engine**: Dixon-Coles bivariate Poisson + Time-Decay Elo + Shin-devigged market consensus + MiroFish scenario & Monte Carlo simulations.
+- **Who Will Score? (Player `xG` & Goalscorers)**: Adapted from [`martineastwood/penaltyblog`](https://github.com/martineastwood/penaltyblog) and [`ML-KULeuven/soccer_xg`](https://github.com/ML-KULeuven/soccer_xg) — computes team `xG`, player `xG` shares, expected shots & shots on target (`SOT`), **Anytime Goalscorer**, **First Goalscorer**, and **2+ Goals** probabilities & fair odds.
+- **Yellow Cards, Red Cards & Possible Player Bookings**: Historical `MatchStatistic` discipline rates + Poisson card ladder (`2.5`–`5.5`), **Red Card (Yes/No)**, **Team Most Cards**, and **Player To Be Booked** probabilities.
+- **Match Context**: League standings, home/away splits, recent form, H2H history, and tournament futures (`EPL`, `UCL`, `La Liga`, `Serie A`, `Bundesliga`, `Ligue 1`, `ISL`, `Saudi Pro`, etc.).
+
+### 2. Cricket (`/cricket` · `/cricket/matches/:eventId`)
+- **Multi-Format Coverage**: International (`Tests`, `ODIs`, `T20Is`) and major domestic/franchise leagues (`IPL`, `BBL`, `PSL`, `SA20`, `ILT20`, `WPL`, `Ranji Trophy`, `Sheffield Shield`, `County Championship`).
+- **DLS + Phase Hazard Engine**: Live chase target awareness, pitch/venue par profiles, and 3-phase run-rate & wicket-risk visualizations (**Projected Scoring Worm SVG** + **Phase Pace**).
+- **Parimatch-Style Micro-Markets & Recommendations**:
+  - **Next Delivery**: `Exact runs off delivery` (`0`, `1`, `2`, `3`, `4`, `5+`) & `Runs total in delivery` (`0.5`, `1.5`, `3.5`).
+  - **Runs in Over & Odd/Even**: Next-over Poisson projection + `Over/Under` + `Odd/Even`.
+  - **First 5 & 10 Overs**: Session `Over/Under` & `Even/Odd`.
+  - **Innings Total Runs**: 5-line `Over/Under` ladder + `Total Sixes`.
+  - **Dismissal Markets**: `2-Way` (`Caught` / `Not caught`), `6-Way` (`Caught`, `Bowled`, `LBW`, `Run out`, `Stumped`, `Other`), and `Total runs before dismissal`.
+  - **Batter & Bowler Projections**: Adapted from [`arko-saha/Beyond-Instinct-Data-driven-Cricket-Projection`](https://github.com/arko-saha/Beyond-Instinct-Data-driven-Cricket-Projection) & [`nsaranga/cricketstats`](https://github.com/nsaranga/cricketstats) — `xR`, `4s/6s`, `SR`, `25+/50+` milestones, `Individual total runs O/U`, `Catch out`, plus **Bowler `xW` (`1+ Wkt`, `2+ Wkts`, Economy)**.
+
+### 3. Basketball (`/basketball` · `/basketball/matches/:eventId`)
+- **Multi-League Coverage**: `NBA`, `EuroLeague`, `FIBA`, `NCAA Division I Men's`, and `WNBA` with `Yesterday` / `Today` / `Tomorrow` (IST) slates, live scores, quarter line-scores, and standings.
+- **GitHub-Adapted Quantitative Engine**: Combines [`gmalbert/nba-predictions`](https://github.com/gmalbert/nba-predictions) (Elo + Home Court Spread + Normal Win Probability), [`nba-stats-analysis/FourFactorsAnalysis`](https://github.com/nba-stats-analysis/FourFactorsAnalysis) (Dean Oliver's Four Factors: `eFG%`, `TOV%`, `ORB%`, `FTR`, `Pace`), and [`parlayparlor/nba-prop-prediction-model`](https://github.com/parlayparlor/nba-prop-prediction-model) (`PTS`, `REB`, `AST`, `PRA`, `3PM`).
+- **Parimatch Markets**: `Winner (incl. OT)`, `1X2 (Regular Time)`, `Handicap (incl. OT)` 5-line ladder, `Total (incl. OT)` 5-line ladder, `Q1–Q4` O/U & Winner, `Race to 20/40/60`, `Total Even/Odd`, and **Player Statistics** (`Points`, `Rebounds`, `Assists`, `P+R+A`, `3-Pointers Made`).
+
+### 4. Cross-Sport Slips, Ledger & PNG Export
+- **Daily Curated Slips & Accas**: Date-wise active slips (strictly filtering out finished matches on Today/Future slates) with clickable match legs redirecting straight to match detail pages.
+- **Custom Slip Builder & Share PNG**: Multi-sport parlay drawer (`Football + Cricket + Basketball`) with Kelly/stake sizing, text copy, and high-DPI PNG export backed by an SSRF-safe same-origin `/api/v1/sports/logo-proxy` for crisp team/league crests.
+- **Prediction Settlement Ledger**: Immutable date-wise accuracy tracking (`Slips Win Rate`, `W/L`, `Net Return`, `Bankers Accuracy`).
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["React + Vite + Tailwind<br/>(Football · Cricket · Basketball · Slip Builder)"] --> API["FastAPI Backend (/api/v1)"]
+  API --> FB["Football Engines<br/>Dixon-Coles · Elo · Player xG · Cards"]
+  API --> CR["Cricket Engines<br/>DLS · Micro-Markets · Batter/Bowler Props"]
+  API --> BB["Basketball Engines<br/>Elo Spread · Four Factors · Player PRA"]
+  API --> PROXY["Same-Origin Logo Proxy<br/>(/sports/logo-proxy)"]
+  FB --> DB["SQLite / PostgreSQL"]
+  CR --> ESPN["ESPN Live Cricket & Basketball Feeds"]
+  BB --> ESPN
 ```
 
+### Repository Layout
+```text
+backend/
+  app/
+    api/routes/          # FastAPI endpoints (matches, sports, intelligence, version, health)
+    services/
+      predictions/       # Football Dixon-Coles, Elo, player_scoring_engine, tournament_simulator
+      sports/            # registry, cricket, cricket_ml, cricket_micromarkets, basketball, basketball_ml
+      intelligence_v2/   # Strict prematch intelligence contract
+      mirofish/          # Scenario simulation & agreement engine
+    version.py           # Dynamic version, phase, git build_number & commit
+  tests/                 # Pytest suite
+frontend/
+  src/
+    api/                 # Typed API client & React Query hooks
+    components/
+      dashboard/         # DailyAIPredictionsSection, ShareSlipModal, Settlement Ledger
+      intelligence/      # FootballPlayerScoringCard, FootballCardsAnalyticsCard, etc.
+      sports/            # CricketMicroMarketsSection, BasketballMicroMarketsSection, SlipBuilderDrawer
+    pages/               # DashboardPage, MatchIntelligencePage, CricketPage, BasketballPage, etc.
+```
+
 ---
 
-## Local Development & Verification
+## Quickstart
 
-### Backend
+### Backend (FastAPI)
 ```bash
 cd backend
-PYTHONPATH=. DATABASE_URL="sqlite:///./dev.db" python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+PYTHONPATH=. DATABASE_URL="sqlite:///./dev.db" ENVIRONMENT="development" python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Run targeted backend tests:
-```bash
-cd backend
-PYTHONPATH=. python3 -m pytest tests/test_sports_cricket.py tests/test_mirofish.py tests/test_phase17b_match_intelligence.py tests/test_phase6.py tests/test_phase23_prediction_regression.py -q
-```
-
-### Frontend
+### Frontend (Vite + React)
 ```bash
 cd frontend
 npm install
-npx vite --host 0.0.0.0 --port 3000
+npm run dev -- --host 0.0.0.0 --port 3000
 ```
 
-Run frontend tests & production build:
+### Tests & Build Verification
 ```bash
-cd frontend
-npm test -- --run
-npx tsc --noEmit && npm run build
+# Backend
+cd backend && PYTHONPATH=. python3 -m pytest tests/test_sports_basketball.py tests/test_sports_cricket.py tests/test_phase6.py -q
+
+# Frontend
+cd frontend && npm test -- --run && npx tsc --noEmit && npm run build
 ```
-
----
-
-## Documentation Links
-- **[PHASE22_REPORT.md](PHASE22_REPORT.md)**: Production reliability & benchmark report.
-- **[PHASE22_DEPLOYMENT.md](PHASE22_DEPLOYMENT.md)**: Production deployment & migration guide.
-- **[PHASE22_OPERATIONS.md](PHASE22_OPERATIONS.md)**: Operations & health monitoring runbook.
-- **[PHASE22_SECURITY.md](PHASE22_SECURITY.md)**: Security architecture & headers.
-- **[PHASE21_UI_ARCHITECTURE.md](PHASE21_UI_ARCHITECTURE.md)**: Frontend component architecture.
