@@ -379,7 +379,7 @@ export const TennisPage: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           {lg.outcome !== 'PENDING' && (
-                            <TxBadge tone={lg.outcome === 'WON' ? 'success' : 'danger'}>{lg.outcome}</TxBadge>
+                            <TxBadge tone={lg.outcome === 'WON' ? 'success' : 'warning'}>{lg.outcome}</TxBadge>
                           )}
                           <span className="font-mono font-bold text-brand-500">@{lg.odds.toFixed(2)}</span>
                         </div>
