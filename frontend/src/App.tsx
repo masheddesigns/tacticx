@@ -55,6 +55,12 @@ const BasketballPage = lazy(() =>
 const BasketballMatchDetailPage = lazy(() =>
   import('./pages/BasketballMatchDetailPage').then((m) => ({ default: m.BasketballMatchDetailPage }))
 );
+const TennisPage = lazy(() =>
+  import('./pages/TennisPage').then((m) => ({ default: m.TennisPage }))
+);
+const TennisMatchDetailPage = lazy(() =>
+  import('./pages/TennisMatchDetailPage').then((m) => ({ default: m.TennisMatchDetailPage }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -99,6 +105,8 @@ export const App: React.FC = () => {
                   <Route path="/cricket/matches/:eventId" element={<CricketMatchDetailPage />} />
                   <Route path="/basketball" element={<BasketballPage />} />
                   <Route path="/basketball/matches/:eventId" element={<BasketballMatchDetailPage />} />
+                  <Route path="/tennis" element={<TennisPage />} />
+                  <Route path="/tennis/matches/:eventId" element={<TennisMatchDetailPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>

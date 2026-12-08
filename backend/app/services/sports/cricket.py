@@ -525,6 +525,37 @@ def fetch_cricket_matches(force_refresh: bool = False) -> List[Dict[str, Any]]:
         _CACHE["matches"] = matches
         _CACHE["ts"] = now
         _persist_cricket_matches(matches)
+        try:
+            from app.services.sports.multisport_ledger import record_multisport_matches
+            ledger_rows = []
+            for m in matches:
+                pred = m.get("prediction") or {}
+                ht = m["home_team"]["name"]
+                at = m["away_team"]["name"]
+                ph = float(pred.get("home_win_prob") or 50.0)
+                pa = float(pred.get("away_win_prob") or 50.0)
+                side = "home" if ph >= pa else "away"
+                prob = max(ph, pa)
+                winner_name = ht if m["home_team"].get("winner") else (at if m["away_team"].get("winner") else "")
+                ledger_rows.append({
+                    "event_id": m["event_id"],
+                    "league": (m.get("league") or {}).get("name", ""),
+                    "fixture": m.get("name", f"{ht} vs {at}"),
+                    "home_team": ht,
+                    "away_team": at,
+                    "start_time_utc": m.get("start_time_utc", ""),
+                    "status": m.get("status", "UPCOMING"),
+                    "home_score": m["home_team"].get("score"),
+                    "away_score": m["away_team"].get("score"),
+                    "winner_name": winner_name,
+                    "predicted_side": side,
+                    "predicted_pick": f"{ht if side == 'home' else at} Win",
+                    "predicted_prob": prob,
+                    "predicted_odds": round(max(1.04, (100.0 / max(5.0, prob)) * 0.95), 2),
+                })
+            record_multisport_matches("cricket", ledger_rows)
+        except Exception:
+            pass
     return matches or _CACHE["matches"]
 
 

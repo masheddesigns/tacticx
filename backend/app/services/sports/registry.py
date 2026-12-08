@@ -59,10 +59,10 @@ SPORTS_CATALOG: List[SportDefinition] = [
         id="tennis",
         name="Tennis",
         slug="tennis",
-        status="coming_soon",
-        route="/cricket",
+        status="active",
+        route="/tennis",
         formats=["ATP", "WTA", "Grand Slam"],
-        description="Surface-adjusted Elo, serve/return hold-break probabilities, and set simulations (roadmap).",
+        description="Surface-adjusted Elo, serve/return hold-break probabilities, set betting, and total games markets.",
     ),
 ]
 
@@ -128,3 +128,22 @@ CURATED_BASKETBALL_TOURNAMENTS: List[BasketballTournament] = [
 
 def get_basketball_tournaments() -> List[Dict]:
     return [asdict(t) for t in CURATED_BASKETBALL_TOURNAMENTS]
+
+
+@dataclass(frozen=True)
+class TennisTournament:
+    key: str
+    espn_slug: str
+    name: str
+    short_name: str
+    tier: str
+
+
+CURATED_TENNIS_TOURNAMENTS: List[TennisTournament] = [
+    TennisTournament("atp", "atp", "ATP Tour & Next Gen Finals", "ATP", "tour"),
+    TennisTournament("wta", "wta", "WTA Tour & Challenger", "WTA", "tour"),
+]
+
+
+def get_tennis_tournaments() -> List[Dict]:
+    return [asdict(t) for t in CURATED_TENNIS_TOURNAMENTS]

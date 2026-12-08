@@ -15,9 +15,10 @@ export const Footer: React.FC = () => {
     staleTime: 300_000,
   });
 
+  const version = versionInfo?.version || '2.7.0';
   const commit = versionInfo?.commit || 'latest';
-  const buildNum = versionInfo?.build_number ? ` · Build #${versionInfo.build_number}` : '';
-  const phase = versionInfo?.phase || 'Phase 41 · Multi-Sport Basketball & Player Props';
+  const buildNum = versionInfo?.build_number ? `Build #${versionInfo.build_number}` : 'Build';
+  const phase = versionInfo?.phase || 'Phase 42 · Multi-Sport Tennis & Prediction Ledger';
 
   return (
     <footer className="w-full border-t border-[#2A2A32] bg-[#0B0B0D] py-6 text-xs text-slate-500 font-sans mt-auto">
@@ -28,13 +29,16 @@ export const Footer: React.FC = () => {
             <strong className="font-semibold text-slate-300">Analytical Disclaimer:</strong> TacticX is a deterministic multi-sport intelligence platform providing objective model probabilities, expected goal/run rates, and market consensus. Strictly no betting execution, wagering advice, or guaranteed outcomes.
           </p>
         </div>
-        <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-mono text-slate-400 shrink-0">
+          <span className="px-2 py-0.5 rounded bg-[#141821] border border-[#242938] text-[#FEE100] font-semibold">
+            v{version} · {buildNum}
+          </span>
           <span className="flex items-center gap-1">
             <GitCommit className="w-3.5 h-3.5" />
-            Commit: {commit}{buildNum}
+            {commit}
           </span>
           <span>•</span>
-          <span>{phase}</span>
+          <span className="text-slate-500">{phase}</span>
         </div>
       </div>
     </footer>

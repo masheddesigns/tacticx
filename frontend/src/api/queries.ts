@@ -600,3 +600,30 @@ export function useBasketballStandings(league: string = 'nba') {
     staleTime: 5 * 60 * 1000,
   });
 }
+
+export function useTennisMatches(params?: { tour?: string; status?: string }) {
+  return useQuery({
+    queryKey: ['tennisMatches', params?.tour || 'all', params?.status || 'all'],
+    queryFn: ({ signal }) => apiClient.getTennisMatches(params, signal),
+    staleTime: 45 * 1000,
+    refetchInterval: 60 * 1000,
+  });
+}
+
+export function useTennisMatchDetail(eventId: string) {
+  return useQuery({
+    queryKey: ['tennisMatchDetail', eventId],
+    queryFn: ({ signal }) => apiClient.getTennisMatchDetail(eventId, signal),
+    enabled: !!eventId,
+    staleTime: 30 * 1000,
+    refetchInterval: 45 * 1000,
+  });
+}
+
+export function useMultiSportLedger(sport: string = 'all', limit: number = 100) {
+  return useQuery({
+    queryKey: ['multiSportLedger', sport, limit],
+    queryFn: ({ signal }) => apiClient.getMultiSportLedger(sport, limit, signal),
+    staleTime: 60 * 1000,
+  });
+}

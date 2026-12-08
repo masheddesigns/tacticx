@@ -26,6 +26,7 @@ export const Navbar: React.FC = () => {
   const location = useLocation();
   const isCricket = location.pathname.startsWith('/cricket');
   const isBasketball = location.pathname.startsWith('/basketball');
+  const isTennis = location.pathname.startsWith('/tennis');
   const searchParams = new URLSearchParams(location.search);
   const currentScope = searchParams.get('scope') || 'all';
   const currentFormat = searchParams.get('format') || 'all';
@@ -42,7 +43,7 @@ export const Navbar: React.FC = () => {
     },
     staleTime: 300_000,
   });
-  const appVersion = versionInfo?.version || '2.6.0';
+  const appVersion = versionInfo?.version || '2.7.0';
   const isHealthy = ready?.status === 'ok' || ready?.checks?.database === 'ok';
   const upcomingCount = upcoming?.data?.length || 0;
 
@@ -162,7 +163,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
-                  !isCricket && !isBasketball
+                  !isCricket && !isBasketball && !isTennis
                     ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
                     : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
                 }`}
@@ -195,15 +196,17 @@ export const Navbar: React.FC = () => {
                 <span>Basketball</span>
               </Link>
 
-              <span
-                title="Tennis intelligence (ATP, WTA, Grand Slams) coming soon"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 bg-[#141821] border border-[#1f2433] cursor-not-allowed"
+              <Link
+                to="/tennis"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
+                  isTennis
+                    ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
+                    : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
+                }`}
               >
+                <Trophy className="w-3.5 h-3.5" />
                 <span>Tennis</span>
-                <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-[#1D1D22] text-slate-400 font-mono">
-                  Soon
-                </span>
-              </span>
+              </Link>
             </nav>
           </div>
 

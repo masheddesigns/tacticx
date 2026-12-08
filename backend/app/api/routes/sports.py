@@ -11,7 +11,8 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
 from app.services.predictions.tournament_simulator import get_football_match_context, simulate_football_tournament
-from app.services.sports import basketball, cricket, registry
+from app.services.sports import basketball, cricket, registry, tennis
+from app.services.sports.multisport_ledger import get_multisport_ledger
 
 router = APIRouter(prefix="/sports", tags=["sports"])
 
@@ -153,6 +154,36 @@ def get_basketball_standings(
     league: str = Query("nba", description="espn slug e.g. nba, wnba, mens-college-basketball, euroleague"),
 ):
     return {"league": league, "standings": basketball.get_basketball_standings(league_slug=league)}
+
+
+@router.get("/tennis/tournaments", summary="Curated Tennis tours (ATP, WTA)")
+def list_tennis_tournaments():
+    return {"tournaments": registry.get_tennis_tournaments()}
+
+
+@router.get("/tennis/matches", summary="Live & scheduled Tennis matches with Surface Elo & Hold/Break predictions")
+def list_tennis_matches(
+    tour: Optional[str] = Query("all", description="atp | wta | all"),
+    status: Optional[str] = Query("all", description="LIVE | UPCOMING | FINISHED | all"),
+):
+    return tennis.fetch_tennis_matches(tour=tour, status=status)
+
+
+@router.get("/tennis/matches/{event_id}", summary="Tennis match quantitative detail & Parimatch markets")
+def get_tennis_match(event_id: str):
+    match = tennis.get_tennis_match_detail(event_id)
+    if match is None:
+        raise HTTPException(status_code=404, detail="Tennis match not found")
+    return match
+
+
+@router.get("/ledger", summary="Recorded Cricket, Basketball & Tennis matches and prediction settlement ledger")
+def get_sports_ledger(
+    sport: str = Query("all", description="all | cricket | basketball | tennis"),
+    limit: int = Query(100, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
+    return get_multisport_ledger(db, sport=sport, limit=limit)
 
 
 _LOGO_PROXY_CACHE: Dict[str, Tuple[bytes, str]] = {}

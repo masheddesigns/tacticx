@@ -296,6 +296,38 @@ def fetch_basketball_matches(
     order_map = {"LIVE": 0, "UPCOMING": 1, "FINISHED": 2}
     filtered.sort(key=lambda x: (order_map.get(x["status"], 3), x.get("start_time_utc") or ""))
 
+    if filtered:
+        try:
+            from app.services.sports.multisport_ledger import record_multisport_matches
+            ledger_rows = []
+            for m in filtered:
+                ml = (m.get("prediction") or {}).get("moneyline") or {}
+                ht = m["home_team"]["name"]
+                at = m["away_team"]["name"]
+                ph = float(ml.get("home_prob") or 50.0)
+                pa = float(ml.get("away_prob") or 50.0)
+                side = "home" if ph >= pa else "away"
+                winner_name = ht if m["home_team"].get("winner") else (at if m["away_team"].get("winner") else "")
+                ledger_rows.append({
+                    "event_id": m["event_id"],
+                    "league": (m.get("league") or {}).get("short_name", ""),
+                    "fixture": m.get("name", f"{at} at {ht}"),
+                    "home_team": ht,
+                    "away_team": at,
+                    "start_time_utc": m.get("start_time_utc", ""),
+                    "status": m.get("status", "UPCOMING"),
+                    "home_score": m["home_team"].get("score"),
+                    "away_score": m["away_team"].get("score"),
+                    "winner_name": winner_name,
+                    "predicted_side": side,
+                    "predicted_pick": f"{ht if side == 'home' else at} Win",
+                    "predicted_prob": max(ph, pa),
+                    "predicted_odds": ml.get("home_odds") if side == "home" else ml.get("away_odds"),
+                })
+            record_multisport_matches("basketball", ledger_rows)
+        except Exception:
+            pass
+
     return {
         "sport": "basketball",
         "date": date,

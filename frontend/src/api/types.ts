@@ -2289,3 +2289,76 @@ export interface MatchTacticalDiagnosticsResponse {
   mismatches?: TacticalMismatchItem[];
 }
 
+export interface TennisMatchItem {
+  event_id: string;
+  name: string;
+  tournament: string;
+  round: string;
+  start_time_utc: string;
+  status: 'LIVE' | 'UPCOMING' | 'FINISHED' | string;
+  status_detail: string;
+  league: { key: string; slug: string; name: string; short_name: string };
+  home_team: { name: string; short_name: string; logo: string; sets: number[]; winner: boolean };
+  away_team: { name: string; short_name: string; logo: string; sets: number[]; winner: boolean };
+  prediction: {
+    engine: string;
+    surface: string;
+    winner: { home_prob: number; away_prob: number; home_odds: number; away_odds: number };
+    serve_metrics: {
+      home_hold_pct: number;
+      home_break_pct: number;
+      away_hold_pct: number;
+      away_break_pct: number;
+      expected_games: number;
+    };
+    top_recommendations: {
+      market: string;
+      pick: string;
+      prob: number;
+      odds: number;
+      confidence: string;
+      reason: string;
+      slip_key: string;
+    }[];
+    micromarkets: {
+      set_scores: { score: string; prob: number; odds: number }[];
+      games_ladder: { line: number; over_prob: number; over_odds: number; under_prob: number; under_odds: number }[];
+      handicaps: { line: number; home_prob: number; home_odds: number; away_prob: number; away_odds: number }[];
+      set1_winner: { home_prob: number; home_odds: number; away_prob: number; away_odds: number };
+      tiebreak: { yes_prob: number; yes_odds: number; no_prob: number; no_odds: number };
+      odd_even_games: { odd_prob: number; odd_odds: number; even_prob: number; even_odds: number };
+    };
+  };
+}
+
+export interface MultiSportLedgerResponse {
+  sport: string;
+  summary: {
+    total_records: number;
+    settled_count: number;
+    won_count: number;
+    lost_count: number;
+    pending_count: number;
+    win_rate_pct: number;
+    net_units: number;
+  };
+  records: {
+    id: number;
+    sport: string;
+    event_id: string;
+    league: string;
+    fixture: string;
+    home_team: string;
+    away_team: string;
+    start_time_utc: string;
+    status: string;
+    home_score: string | null;
+    away_score: string | null;
+    winner_name: string | null;
+    predicted_pick: string;
+    predicted_prob: number;
+    predicted_odds: number;
+    outcome_status: string;
+  }[];
+}
+

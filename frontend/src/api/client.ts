@@ -853,4 +853,39 @@ export const apiClient = {
       { signal },
     );
   },
+
+  getTennisMatches: async (
+    params?: { tour?: string; status?: string },
+    signal?: AbortSignal,
+  ): Promise<{ sport: string; count: number; live_count: number; matches: import('./types').TennisMatchItem[] }> => {
+    const q = new URLSearchParams();
+    if (params?.tour) q.set('tour', params.tour);
+    if (params?.status) q.set('status', params.status);
+    const qs = q.toString();
+    return request<{ sport: string; count: number; live_count: number; matches: import('./types').TennisMatchItem[] }>(
+      `/sports/tennis/matches${qs ? `?${qs}` : ''}`,
+      { signal },
+    );
+  },
+
+  getTennisMatchDetail: async (
+    eventId: string,
+    signal?: AbortSignal,
+  ): Promise<import('./types').TennisMatchItem> => {
+    return request<import('./types').TennisMatchItem>(
+      `/sports/tennis/matches/${encodeURIComponent(eventId)}`,
+      { signal },
+    );
+  },
+
+  getMultiSportLedger: async (
+    sport: string = 'all',
+    limit: number = 100,
+    signal?: AbortSignal,
+  ): Promise<import('./types').MultiSportLedgerResponse> => {
+    return request<import('./types').MultiSportLedgerResponse>(
+      `/sports/ledger?sport=${encodeURIComponent(sport)}&limit=${limit}`,
+      { signal },
+    );
+  },
 };

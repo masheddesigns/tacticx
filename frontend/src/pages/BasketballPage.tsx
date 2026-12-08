@@ -18,6 +18,7 @@ import { BasketballMatchItem } from '../api/types';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { DateSliderTabs } from '../components/matches/DateSliderTabs';
 import { BasketballSlipsSection } from '../components/sports/BasketballSlipsSection';
+import { MultiSportLedgerCard } from '../components/sports/MultiSportLedgerCard';
 import {
   TxBadge,
   TxCard,
@@ -29,7 +30,7 @@ import {
 import { useSlipBuilder } from '../context/SlipBuilderContext';
 import { getSavedTimeZone, getTodayString } from '../lib/utils';
 
-type BasketballViewTab = 'fixtures' | 'slips' | 'standings' | 'tournaments';
+type BasketballViewTab = 'fixtures' | 'slips' | 'standings' | 'tournaments' | 'ledger';
 type StatusFilter = 'all' | 'LIVE' | 'SCHEDULED' | 'FINISHED';
 
 export const BasketballPage: React.FC = () => {
@@ -43,7 +44,7 @@ export const BasketballPage: React.FC = () => {
 
   const [viewTab, setViewTab] = useState<BasketballViewTab>(() => {
     const t = searchParams.get('tab');
-    return t === 'slips' || t === 'standings' || t === 'tournaments' ? t : 'fixtures';
+    return t === 'slips' || t === 'standings' || t === 'tournaments' || t === 'ledger' ? t : 'fixtures';
   });
   const [leagueFilter, setLeagueFilter] = useState<string>(
     () => searchParams.get('league') || 'all',
@@ -55,7 +56,7 @@ export const BasketballPage: React.FC = () => {
   useEffect(() => {
     const t = searchParams.get('tab');
     const lg = searchParams.get('league');
-    setViewTab(t === 'slips' || t === 'standings' || t === 'tournaments' ? t : 'fixtures');
+    setViewTab(t === 'slips' || t === 'standings' || t === 'tournaments' || t === 'ledger' ? t : 'fixtures');
     if (lg) setLeagueFilter(lg);
     else if (!t) setLeagueFilter('all');
   }, [searchParams]);
@@ -237,6 +238,7 @@ export const BasketballPage: React.FC = () => {
             { id: 'slips', label: 'Slips & Picks', icon: Sparkles },
             { id: 'standings', label: 'Standings', icon: Trophy },
             { id: 'tournaments', label: 'Leagues' },
+            { id: 'ledger', label: 'Ledger' },
           ]}
         />
       </div>
@@ -445,6 +447,10 @@ export const BasketballPage: React.FC = () => {
             </div>
           )}
         </TxCard>
+      )}
+
+      {viewTab === 'ledger' && (
+        <MultiSportLedgerCard sport="basketball" title="Basketball Recorded Matches & Settlement Ledger" />
       )}
 
       {viewTab === 'tournaments' && (

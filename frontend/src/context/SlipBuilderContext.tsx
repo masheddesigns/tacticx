@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState } from 'react';
 
 export interface CustomSlipLeg {
   id: string;
-  sport: 'football' | 'cricket' | 'basketball';
+  sport: 'football' | 'cricket' | 'basketball' | 'tennis';
   match_id: number;
   fixture: string;
   league: string;
