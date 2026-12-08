@@ -33,7 +33,10 @@ export const TennisPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [timeZone, setTimeZone] = useState<string>(() => getSavedTimeZone());
   const todayStr = useMemo(() => getTodayString(timeZone), [timeZone]);
-  const [selectedDate, setSelectedDate] = useState<string | undefined>(undefined);
+  const [selectedDate, setSelectedDate] = useState<string | undefined>(() =>
+    getTodayString(getSavedTimeZone()),
+  );
+  const [allSlateMode, setAllSlateMode] = useState<boolean>(false);
 
   const [viewTab, setViewTab] = useState<TennisViewTab>(() => {
     const t = searchParams.get('tab');
@@ -70,7 +73,7 @@ export const TennisPage: React.FC = () => {
 
   const { data, isLoading } = useTennisMatches({
     tour: tourFilter,
-    date: selectedDate,
+    date: allSlateMode ? undefined : (selectedDate || todayStr),
     tz: timeZone === 'local' ? 'UTC' : timeZone,
   });
   const { toggleLeg, hasLeg } = useSlipBuilder();
@@ -238,44 +241,45 @@ export const TennisPage: React.FC = () => {
         />
       </div>
 
-      {/* Shared Calendar & Timezone Slider (matches Football, Cricket & Basketball) */}
+      {/* Shared Calendar & Timezone Slider (always visible, matches Football, Cricket & Basketball) */}
       {(viewTab === 'fixtures' || viewTab === 'slips') && (
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setSelectedDate(undefined)}
+              onClick={() => setAllSlateMode(false)}
               className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
-                !selectedDate
+                !allSlateMode
+                  ? 'bg-brand-500/20 text-brand-500 border-brand-500/40'
+                  : 'bg-surface-card text-slate-300 border-surface-border hover:text-white'
+              }`}
+            >
+              Day View
+            </button>
+            <button
+              type="button"
+              onClick={() => setAllSlateMode(true)}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                allSlateMode
                   ? 'bg-brand-500/20 text-brand-500 border-brand-500/40'
                   : 'bg-surface-card text-slate-300 border-surface-border hover:text-white'
               }`}
             >
               All Current Slate ({rawMatches.length})
             </button>
-            <button
-              type="button"
-              onClick={() => setSelectedDate(todayStr)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
-                selectedDate
-                  ? 'bg-brand-500/20 text-brand-500 border-brand-500/40'
-                  : 'bg-surface-card text-slate-300 border-surface-border hover:text-white'
-              }`}
-            >
-              Filter by Date
-            </button>
           </div>
-          {selectedDate !== undefined && (
-            <DateSliderTabs
-              selectedDate={selectedDate}
-              onSelectDate={setSelectedDate}
-              selectedStatus={statusFilter === 'all' ? undefined : statusFilter}
-              onSelectStatus={(s: string | undefined) => setStatusFilter((s as StatusFilter) || 'all')}
-              timeZone={timeZone}
-              onTimeZoneChange={setTimeZone}
-              liveCount={rawMatches.filter((m) => m.status === 'LIVE').length}
-            />
-          )}
+          <DateSliderTabs
+            selectedDate={selectedDate}
+            onSelectDate={(d) => {
+              setAllSlateMode(false);
+              setSelectedDate(d);
+            }}
+            selectedStatus={statusFilter === 'all' ? undefined : statusFilter}
+            onSelectStatus={(s: string | undefined) => setStatusFilter((s as StatusFilter) || 'all')}
+            timeZone={timeZone}
+            onTimeZoneChange={setTimeZone}
+            liveCount={rawMatches.filter((m) => m.status === 'LIVE').length}
+          />
         </div>
       )}
 
