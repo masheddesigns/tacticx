@@ -12,6 +12,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { toPng, toBlob } from 'html-to-image';
+import { API_BASE_URL } from '../../api/client';
 import { DailyPredictionSlip } from '../../api/types';
 import { formatDayDisplay } from '../../lib/utils';
 import { TeamLogo } from '../common/TeamLogo';
@@ -51,17 +52,53 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
   const [copiedText, setCopiedText] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  // Transparent 1px fallback so a single blocked/tainted remote image
-  // (team/league CDN without CORS headers) can never fail the whole export.
+  // Truly transparent 1px fallback so any unavailable remote image never renders a colored square.
   const IMAGE_PLACEHOLDER =
-    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
   const captureOptions = {
     quality: 0.95,
     pixelRatio: 2,
     backgroundColor: '#0B0B0D',
-    cacheBust: true,
+    cacheBust: false,
     imagePlaceholder: IMAGE_PLACEHOLDER,
+  };
+
+  // Inline external CDN <img> elements as same-origin data URLs via /sports/logo-proxy
+  // so html-to-image renders crisp team & league logos instead of CORS-tainted placeholders.
+  const withInlinedLogos = async <T,>(fn: () => Promise<T>): Promise<T> => {
+    const root = cardRef.current;
+    if (!root) return fn();
+    const imgs = Array.from(root.querySelectorAll('img'));
+    const originals: Array<{ img: HTMLImageElement; src: string }> = [];
+    await Promise.all(
+      imgs.map(async (img) => {
+        const src = img.getAttribute('src') || '';
+        if (!src.startsWith('https://')) return;
+        originals.push({ img, src });
+        try {
+          const proxyUrl = `${API_BASE_URL}/sports/logo-proxy?url=${encodeURIComponent(src)}`;
+          const res = await fetch(proxyUrl);
+          if (!res.ok) return;
+          const blob = await res.blob();
+          const dataUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(String(reader.result || ''));
+            reader.readAsDataURL(blob);
+          });
+          if (dataUrl.startsWith('data:image/')) {
+            img.setAttribute('src', dataUrl);
+          }
+        } catch {
+          // Keep original src if proxy fails; imagePlaceholder handles fallback cleanly
+        }
+      }),
+    );
+    try {
+      return await fn();
+    } finally {
+      originals.forEach(({ img, src }) => img.setAttribute('src', src));
+    }
   };
 
   useEffect(() => {
@@ -81,7 +118,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
     if (!cardRef.current) return;
     try {
       setIsCapturing(true);
-      const dataUrl = await toPng(cardRef.current, captureOptions);
+      const dataUrl = await withInlinedLogos(() => toPng(cardRef.current!, captureOptions));
       const link = document.createElement('a');
       link.download = `tacticx-slip-${slip.type}-${dateStr}.png`;
       link.href = dataUrl;
@@ -100,7 +137,7 @@ export const ShareSlipModal: React.FC<ShareSlipModalProps> = ({
     if (!cardRef.current) return;
     try {
       setIsCapturing(true);
-      const blob = await toBlob(cardRef.current, captureOptions);
+      const blob = await withInlinedLogos(() => toBlob(cardRef.current!, captureOptions));
       if (blob && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
         await navigator.clipboard.write([
           new ClipboardItem({ 'image/png': blob }),

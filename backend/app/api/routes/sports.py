@@ -1,9 +1,12 @@
 """Multi-sport catalog & Cricket intelligence routes."""
 from __future__ import annotations
 
-from typing import Optional
+from typing import Dict, Optional, Tuple
+from urllib.parse import urlparse
+import urllib.request
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
@@ -148,3 +151,44 @@ def get_basketball_standings(
     league: str = Query("nba", description="espn slug e.g. nba, wnba, mens-college-basketball, euroleague"),
 ):
     return {"league": league, "standings": basketball.get_basketball_standings(league_slug=league)}
+
+
+_LOGO_PROXY_CACHE: Dict[str, Tuple[bytes, str]] = {}
+_ALLOWED_LOGO_HOSTS = (
+    "espncdn.com",
+    "crests.football-data.org",
+    "media.api-sports.io",
+    "upload.wikimedia.org",
+    "cdn.sportmonks.com",
+    "images.fotmob.com",
+)
+
+
+@router.get("/logo-proxy", summary="Same-origin image proxy for team/league logos in slip PNG export")
+def proxy_sports_logo(url: str = Query(..., description="HTTPS logo URL from an allowlisted sports CDN")):
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or not any(host == h or host.endswith(f".{h}") for h in _ALLOWED_LOGO_HOSTS):
+        raise HTTPException(status_code=400, detail="Logo host not allowlisted")
+
+    cached = _LOGO_PROXY_CACHE.get(url)
+    if cached:
+        body, ctype = cached
+        return Response(content=body, media_type=ctype, headers={"Cache-Control": "public, max-age=86400"})
+
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "TacticX-LogoProxy/1.0"})
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
+            if resp.status != 200:
+                raise HTTPException(status_code=404, detail="Logo not found")
+            body = resp.read()
+            ctype = resp.headers.get("Content-Type", "image/png").split(";")[0].strip()
+            if not ctype.startswith("image/"):
+                raise HTTPException(status_code=400, detail="Invalid content type")
+            if len(_LOGO_PROXY_CACHE) < 500:
+                _LOGO_PROXY_CACHE[url] = (body, ctype)
+            return Response(content=body, media_type=ctype, headers={"Cache-Control": "public, max-age=86400"})
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=502, detail="Failed to fetch logo")
