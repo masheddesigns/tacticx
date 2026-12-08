@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
 
-from app.db.session import get_session_factory
+from app.db.session import get_session_local
 from app.db.models.multisport_record import MultiSportMatchRecord
 
 logger = logging.getLogger(__name__)
@@ -20,7 +20,7 @@ def record_multisport_matches(sport: str, items: List[Dict[str, Any]]) -> None:
         return
     db: Optional[Session] = None
     try:
-        db = get_session_factory()()
+        db = get_session_local()()
         eids = [str(it.get("event_id") or "") for it in items if it.get("event_id")]
         if not eids:
             return
