@@ -601,9 +601,9 @@ export function useBasketballStandings(league: string = 'nba') {
   });
 }
 
-export function useTennisMatches(params?: { tour?: string; status?: string }) {
+export function useTennisMatches(params?: { tour?: string; status?: string; date?: string; tz?: string }) {
   return useQuery({
-    queryKey: ['tennisMatches', params?.tour || 'all', params?.status || 'all'],
+    queryKey: ['tennisMatches', params?.tour || 'all', params?.status || 'all', params?.date || 'all', params?.tz || 'IST'],
     queryFn: ({ signal }) => apiClient.getTennisMatches(params, signal),
     staleTime: 45 * 1000,
     refetchInterval: 60 * 1000,

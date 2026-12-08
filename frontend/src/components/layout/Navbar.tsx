@@ -320,13 +320,30 @@ export const Navbar: React.FC = () => {
               </>
             ) : isTennis ? (
               <>
-                <Link
-                  to="/tennis"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold"
-                >
-                  <Trophy className="w-3.5 h-3.5" />
-                  <span>ATP &amp; WTA Tennis</span>
-                </Link>
+                {[
+                  { to: '/tennis', label: 'All Matches', icon: Trophy, active: isTennis && currentTab === 'fixtures' && !searchParams.get('tour') },
+                  { to: '/tennis?tour=atp', label: 'ATP Tour', icon: Flame, active: isTennis && currentTab === 'fixtures' && searchParams.get('tour') === 'atp' },
+                  { to: '/tennis?tour=wta', label: 'WTA Tour', icon: Globe, active: isTennis && currentTab === 'fixtures' && searchParams.get('tour') === 'wta' },
+                  { to: '/tennis?tab=slips', label: 'Slips & Live Picks', icon: Sparkles, active: isTennis && currentTab === 'slips' },
+                  { to: '/tennis?tab=ledger', label: 'Ledger', icon: BarChart2, active: isTennis && currentTab === 'ledger' },
+                  { to: '/tennis?tab=tours', label: 'Tours', icon: Calendar, active: isTennis && currentTab === 'tours' },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <Link
+                      key={tab.to}
+                      to={tab.to}
+                      className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                        tab.active
+                          ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
+                          : 'text-slate-400 hover:text-white hover:bg-[#141417]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                    </Link>
+                  );
+                })}
               </>
             ) : (
               <>

@@ -855,12 +855,14 @@ export const apiClient = {
   },
 
   getTennisMatches: async (
-    params?: { tour?: string; status?: string },
+    params?: { tour?: string; status?: string; date?: string; tz?: string },
     signal?: AbortSignal,
   ): Promise<{ sport: string; count: number; live_count: number; matches: import('./types').TennisMatchItem[] }> => {
     const q = new URLSearchParams();
     if (params?.tour) q.set('tour', params.tour);
     if (params?.status) q.set('status', params.status);
+    if (params?.date) q.set('date', params.date);
+    if (params?.tz) q.set('tz', params.tz);
     const qs = q.toString();
     return request<{ sport: string; count: number; live_count: number; matches: import('./types').TennisMatchItem[] }>(
       `/sports/tennis/matches${qs ? `?${qs}` : ''}`,

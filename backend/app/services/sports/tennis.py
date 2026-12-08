@@ -6,7 +6,9 @@ import logging
 import os
 import time
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
+from zoneinfo import ZoneInfo
 
 from app.services.sports.registry import CURATED_TENNIS_TOURNAMENTS
 from app.services.sports.tennis_ml import compute_tennis_prediction
@@ -40,8 +42,25 @@ def _map_status(state: str) -> str:
     return "UPCOMING"
 
 
-def fetch_tennis_matches(tour: Optional[str] = "all", status: Optional[str] = "all") -> Dict[str, Any]:
+def _resolve_tz(tz_name: Optional[str]) -> timezone | ZoneInfo:
+    if not tz_name or tz_name.upper() == "IST":
+        return timezone(timedelta(hours=5, minutes=30))
+    if tz_name.upper() == "UTC":
+        return timezone.utc
+    try:
+        return ZoneInfo(tz_name)
+    except Exception:
+        return timezone(timedelta(hours=5, minutes=30))
+
+
+def fetch_tennis_matches(
+    tour: Optional[str] = "all",
+    status: Optional[str] = "all",
+    date: Optional[str] = None,
+    tz: Optional[str] = "IST",
+) -> Dict[str, Any]:
     """Fetch live & upcoming ATP/WTA tennis matches from ESPN Tennis Scoreboard."""
+    tzinfo = _resolve_tz(tz)
     cache_key = f"tn:{tour or 'all'}"
     now = time.time()
     cached = _CACHE.get(cache_key)
@@ -127,6 +146,20 @@ def fetch_tennis_matches(tour: Optional[str] = "all", status: Optional[str] = "a
         _CACHE[cache_key] = {"ts": now, "matches": all_matches}
 
     filtered = list(all_matches)
+    if date:
+        date_filtered = []
+        for m in filtered:
+            st = m.get("start_time_utc") or ""
+            if not st:
+                continue
+            try:
+                dt = datetime.fromisoformat(st.replace("Z", "+00:00")).astimezone(tzinfo)
+                if dt.strftime("%Y-%m-%d") == date:
+                    date_filtered.append(m)
+            except Exception:
+                pass
+        filtered = date_filtered
+
     if status and status.upper() != "ALL":
         st_u = status.upper()
         filtered = [m for m in filtered if m["status"] == st_u]

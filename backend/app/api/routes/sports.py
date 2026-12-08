@@ -165,8 +165,10 @@ def list_tennis_tournaments():
 def list_tennis_matches(
     tour: Optional[str] = Query("all", description="atp | wta | all"),
     status: Optional[str] = Query("all", description="LIVE | UPCOMING | FINISHED | all"),
+    date: Optional[str] = Query(None, description="Optional YYYY-MM-DD date filter"),
+    tz: Optional[str] = Query("IST", description="Timezone: IST | UTC"),
 ):
-    return tennis.fetch_tennis_matches(tour=tour, status=status)
+    return tennis.fetch_tennis_matches(tour=tour, status=status, date=date, tz=tz)
 
 
 @router.get("/tennis/matches/{event_id}", summary="Tennis match quantitative detail & Parimatch markets")
