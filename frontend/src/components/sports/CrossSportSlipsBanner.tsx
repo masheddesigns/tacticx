@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Copy, Flame, Layers, Plus, Share2 } from 'lucide-react';
 import { apiClient } from '../../api/client';
@@ -270,22 +271,32 @@ export const CrossSportSlipsBanner: React.FC<CrossSportSlipsBannerProps> = ({ se
             </div>
 
             <div className="space-y-1.5">
-              {slip.picks.map((p, idx) => (
-                <div
-                  key={`${p.match_id}-${idx}`}
-                  className="flex items-center justify-between gap-2 text-xs bg-surface-card rounded-lg px-2.5 py-1.5 border border-surface-border"
-                >
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-mono text-slate-400 truncate">
-                      {p.league} · {p.fixture}
+              {slip.picks.map((p, idx) => {
+                const lgU = (p.league || '').toUpperCase();
+                const href =
+                  lgU.includes('NBA') || lgU.includes('WNBA') || lgU.includes('FIBA') || lgU.includes('NCAA') || lgU.includes('EURO')
+                    ? `/basketball/matches/${p.match_id}`
+                    : lgU.includes('T20') || lgU.includes('ODI') || lgU.includes('TEST') || lgU.includes('CRICKET') || lgU.includes('IPL')
+                    ? `/cricket/matches/${p.match_id}`
+                    : `/matches/${p.match_id}`;
+                return (
+                  <Link
+                    key={`${p.match_id}-${idx}`}
+                    to={href}
+                    className="flex items-center justify-between gap-2 text-xs bg-surface-card rounded-lg px-2.5 py-1.5 border border-surface-border hover:border-[#FEE100]/50 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-mono text-slate-400 truncate">
+                        {p.league} · {p.fixture}
+                      </div>
+                      <div className="font-semibold text-white truncate">{p.pick}</div>
                     </div>
-                    <div className="font-semibold text-white truncate">{p.pick}</div>
-                  </div>
-                  <span className="font-mono text-brand-500 font-bold shrink-0">
-                    @{p.odds.toFixed(2)}
-                  </span>
-                </div>
-              ))}
+                    <span className="font-mono text-brand-500 font-bold shrink-0">
+                      @{p.odds.toFixed(2)}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 pt-1">

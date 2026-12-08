@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Ticket,
   ShieldCheck,
@@ -61,6 +62,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
   isLoading,
   onDateChange,
 }) => {
+  const navigate = useNavigate();
   const [selectedSlipForShare, setSelectedSlipForShare] = useState<DailyPredictionSlip | null>(null);
   const [expandedSlipKeys, setExpandedSlipKeys] = useState<Record<string, boolean>>({});
   const [activeFilter, setActiveFilter] = useState<SlipFilterType>('ALL');
@@ -524,7 +526,16 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                     {slip.picks.map((pick, pIdx) => (
                       <div
                         key={pIdx}
-                        className="p-2.5 rounded-xl bg-[#141417] border border-[#2A2A32] hover:border-[#3A3A45] transition-colors flex flex-col gap-1.5"
+                        onClick={() => pick.match_id && navigate(`/matches/${pick.match_id}`)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if ((e.key === 'Enter' || e.key === ' ') && pick.match_id) {
+                            e.preventDefault();
+                            navigate(`/matches/${pick.match_id}`);
+                          }
+                        }}
+                        className="p-2.5 rounded-xl bg-[#141417] border border-[#2A2A32] hover:border-[#FEE100]/50 transition-colors flex flex-col gap-1.5 cursor-pointer"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">

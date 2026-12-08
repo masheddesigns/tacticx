@@ -338,9 +338,10 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                   {/* Tight Legs */}
                   <div className="space-y-1.5 pt-1">
                     {slip.picks.map((leg, i) => (
-                      <div
+                      <Link
                         key={i}
-                        className="flex items-center justify-between gap-2 rounded-xl bg-[#141417] border border-[#2A2A32] px-3 py-2 text-xs"
+                        to={`/cricket/matches/${leg.match_id}`}
+                        className="flex items-center justify-between gap-2 rounded-xl bg-[#141417] border border-[#2A2A32] hover:border-[#FEE100]/50 transition-colors px-3 py-2 text-xs"
                       >
                         <div className="min-w-0">
                           <div className="font-semibold text-zinc-100 truncate">{leg.fixture}</div>
@@ -352,7 +353,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                             @{leg.odds.toFixed(2)} · {Math.round(leg.probability * 100)}%
                           </div>
                         </div>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </div>

@@ -231,9 +231,10 @@ export const BasketballSlipsSection: React.FC<BasketballSlipsSectionProps> = ({
 
                   <div className="space-y-1.5">
                     {slip.picks.map((p, idx) => (
-                      <div
+                      <Link
                         key={`${p.match_id}-${idx}`}
-                        className="flex items-center justify-between gap-2 text-xs bg-surface-base rounded-lg px-2.5 py-1.5 border border-surface-border"
+                        to={`/basketball/matches/${p.match_id}`}
+                        className="flex items-center justify-between gap-2 text-xs bg-surface-base rounded-lg px-2.5 py-1.5 border border-surface-border hover:border-[#FEE100]/50 transition-colors"
                       >
                         <div className="min-w-0">
                           <div className="text-[10px] font-mono text-slate-400 truncate">
@@ -244,7 +245,7 @@ export const BasketballSlipsSection: React.FC<BasketballSlipsSectionProps> = ({
                         <span className="font-mono text-brand-500 font-bold shrink-0">
                           @{p.odds.toFixed(2)}
                         </span>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </div>

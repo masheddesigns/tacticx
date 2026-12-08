@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Sparkles,
@@ -1983,9 +1984,10 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           const legWon = pick.status === 'WON';
                           const legLost = pick.status === 'LOST';
                           return (
-                            <div
+                            <Link
                               key={pIdx}
-                              className={`p-2.5 rounded-xl border flex flex-col gap-1.5 text-xs font-sans ${
+                              to={pick.match_id ? `/matches/${pick.match_id}` : '#'}
+                              className={`p-2.5 rounded-xl border flex flex-col gap-1.5 text-xs font-sans transition-colors hover:border-[#FEE100]/50 ${
                                 legWon
                                   ? 'bg-[#0d1417] border-emerald-900/40'
                                   : legLost
@@ -2041,7 +2043,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                   @{pick.odds.toFixed(2)}
                                 </span>
                               </div>
-                            </div>
+                            </Link>
                           );
                         })}
                       </div>
@@ -2458,9 +2460,10 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             : [leg.fixture, ''];
                           const legProbPct = leg.probability > 1 ? Math.round(leg.probability) : Math.round(leg.probability * 100);
                           return (
-                            <div
+                            <Link
                               key={lIdx}
-                              className="p-2.5 rounded-xl bg-[#0a0e16] border border-[#1d2638] space-y-1.5"
+                              to={leg.match_id ? `/matches/${leg.match_id}` : '#'}
+                              className="block p-2.5 rounded-xl bg-[#0a0e16] border border-[#1d2638] hover:border-[#FEE100]/50 transition-colors space-y-1.5"
                             >
                               <div className="flex items-center justify-between gap-2 border-b border-[#172030] pb-1">
                                 <div className="flex items-center gap-1.5 min-w-0">
@@ -2502,7 +2505,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                   {leg.reason}
                                 </div>
                               )}
-                            </div>
+                            </Link>
                           );
                         })}
                       </div>
@@ -3235,9 +3238,10 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             {slip.picks.map((pick, pIdx) => {
                               const legWon = pick.status === 'WON';
                               return (
-                                <div
+                                <Link
                                   key={pIdx}
-                                  className={`p-2.5 rounded-xl border flex flex-col gap-1.5 text-xs font-sans transition-all ${
+                                  to={pick.match_id ? `/matches/${pick.match_id}` : '#'}
+                                  className={`p-2.5 rounded-xl border flex flex-col gap-1.5 text-xs font-sans transition-all hover:border-[#FEE100]/50 ${
                                     legWon
                                       ? 'bg-[#0d1417]/80 border-emerald-900/30'
                                       : 'bg-[#170e13]/80 border-rose-900/30'
@@ -3295,7 +3299,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                       {pick.audit_note}
                                     </p>
                                   )}
-                                </div>
+                                </Link>
                               );
                             })}
                           </div>
