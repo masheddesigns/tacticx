@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useTennisMatches } from '../api/queries';
 import { TennisMatchItem } from '../api/types';
-import { DateSliderTabs } from '../components/common/DateSliderTabs';
+import { DateSliderTabs } from '../components/matches/DateSliderTabs';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { MultiSportLedgerCard } from '../components/sports/MultiSportLedgerCard';
 import {
@@ -138,10 +138,10 @@ export const TennisPage: React.FC = () => {
     const added = hasLeg(legId);
 
     return (
-      <TxCard key={m.event_id} hover className="p-4 space-y-3">
+      <TxCard key={m.event_id} variant="interactive" className="p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <TxBadge variant="neutral">{m.league.short_name} · {m.tournament}</TxBadge>
-          <TxBadge variant={m.status === 'LIVE' ? 'live' : m.status === 'FINISHED' ? 'neutral' : 'accent'}>
+          <TxBadge tone="neutral">{m.league.short_name} · {m.tournament}</TxBadge>
+          <TxBadge tone={m.status === 'LIVE' ? 'live' : m.status === 'FINISHED' ? 'neutral' : 'success'}>
             {m.status === 'LIVE' ? '● LIVE' : m.status_detail || m.status}
           </TxBadge>
         </div>
@@ -270,7 +270,7 @@ export const TennisPage: React.FC = () => {
               selectedDate={selectedDate}
               onSelectDate={setSelectedDate}
               selectedStatus={statusFilter === 'all' ? undefined : statusFilter}
-              onSelectStatus={(s) => setStatusFilter((s as StatusFilter) || 'all')}
+              onSelectStatus={(s: string | undefined) => setStatusFilter((s as StatusFilter) || 'all')}
               timeZone={timeZone}
               onTimeZoneChange={setTimeZone}
               liveCount={rawMatches.filter((m) => m.status === 'LIVE').length}
@@ -385,7 +385,7 @@ export const TennisPage: React.FC = () => {
             <TxCard key={tr.key} className="p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-white">{tr.name}</span>
-                <TxBadge variant="accent">{tr.key.toUpperCase()}</TxBadge>
+                <TxBadge tone="success">{tr.key.toUpperCase()}</TxBadge>
               </div>
               <p className="text-xs text-slate-400">{tr.desc}</p>
               <button
