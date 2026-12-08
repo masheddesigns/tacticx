@@ -457,7 +457,7 @@ export const CricketMicroMarketsSection: React.FC<CricketMicroMarketsSectionProp
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Zap className="w-3.5 h-3.5 text-[#FEE100]" />
-                  Next Ball (Exact Runs &amp; Targets)
+                  Exact runs off delivery &amp; Runs total in delivery
                 </span>
                 <span className="text-[10px] font-mono text-sky-300">Next Delivery</span>
               </div>
@@ -634,7 +634,7 @@ export const CricketMicroMarketsSection: React.FC<CricketMicroMarketsSectionProp
             {mm.innings_total_ladder && (
               <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white">Active Innings Total Targets</span>
+                  <span className="text-xs font-bold text-white">Total runs (Innings Over / Under)</span>
                   <span className="text-[11px] font-mono text-[#FEE100]">Expected: {mm.innings_total_ladder.projected_total}</span>
                 </div>
                 <div className="space-y-2">
@@ -716,7 +716,7 @@ export const CricketMicroMarketsSection: React.FC<CricketMicroMarketsSectionProp
             <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-3">
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
                 <UserCheck className="w-4 h-4 text-[#FEE100]" />
-                Individual Batter Predictions (Milestones · Runs O/U · Even/Odd · Catch Out)
+                Individual total runs · Runs Even / Odd · Catch out (2-way)
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {mm.player_to_score.map((pm, idx) => {

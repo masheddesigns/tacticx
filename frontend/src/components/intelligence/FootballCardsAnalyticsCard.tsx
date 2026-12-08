@@ -71,7 +71,7 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
         <div className="flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-amber-300" />
           <h3 className="text-sm font-bold text-white">
-            Yellow Cards, Red Cards &amp; Possible Player Bookings
+            Yellow Cards · Red Card (Yes/No) · Player To Be Booked
           </h3>
         </div>
         <span className="text-[10px] font-mono text-slate-400">{methodology}</span>
@@ -116,7 +116,7 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Total Cards Ladder */}
         <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-3.5 space-y-2">
-          <div className="text-xs font-bold text-white">Total Cards Over / Under Ladder</div>
+          <div className="text-xs font-bold text-white">Total Yellow Cards · Over / Under</div>
           <div className="space-y-1.5">
             {total_cards_ladder.map((ln) => (
               <div

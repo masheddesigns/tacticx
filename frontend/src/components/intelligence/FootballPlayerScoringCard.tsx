@@ -62,7 +62,7 @@ export const FootballPlayerScoringCard: React.FC<FootballPlayerScoringCardProps>
         <div className="flex items-center gap-2">
           <Target className="w-4 h-4 text-[#FEE100]" />
           <h3 className="text-sm font-bold text-white">
-            Who Will Score? · Player Goalscorer &amp; Expected Goals (xG)
+            Goalscorer (Anytime · First Goal · 2+ Goals) &amp; Expected Goals (xG)
           </h3>
         </div>
         <span className="text-[10px] font-mono text-slate-400">{methodology}</span>

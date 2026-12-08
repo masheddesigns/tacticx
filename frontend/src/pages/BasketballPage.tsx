@@ -107,7 +107,7 @@ export const BasketballPage: React.FC = () => {
 
         <div className="pt-2 border-t border-[#242938] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
           <div className="text-slate-400">
-            Spread <strong className="text-sky-300">{ps.spread > 0 ? `+${ps.spread}` : ps.spread}</strong> · O/U{' '}
+            Handicap <strong className="text-sky-300">{ps.spread > 0 ? `+${ps.spread}` : ps.spread}</strong> · Total{' '}
             <strong className="text-[#21e786]">{ps.total_line}</strong> (Proj {ps.total})
           </div>
           <div className="flex items-center gap-2">
@@ -161,9 +161,9 @@ export const BasketballPage: React.FC = () => {
             <Trophy className="w-6 h-6 text-[#21e786]" />
             <span>Basketball Intelligence &amp; Parimatch Markets</span>
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            NBA · EuroLeague · FIBA · NCAA · WNBA — Elo Spreads, Dean Oliver&apos;s Four Factors, Quarters &amp; Player PRA Props (IST)
-          </p>
+            <p className="text-xs text-slate-400 mt-1">
+              NBA · EuroLeague · FIBA · NCAA · WNBA — Winner (incl. OT), Handicap, Total, Quarters &amp; Player Statistics (IST)
+            </p>
         </div>
 
         {/* Date Switcher */}

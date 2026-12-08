@@ -73,7 +73,7 @@ export const BasketballMatchDetailPage: React.FC = () => {
               </div>
             )}
             <div className="text-xs font-mono text-amber-300">
-              Spread {ps.spread > 0 ? `+${ps.spread}` : ps.spread} · Total O/U {ps.total_line}
+              Handicap {ps.spread > 0 ? `+${ps.spread}` : ps.spread} · Total (incl. OT) {ps.total_line}
             </div>
             {m.venue && (
               <div className="text-[11px] text-slate-400 inline-flex items-center gap-1">
@@ -102,7 +102,7 @@ export const BasketballMatchDetailPage: React.FC = () => {
           <div className="rounded-xl bg-[#111520] border border-[#242938] p-3 space-y-2">
             <div className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
               <Trophy className="w-3.5 h-3.5 text-[#21e786]" />
-              <span>3-Way Regulation (1X2 incl. Overtime Tie)</span>
+              <span>1X2 (Regular Time)</span>
             </div>
             <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
               <div className="rounded-lg bg-[#161922] border border-[#242938] p-2">

@@ -135,10 +135,10 @@ export const BasketballMicroMarketsSection: React.FC<BasketballMicroMarketsSecti
           <div className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-amber-300" />
             <h2 className="text-sm font-bold text-white">
-              Parimatch Basketball Markets &amp; Recommendations
+              Parimatch Markets · Handicap, Total, Race To &amp; Even/Odd
             </h2>
           </div>
-          <span className="text-[11px] font-mono text-slate-400">Spread · Totals · Race To · Odd/Even</span>
+          <span className="text-[11px] font-mono text-slate-400">Winner (incl. OT) · Handicap · Total · Quarters</span>
         </div>
 
         {/* Top 3 Recommendations */}
@@ -176,7 +176,7 @@ export const BasketballMicroMarketsSection: React.FC<BasketballMicroMarketsSecti
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5 text-[#21e786]" />
-                Handicap / Spread Ladder
+                Handicap (incl. OT)
               </span>
               <span className="text-[10px] font-mono text-slate-400">
                 Proj: {pred.projected_score.spread > 0 ? `+${pred.projected_score.spread}` : pred.projected_score.spread}
@@ -205,7 +205,7 @@ export const BasketballMicroMarketsSection: React.FC<BasketballMicroMarketsSecti
           {/* Total Points Ladder */}
           <div className="rounded-xl border border-[#242938] bg-[#0e121b] p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-white">Total Points O/U Ladder</span>
+              <span className="text-xs font-bold text-white">Total (incl. OT)</span>
               <span className="text-[10px] font-mono text-[#21e786]">Proj: {pred.projected_score.total}</span>
             </div>
             <div className="space-y-1.5">
@@ -232,7 +232,7 @@ export const BasketballMicroMarketsSection: React.FC<BasketballMicroMarketsSecti
           <div className="rounded-xl border border-[#242938] bg-[#0e121b] p-4 space-y-3">
             <div className="text-xs font-bold text-white flex items-center gap-1.5">
               <Flame className="w-3.5 h-3.5 text-amber-300" />
-              Race To Points &amp; Odd / Even
+              Race To Points &amp; Total. Even / Odd
             </div>
             <div className="space-y-1.5">
               {mm.race_to.map((rt) => (
@@ -268,7 +268,7 @@ export const BasketballMicroMarketsSection: React.FC<BasketballMicroMarketsSecti
           <div className="space-y-2.5 pt-2 border-t border-[#1e2433]">
             <div className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
               <UserCheck className="w-3.5 h-3.5 text-[#21e786]" />
-              Player Props (Points · Rebounds · Assists · PRA · 3-Pointers)
+              Player Statistics (Points · Rebounds · Assists · P+R+A · 3-Pointers Made)
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {mm.player_props.map((pp, idx) => (
