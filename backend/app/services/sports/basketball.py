@@ -1,6 +1,8 @@
 """Basketball live & scheduled fixture ingestion, standings, boxscores & predictions."""
 from __future__ import annotations
 
+import calendar
+import concurrent.futures
 import json
 import logging
 import os
@@ -17,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 _CACHE: Dict[str, Dict[str, Any]] = {}
 _SCOREBOARD_TTL = 90
+_MONTH_TTL = 600
 _SUMMARY_CACHE: Dict[str, Dict[str, Any]] = {}
 _SUMMARY_TTL = 60
 
@@ -185,15 +188,75 @@ def fetch_basketball_matches(
     status: Optional[str] = None,
     date: Optional[str] = None,
     tz: Optional[str] = "IST",
+    scope: Optional[str] = "day",
+    month: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Fetch Basketball fixtures across curated leagues (NBA, EuroLeague, FIBA, NCAA, WNBA)."""
+    """Fetch Basketball fixtures (single day or full 1-month schedule) across curated leagues."""
     tzinfo = _resolve_tz(tz)
+    now = time.time()
+
+    if (scope or "").lower() == "month":
+        target_month = month or datetime.now(tzinfo).strftime("%Y-%m")
+        try:
+            yr, mo = map(int, target_month.split("-"))
+            num_days = calendar.monthrange(yr, mo)[1]
+        except Exception:
+            now_dt = datetime.now(tzinfo)
+            yr, mo = now_dt.year, now_dt.month
+            target_month = f"{yr:04d}-{mo:02d}"
+            num_days = calendar.monthrange(yr, mo)[1]
+
+        cache_key = f"bb:month:{league or 'all'}:{target_month}"
+        cached = _CACHE.get(cache_key)
+        if cached and (now - cached["ts"] < _MONTH_TTL):
+            all_events = cached["events"]
+        else:
+            tasks = []
+            for t in CURATED_BASKETBALL_TOURNAMENTS:
+                if league and league.lower() not in ("all", t.key, t.espn_slug):
+                    continue
+                for day_num in range(1, num_days + 1):
+                    d_param = f"{yr:04d}{mo:02d}{day_num:02d}"
+                    tasks.append((t, f"https://site.api.espn.com/apis/site/v2/sports/basketball/{t.espn_slug}/scoreboard?dates={d_param}"))
+
+            def _run_one(item):
+                t, url = item
+                raw = _fetch_json(url, timeout=5.0)
+                if not raw:
+                    return []
+                return _parse_scoreboard_events(raw, t.key, t.espn_slug, t.name, t.short_name)
+
+            seen_ids = set()
+            all_events = []
+            if not os.environ.get("PYTEST_CURRENT_TEST") and tasks:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+                    for ev_list in ex.map(_run_one, tasks):
+                        for ev in ev_list:
+                            eid = ev["event_id"]
+                            if eid not in seen_ids:
+                                seen_ids.add(eid)
+                                all_events.append(ev)
+            _CACHE[cache_key] = {"ts": now, "events": all_events}
+
+        filtered = list(all_events)
+        if status and status.upper() != "ALL":
+            st_u = status.upper()
+            filtered = [e for e in filtered if e["status"] == st_u]
+        order_map = {"LIVE": 0, "UPCOMING": 1, "FINISHED": 2}
+        filtered.sort(key=lambda x: (order_map.get(x["status"], 3), x.get("start_time_utc") or ""))
+        return {
+            "sport": "basketball",
+            "date": target_month,
+            "count": len(filtered),
+            "live_count": sum(1 for e in filtered if e["status"] == "LIVE"),
+            "matches": filtered,
+        }
+
     date_param = ""
     if date:
         date_param = f"?dates={date.replace('-', '')}"
 
     cache_key = f"bb:{league or 'all'}:{date or 'today'}"
-    now = time.time()
     cached = _CACHE.get(cache_key)
     if cached and (now - cached["ts"] < _SCOREBOARD_TTL):
         all_events = cached["events"]

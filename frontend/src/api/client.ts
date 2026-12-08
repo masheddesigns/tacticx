@@ -817,7 +817,7 @@ export const apiClient = {
   },
 
   getBasketballMatches: async (
-    params?: { league?: string; status?: string; date?: string; tz?: string },
+    params?: { league?: string; status?: string; date?: string; tz?: string; scope?: 'day' | 'month'; month?: string },
     signal?: AbortSignal,
   ): Promise<import('./types').BasketballMatchesResponse> => {
     const q = new URLSearchParams();
@@ -825,6 +825,8 @@ export const apiClient = {
     if (params?.status) q.set('status', params.status);
     if (params?.date) q.set('date', params.date);
     if (params?.tz) q.set('tz', params.tz);
+    if (params?.scope) q.set('scope', params.scope);
+    if (params?.month) q.set('month', params.month);
     const qs = q.toString();
     return request<import('./types').BasketballMatchesResponse>(
       `/sports/basketball/matches${qs ? `?${qs}` : ''}`,

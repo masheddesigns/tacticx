@@ -134,8 +134,10 @@ def list_basketball_matches(
     status: Optional[str] = Query("all", description="LIVE | UPCOMING | FINISHED | all"),
     date: Optional[str] = Query(None, description="Optional YYYY-MM-DD date filter"),
     tz: Optional[str] = Query("IST", description="Timezone: IST | UTC"),
+    scope: Optional[str] = Query("day", description="day | month"),
+    month: Optional[str] = Query(None, description="YYYY-MM e.g. 2026-12 when scope=month"),
 ):
-    return basketball.fetch_basketball_matches(league=league, status=status, date=date, tz=tz)
+    return basketball.fetch_basketball_matches(league=league, status=status, date=date, tz=tz, scope=scope, month=month)
 
 
 @router.get("/basketball/matches/{event_id}", summary="Basketball match quantitative detail, Four Factors & Parimatch micro-markets")

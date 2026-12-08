@@ -39,6 +39,7 @@ export const BasketballPage: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<string | undefined>(() =>
     getTodayString(getSavedTimeZone()),
   );
+  const [monthMode, setMonthMode] = useState<boolean>(false);
 
   const [viewTab, setViewTab] = useState<BasketballViewTab>(() => {
     const t = searchParams.get('tab');
@@ -76,11 +77,14 @@ export const BasketballPage: React.FC = () => {
     setSearchParams(next, { replace: true });
   };
 
+  const activeMonth = useMemo(() => (selectedDate || todayStr).slice(0, 7), [selectedDate, todayStr]);
   const { data: tourneyData } = useBasketballTournaments();
   const { data: matchesData, isLoading } = useBasketballMatches({
     league: leagueFilter,
-    date: selectedDate || todayStr,
+    date: monthMode ? undefined : (selectedDate || todayStr),
     tz: timeZone === 'local' ? 'UTC' : timeZone,
+    scope: monthMode ? 'month' : 'day',
+    month: monthMode ? activeMonth : undefined,
   });
   const { data: standingsData, isLoading: standingsLoading } =
     useBasketballStandings(standingsSlug);
@@ -239,15 +243,50 @@ export const BasketballPage: React.FC = () => {
 
       {/* Shared Calendar & Timezone Slider (matches Cricket & Football) */}
       {(viewTab === 'fixtures' || viewTab === 'slips') && (
-        <DateSliderTabs
-          selectedDate={selectedDate}
-          onSelectDate={setSelectedDate}
-          selectedStatus={statusFilter === 'all' ? undefined : statusFilter}
-          onSelectStatus={(s) => setStatusFilter((s as StatusFilter) || 'all')}
-          timeZone={timeZone}
-          onTimeZoneChange={setTimeZone}
-          liveCount={rawMatches.filter((m) => m.status === 'LIVE').length}
-        />
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMonthMode(false)}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                  !monthMode
+                    ? 'bg-brand-500/20 text-brand-500 border-brand-500/40'
+                    : 'bg-surface-card text-slate-300 border-surface-border hover:text-white'
+                }`}
+              >
+                Day View
+              </button>
+              <button
+                type="button"
+                onClick={() => setMonthMode(true)}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+                  monthMode
+                    ? 'bg-brand-500/20 text-brand-500 border-brand-500/40'
+                    : 'bg-surface-card text-slate-300 border-surface-border hover:text-white'
+                }`}
+              >
+                Full Month ({activeMonth})
+              </button>
+            </div>
+            {monthMode && (
+              <span className="text-[11px] font-mono text-brand-500">
+                Showing full {activeMonth} schedule ({rawMatches.length} fixtures)
+              </span>
+            )}
+          </div>
+          {!monthMode && (
+            <DateSliderTabs
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+              selectedStatus={statusFilter === 'all' ? undefined : statusFilter}
+              onSelectStatus={(s) => setStatusFilter((s as StatusFilter) || 'all')}
+              timeZone={timeZone}
+              onTimeZoneChange={setTimeZone}
+              liveCount={rawMatches.filter((m) => m.status === 'LIVE').length}
+            />
+          )}
+        </div>
       )}
 
       {viewTab === 'fixtures' && (

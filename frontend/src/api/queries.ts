@@ -574,12 +574,12 @@ export function useBasketballTournaments() {
   });
 }
 
-export function useBasketballMatches(params?: { league?: string; status?: string; date?: string; tz?: string }) {
+export function useBasketballMatches(params?: { league?: string; status?: string; date?: string; tz?: string; scope?: 'day' | 'month'; month?: string }) {
   return useQuery({
-    queryKey: ['basketballMatches', params?.league || 'all', params?.status || 'all', params?.date || 'today', params?.tz || 'IST'],
+    queryKey: ['basketballMatches', params?.league || 'all', params?.status || 'all', params?.date || 'today', params?.tz || 'IST', params?.scope || 'day', params?.month || ''],
     queryFn: ({ signal }) => apiClient.getBasketballMatches(params, signal),
-    staleTime: 45 * 1000,
-    refetchInterval: 60 * 1000,
+    staleTime: params?.scope === 'month' ? 5 * 60 * 1000 : 45 * 1000,
+    refetchInterval: params?.scope === 'month' ? false : 60 * 1000,
   });
 }
 
