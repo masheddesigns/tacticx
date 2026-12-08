@@ -235,11 +235,11 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Row 2: Context-Aware Sub-Tabs for Active Sport (Desktop always; Mobile for Cricket & Basketball filters) */}
-      <div className={`border-t border-[#1c212e] bg-[#0b0e14]/95 ${isCricket || isBasketball ? 'block' : 'hidden md:block'}`}>
+      <div className={`border-t border-[#1c212e] bg-[#0b0e14]/95 ${isCricket || isBasketball || isTennis ? 'block' : 'hidden md:block'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
             className="flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar"
-            aria-label={isCricket ? 'Cricket Sub-Navigation' : 'Football Sub-Navigation'}
+            aria-label={isCricket ? 'Cricket Sub-Navigation' : isBasketball ? 'Basketball Sub-Navigation' : isTennis ? 'Tennis Sub-Navigation' : 'Football Sub-Navigation'}
           >
             {isCricket ? (
               <>
@@ -317,6 +317,16 @@ export const Navbar: React.FC = () => {
                     </Link>
                   );
                 })}
+              </>
+            ) : isTennis ? (
+              <>
+                <Link
+                  to="/tennis"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold"
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>ATP &amp; WTA Tennis</span>
+                </Link>
               </>
             ) : (
               <>

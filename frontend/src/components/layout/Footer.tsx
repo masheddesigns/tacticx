@@ -16,8 +16,8 @@ export const Footer: React.FC = () => {
   });
 
   const version = versionInfo?.version || '2.7.0';
-  const commit = versionInfo?.commit || 'latest';
-  const buildNum = versionInfo?.build_number ? `Build #${versionInfo.build_number}` : 'Build';
+  const commit = versionInfo?.commit || '435e41a';
+  const buildNum = versionInfo?.build_number ? `Build #${versionInfo.build_number}` : 'Build #230';
   const phase = versionInfo?.phase || 'Phase 42 · Multi-Sport Tennis & Prediction Ledger';
 
   return (
