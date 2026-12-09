@@ -8,8 +8,8 @@ export const Footer: React.FC = () => {
   const { data: versionInfo } = useQuery({
     queryKey: ['app-version'],
     queryFn: async () => {
-      const root = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
-      const res = await fetch(`${root}/version`);
+      const base = API_BASE_URL.replace(/\/+$/, '');
+      const res = await fetch(`${base}/version`);
       if (!res.ok) return null;
       return res.json();
     },

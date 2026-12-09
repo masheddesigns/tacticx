@@ -55,8 +55,17 @@ RELEASE_MILESTONES: list[dict[str, Any]] = [
 ]
 
 
-def _recent_git_builds(limit: int = 25) -> list[dict[str, str]]:
+def _recent_git_builds(limit: int = 80) -> list[dict[str, str]]:
     try:
+        cnt_res = subprocess.run(
+            ["git", "rev-list", "--count", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+        total_commits = int(cnt_res.stdout.strip()) if cnt_res.returncode == 0 and cnt_res.stdout.strip().isdigit() else 0
+
         res = subprocess.run(
             ["git", "log", f"-n{limit}", "--format=%h|%cs|%s"],
             capture_output=True,
@@ -67,10 +76,12 @@ def _recent_git_builds(limit: int = 25) -> list[dict[str, str]]:
         if res.returncode != 0 or not res.stdout.strip():
             return []
         builds = []
-        for line in res.stdout.strip().splitlines():
+        for idx, line in enumerate(res.stdout.strip().splitlines()):
             parts = line.split("|", 2)
             if len(parts) == 3:
+                b_num = str(total_commits - idx) if total_commits >= idx + 1 else ""
                 builds.append({
+                    "build_number": b_num,
                     "commit": parts[0],
                     "date": parts[1],
                     "summary": parts[2],
@@ -78,6 +89,36 @@ def _recent_git_builds(limit: int = 25) -> list[dict[str, str]]:
         return builds
     except (OSError, subprocess.SubprocessError):
         return []
+
+
+def _group_builds_by_version(
+    milestones: list[dict[str, Any]],
+    builds: list[dict[str, str]],
+) -> list[dict[str, Any]]:
+    """Attach per-build commit logs under their corresponding version milestone."""
+    grouped: list[dict[str, Any]] = [
+        {**m, "builds": []} for m in milestones
+    ]
+    current_idx = 0
+    for b in builds:
+        summary_low = b["summary"].lower()
+        for idx, m in enumerate(grouped):
+            if f"v{m['version']}" in summary_low and "bump" in summary_low:
+                current_idx = idx
+                break
+        if current_idx < len(grouped):
+            grouped[current_idx]["builds"].append(b)
+        # Advance to older milestone if we hit a release boundary after assigning it
+        if current_idx + 1 < len(grouped) and b["date"] < grouped[current_idx]["date"]:
+            current_idx += 1
+
+    for m in grouped:
+        b_nums = [int(x["build_number"]) for x in m["builds"] if x.get("build_number", "").isdigit()]
+        if b_nums:
+            m["build_range"] = f"Build #{min(b_nums)} – #{max(b_nums)}" if min(b_nums) != max(b_nums) else f"Build #{max(b_nums)}"
+        else:
+            m["build_range"] = ""
+    return grouped
 
 
 @router.get("/version")
@@ -88,9 +129,10 @@ def version_endpoint() -> dict:
 
 @router.get("/releases")
 def releases_endpoint() -> dict[str, Any]:
-    """Return release milestones and per-build commit changelog."""
+    """Return version-wise release milestones and per-build commit changelog."""
+    builds = _recent_git_builds(80)
     return {
         "current": get_version_info(),
-        "milestones": RELEASE_MILESTONES,
-        "builds": _recent_git_builds(25),
+        "milestones": _group_builds_by_version(RELEASE_MILESTONES, builds),
+        "builds": builds,
     }

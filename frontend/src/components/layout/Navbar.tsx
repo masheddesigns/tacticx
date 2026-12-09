@@ -33,6 +33,7 @@ export const Navbar: React.FC = () => {
   const isCricket = location.pathname.startsWith('/cricket');
   const isBasketball = location.pathname.startsWith('/basketball');
   const isTennis = location.pathname.startsWith('/tennis');
+  const isReleases = location.pathname.startsWith('/releases');
   const searchParams = new URLSearchParams(location.search);
   const currentScope = searchParams.get('scope') || 'all';
   const currentFormat = searchParams.get('format') || 'all';
@@ -240,7 +241,8 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Row 2: Context-Aware Sub-Tabs for Active Sport (Desktop always; Mobile for Cricket & Basketball filters) */}
+      {/* Row 2: Context-Aware Sub-Tabs for Active Sport (hidden on /releases) */}
+      {!isReleases && (
       <div className={`border-t border-[#1c212e] bg-[#0b0e14]/95 ${isCricket || isBasketball || isTennis ? 'block' : 'hidden md:block'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
@@ -457,6 +459,7 @@ export const Navbar: React.FC = () => {
           </nav>
         </div>
       </div>
+      )}
     </header>
   );
 };
