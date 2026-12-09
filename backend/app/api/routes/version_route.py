@@ -52,10 +52,28 @@ RELEASE_MILESTONES: list[dict[str, Any]] = [
             "Added ProphitBet calibration, Kelly stake sizing, and Walk-Forward League Calibration audits.",
         ],
     },
+    {
+        "version": "2.4.0",
+        "phase": "Phases 20–39 · Production Hardening, DR & International Expansion",
+        "date": "2026-11-15",
+        "highlights": [
+            "Added PostgreSQL backup/restore Disaster Recovery, Alembic migration chain, and Phase 23 smoke & regression suite.",
+            "Added MiroFish scenario runs, Team Dossiers, Cross-Competition H2H, and International/Cup coverage.",
+        ],
+    },
+    {
+        "version": "1.0.0",
+        "phase": "Phases 1–19 · Core Football Engine & Data Foundation",
+        "date": "2026-09-19",
+        "highlights": [
+            "Built canonical Football data pipeline, Dixon-Coles, Time-Decay Elo, Poisson models, and FastAPI v1 endpoints.",
+            "Implemented leak-free strict pre-match feature snapshots, walk-forward backtesting, and React dashboard.",
+        ],
+    },
 ]
 
 
-def _recent_git_builds(limit: int = 80) -> list[dict[str, str]]:
+def _recent_git_builds(limit: int = 500) -> list[dict[str, str]]:
     try:
         cnt_res = subprocess.run(
             ["git", "rev-list", "--count", "HEAD"],
@@ -95,27 +113,34 @@ def _group_builds_by_version(
     milestones: list[dict[str, Any]],
     builds: list[dict[str, str]],
 ) -> list[dict[str, Any]]:
-    """Attach per-build commit logs under their corresponding version milestone."""
-    grouped: list[dict[str, Any]] = [
-        {**m, "builds": []} for m in milestones
-    ]
+    """Attach all per-build commit logs under their corresponding version milestone."""
+    grouped: list[dict[str, Any]] = [{**m, "builds": []} for m in milestones]
+    # Explicit release boundary commits (newest -> oldest)
+    version_idx = {m["version"]: i for i, m in enumerate(grouped)}
     current_idx = 0
     for b in builds:
         summary_low = b["summary"].lower()
-        for idx, m in enumerate(grouped):
-            if f"v{m['version']}" in summary_low and "bump" in summary_low:
-                current_idx = idx
-                break
+        c_sha = b["commit"]
+        if c_sha == "31b1458" or ("v2.7.0" in summary_low and "phase 42" in summary_low):
+            current_idx = version_idx.get("2.7.0", current_idx)
+        elif c_sha == "a082a5e" or ("v2.6.0" in summary_low and ("bump" in summary_low or "multi-sport" in summary_low)):
+            current_idx = version_idx.get("2.6.0", current_idx)
+        elif c_sha == "76ce1d9" or ("v2.5.0" in summary_low and "phase 40" in summary_low):
+            current_idx = version_idx.get("2.5.0", current_idx)
+        elif b["date"] < "2026-12-03" and current_idx < version_idx.get("2.4.0", 99):
+            current_idx = version_idx.get("2.4.0", current_idx)
+        elif b["date"] < "2026-09-25" and current_idx < version_idx.get("1.0.0", 99):
+            current_idx = version_idx.get("1.0.0", current_idx)
+
         if current_idx < len(grouped):
             grouped[current_idx]["builds"].append(b)
-        # Advance to older milestone if we hit a release boundary after assigning it
-        if current_idx + 1 < len(grouped) and b["date"] < grouped[current_idx]["date"]:
-            current_idx += 1
 
     for m in grouped:
         b_nums = [int(x["build_number"]) for x in m["builds"] if x.get("build_number", "").isdigit()]
         if b_nums:
-            m["build_range"] = f"Build #{min(b_nums)} – #{max(b_nums)}" if min(b_nums) != max(b_nums) else f"Build #{max(b_nums)}"
+            m["build_range"] = (
+                f"Build #{min(b_nums)} – #{max(b_nums)}" if min(b_nums) != max(b_nums) else f"Build #{max(b_nums)}"
+            )
         else:
             m["build_range"] = ""
     return grouped
@@ -129,8 +154,8 @@ def version_endpoint() -> dict:
 
 @router.get("/releases")
 def releases_endpoint() -> dict[str, Any]:
-    """Return version-wise release milestones and per-build commit changelog."""
-    builds = _recent_git_builds(80)
+    """Return version-wise release milestones and full per-build commit changelog."""
+    builds = _recent_git_builds(500)
     return {
         "current": get_version_info(),
         "milestones": _group_builds_by_version(RELEASE_MILESTONES, builds),
