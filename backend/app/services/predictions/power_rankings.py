@@ -52,6 +52,83 @@ CONTINENTAL_AND_CUP_LEAGUES = {
     "FA_CUP", "COPA_DEL_REY", "DFB_POKAL", "COPPA_ITALIA",
 }
 
+DOMESTIC_CUP_ONLY_LEAGUES = {"FA_CUP", "COPA_DEL_REY", "DFB_POKAL", "COPPA_ITALIA"}
+
+# Fallback domestic league labels for clubs whose domestic division is not ingested directly
+CLUB_DOMESTIC_LEAGUE_OVERRIDES: Dict[str, Tuple[str, str, str]] = {
+    "club brugge": ("BEL_PRO", "Belgian Pro League", "europe"),
+    "anderlecht": ("BEL_PRO", "Belgian Pro League", "europe"),
+    "union st.-gilloise": ("BEL_PRO", "Belgian Pro League", "europe"),
+    "union saint-gilloise": ("BEL_PRO", "Belgian Pro League", "europe"),
+    "sint-truidense": ("BEL_PRO", "Belgian Pro League", "europe"),
+    "gent": ("BEL_PRO", "Belgian Pro League", "europe"),
+    "genk": ("BEL_PRO", "Belgian Pro League", "europe"),
+    "olympiacos": ("GRE_SL", "Super League Greece", "europe"),
+    "panathinaikos": ("GRE_SL", "Super League Greece", "europe"),
+    "paok": ("GRE_SL", "Super League Greece", "europe"),
+    "aek athens": ("GRE_SL", "Super League Greece", "europe"),
+    "celtic": ("SCO_PREM", "Scottish Premiership", "europe"),
+    "rangers": ("SCO_PREM", "Scottish Premiership", "europe"),
+    "hearts": ("SCO_PREM", "Scottish Premiership", "europe"),
+    "aberdeen": ("SCO_PREM", "Scottish Premiership", "europe"),
+    "rb salzburg": ("AUT_BL", "Austrian Bundesliga", "europe"),
+    "salzburg": ("AUT_BL", "Austrian Bundesliga", "europe"),
+    "sturm graz": ("AUT_BL", "Austrian Bundesliga", "europe"),
+    "rapid vienna": ("AUT_BL", "Austrian Bundesliga", "europe"),
+    "lask linz": ("AUT_BL", "Austrian Bundesliga", "europe"),
+    "slavia prague": ("CZE_1", "Czech First League", "europe"),
+    "sparta prague": ("CZE_1", "Czech First League", "europe"),
+    "viktoria plzen": ("CZE_1", "Czech First League", "europe"),
+    "fc lugano": ("SUI_SL", "Swiss Super League", "europe"),
+    "young boys": ("SUI_SL", "Swiss Super League", "europe"),
+    "basel": ("SUI_SL", "Swiss Super League", "europe"),
+    "ferencvaros": ("HUN_NB1", "Nemzeti Bajnokság I", "europe"),
+    "shakhtar donetsk": ("UKR_PL", "Ukrainian Premier League", "europe"),
+    "dynamo kyiv": ("UKR_PL", "Ukrainian Premier League", "europe"),
+    "dinamo zagreb": ("CRO_HNL", "Croatian HNL", "europe"),
+    "red star belgrade": ("SRB_SL", "Serbian SuperLiga", "europe"),
+    "crvena zvezda": ("SRB_SL", "Serbian SuperLiga", "europe"),
+    "bodo/glimt": ("NOR_ELITE", "Eliteserien", "europe"),
+    "molde": ("NOR_ELITE", "Eliteserien", "europe"),
+    "viking fk": ("NOR_ELITE", "Eliteserien", "europe"),
+    "fc copenhagen": ("DEN_SL", "Danish Superliga", "europe"),
+    "midtjylland": ("DEN_SL", "Danish Superliga", "europe"),
+    "malmo ff": ("SWE_ALL", "Allsvenskan", "europe"),
+    "slovan bratislava": ("SVK_1", "Slovak Niké Liga", "europe"),
+    "qarabag": ("AZE_PL", "Azerbaijan Premier League", "europe"),
+    "sporting cp": ("PRIMEIRA_LIGA", "Primeira Liga", "europe"),
+    "benfica": ("PRIMEIRA_LIGA", "Primeira Liga", "europe"),
+    "fc porto": ("PRIMEIRA_LIGA", "Primeira Liga", "europe"),
+    "braga": ("PRIMEIRA_LIGA", "Primeira Liga", "europe"),
+    "psv eindhoven": ("EREDIVISIE", "Eredivisie", "europe"),
+    "feyenoord": ("EREDIVISIE", "Eredivisie", "europe"),
+    "ajax": ("EREDIVISIE", "Eredivisie", "europe"),
+    "az alkmaar": ("EREDIVISIE", "Eredivisie", "europe"),
+    "fc twente": ("EREDIVISIE", "Eredivisie", "europe"),
+    "galatasaray": ("SUPER_LIG", "Turkish Süper Lig", "europe"),
+    "fenerbahce": ("SUPER_LIG", "Turkish Süper Lig", "europe"),
+    "besiktas": ("SUPER_LIG", "Turkish Süper Lig", "europe"),
+    "trabzonspor": ("SUPER_LIG", "Turkish Süper Lig", "europe"),
+    "al ain": ("UAE_PL", "UAE Pro League", "asia"),
+    "al jazira club": ("UAE_PL", "UAE Pro League", "asia"),
+    "al wahda fc": ("UAE_PL", "UAE Pro League", "asia"),
+    "al wasl": ("UAE_PL", "UAE Pro League", "asia"),
+    "shabab al ahli": ("UAE_PL", "UAE Pro League", "asia"),
+    "al-rayyan sc": ("QAT_SL", "Qatar Stars League", "asia"),
+    "al-gharafa": ("QAT_SL", "Qatar Stars League", "asia"),
+    "al sadd": ("QAT_SL", "Qatar Stars League", "asia"),
+    "johor darul ta'zim": ("MAS_SL", "Malaysia Super League", "asia"),
+    "lion city sailors fc": ("SGP_PL", "Singapore Premier League", "asia"),
+    "persib bandung": ("IDN_L1", "Liga 1 Indonesia", "asia"),
+    "jeonbuk hyundai motors": ("KOR_K1", "K League 1", "asia"),
+    "ulsan hd": ("KOR_K1", "K League 1", "asia"),
+    "esteghlal fc": ("IRN_PG", "Persian Gulf Pro League", "asia"),
+    "persepolis": ("IRN_PG", "Persian Gulf Pro League", "asia"),
+    "al-shorta sc": ("IRQ_SL", "Iraq Stars League", "asia"),
+    "arkadag fk": ("TKM_YL", "Ýokary Liga", "asia"),
+    "pkr svay rieng": ("CAM_PL", "Cambodian Premier League", "asia"),
+}
+
 LEAGUE_BASE_ELO: Dict[str, float] = {
     "EPL": 1565.0,
     "LA_LIGA": 1555.0,
@@ -251,6 +328,14 @@ def compute_global_power_rankings(
         lg_code = (primary_lg.code or "LEAGUE").upper() if primary_lg else "LEAGUE"
         lg_name = primary_lg.name if primary_lg else "Club"
         club_region = REGION_BY_LEAGUE.get(lg_code, "europe")
+
+        if lg_code in DOMESTIC_CUP_ONLY_LEAGUES and st["leagues_played"].issubset(DOMESTIC_CUP_ONLY_LEAGUES):
+            continue
+
+        if lg_code in CONTINENTAL_AND_CUP_LEAGUES:
+            override = CLUB_DOMESTIC_LEAGUE_OVERRIDES.get(t.name.strip().lower())
+            if override:
+                lg_code, lg_name, club_region = override
         season_type = "Yearly (2026)" if lg_code in CALENDAR_YEAR_LEAGUES else "Split-Year (2026/27)"
 
         ppg = round(st["points"] / played, 2)
