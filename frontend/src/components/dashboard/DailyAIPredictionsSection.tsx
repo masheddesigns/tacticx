@@ -340,7 +340,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
   const [historyDate, setHistoryDate] = useState<string>(dateStr <= todayStr ? dateStr : yesterdayStr);
   const [historyLeague, setHistoryLeague] = useState<string>('ALL');
   const [historyOutcome, setHistoryOutcome] = useState<'ALL' | 'WON' | 'LOST'>('ALL');
-  const [historySubTab, setHistorySubTab] = useState<'SLIPS' | 'MATCHES'>('SLIPS');
+  const [historySubTab, setHistorySubTab] = useState<'SLIPS' | 'MATCHES'>('MATCHES');
 
   // Sync historyDate when top-of-screen dateStr changes to a past or current date
   useEffect(() => {
@@ -3452,7 +3452,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         {/* Pick Details */}
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-xs font-sans">
-                            <span className="text-slate-400 text-[11px]">AI Recommended Pick:</span>
+                            <span className="text-slate-400 text-[11px]">Pre-Match Prediction:</span>
                             <span className="font-mono text-slate-300 text-[11px]">
                               Prob: <strong className="text-white">{item.probability}%</strong>
                             </span>
