@@ -92,6 +92,21 @@ export const TeamsPage: React.FC = () => {
   const [compGroupFilter, setCompGroupFilter] = useState<'ALL' | 'LEAGUE' | 'CONTINENTAL' | 'CUP'>('ALL');
   const [h2hOpponentId, setH2hOpponentId] = useState<number | null>(null);
   const [clubSort, setClubSort] = useState<'ppg' | 'goals_for' | 'goals_against' | 'played' | 'name'>('ppg');
+  const [rankingSortKey, setRankingSortKey] = useState<
+    'power_score' | 'elo' | 'ppg' | 'gd_per_game' | 'played' | 'won' | 'win_pct' | 'team_name' | 'league_name' | 'rank'
+  >('power_score');
+  const [rankingSortDir, setRankingSortDir] = useState<'asc' | 'desc'>('desc');
+
+  const handleRankingSort = (
+    key: 'power_score' | 'elo' | 'ppg' | 'gd_per_game' | 'played' | 'won' | 'win_pct' | 'team_name' | 'league_name' | 'rank'
+  ) => {
+    if (rankingSortKey === key) {
+      setRankingSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
+    } else {
+      setRankingSortKey(key);
+      setRankingSortDir(key === 'team_name' || key === 'league_name' || key === 'rank' ? 'asc' : 'desc');
+    }
+  };
 
   useEffect(() => {
     if (searchParams.get('view') === 'rankings') {
@@ -142,6 +157,17 @@ export const TeamsPage: React.FC = () => {
   });
 
   const clubs = useMemo(() => teamsData?.data || [], [teamsData]);
+
+  const sortedRankings = useMemo(() => {
+    const list = [...(rankingsData?.rankings || [])];
+    const dir = rankingSortDir === 'asc' ? 1 : -1;
+    list.sort((a, b) => {
+      if (rankingSortKey === 'team_name') return dir * a.team_name.localeCompare(b.team_name);
+      if (rankingSortKey === 'league_name') return dir * a.league_name.localeCompare(b.league_name);
+      return dir * ((a[rankingSortKey] as number) - (b[rankingSortKey] as number));
+    });
+    return list;
+  }, [rankingsData, rankingSortKey, rankingSortDir]);
 
   const sortedClubs = useMemo(() => {
     const list = [...clubs];
@@ -298,9 +324,39 @@ export const TeamsPage: React.FC = () => {
                 );
               })}
             </div>
-            <div className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5 text-[#FEE100]" />
-              <span>Normalized across Split-Year (2026/27) &amp; Yearly (2026) seasons</span>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <select
+                value={rankingSortKey}
+                onChange={(e) => {
+                  const k = e.target.value as typeof rankingSortKey;
+                  setRankingSortKey(k);
+                  setRankingSortDir(k === 'team_name' || k === 'league_name' || k === 'rank' ? 'asc' : 'desc');
+                }}
+                aria-label="Sort power rankings"
+                className="bg-[#0B0B0D] border border-[#2A2A32] rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-[#FEE100] cursor-pointer"
+              >
+                <option value="power_score">Sort: Power Score</option>
+                <option value="elo">Sort: Elo Rating</option>
+                <option value="ppg">Sort: PPG</option>
+                <option value="gd_per_game">Sort: GD / Game</option>
+                <option value="played">Sort: Matches Played</option>
+                <option value="won">Sort: Wins</option>
+                <option value="win_pct">Sort: Win %</option>
+                <option value="team_name">Sort: Club (A-Z)</option>
+                <option value="league_name">Sort: League (A-Z)</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => setRankingSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
+                className="px-2.5 py-1.5 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-[11px] font-mono text-slate-300 hover:text-[#FEE100] hover:border-[#FEE100]/40 transition-colors"
+                title="Toggle sort direction"
+              >
+                {rankingSortDir === 'desc' ? '↓ Desc' : '↑ Asc'}
+              </button>
+              <div className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
+                <Trophy className="w-3.5 h-3.5 text-[#FEE100]" />
+                <span>Split-Year (2026/27) &amp; Yearly (2026)</span>
+              </div>
             </div>
           </div>
 
@@ -337,23 +393,41 @@ export const TeamsPage: React.FC = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#2A2A32] bg-[#0f131d] text-[10px] font-mono uppercase text-slate-400">
-                      <th className="py-2.5 px-3">#</th>
+                    <tr className="border-b border-[#2A2A32] bg-[#0f131d] text-[10px] font-mono uppercase text-slate-400 select-none">
+                      <th onClick={() => handleRankingSort('rank')} className="py-2.5 px-3 cursor-pointer hover:text-[#FEE100]">
+                        # {rankingSortKey === 'rank' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
                       <th className="py-2.5 px-3">Global</th>
-                      <th className="py-2.5 px-3">Club</th>
-                      <th className="py-2.5 px-3">League</th>
+                      <th onClick={() => handleRankingSort('team_name')} className="py-2.5 px-3 cursor-pointer hover:text-[#FEE100]">
+                        Club {rankingSortKey === 'team_name' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
+                      <th onClick={() => handleRankingSort('league_name')} className="py-2.5 px-3 cursor-pointer hover:text-[#FEE100]">
+                        League {rankingSortKey === 'league_name' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
                       <th className="py-2.5 px-3">Season</th>
-                      <th className="py-2.5 px-3 text-right">P</th>
-                      <th className="py-2.5 px-3 text-right">W-D-L</th>
-                      <th className="py-2.5 px-3 text-right">GD/G</th>
-                      <th className="py-2.5 px-3 text-right">PPG</th>
-                      <th className="py-2.5 px-3 text-right">Elo</th>
-                      <th className="py-2.5 px-3 text-right">Power</th>
+                      <th onClick={() => handleRankingSort('played')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                        P {rankingSortKey === 'played' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
+                      <th onClick={() => handleRankingSort('won')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                        W-D-L {rankingSortKey === 'won' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
+                      <th onClick={() => handleRankingSort('gd_per_game')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                        GD/G {rankingSortKey === 'gd_per_game' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
+                      <th onClick={() => handleRankingSort('ppg')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                        PPG {rankingSortKey === 'ppg' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
+                      <th onClick={() => handleRankingSort('elo')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                        Elo {rankingSortKey === 'elo' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
+                      <th onClick={() => handleRankingSort('power_score')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                        Power {rankingSortKey === 'power_score' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
                       <th className="py-2.5 px-3 text-right">Form</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#2A2A32]/60">
-                    {rankingsData.rankings.map((row) => (
+                    {sortedRankings.map((row) => (
                       <tr
                         key={row.team_id}
                         onClick={() => {
