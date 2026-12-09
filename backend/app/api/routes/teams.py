@@ -107,6 +107,43 @@ def get_clubs_h2h(
     return data
 
 
+_POWER_RANKINGS_CACHE: dict = {}
+_POWER_RANKINGS_TTL = 120.0
+
+
+@router.get("/power-rankings", summary="Global & Continental Club Power Rankings (Europe, Asia, Americas)")
+def get_clubs_power_rankings(
+    region: str = Query("all", description="all | europe | asia | americas"),
+    league: Optional[str] = Query(None, description="Optional league code filter"),
+    q: Optional[str] = Query(None, description="Search club or league name"),
+    min_played: int = Query(3, ge=1, le=30),
+    limit: int = Query(200, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
+    import os
+    import time
+    from app.services.predictions.power_rankings import compute_global_power_rankings
+
+    key = ((region or "all").lower(), (league or "").upper(), (q or "").lower(), min_played, limit)
+    now_ts = time.time()
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        cached = _POWER_RANKINGS_CACHE.get(key)
+        if cached and (now_ts - cached[0] < _POWER_RANKINGS_TTL):
+            return cached[1]
+
+    res = compute_global_power_rankings(
+        db=db,
+        region=region,
+        league=league,
+        q=q,
+        min_played=min_played,
+        limit=limit,
+    )
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
+        _POWER_RANKINGS_CACHE[key] = (now_ts, res)
+    return res
+
+
 @router.get("/{team_id}/all-competitions-history", summary="Full club match history across leagues, domestic cups & Europe")
 def get_club_all_competitions(
     team_id: int,

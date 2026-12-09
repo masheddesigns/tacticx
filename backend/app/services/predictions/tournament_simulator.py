@@ -14,6 +14,40 @@ from app.db.models.core import League, Match, Team
 from app.services.predictions.unified_engine import time_decay_weight, unified_dixon_coles_1x2
 
 
+CALENDAR_YEAR_LEAGUES = {"MLS", "BRA_SERIE_A", "LIGA_ARG", "J_LEAGUE"}
+UEFA_LEAGUE_PHASE_TARGETS = {"UCL": 8, "UEL": 8, "UECL": 6}
+
+
+def extract_current_season_matches(all_matches: List[Match], league_code: str) -> List[Match]:
+    """Isolate the active season's matches using off-season gap (>=35d) + league calendar type."""
+    if not all_matches:
+        return []
+    dated = [m for m in all_matches if m.kickoff_at is not None]
+    if not dated:
+        return list(all_matches)
+
+    finished = [m for m in dated if m.status == "FINISHED"]
+    anchor_dt = max((m.kickoff_at for m in finished), default=dated[-1].kickoff_at)
+
+    # Walk backwards from anchor_dt to detect off-season gap (>= 35 days)
+    past_dated = sorted([m for m in dated if m.kickoff_at <= anchor_dt], key=lambda m: m.kickoff_at)
+    gap_cutoff = past_dated[0].kickoff_at
+    for i in range(len(past_dated) - 1, 0, -1):
+        if (past_dated[i].kickoff_at - past_dated[i - 1].kickoff_at).total_seconds() >= 35 * 86400:
+            gap_cutoff = past_dated[i].kickoff_at
+            break
+
+    code_upper = (league_code or "").upper()
+    if code_upper in CALENDAR_YEAR_LEAGUES:
+        cal_cutoff = anchor_dt.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+    else:
+        start_year = anchor_dt.year if anchor_dt.month >= 7 else anchor_dt.year - 1
+        cal_cutoff = anchor_dt.replace(year=start_year, month=7, day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    season_start = max(gap_cutoff, cal_cutoff)
+    return [m for m in dated if m.kickoff_at >= season_start]
+
+
 def _expected_score(elo_a: float, elo_b: float) -> float:
     return 1.0 / (1.0 + 10.0 ** ((elo_b - elo_a) / 400.0))
 
@@ -98,10 +132,8 @@ def simulate_football_tournament(
             elo[m.home_team_id] += k * (sa - exp_a)
             elo[m.away_team_id] += k * ((1.0 - sa) - (1.0 - exp_a))
 
-    # 2. Identify active season window (latest 270 days from most recent match in league)
-    latest_dt = max(m.kickoff_at for m in all_matches if m.kickoff_at is not None)
-    season_cutoff = latest_dt - timedelta(days=270)
-    season_matches = [m for m in all_matches if m.kickoff_at and m.kickoff_at >= season_cutoff]
+    # 2. Identify active season window (gap-aware + split-year vs calendar-year)
+    season_matches = extract_current_season_matches(all_matches, league.code)
 
     # Build current standings from finished matches in active season
     table: Dict[int, Dict[str, Any]] = {}
@@ -172,16 +204,28 @@ def simulate_football_tournament(
     team_rows = db.query(Team).filter(Team.id.in_(list(table.keys()))).all()
     team_meta = {t.id: {"name": t.name, "logo": t.logo_url or ""} for t in team_rows}
 
-    # If few/no scheduled fixtures exist in DB (e.g., off-window), synthesize balanced remaining rounds
+    # Synthesize balanced remaining rounds when full schedule is not yet in DB
     team_list = list(table.keys())
     max_played = max(r["played"] for r in table.values())
-    target_games = max(max_played + 4, min(38, max(20, (len(team_list) - 1) * 2)))
-    sim_pairs: List[tuple[int, int]] = [(m.home_team_id, m.away_team_id) for m in remaining_fixtures]
+    code_upper = (league.code or "").upper()
+    if code_upper in UEFA_LEAGUE_PHASE_TARGETS:
+        target_games = max(max_played, UEFA_LEAGUE_PHASE_TARGETS[code_upper])
+    else:
+        standard_rounds = min(38, max(20, (len(team_list) - 1) * 2))
+        target_games = max(max_played, standard_rounds)
 
-    if len(sim_pairs) < len(team_list):
+    sim_pairs: List[tuple[int, int]] = [(m.home_team_id, m.away_team_id) for m in remaining_fixtures]
+    scheduled_counts: Dict[int, int] = defaultdict(int)
+    for hid, aid in sim_pairs:
+        scheduled_counts[hid] += 1
+        scheduled_counts[aid] += 1
+
+    needed_per_team = {
+        tid: max(0, target_games - table[tid]["played"] - scheduled_counts[tid])
+        for tid in team_list
+    }
+    if any(v > 0 for v in needed_per_team.values()):
         rng_sched = random.Random(42)
-        needed_per_team = {tid: max(0, target_games - table[tid]["played"]) for tid in team_list}
-        # Pair teams roughly evenly for remaining games
         for _ in range(target_games):
             active_tids = [t for t in team_list if needed_per_team[t] > 0]
             if len(active_tids) < 2:

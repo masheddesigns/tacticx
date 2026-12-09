@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, TrendingUp, Activity, Calendar, Flag, Swords, Layers } from 'lucide-react';
+import { Search, TrendingUp, Activity, Calendar, Flag, Swords, Layers, Globe, Trophy } from 'lucide-react';
 import { TeamListItem, TeamProfileResponse } from '../api/types';
 import { useTeamWeaknessProfile } from '../api/queries';
 import { TeamWeaknessCard } from '../components/teams/TeamWeaknessCard';
@@ -32,12 +32,57 @@ const LEAGUE_TABS = [
   { code: 'BRA_SERIE_A', label: 'Brasileirão' },
 ];
 
+interface PowerRankingRow {
+  rank: number;
+  global_rank: number;
+  team_id: number;
+  team_name: string;
+  logo: string;
+  league_code: string;
+  league_name: string;
+  region: 'europe' | 'asia' | 'americas';
+  season_type: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  gf: number;
+  ga: number;
+  gd: number;
+  points: number;
+  ppg: number;
+  gd_per_game: number;
+  win_pct: number;
+  elo: number;
+  power_score: number;
+  form_l5: string;
+}
+
+interface PowerRankingsPayload {
+  region: string;
+  total: number;
+  region_counts: { all: number; europe: number; asia: number; americas: number };
+  methodology: Record<string, string>;
+  rankings: PowerRankingRow[];
+}
+
+const REGION_TABS: Array<{ id: 'all' | 'europe' | 'asia' | 'americas'; label: string }> = [
+  { id: 'all', label: 'All Tracked' },
+  { id: 'europe', label: 'Europe' },
+  { id: 'asia', label: 'Asia' },
+  { id: 'americas', label: 'Americas' },
+];
+
 export const TeamsPage: React.FC = () => {
   const { teamId } = useParams<{ teamId?: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const urlQuery = searchParams.get('q') || '';
+  const [pageMode, setPageMode] = useState<'DOSSIERS' | 'RANKINGS'>(
+    searchParams.get('view') === 'rankings' ? 'RANKINGS' : 'DOSSIERS'
+  );
+  const [rankingRegion, setRankingRegion] = useState<'all' | 'europe' | 'asia' | 'americas'>('europe');
   const [selectedLeague, setSelectedLeague] = useState<string>(urlQuery ? '' : 'EPL');
   const [searchQuery, setSearchQuery] = useState<string>(urlQuery);
   const [activeTeamId, setActiveTeamId] = useState<number | null>(
@@ -71,6 +116,23 @@ export const TeamsPage: React.FC = () => {
       if (!res.ok) throw new Error('Failed to load teams');
       return res.json();
     },
+  });
+
+  const { data: rankingsData, isLoading: loadingRankings } = useQuery<PowerRankingsPayload>({
+    queryKey: ['clubs-power-rankings', rankingRegion, searchQuery],
+    enabled: pageMode === 'RANKINGS',
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        region: rankingRegion,
+        min_played: '3',
+        limit: '300',
+      });
+      if (searchQuery.trim()) params.set('q', searchQuery.trim());
+      const res = await fetch(`/api/v1/clubs/power-rankings?${params.toString()}`);
+      if (!res.ok) throw new Error('Failed to load power rankings');
+      return res.json();
+    },
+    staleTime: 60_000,
   });
 
   const clubs = useMemo(() => teamsData?.data || [], [teamsData]);
@@ -178,6 +240,156 @@ export const TeamsPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Mode Switcher: Club Dossiers vs Global & Continental Rankings */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#2A2A32] pb-3">
+        <button
+          onClick={() => setPageMode('DOSSIERS')}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-sans font-bold transition-all border ${
+            pageMode === 'DOSSIERS'
+              ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100] shadow-sm'
+              : 'bg-[#141417] text-slate-300 border-[#2A2A32] hover:text-white'
+          }`}
+        >
+          <Activity className="w-3.5 h-3.5" />
+          <span>Club Dossiers</span>
+        </button>
+        <button
+          onClick={() => setPageMode('RANKINGS')}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-sans font-bold transition-all border ${
+            pageMode === 'RANKINGS'
+              ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100] shadow-sm'
+              : 'bg-[#141417] text-slate-300 border-[#2A2A32] hover:text-white'
+          }`}
+        >
+          <Globe className="w-3.5 h-3.5" />
+          <span>Power Rankings (Europe · Asia · Americas)</span>
+        </button>
+      </div>
+
+      {pageMode === 'RANKINGS' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-1.5">
+              {REGION_TABS.map((rt) => {
+                const cnt = rankingsData?.region_counts?.[rt.id];
+                return (
+                  <button
+                    key={rt.id}
+                    onClick={() => setRankingRegion(rt.id)}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-mono transition-colors border flex items-center gap-1.5 ${
+                      rankingRegion === rt.id
+                        ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/40 font-semibold'
+                        : 'bg-[#141417] text-slate-400 border-[#2A2A32] hover:text-white'
+                    }`}
+                  >
+                    <span>{rt.label}</span>
+                    {cnt !== undefined && (
+                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#0B0B0D] text-slate-300 border border-[#2A2A32]">
+                        {cnt}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
+              <Trophy className="w-3.5 h-3.5 text-[#FEE100]" />
+              <span>Normalized across Split-Year (2026/27) &amp; Yearly (2026) seasons</span>
+            </div>
+          </div>
+
+          <div className="bg-[#141417] border border-[#2A2A32] rounded-xl overflow-hidden">
+            {loadingRankings ? (
+              <div className="p-10 flex justify-center">
+                <LoadingSpinner label="Computing cross-league power rankings..." />
+              </div>
+            ) : !rankingsData?.rankings?.length ? (
+              <div className="p-8 text-center text-xs text-slate-400">No ranked clubs match the current filter.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#2A2A32] bg-[#0f131d] text-[10px] font-mono uppercase text-slate-400">
+                      <th className="py-2.5 px-3">#</th>
+                      <th className="py-2.5 px-3">Global</th>
+                      <th className="py-2.5 px-3">Club</th>
+                      <th className="py-2.5 px-3">League</th>
+                      <th className="py-2.5 px-3">Season</th>
+                      <th className="py-2.5 px-3 text-right">P</th>
+                      <th className="py-2.5 px-3 text-right">W-D-L</th>
+                      <th className="py-2.5 px-3 text-right">GD/G</th>
+                      <th className="py-2.5 px-3 text-right">PPG</th>
+                      <th className="py-2.5 px-3 text-right">Elo</th>
+                      <th className="py-2.5 px-3 text-right">Power</th>
+                      <th className="py-2.5 px-3 text-right">Form</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#2A2A32]/60">
+                    {rankingsData.rankings.map((row) => (
+                      <tr
+                        key={row.team_id}
+                        onClick={() => {
+                          setPageMode('DOSSIERS');
+                          handleSelectClub(row.team_id);
+                        }}
+                        className="hover:bg-[#1a1f2c] cursor-pointer transition-colors"
+                      >
+                        <td className="py-2.5 px-3 font-mono font-bold text-[#FEE100]">{row.rank}</td>
+                        <td className="py-2.5 px-3 font-mono text-slate-400">#{row.global_rank}</td>
+                        <td className="py-2.5 px-3">
+                          <div className="flex items-center gap-2">
+                            <TeamLogo teamName={row.team_name} logoUrl={row.logo} size="xs" />
+                            <span className="font-semibold text-white">{row.team_name}</span>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <div className="flex items-center gap-1.5 text-slate-300">
+                            <LeagueLogo league={row.league_code} size="xs" />
+                            <span className="font-mono text-[11px]">{row.league_name}</span>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span
+                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                              row.season_type.startsWith('Yearly')
+                                ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
+                                : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                            }`}
+                          >
+                            {row.season_type}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono text-slate-300">{row.played}</td>
+                        <td className="py-2.5 px-3 text-right font-mono text-slate-300">
+                          {row.won}-{row.drawn}-{row.lost}
+                        </td>
+                        <td
+                          className={`py-2.5 px-3 text-right font-mono ${
+                            row.gd_per_game >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                          }`}
+                        >
+                          {row.gd_per_game >= 0 ? `+${row.gd_per_game.toFixed(2)}` : row.gd_per_game.toFixed(2)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-white">
+                          {row.ppg.toFixed(2)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono text-slate-300">{row.elo.toFixed(0)}</td>
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#FEE100]">
+                          {row.power_score.toFixed(1)}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono text-slate-300">{row.form_l5}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {pageMode === 'DOSSIERS' && (
+        <>
       {/* League Tabs */}
       <div className="flex flex-wrap gap-1.5">
         {LEAGUE_TABS.map((tab) => (
@@ -674,6 +886,8 @@ export const TeamsPage: React.FC = () => {
           )}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };
