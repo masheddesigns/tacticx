@@ -727,20 +727,38 @@ def _ingest_espn_events(db: Session, events: List[Dict[str, Any]]) -> Dict[str, 
     }
     team_by_name: Dict[str, Team] = {(t.name or "").strip().lower(): t for t in teams_all}
 
+    lg_by_id = {l.id: l for l in lg_by_code.values()}
+    from app.services.predictions.power_rankings import NATIONAL_TEAM_LEAGUES, REGION_BY_LEAGUE
+
+    def _compatible_region(existing_lg_id: Optional[int], incoming_lg_id: Optional[int]) -> bool:
+        if not existing_lg_id or not incoming_lg_id or existing_lg_id == incoming_lg_id:
+            return True
+        c1 = (lg_by_id[existing_lg_id].code or "").upper() if existing_lg_id in lg_by_id else ""
+        c2 = (lg_by_id[incoming_lg_id].code or "").upper() if incoming_lg_id in lg_by_id else ""
+        if (c1 in NATIONAL_TEAM_LEAGUES) != (c2 in NATIONAL_TEAM_LEAGUES):
+            return False
+        r1 = REGION_BY_LEAGUE.get(c1)
+        r2 = REGION_BY_LEAGUE.get(c2)
+        if r1 and r2 and r1 != r2:
+            return False
+        return True
+
     def _get_or_create_team(nm: str, short_nm: str, eid: str, lg_id: Optional[int], logo: str) -> Team:
         if eid and eid in team_by_espn:
             t = team_by_espn[eid]
-            if logo and not t.logo_url:
-                t.logo_url = logo
-            return t
+            if _compatible_region(t.league_id, lg_id):
+                if logo and not t.logo_url:
+                    t.logo_url = logo
+                return t
         nl = (nm or "").strip().lower()
         if nl in team_by_name:
             t = team_by_name[nl]
-            if logo and not t.logo_url:
-                t.logo_url = logo
-            return t
+            if _compatible_region(t.league_id, lg_id):
+                if logo and not t.logo_url:
+                    t.logo_url = logo
+                return t
         for c_nm, c_t in team_by_name.items():
-            if _teams_match(c_nm, nm):
+            if _teams_match(c_nm, nm) and _compatible_region(c_t.league_id, lg_id):
                 if logo and not c_t.logo_url:
                     c_t.logo_url = logo
                 return c_t
