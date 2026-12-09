@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Award, Crown, Search, ShieldCheck, TrendingUp } from 'lucide-react';
 import { apiClient } from '../../api/client';
+import { LeagueLogo } from '../common/LeagueLogo';
 
 export interface TournamentFuturesSectionProps {
   sport: 'football' | 'cricket';
@@ -67,8 +68,13 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
           </p>
         </div>
 
-        <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#161b28] border border-[#2A2A32] text-slate-300">
-          {data?.league?.name || data?.tournament?.name || (sport === 'football' ? selectedFootballLeague : selectedCricketTournament)}
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#161b28] border border-[#2A2A32] text-slate-300">
+          {sport === 'football' && data?.league?.code && (
+            <LeagueLogo league={data.league.code} size="xs" />
+          )}
+          <span>
+            {data?.league?.name || data?.tournament?.name || (sport === 'football' ? selectedFootballLeague : selectedCricketTournament)}
+          </span>
         </span>
       </div>
 
@@ -90,13 +96,14 @@ export const TournamentFuturesSection: React.FC<TournamentFuturesSectionProps> =
                 key={lg.code}
                 type="button"
                 onClick={() => setSelectedFootballLeague(lg.code)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
                   selectedFootballLeague === lg.code
                     ? 'bg-[#FEE100]/20 text-[#FEE100] border-[#FEE100]/40'
                     : 'bg-[#0e121b] text-slate-400 border-[#2A2A32] hover:text-white'
                 }`}
               >
-                {lg.name}
+                <LeagueLogo league={lg.code} size="xs" />
+                <span>{lg.name}</span>
               </button>
             ))
           : (data?.available_tournaments || [
