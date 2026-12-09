@@ -2,6 +2,7 @@ import React from 'react';
 import { Shield, Clock, MapPin, Layers, Share2 } from 'lucide-react';
 import { MatchSection, CutoffSection } from '../../api/types';
 import { formatDateTime } from '../../lib/utils';
+import { useTimeZone } from '../../context/TimeZoneContext';
 import { Badge } from '../common/Badge';
 import { TeamLogo } from '../common/TeamLogo';
 import { TeamLink } from '../common/TeamLink';
@@ -39,7 +40,8 @@ const getTeamColorStyle = (name?: string | null): string => {
 };
 
 export const MatchHeader: React.FC<MatchHeaderProps> = ({ match, cutoff, onShare }) => {
-  const kickoff = formatDateTime(match.kickoff);
+  const { timeZone } = useTimeZone();
+  const kickoff = formatDateTime(match.kickoff, timeZone);
   const homeName = match.home_team?.name || 'Home Team';
   const awayName = match.away_team?.name || 'Away Team';
   const compName = match.competition?.name || match.competition?.code || 'Football League';

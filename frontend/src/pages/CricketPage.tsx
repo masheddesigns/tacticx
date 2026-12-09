@@ -28,27 +28,13 @@ import {
   TxTabBar,
 } from '../components/ui/DesignSystem';
 import { useSlipBuilder } from '../context/SlipBuilderContext';
-import { formatDayDisplay, getSavedTimeZone, getTodayString } from '../lib/utils';
+import { useTimeZone } from '../context/TimeZoneContext';
+import { formatDayDisplay, formatKickoffClock, getTodayString } from '../lib/utils';
 
 type WorkspaceTab = 'fixtures' | 'slips' | 'futures';
 type ScopeFilter = 'all' | 'international' | 'major_domestic' | 'domestic';
 type FormatFilter = 'all' | 'TEST' | 'ODI' | 'T20';
 type StatusFilter = 'all' | 'LIVE' | 'SCHEDULED' | 'FINISHED';
-
-function formatKickoffClock(iso: string, timeZone: string): string {
-  if (!iso) return 'TBD';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  try {
-    return d.toLocaleTimeString(undefined, {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: timeZone && timeZone !== 'local' ? timeZone : undefined,
-    });
-  } catch {
-    return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  }
-}
 
 function formatBadgeColor(fmt: string): string {
   if (fmt === 'TEST') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
@@ -81,9 +67,9 @@ const CricketTeamAvatar: React.FC<{ logo: string; name: string; shortName: strin
 
 export const CricketPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [timeZone, setTimeZone] = useState<string>(() => getSavedTimeZone());
+  const { timeZone, setTimeZone } = useTimeZone();
   const todayStr = useMemo(() => getTodayString(timeZone), [timeZone]);
-  const [selectedDate, setSelectedDate] = useState<string | undefined>(() => getTodayString(getSavedTimeZone()));
+  const [selectedDate, setSelectedDate] = useState<string | undefined>(() => getTodayString(timeZone));
 
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => {
     const t = searchParams.get('tab');

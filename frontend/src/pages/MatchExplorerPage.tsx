@@ -4,7 +4,8 @@ import { Database, ChevronLeft, ChevronRight, AlertCircle, RefreshCw, Search, Ro
 import { useMatches, useLeagues } from '../api/queries';
 import { MatchRow } from '../components/matches/MatchRow';
 import { DateSliderTabs } from '../components/matches/DateSliderTabs';
-import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay, getSavedTimeZone, setSavedTimeZone, getTimeZoneShortLabel } from '../lib/utils';
+import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay, getTimeZoneShortLabel } from '../lib/utils';
+import { useTimeZone } from '../context/TimeZoneContext';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 import { LeagueLogo } from '../components/common/LeagueLogo';
@@ -99,7 +100,7 @@ export const MatchExplorerPage: React.FC = () => {
   const [page, setPage] = useState<number>(1);
   const pageSize = 50;
 
-  const [timeZone, setTimeZone] = useState<string>(() => getSavedTimeZone());
+  const { timeZone, setTimeZone } = useTimeZone();
   const todayStr = useMemo(() => getTodayString(timeZone), [timeZone]);
 
   // Initialize filters from URL query parameters, defaulting to Today in IST if no date/status is specified
@@ -272,7 +273,6 @@ export const MatchExplorerPage: React.FC = () => {
         onSelectStatus={handleSelectStatus}
         timeZone={timeZone}
         onTimeZoneChange={(tz) => {
-          setSavedTimeZone(tz);
           setTimeZone(tz);
         }}
         liveCount={liveCount}

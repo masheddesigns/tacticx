@@ -35,7 +35,8 @@ import { TournamentFuturesSection } from '../components/sports/TournamentFutures
 import { CrossSportSlipsBanner } from '../components/sports/CrossSportSlipsBanner';
 import { getLeagueMeta } from './MatchExplorerPage';
 import { getLeaguePriority } from '../lib/leagueLogos';
-import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay, detectLocalTimeZone, getSavedTimeZone, setSavedTimeZone } from '../lib/utils';
+import { getRelativeDateLabel, getTodayString, getDayOffsetString, formatDayDisplay } from '../lib/utils';
+import { useTimeZone } from '../context/TimeZoneContext';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 import { Badge } from '../components/common/Badge';
@@ -67,8 +68,7 @@ const TRACKED_COMPETITION_CARDS: Array<{ code: string; name: string; season: str
 
 export const DashboardPage: React.FC = () => {
   const queryClient = useQueryClient();
-  const detectedTz = detectLocalTimeZone();
-  const [timeZone, setTimeZone] = useState<string>(() => getSavedTimeZone());
+  const { timeZone, setTimeZone } = useTimeZone();
   const [isRecordingSeason, setIsRecordingSeason] = useState(false);
   const [seasonRecordNote, setSeasonRecordNote] = useState<string | null>(null);
 
@@ -96,9 +96,7 @@ export const DashboardPage: React.FC = () => {
   }, [timeZone, todayStr, selectedDate]);
 
   const handleToggleTimeZone = (tz?: string) => {
-    const localFallback = detectedTz === 'UTC' ? 'Asia/Kolkata' : detectedTz;
-    const nextTz = tz || (timeZone === 'UTC' ? localFallback : 'UTC');
-    setSavedTimeZone(nextTz);
+    const nextTz = tz || (timeZone === 'UTC' ? 'Asia/Kolkata' : 'UTC');
     setTimeZone(nextTz);
     setSelectedDate(getTodayString(nextTz));
   };

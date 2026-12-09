@@ -8,6 +8,7 @@ import { ApplicationErrorBoundary } from './components/common/ApplicationErrorBo
 import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { DashboardPage } from './pages/DashboardPage';
 import { SlipBuilderProvider } from './context/SlipBuilderContext';
+import { TimeZoneProvider } from './context/TimeZoneContext';
 import { SlipBuilderDrawer } from './components/sports/SlipBuilderDrawer';
 
 const MatchExplorerPage = lazy(() =>
@@ -78,6 +79,7 @@ export const App: React.FC = () => {
   return (
     <ApplicationErrorBoundary>
       <QueryClientProvider client={queryClient}>
+        <TimeZoneProvider>
         <SlipBuilderProvider>
         <BrowserRouter>
           <div className="flex flex-col min-h-screen bg-[#0B0B0D] text-slate-100 font-sans selection:bg-[#FEE100]/20 selection:text-[#FEE100]">
@@ -121,6 +123,7 @@ export const App: React.FC = () => {
           </div>
         </BrowserRouter>
         </SlipBuilderProvider>
+        </TimeZoneProvider>
       </QueryClientProvider>
     </ApplicationErrorBoundary>
   );

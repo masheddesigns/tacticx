@@ -77,18 +77,21 @@ export function formatLambda(value?: number | null, decimals = 2): string {
 }
 
 const TZ_STORAGE_KEY = 'tacticx_timezone';
+export const DEFAULT_TIME_ZONE = 'Asia/Kolkata';
 
 /**
- * Auto-detects the browser's real IANA timezone (e.g., "Asia/Kolkata", "Europe/London", "America/New_York").
+ * Auto-detects the browser's real IANA timezone, defaulting to IST (Asia/Kolkata) when unset or UTC.
  */
 export function detectLocalTimeZone(): string {
   try {
     const resolved = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (resolved && resolved.trim()) return resolved;
+    if (resolved && resolved.trim() && resolved !== 'UTC' && resolved !== 'Etc/UTC') {
+      return resolved;
+    }
   } catch {
     // Ignore Intl errors in restricted runtimes
   }
-  return 'UTC';
+  return DEFAULT_TIME_ZONE;
 }
 
 export function getSavedTimeZone(): string {
@@ -101,7 +104,7 @@ export function getSavedTimeZone(): string {
   } catch {
     // Ignore storage access errors
   }
-  return detectLocalTimeZone();
+  return DEFAULT_TIME_ZONE;
 }
 
 export function setSavedTimeZone(tz: string): void {
@@ -180,6 +183,27 @@ export function formatDateTime(
     return { date, time: `${time} ${tzLabel}`, full: `${date} ${time} ${tzLabel}` };
   } catch {
     return { date: isoString, time: '', full: isoString };
+  }
+}
+
+/**
+ * Formats a UTC timestamp into a compact kickoff clock string (e.g. "19:30 IST").
+ */
+export function formatKickoffClock(isoString?: string | null, timeZone?: string): string {
+  if (!isoString) return 'TBD';
+  try {
+    const d = parseUtcDate(isoString);
+    if (isNaN(d.getTime())) return 'TBD';
+    const tzOption = resolveIntlTimeZone(timeZone || getSavedTimeZone());
+    const hhmm = d.toLocaleTimeString('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: tzOption,
+    });
+    return `${hhmm} ${getTimeZoneShortLabel(tzOption)}`;
+  } catch {
+    return 'TBD';
   }
 }
 

@@ -7,10 +7,11 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 import { ShareSlipModal } from '../components/dashboard/ShareSlipModal';
 import { BasketballMicroMarketsSection } from '../components/sports/BasketballMicroMarketsSection';
-import { getSavedTimeZone } from '../lib/utils';
+import { useTimeZone } from '../context/TimeZoneContext';
 
 export const BasketballMatchDetailPage: React.FC = () => {
   const { eventId = '' } = useParams<{ eventId: string }>();
+  const { timeZone } = useTimeZone();
   const [shareOpen, setShareOpen] = useState(false);
   const { data: m, isLoading, error } = useBasketballMatchDetail(eventId);
 
@@ -229,7 +230,7 @@ export const BasketballMatchDetailPage: React.FC = () => {
                 ],
         } as DailyPredictionSlip}
         dateStr={(m.start_time_utc || new Date().toISOString()).slice(0, 10)}
-        timeZone={getSavedTimeZone()}
+        timeZone={timeZone}
       />
     </div>
   );

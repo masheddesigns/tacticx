@@ -25,17 +25,18 @@ import {
   TxTabBar,
 } from '../components/ui/DesignSystem';
 import { useSlipBuilder } from '../context/SlipBuilderContext';
-import { getSavedTimeZone, getTodayString } from '../lib/utils';
+import { useTimeZone } from '../context/TimeZoneContext';
+import { formatKickoffClock, getTodayString } from '../lib/utils';
 
 type TennisViewTab = 'fixtures' | 'slips' | 'ledger' | 'tours';
 type StatusFilter = 'all' | 'LIVE' | 'SCHEDULED' | 'FINISHED';
 
 export const TennisPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [timeZone, setTimeZone] = useState<string>(() => getSavedTimeZone());
+  const { timeZone, setTimeZone } = useTimeZone();
   const todayStr = useMemo(() => getTodayString(timeZone), [timeZone]);
   const [selectedDate, setSelectedDate] = useState<string | undefined>(() =>
-    getTodayString(getSavedTimeZone()),
+    getTodayString(timeZone),
   );
   const [allSlateMode, setAllSlateMode] = useState<boolean>(false);
 
@@ -155,7 +156,12 @@ export const TennisPage: React.FC = () => {
     return (
       <TxCard key={m.event_id} variant="interactive" className="p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <TxBadge tone="neutral">{m.league.short_name} · {m.tournament}</TxBadge>
+          <div className="flex items-center gap-1.5 min-w-0">
+            <TxBadge tone="neutral">{m.league.short_name} · {m.tournament}</TxBadge>
+            <span className="font-mono text-[10px] text-slate-400 shrink-0">
+              {formatKickoffClock(m.start_time_utc, timeZone)}
+            </span>
+          </div>
           <TxBadge tone={m.status === 'LIVE' ? 'live' : m.status === 'FINISHED' ? 'neutral' : 'success'}>
             {m.status === 'LIVE' ? '● LIVE' : m.status_detail || m.status}
           </TxBadge>

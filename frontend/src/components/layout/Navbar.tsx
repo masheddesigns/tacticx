@@ -21,6 +21,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useReadyProbe, useUpcomingMatches } from '../../api/queries';
 import { API_BASE_URL } from '../../api/client';
+import { TimeZoneMonitor } from './TimeZoneMonitor';
 import {
   FootballIcon,
   CricketIcon,
@@ -218,6 +219,7 @@ export const Navbar: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <TimeZoneMonitor />
             <div className="sm:hidden flex items-center justify-center w-7 h-7 rounded-lg bg-[#141417] border border-[#2A2A32]" title={isHealthy ? 'Engine: Operational' : 'Engine: Degraded'}>
               <span
                 className={`w-2 h-2 rounded-full ${

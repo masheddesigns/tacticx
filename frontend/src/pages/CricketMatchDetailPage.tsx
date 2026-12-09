@@ -20,19 +20,12 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ShareSlipModal } from '../components/dashboard/ShareSlipModal';
 import { CricketMicroMarketsSection } from '../components/sports/CricketMicroMarketsSection';
 import { useSlipBuilder } from '../context/SlipBuilderContext';
-import { getSavedTimeZone } from '../lib/utils';
+import { useTimeZone } from '../context/TimeZoneContext';
+import { formatDateTime } from '../lib/utils';
 
-function formatLocalTime(iso: string): string {
+function formatLocalTime(iso: string, timeZone: string): string {
   if (!iso) return 'TBD';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return formatDateTime(iso, timeZone).full;
 }
 
 const TeamBadge: React.FC<{ logo: string; name: string; shortName: string }> = ({
@@ -60,6 +53,7 @@ const TeamBadge: React.FC<{ logo: string; name: string; shortName: string }> = (
 
 export const CricketMatchDetailPage: React.FC = () => {
   const { eventId = '' } = useParams<{ eventId: string }>();
+  const { timeZone } = useTimeZone();
   const [historyTab, setHistoryTab] = useState<'h2h' | 'recent' | 'table'>('h2h');
   const [shareOpen, setShareOpen] = useState(false);
   const { toggleLeg, hasLeg } = useSlipBuilder();
@@ -122,7 +116,7 @@ export const CricketMatchDetailPage: React.FC = () => {
                 {it.home_team} vs {it.away_team}
               </div>
               <div className="text-[10px] text-slate-400">
-                {it.format} · {it.league} · {formatLocalTime(it.start_time_utc)}
+                {it.format} · {it.league} · {formatLocalTime(it.start_time_utc, timeZone)}
               </div>
             </div>
             <span
@@ -179,7 +173,7 @@ export const CricketMatchDetailPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#FEE100]" />
-            {formatLocalTime(m.start_time_utc)}
+            {formatLocalTime(m.start_time_utc, timeZone)}
           </span>
           {m.status === 'LIVE' ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30">
@@ -543,7 +537,7 @@ export const CricketMatchDetailPage: React.FC = () => {
           ],
         } as DailyPredictionSlip}
         dateStr={(m.start_time_utc || new Date().toISOString()).slice(0, 10)}
-        timeZone={getSavedTimeZone()}
+        timeZone={timeZone}
       />
     </div>
   );
