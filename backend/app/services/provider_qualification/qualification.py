@@ -81,17 +81,17 @@ def qualify_source(source_name: str,
                    "odds": registry_mod.get_odds_registry,
                    "historical": registry_mod.get_historical_registry}[axis]()
             adapter = reg.resolve(source_name)
-        except Exception as exc:
+        except Exception:
             return _verdict(
                 source_name, competition, season, REJECTED,
                 ["unknown_source_adapter"], {}, {}, started, 0, [],
-                transport_error=f"no adapter: {exc}")
+                transport_error="no_adapter")
     # 1. Lightweight availability probe (never raises by contract).
     try:
         probe = adapter.check()
         requests_made += 1
-    except Exception as exc:
-        transport_error = f"probe failed: {type(exc).__name__}"
+    except Exception:
+        transport_error = "probe_failed"
         probe = {"ok": False, "error": transport_error}
     if isinstance(probe, dict) and probe.get("auth") is False:
         auth_ok = False

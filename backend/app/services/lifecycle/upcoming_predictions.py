@@ -70,11 +70,11 @@ class UpcomingPredictionService:
         try:
             created = versions.generate_version(db, match_id, at, self.mode,
                                                 model=self.model, seed=self.seed)
-        except ValueError as exc:
-            return {"match_id": match_id, "status": "failed", "error": str(exc)}
-        except Exception as exc:
+        except ValueError:
+            return {"match_id": match_id, "status": "failed", "error": "prediction_invalid"}
+        except Exception:
             return {"match_id": match_id, "status": "failed",
-                    "error": f"prediction failed: {str(exc)[:200]}"}
+                    "error": "prediction_failed"}
         quality = match_data_quality(created.get("composed", {}) or {})
         quality["readiness"] = created.get("readiness")
         status = "success" if created.get("readiness") == "ready" else "partial"
@@ -111,10 +111,10 @@ class UpcomingPredictionService:
         for match in matches:
             try:
                 results.append(self.predict_one(db, match.id))
-            except Exception as exc:
+            except Exception:
                 db.rollback()
                 results.append({"match_id": match.id, "status": "failed",
-                                "error": str(exc)[:200]})
+                                "error": "prediction_failed"})
         ok = sum(1 for r in results if r["status"] == "success")
         partial = sum(1 for r in results if r["status"] == "partial")
         failed = sum(1 for r in results if r["status"] == "failed")
@@ -128,11 +128,11 @@ class UpcomingPredictionService:
         try:
             created = versions.refresh_prediction(db, match_id, self.mode,
                                                   model=self.model, seed=self.seed)
-        except ValueError as exc:
-            return {"match_id": match_id, "status": "failed", "error": str(exc)}
-        except Exception as exc:
+        except ValueError:
+            return {"match_id": match_id, "status": "failed", "error": "refresh_invalid"}
+        except Exception:
             return {"match_id": match_id, "status": "failed",
-                    "error": f"refresh failed: {str(exc)[:200]}"}
+                    "error": "refresh_failed"}
         return {"match_id": match_id, "status": "success",
                 "cached": created.get("cached", False),
                 "version": created["version"], "diff": created.get("diff")}

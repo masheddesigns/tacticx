@@ -103,9 +103,9 @@ def evaluate_completed_predictions(db: Session, match_ids: Optional[List[int]] =
                 continue
             evaluate_prediction(db, pred.id)
             stats.inserted += 1
-        except Exception as exc:
+        except Exception:
             db.rollback()
-            stats.errors.append(str(exc)[:300])
+            stats.errors.append(f"evaluation_failed:match_{pred.match_id}")
     _log_sync(db, "evaluator", "evaluate_completed", stats,
               duration=time.monotonic() - start)
     return stats

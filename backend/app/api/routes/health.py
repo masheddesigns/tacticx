@@ -60,8 +60,8 @@ def health_ready(response: Response) -> dict:
             checks["cache"] = "ok" if b_name == "redis" else "memory_fallback"
         else:
             checks["cache"] = "degraded"
-    except Exception as exc:  # noqa: BLE001
-        checks["cache"] = f"error: {exc}"
+    except Exception:  # noqa: BLE001
+        checks["cache"] = "error"
 
     if not db_ok:
         response.status_code = 503
