@@ -511,17 +511,21 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
         max_tid = max((t.id for t in all_teams), default=350)
         max_mid = max((m.id for m in db.query(Match.id).all()), default=3500)
 
+        from app.services.predictions.power_rankings import are_leagues_compatible
+        lg_code_by_id = {l.id: l.code for l in db.query(League).all()}
+
         def get_or_create_team(t_name: str, t_short: str, espn_id: str, lg_id: int) -> Team:
             nonlocal max_tid
+            inc_code = lg_code_by_id.get(lg_id, "")
             target_pid = f"espn-{espn_id}" if espn_id else ""
             if target_pid:
                 for t in all_teams:
-                    if t.provider_team_id == target_pid:
+                    if t.provider_team_id == target_pid and are_leagues_compatible(lg_code_by_id.get(t.league_id, ""), inc_code):
                         if not t.logo_url and espn_id:
                             t.logo_url = f"https://a.espncdn.com/i/teamlogos/soccer/500/{espn_id}.png"
                         return t
             for t in all_teams:
-                if _teams_match(t.name, t_name) or _teams_match(t.short_name, t_short):
+                if (_teams_match(t.name, t_name) or _teams_match(t.short_name, t_short)) and are_leagues_compatible(lg_code_by_id.get(t.league_id, ""), inc_code):
                     if not t.logo_url and espn_id:
                         t.logo_url = f"https://a.espncdn.com/i/teamlogos/soccer/500/{espn_id}.png"
                     if not t.provider_team_id and target_pid:

@@ -175,6 +175,23 @@ LEAGUE_BASE_ELO: Dict[str, float] = {
 }
 
 
+def are_leagues_compatible(c1: str, c2: str) -> bool:
+    """Return True if two league codes can legitimately share the same club/national team."""
+    u1, u2 = (c1 or "").upper(), (c2 or "").upper()
+    if not u1 or not u2 or u1 == u2:
+        return True
+    if (u1 in NATIONAL_TEAM_LEAGUES) != (u2 in NATIONAL_TEAM_LEAGUES):
+        return False
+    r1 = REGION_BY_LEAGUE.get(u1)
+    r2 = REGION_BY_LEAGUE.get(u2)
+    if r1 and r2 and r1 != r2:
+        return False
+    if u1 not in CONTINENTAL_AND_CUP_LEAGUES and u2 not in CONTINENTAL_AND_CUP_LEAGUES:
+        if {u1, u2} != {"EPL", "CHAMPIONSHIP"}:
+            return False
+    return True
+
+
 def _expected_score(elo_a: float, elo_b: float) -> float:
     return 1.0 / (1.0 + 10.0 ** ((elo_b - elo_a) / 400.0))
 
@@ -273,6 +290,8 @@ def compute_global_power_rankings(
                 "gf": 0,
                 "ga": 0,
                 "points": 0,
+                "opp_elo_sum": 0.0,
+                "recent_pts": [],
                 "leagues_played": set(),
             }
         return season_stats[tid]
@@ -303,6 +322,8 @@ def compute_global_power_rankings(
         sa_st["ga"] += hs
         sh["leagues_played"].add(lg_code)
         sa_st["leagues_played"].add(lg_code)
+        sh["opp_elo_sum"] += elo.get(aid, 1460.0)
+        sa_st["opp_elo_sum"] += elo.get(hid, 1460.0)
         team_comp_counts[hid][m.league_id] += 1
         team_comp_counts[aid][m.league_id] += 1
 
@@ -310,6 +331,8 @@ def compute_global_power_rankings(
             sh["won"] += 1
             sh["points"] += 3
             sa_st["lost"] += 1
+            sh["recent_pts"].append(3)
+            sa_st["recent_pts"].append(0)
             recent_form[hid].append("W")
             recent_form[aid].append("L")
         elif hs == as_:
@@ -317,12 +340,16 @@ def compute_global_power_rankings(
             sa_st["drawn"] += 1
             sh["points"] += 1
             sa_st["points"] += 1
+            sh["recent_pts"].append(1)
+            sa_st["recent_pts"].append(1)
             recent_form[hid].append("D")
             recent_form[aid].append("D")
         else:
             sa_st["won"] += 1
             sa_st["points"] += 3
             sh["lost"] += 1
+            sh["recent_pts"].append(0)
+            sa_st["recent_pts"].append(3)
             recent_form[hid].append("L")
             recent_form[aid].append("W")
 
@@ -371,17 +398,27 @@ def compute_global_power_rankings(
         win_pct = round((st["won"] / played) * 100.0, 1)
         club_elo = round(elo.get(tid, 1460.0), 1)
 
-        # Sample-confidence shrinkage so 1-3 game outliers don't jump ahead of 14+ game contenders
+        # Sample-confidence shrinkage + Strength-of-Schedule & Recent-6 Momentum
         sample_conf = min(1.0, played / 8.0)
         adj_ppg = (sample_conf * ppg) + ((1.0 - sample_conf) * 1.35)
+        avg_opp_elo = round(st["opp_elo_sum"] / played, 1)
+        sos_delta = max(-0.35, min(0.45, (avg_opp_elo - 1500.0) / 380.0))
+        sos_adj_ppg = max(0.0, adj_ppg + sample_conf * sos_delta)
         adj_gd_pg = sample_conf * gd_per_game
 
+        rec6 = st["recent_pts"][-6:]
+        recent_6_ppg = (sum(rec6) / len(rec6)) if rec6 else adj_ppg
+
         # Normalized 0-100 Power Score:
-        # 50% Cross-Competition Elo + 32% Rate-Normalized Season PPG + 18% GD/Game
-        elo_component = max(0.0, min(50.0, ((club_elo - 1320.0) / 430.0) * 50.0))
-        ppg_component = max(0.0, min(32.0, (adj_ppg / 3.0) * 32.0))
-        gd_component = max(0.0, min(18.0, ((adj_gd_pg + 1.5) / 3.5) * 18.0))
-        power_score = round(min(99.9, max(10.0, elo_component + ppg_component + gd_component)), 1)
+        # 45% Cross-Competition Elo + 30% Schedule-Adjusted PPG + 15% GD/Game + 10% Recent-6 Momentum
+        elo_component = max(0.0, min(45.0, ((club_elo - 1320.0) / 430.0) * 45.0))
+        ppg_component = max(0.0, min(30.0, (sos_adj_ppg / 3.2) * 30.0))
+        gd_component = max(0.0, min(15.0, ((adj_gd_pg + 1.5) / 3.5) * 15.0))
+        mom_component = max(0.0, min(10.0, (recent_6_ppg / 3.0) * 10.0))
+        power_score = round(
+            min(99.9, max(10.0, elo_component + ppg_component + gd_component + mom_component)),
+            1,
+        )
 
         region_counts["all"] += 1
         if club_region in region_counts:
@@ -407,6 +444,7 @@ def compute_global_power_rankings(
             "gd_per_game": gd_per_game,
             "win_pct": win_pct,
             "elo": club_elo,
+            "avg_opp_elo": avg_opp_elo,
             "power_score": power_score,
             "form_l5": "".join(recent_form[tid][-5:]) or "—",
         })
