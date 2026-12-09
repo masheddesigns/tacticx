@@ -1,6 +1,7 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ShieldAlert, GitCommit } from 'lucide-react';
+import { ShieldAlert, GitCommit, ArrowUpRight } from 'lucide-react';
 import { API_BASE_URL } from '../../api/client';
 
 export const Footer: React.FC = () => {
@@ -15,10 +16,10 @@ export const Footer: React.FC = () => {
     staleTime: 300_000,
   });
 
-  const version = versionInfo?.version || '2.7.0';
-  const commit = versionInfo?.commit || '435e41a';
-  const buildNum = versionInfo?.build_number ? `Build #${versionInfo.build_number}` : 'Build #230';
-  const phase = versionInfo?.phase || 'Phase 42 · Multi-Sport Tennis & Prediction Ledger';
+  const version = versionInfo?.version || '2.8.0';
+  const commit = versionInfo?.commit || '5bd939f';
+  const buildNum = versionInfo?.build_number ? `Build #${versionInfo.build_number}` : 'Build #260';
+  const phase = versionInfo?.phase || 'Phase 43 · Global Power Rankings, Multi-Continent Leagues & Frozen Track Record';
 
   return (
     <footer className="w-full border-t border-[#2A2A32] bg-[#0B0B0D] py-6 text-xs text-slate-500 font-sans mt-auto">
@@ -29,17 +30,22 @@ export const Footer: React.FC = () => {
             <strong className="font-semibold text-slate-300">Analytical Disclaimer:</strong> TacticX is a deterministic multi-sport intelligence platform providing objective model probabilities, expected goal/run rates, and market consensus. Strictly no betting execution, wagering advice, or guaranteed outcomes.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-mono text-slate-400 shrink-0">
-          <span className="px-2 py-0.5 rounded bg-[#141821] border border-[#242938] text-[#FEE100] font-semibold">
+        <Link
+          to="/releases"
+          className="flex flex-wrap items-center gap-2.5 text-[11px] font-mono text-slate-400 shrink-0 group hover:text-white transition-colors"
+          title="View detailed version & build updates"
+        >
+          <span className="px-2 py-0.5 rounded bg-[#141821] border border-[#242938] group-hover:border-[#FEE100]/50 text-[#FEE100] font-semibold inline-flex items-center gap-1 transition-colors">
             v{version} · {buildNum}
+            <ArrowUpRight className="w-3 h-3" />
           </span>
           <span className="flex items-center gap-1">
             <GitCommit className="w-3.5 h-3.5" />
             {commit}
           </span>
           <span>•</span>
-          <span className="text-slate-500">{phase}</span>
-        </div>
+          <span className="text-slate-500 group-hover:text-slate-300 transition-colors">{phase}</span>
+        </Link>
       </div>
     </footer>
   );

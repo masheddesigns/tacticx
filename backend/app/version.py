@@ -27,8 +27,8 @@ def _git_cmd(args: list[str], default: str) -> str:
 @lru_cache
 def get_version_info() -> dict[str, Any]:
     """Return non-sensitive version, phase, git commit, build number, and environment metadata."""
-    version = os.getenv("APP_VERSION", "2.7.0")
-    phase = os.getenv("APP_PHASE", "Phase 42 · Multi-Sport Tennis & Prediction Ledger")
+    version = os.getenv("APP_VERSION", "2.8.0")
+    phase = os.getenv("APP_PHASE", "Phase 43 · Global Power Rankings, Multi-Continent Leagues & Frozen Track Record")
     commit_sha = os.getenv(
         "RENDER_GIT_COMMIT",
         os.getenv("GIT_COMMIT_SHA", os.getenv("COMMIT_SHA", "unknown")),
