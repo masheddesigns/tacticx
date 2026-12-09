@@ -1,8 +1,12 @@
 """Sync/ingestion trigger endpoints (manual + visibility for the scheduler)."""
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 from app.api.dependencies import get_db
 from app.db.models.core import League
@@ -47,9 +51,9 @@ def trigger_seed_expanded(db: Session = Depends(get_db)):
             from backend.scripts.seed_expanded_leagues import seed_expanded_leagues
         result = seed_expanded_leagues(db)
         return {"status": "success", "result": result}
-    except Exception as e:
-        import traceback
-        return {"status": "error", "message": str(e), "traceback": traceback.format_exc()}
+    except Exception:
+        logger.exception("seed-expanded failed")
+        return {"status": "error", "message": "Failed to seed expanded leagues"}
 
 
 
@@ -63,9 +67,9 @@ def trigger_fix_fixtures(db: Session = Depends(get_db)):
         sync_espn_live_and_recent(db, max_age_seconds=0)
         _DAILY_SLIPS_CACHE.clear()
         return {"status": "success", "message": "Purged phantom fixtures and synced authentic ESPN schedule"}
-    except Exception as e:
-        import traceback
-        return {"status": "error", "message": str(e), "traceback": traceback.format_exc()}
+    except Exception:
+        logger.exception("fix-fixtures failed")
+        return {"status": "error", "message": "Failed to purge phantom fixtures and sync schedule"}
 
 
 

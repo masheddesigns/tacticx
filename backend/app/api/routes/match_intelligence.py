@@ -8,7 +8,10 @@ rebuild with a short memo). OpenAPI schemas derive from Pydantic models.
 from __future__ import annotations
 
 from datetime import datetime
+import logging
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -54,9 +57,10 @@ def _resolve(match_id: int, db: Session, mode: str, cutoff: Optional[str],
 
         try:
             build_core_model(model)
-        except ValueError as exc:
+        except ValueError:
+            logger.warning("Invalid core model requested for match %s: %s", match_id, model, exc_info=True)
             raise HTTPException(400, {"code": "prediction_unavailable",
-                                      "message": str(exc)})
+                                      "message": "Requested prediction model is unavailable"})
     return resolved_cutoff, resolved_mode
 
 
@@ -68,12 +72,14 @@ def _build(match_id: int, db: Session, mode: str, cutoff: Optional[str],
         return mi_service.cached_build(
             db, match_id, resolved_cutoff, resolved_mode, model, seed,
             response_mode, with_mirofish, mirofish_scenario)
-    except ValueError as exc:
+    except ValueError:
+        logger.warning("Match intelligence unavailable for match %s", match_id, exc_info=True)
         raise HTTPException(400, {"code": "intelligence_unavailable",
-                                  "message": str(exc)})
-    except Exception as exc:
+                                  "message": "Match intelligence is unavailable for the requested parameters"})
+    except Exception:
+        logger.exception("Unexpected error building match intelligence for match %s", match_id)
         raise HTTPException(500, {"code": "intelligence_unavailable",
-                                  "message": f"intelligence failed: {exc}"})
+                                  "message": "Match intelligence build failed"})
 
 
 @router.get("/matches/{match_id}/intelligence",

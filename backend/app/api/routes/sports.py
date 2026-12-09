@@ -1,8 +1,11 @@
 """Multi-sport catalog & Cricket intelligence routes."""
 from __future__ import annotations
 
+import ipaddress
+import re
+import socket
 from typing import Dict, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlunsplit
 import urllib.request
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -199,21 +202,60 @@ _ALLOWED_LOGO_HOSTS = (
 )
 
 
-@router.get("/logo-proxy", summary="Same-origin image proxy for team/league logos in slip PNG export")
-def proxy_sports_logo(url: str = Query(..., description="HTTPS logo URL from an allowlisted sports CDN")):
-    parsed = urlparse(url)
+_HOSTNAME_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise HTTPException(status_code=400, detail="Redirects are not permitted")
+
+
+_SAFE_OPENER = urllib.request.build_opener(_NoRedirectHandler())
+
+
+def _build_safe_logo_url(raw_url: str) -> str:
+    parsed = urlparse(raw_url.strip())
     host = (parsed.hostname or "").lower()
-    if parsed.scheme != "https" or not any(host == h or host.endswith(f".{h}") for h in _ALLOWED_LOGO_HOSTS):
+    if (
+        parsed.scheme != "https"
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.port not in (None, 443)
+        or not _HOSTNAME_RE.match(host)
+        or not any(host == h or host.endswith(f".{h}") for h in _ALLOWED_LOGO_HOSTS)
+    ):
         raise HTTPException(status_code=400, detail="Logo host not allowlisted")
 
-    cached = _LOGO_PROXY_CACHE.get(url)
+    path = parsed.path or "/"
+    if not path.startswith("/") or ".." in path.split("/") or any(ord(c) < 32 for c in path):
+        raise HTTPException(status_code=400, detail="Invalid logo path")
+
+    try:
+        addr_info = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+    except socket.gaierror:
+        raise HTTPException(status_code=502, detail="Failed to resolve logo host")
+
+    for entry in addr_info:
+        ip_str = entry[4][0]
+        ip_obj = ipaddress.ip_address(ip_str)
+        if not ip_obj.is_global:
+            raise HTTPException(status_code=400, detail="Logo host resolves to non-public address")
+
+    return urlunsplit(("https", host, path, parsed.query, ""))
+
+
+@router.get("/logo-proxy", summary="Same-origin image proxy for team/league logos in slip PNG export")
+def proxy_sports_logo(url: str = Query(..., description="HTTPS logo URL from an allowlisted sports CDN")):
+    safe_url = _build_safe_logo_url(url)
+
+    cached = _LOGO_PROXY_CACHE.get(safe_url)
     if cached:
         body, ctype = cached
         return Response(content=body, media_type=ctype, headers={"Cache-Control": "public, max-age=86400"})
 
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "TacticX-LogoProxy/1.0"})
-        with urllib.request.urlopen(req, timeout=4.0) as resp:
+        req = urllib.request.Request(safe_url, headers={"User-Agent": "TacticX-LogoProxy/1.0"})
+        with _SAFE_OPENER.open(req, timeout=4.0) as resp:
             if resp.status != 200:
                 raise HTTPException(status_code=404, detail="Logo not found")
             body = resp.read()
@@ -221,7 +263,7 @@ def proxy_sports_logo(url: str = Query(..., description="HTTPS logo URL from an 
             if not ctype.startswith("image/"):
                 raise HTTPException(status_code=400, detail="Invalid content type")
             if len(_LOGO_PROXY_CACHE) < 500:
-                _LOGO_PROXY_CACHE[url] = (body, ctype)
+                _LOGO_PROXY_CACHE[safe_url] = (body, ctype)
             return Response(content=body, media_type=ctype, headers={"Cache-Control": "public, max-age=86400"})
     except HTTPException:
         raise

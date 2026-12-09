@@ -82,8 +82,8 @@ def full_flow_status(db: Session, artifact_id: str) -> Dict[str, Any]:
     view = reconstruct(db, artifact_id)
     try:
         canary = check_canary_eligibility(db, artifact_id)
-    except Exception as exc:
-        canary = {"eligible": False, "error": str(exc)[:200]}
+    except Exception:
+        canary = {"eligible": False, "error": "canary_eligibility_unavailable"}
     view["canary_eligibility"] = canary
     view["shadow_pairs"] = len(shadow_pairs(db, artifact_id, limit=10000))
     return view

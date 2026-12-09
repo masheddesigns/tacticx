@@ -123,9 +123,9 @@ def qualify_source(source_name: str,
                 else:
                     reason_codes.append("unsupported_axis")
             except Exception as exc:
-                transport_error = transport_error or (
-                    f"{type(exc).__name__}: {str(exc)[:200]}")
-                reason_codes.append(_classify_transport_error(exc))
+                err_code = _classify_transport_error(exc)
+                transport_error = transport_error or err_code
+                reason_codes.append(err_code)
     coverage = _coverage_from_fixtures(fixtures)
     # Repeatability probe: refetch once and compare stable fixture IDs.
     # Consumes one request from the same bounded budget.
@@ -146,9 +146,9 @@ def qualify_source(source_name: str,
                           for fx in second)
             repeatable = bool(ids1) and ids1 == ids2
         except Exception as exc:
-            transport_error = transport_error or (
-                f"{type(exc).__name__}: {str(exc)[:200]}")
-            reason_codes.append(_classify_transport_error(exc))
+            err_code = _classify_transport_error(exc)
+            transport_error = transport_error or err_code
+            reason_codes.append(err_code)
             repeatable = False
     temporal = _temporal_from_fixtures(fixtures)
     capabilities = _capabilities_from_evidence(

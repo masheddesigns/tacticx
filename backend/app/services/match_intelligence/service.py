@@ -102,8 +102,8 @@ def build_match_intelligence(
             result = mirofish_service.run_mirofish_scenario(
                 db, match_id, resolved_cutoff, mirofish_scenario, mode,
                 model=model, seed=seed)
-        except ValueError as exc:
-            result = {"status": "unavailable", "error": str(exc)}
+        except ValueError:
+            result = {"status": "unavailable", "error": "mirofish_unavailable"}
         mirofish_section = {
             "status": result.get("status", "unavailable"),
             "provider": (result.get("provenance") or {}).get("provider", ""),

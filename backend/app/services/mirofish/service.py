@@ -167,8 +167,9 @@ def run_mirofish_batch(
             result = run_mirofish_scenario(db, match_id, cutoff, scenario_id,
                                            mode, model, seed, provider, persist)
         except (ValueError, MiroFishError) as exc:
+            err_code = getattr(exc, "code", "provider_error")
             result = response_parser.unavailable_result(
-                getattr(exc, "code", "provider_error"), str(exc)[:500],
+                err_code, "Scenario simulation unavailable",
                 {"match_id": match_id, "cutoff": str(cutoff),
                  "scenario_id": scenario_id},
                 provider.name if provider else "")

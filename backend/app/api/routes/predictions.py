@@ -7,7 +7,10 @@ anywhere in these responses.
 from __future__ import annotations
 
 from datetime import datetime
+import logging
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -258,8 +261,9 @@ def explain_prediction(match_id: int, db: Session = Depends(get_db),
         if cutoff is not None:
             snapshot = build_feature_snapshot(
                 db, match_id, cutoff, TemporalMode(row.temporal_mode or "strict_prematch"))
-    except ValueError as exc:
-        snapshot = {"error": str(exc)}
+    except ValueError:
+        logger.warning("Feature snapshot unavailable for match %s", match_id, exc_info=True)
+        snapshot = {"error": "Feature snapshot unavailable"}
     return {
         "prediction": _prediction_to_out(row),
         "feature_version": (snapshot or {}).get("feature_version", "features_v1"),
@@ -388,8 +392,9 @@ def full_prediction(match_id: int, db: Session = Depends(get_db),
             out["scenarios"] = [s.model_dump() for s in scenario_engine.run_all(
                 {k: composed.probabilities[k] for k in ("home", "draw", "away")},
                 composed.goals.get("home_lambda"), composed.goals.get("away_lambda"))]
-        except ValueError as exc:
-            out["scenarios"] = [{"status": "unavailable", "error": str(exc)}]
+        except ValueError:
+            logger.warning("Scenario evaluation unavailable for match %s", match_id, exc_info=True)
+            out["scenarios"] = [{"status": "unavailable", "error": "Scenario evaluation unavailable"}]
     if "analogues" in wanted:
         from app.services.intelligence import analogues as analogue_service
 

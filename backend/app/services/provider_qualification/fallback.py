@@ -86,7 +86,7 @@ async def run_with_fallback(
         except Exception as exc:
             outcome = classify_outcome(None, exc)
             outcomes.append({"source_id": source_id, "outcome": outcome,
-                             "error": f"{type(exc).__name__}: {str(exc)[:200]}"})
+                             "error": outcome})
             if outcome in FALLBACK_ELIGIBLE:
                 continue
             break
