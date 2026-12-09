@@ -28,8 +28,15 @@ const LEAGUE_TABS = [
   { code: 'ACL_TWO', label: 'ACL Two (Asia)' },
   { code: 'SAUDI_PRO', label: 'Saudi Pro League' },
   { code: 'J_LEAGUE', label: 'Japanese J.League' },
+  { code: 'CHN_CSL', label: 'Chinese Super League' },
+  { code: 'AUS_ALEAGUE', label: 'Australian A-League' },
   { code: 'ISL', label: 'ISL' },
   { code: 'BRA_SERIE_A', label: 'Brasileirão' },
+  { code: 'LIGA_ARG', label: 'Liga Argentina' },
+  { code: 'LIGA_MX', label: 'Liga MX' },
+  { code: 'COL_PRIMERA_A', label: 'Colombia Primera A' },
+  { code: 'RSA_PSL', label: 'South Africa PSL' },
+  { code: 'CAF_CL', label: 'CAF Champions League' },
 ];
 
 interface PowerRankingRow {
@@ -40,7 +47,7 @@ interface PowerRankingRow {
   logo: string;
   league_code: string;
   league_name: string;
-  region: 'europe' | 'asia' | 'americas';
+  region: 'europe' | 'asia' | 'americas' | 'africa';
   season_type: string;
   played: number;
   won: number;
@@ -61,16 +68,17 @@ interface PowerRankingRow {
 interface PowerRankingsPayload {
   region: string;
   total: number;
-  region_counts: { all: number; europe: number; asia: number; americas: number };
+  region_counts: { all: number; europe: number; asia: number; americas: number; africa: number };
   methodology: Record<string, string>;
   rankings: PowerRankingRow[];
 }
 
-const REGION_TABS: Array<{ id: 'all' | 'europe' | 'asia' | 'americas'; label: string }> = [
+const REGION_TABS: Array<{ id: 'all' | 'europe' | 'asia' | 'americas' | 'africa'; label: string }> = [
   { id: 'all', label: 'All Tracked' },
   { id: 'europe', label: 'Europe' },
   { id: 'asia', label: 'Asia' },
   { id: 'americas', label: 'Americas' },
+  { id: 'africa', label: 'Africa' },
 ];
 
 export const TeamsPage: React.FC = () => {
@@ -82,7 +90,7 @@ export const TeamsPage: React.FC = () => {
   const [pageMode, setPageMode] = useState<'DOSSIERS' | 'RANKINGS'>(
     searchParams.get('view') === 'rankings' ? 'RANKINGS' : 'DOSSIERS'
   );
-  const [rankingRegion, setRankingRegion] = useState<'all' | 'europe' | 'asia' | 'americas'>('europe');
+  const [rankingRegion, setRankingRegion] = useState<'all' | 'europe' | 'asia' | 'americas' | 'africa'>('europe');
   const [selectedLeague, setSelectedLeague] = useState<string>(urlQuery ? '' : 'EPL');
   const [searchQuery, setSearchQuery] = useState<string>(urlQuery);
   const [activeTeamId, setActiveTeamId] = useState<number | null>(
@@ -294,7 +302,7 @@ export const TeamsPage: React.FC = () => {
           }`}
         >
           <Globe className="w-3.5 h-3.5" />
-          <span>Power Rankings (Europe · Asia · Americas)</span>
+          <span>Power Rankings (Europe · Asia · Americas · Africa)</span>
         </button>
       </div>
 

@@ -14,8 +14,15 @@ from app.db.models.core import League, Match, Team
 from app.services.predictions.unified_engine import time_decay_weight, unified_dixon_coles_1x2
 
 
-CALENDAR_YEAR_LEAGUES = {"MLS", "BRA_SERIE_A", "LIGA_ARG", "J_LEAGUE"}
-UEFA_LEAGUE_PHASE_TARGETS = {"UCL": 8, "UEL": 8, "UECL": 6}
+CALENDAR_YEAR_LEAGUES = {
+    "MLS", "BRA_SERIE_A", "LIGA_ARG", "J_LEAGUE",
+    "CHN_CSL", "THA_L1", "COL_PRIMERA_A", "CHI_PRIMERA",
+    "URU_PRIMERA", "ECU_LIGAPRO", "PER_LIGA1", "COPA_LIBERTADORES",
+}
+UEFA_LEAGUE_PHASE_TARGETS = {
+    "UCL": 8, "UEL": 8, "UECL": 6,
+    "COPA_LIBERTADORES": 6, "CONCACAF_CHAMP": 6, "CAF_CL": 6, "CAF_CONFED": 6,
+}
 
 
 def extract_current_season_matches(all_matches: List[Match], league_code: str) -> List[Match]:

@@ -38,17 +38,33 @@ REGION_BY_LEAGUE: Dict[str, str] = {
     "SAUDI_PRO": "asia",
     "J_LEAGUE": "asia",
     "ISL": "asia",
+    "CHN_CSL": "asia",
+    "AUS_ALEAGUE": "asia",
+    "THA_L1": "asia",
     "ACL_ELITE": "asia",
     "ACL_TWO": "asia",
     "MLS": "americas",
     "BRA_SERIE_A": "americas",
     "LIGA_ARG": "americas",
+    "LIGA_MX": "americas",
+    "COL_PRIMERA_A": "americas",
+    "CHI_PRIMERA": "americas",
+    "URU_PRIMERA": "americas",
+    "ECU_LIGAPRO": "americas",
+    "PER_LIGA1": "americas",
+    "COPA_LIBERTADORES": "americas",
+    "CONCACAF_CHAMP": "americas",
+    "RSA_PSL": "africa",
+    "NGA_NPFL": "africa",
+    "CAF_CL": "africa",
+    "CAF_CONFED": "africa",
 }
 
 NATIONAL_TEAM_LEAGUES = {"FRIENDLIES", "UNL", "NATIONS_LEAGUE"}
 
 CONTINENTAL_AND_CUP_LEAGUES = {
     "UCL", "UEL", "UECL", "ACL_ELITE", "ACL_TWO",
+    "COPA_LIBERTADORES", "CONCACAF_CHAMP", "CAF_CL", "CAF_CONFED",
     "FA_CUP", "COPA_DEL_REY", "DFB_POKAL", "COPPA_ITALIA",
 }
 
@@ -141,10 +157,21 @@ LEAGUE_BASE_ELO: Dict[str, float] = {
     "SUPER_LIG": 1465.0,
     "BRA_SERIE_A": 1495.0,
     "LIGA_ARG": 1480.0,
+    "LIGA_MX": 1475.0,
+    "COL_PRIMERA_A": 1455.0,
+    "CHI_PRIMERA": 1445.0,
+    "URU_PRIMERA": 1445.0,
+    "ECU_LIGAPRO": 1445.0,
+    "PER_LIGA1": 1430.0,
     "MLS": 1460.0,
     "SAUDI_PRO": 1455.0,
     "J_LEAGUE": 1455.0,
+    "CHN_CSL": 1435.0,
+    "AUS_ALEAGUE": 1435.0,
+    "THA_L1": 1415.0,
     "ISL": 1410.0,
+    "RSA_PSL": 1435.0,
+    "NGA_NPFL": 1415.0,
 }
 
 
@@ -187,7 +214,7 @@ def compute_global_power_rankings(
             "region": region,
             "methodology": {},
             "total": 0,
-            "region_counts": {"all": 0, "europe": 0, "asia": 0, "americas": 0},
+            "region_counts": {"all": 0, "europe": 0, "asia": 0, "americas": 0, "africa": 0},
             "rankings": [],
         }
 
@@ -300,7 +327,7 @@ def compute_global_power_rankings(
             recent_form[aid].append("W")
 
     all_rows: List[Dict[str, Any]] = []
-    region_counts = {"all": 0, "europe": 0, "asia": 0, "americas": 0}
+    region_counts = {"all": 0, "europe": 0, "asia": 0, "americas": 0, "africa": 0}
 
     for tid, st in season_stats.items():
         played = st["played"]
@@ -391,7 +418,7 @@ def compute_global_power_rankings(
 
     reg_clean = (region or "all").strip().lower()
     filtered = all_rows
-    if reg_clean in ("europe", "asia", "americas"):
+    if reg_clean in ("europe", "asia", "americas", "africa"):
         filtered = [r for r in filtered if r["region"] == reg_clean]
     if league:
         lg_f = league.strip().upper()
