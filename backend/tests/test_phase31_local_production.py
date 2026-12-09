@@ -460,6 +460,7 @@ class TestBackupRestore:
 
     def test_pg_dump_roundtrip(self):
         import gzip
+        import os
         import shutil
         import subprocess
         import tempfile
@@ -470,11 +471,17 @@ class TestBackupRestore:
             pytest.skip("pg_dump/psql not available")
         with tempfile.TemporaryDirectory() as tmp:
             dump = f"{tmp}/roundtrip.sql.gz"
-            r1 = subprocess.run(
-                [pg_dump, "-h", "localhost", "-U", "sivek", "-d",
-                 "postgres", "--schema-only", "-t", "pg_tables"],
-                capture_output=True, timeout=60)
-            assert r1.returncode == 0, r1.stderr[:300]
+            env = {**os.environ, "PGPASSWORD": os.getenv("PGPASSWORD", "postgres")}
+            candidates = [os.getenv("PGUSER")] if os.getenv("PGUSER") else ["postgres", os.getenv("USER", "postgres")]
+            r1 = None
+            for pg_user in candidates:
+                r1 = subprocess.run(
+                    [pg_dump, "-h", "localhost", "-U", pg_user, "-d",
+                     "postgres", "--schema-only", "-t", "pg_tables"],
+                    capture_output=True, timeout=60, env=env)
+                if r1.returncode == 0:
+                    break
+            assert r1 is not None and r1.returncode == 0, r1.stderr[:300] if r1 else "pg_dump failed"
             with gzip.open(dump, "wb") as fh:
                 fh.write(r1.stdout)
             with gzip.open(dump, "rb") as fh:

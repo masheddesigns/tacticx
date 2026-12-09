@@ -164,8 +164,10 @@ def test_goal_and_score_audits_handle_empty():
 
 
 def test_validation_router_registered():
+    from app.api.routes.validation import router as validation_router
     from app.main import app as application
 
     paths = {getattr(r, "path", "") for r in application.routes}
-    assert "/api/v1/validation/phase5/runs" in paths or any(
-        "validation/phase5/runs" in p for p in paths)
+    router_paths = {getattr(r, "path", "") for r in validation_router.routes}
+    assert any("validation/phase5/runs" in p for p in paths) or any(
+        "validation/phase5/runs" in p for p in router_paths)

@@ -111,7 +111,9 @@ def test_diagnose_reports_missing():
 
 
 @pytest.mark.asyncio
-async def test_sparse_fixture_maps_to_defaults():
+async def test_sparse_fixture_maps_to_defaults(monkeypatch):
+    monkeypatch.setattr("app.services.http_client.cache_mod.cache_get_json", lambda *a, **k: None)
+    monkeypatch.setattr("app.services.http_client.cache_mod.cache_set_json", lambda *a, **k: None)
     p = ApiFootballProvider(api_key="x", client=_mock_client(SPARSE_FIXTURE))
     fixtures = await p.get_fixtures("39", "2024")
     assert len(fixtures) == 1
@@ -122,7 +124,9 @@ async def test_sparse_fixture_maps_to_defaults():
 
 
 @pytest.mark.asyncio
-async def test_malformed_rows_are_skipped_not_fatal():
+async def test_malformed_rows_are_skipped_not_fatal(monkeypatch):
+    monkeypatch.setattr("app.services.http_client.cache_mod.cache_get_json", lambda *a, **k: None)
+    monkeypatch.setattr("app.services.http_client.cache_mod.cache_set_json", lambda *a, **k: None)
     p = ApiFootballProvider(api_key="x", client=_mock_client({"response": ["junk", 42, None]}))
     assert await p.get_fixtures("39", "2024") == []
     p2 = OddsApiProvider(api_key="x", client=_mock_client([None, "junk", {"bookmakers": "nope"}]))
