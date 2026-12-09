@@ -31,8 +31,8 @@ def health_ready(response: Response) -> dict:
             conn.execute(text("SELECT 1"))
         checks["database"] = "ok"
         db_ok = True
-    except Exception as exc:  # noqa: BLE001
-        checks["database"] = f"error: {exc}"
+    except Exception:  # noqa: BLE001
+        checks["database"] = "error"
         db_ok = False
 
     # 1b. Migration compatibility (NON-FATAL, additive): report the
