@@ -47,6 +47,11 @@ REGION_BY_LEAGUE: Dict[str, str] = {
 
 NATIONAL_TEAM_LEAGUES = {"FRIENDLIES", "UNL", "NATIONS_LEAGUE"}
 
+CONTINENTAL_AND_CUP_LEAGUES = {
+    "UCL", "UEL", "UECL", "ACL_ELITE", "ACL_TWO",
+    "FA_CUP", "COPA_DEL_REY", "DFB_POKAL", "COPPA_ITALIA",
+}
+
 LEAGUE_BASE_ELO: Dict[str, float] = {
     "EPL": 1565.0,
     "LA_LIGA": 1555.0,
@@ -229,9 +234,19 @@ def compute_global_power_rankings(
             continue
 
         primary_lg = league_by_id.get(t.league_id)
-        if primary_lg is None and team_comp_counts[tid]:
-            top_lg_id = max(team_comp_counts[tid].items(), key=lambda kv: kv[1])[0]
-            primary_lg = league_by_id.get(top_lg_id)
+        if primary_lg is None or (primary_lg.code or "").upper() in CONTINENTAL_AND_CUP_LEAGUES:
+            dom_candidates = [
+                (lg_id, cnt)
+                for lg_id, cnt in team_comp_counts[tid].items()
+                if lg_id in league_by_id
+                and (league_by_id[lg_id].code or "").upper() not in CONTINENTAL_AND_CUP_LEAGUES
+            ]
+            if dom_candidates:
+                best_dom_id = max(dom_candidates, key=lambda kv: kv[1])[0]
+                primary_lg = league_by_id.get(best_dom_id)
+            elif primary_lg is None and team_comp_counts[tid]:
+                top_lg_id = max(team_comp_counts[tid].items(), key=lambda kv: kv[1])[0]
+                primary_lg = league_by_id.get(top_lg_id)
 
         lg_code = (primary_lg.code or "LEAGUE").upper() if primary_lg else "LEAGUE"
         lg_name = primary_lg.name if primary_lg else "Club"
