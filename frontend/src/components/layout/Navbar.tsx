@@ -395,6 +395,18 @@ export const Navbar: React.FC = () => {
                   <span>Title &amp; Top 4</span>
                 </a>
 
+                <Link
+                  to="/teams?view=rankings"
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                    location.pathname.startsWith('/teams') && searchParams.get('view') === 'rankings'
+                      ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
+                      : 'text-cyan-300 hover:text-white hover:bg-[#141417]'
+                  }`}
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>Power Rankings</span>
+                </Link>
+
                 {/* Platform & Governance Dropdown */}
                 <div className="relative" ref={menuRef}>
                   <button

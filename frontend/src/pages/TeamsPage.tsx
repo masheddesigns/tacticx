@@ -94,6 +94,12 @@ export const TeamsPage: React.FC = () => {
   const [clubSort, setClubSort] = useState<'ppg' | 'goals_for' | 'goals_against' | 'played' | 'name'>('ppg');
 
   useEffect(() => {
+    if (searchParams.get('view') === 'rankings') {
+      setPageMode('RANKINGS');
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
     if (teamId) setActiveTeamId(Number(teamId));
   }, [teamId]);
 
@@ -295,6 +301,28 @@ export const TeamsPage: React.FC = () => {
             <div className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
               <Trophy className="w-3.5 h-3.5 text-[#FEE100]" />
               <span>Normalized across Split-Year (2026/27) &amp; Yearly (2026) seasons</span>
+            </div>
+          </div>
+
+          {/* Normalization Methodology Card */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#10141f] border border-[#232b3d] rounded-xl p-3.5 text-xs">
+            <div className="space-y-1">
+              <div className="font-mono text-[10px] uppercase text-amber-300 font-bold">1. Gap-Aware Season Isolation</div>
+              <p className="text-slate-400 leading-relaxed">
+                Detects &ge;35-day off-season gaps plus league calendars so <strong className="text-slate-200">Split-Year (Aug–May)</strong> and <strong className="text-slate-200">Yearly (Jan–Dec)</strong> clubs only count active-season games.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <div className="font-mono text-[10px] uppercase text-cyan-300 font-bold">2. Rate &amp; Sample Normalization</div>
+              <p className="text-slate-400 leading-relaxed">
+                Scores <strong className="text-slate-200">PPG</strong> and <strong className="text-slate-200">GD/Game</strong> with 8-match Bayesian shrinkage so 30-game yearly clubs and 14-game European clubs compare fairly.
+              </p>
+            </div>
+            <div className="space-y-1">
+              <div className="font-mono text-[10px] uppercase text-[#FEE100] font-bold">3. Cross-Play Elo Calibration</div>
+              <p className="text-slate-400 leading-relaxed">
+                Time-decay Elo seeded by league tier and calibrated across <strong className="text-slate-200">UCL / UEL / ACL</strong> cross-region matches (<strong className="text-slate-200">50% Elo + 32% PPG + 18% GD/G</strong>).
+              </p>
             </div>
           </div>
 
