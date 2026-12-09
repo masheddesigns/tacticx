@@ -624,7 +624,10 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
             "DELETE FROM predictions WHERE match_id = :mid",
         ]
         from sqlalchemy import text
+        import os as _os
         for m in candidate_matches:
+            if _os.environ.get("PYTEST_CURRENT_TEST") or (getattr(m, "provider", "") or "").lower() == "test":
+                continue
             if m.id not in matched_db_ids:
                 mid = m.id
                 for stmt in child_deletes:

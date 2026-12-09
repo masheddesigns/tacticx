@@ -707,7 +707,7 @@ class TestMigrationChain:
                 pass
         down_revs = {v for v in revisions.values() if v is not None}
         heads = [r for r in revisions if r not in down_revs]
-        assert heads == ["0017_candidate_validation"]
+        assert heads == ["0018_team_logos"]
 
     def test_tables_exist(self, db):
         assert db.query(CandidateValidationReport).count() == 0

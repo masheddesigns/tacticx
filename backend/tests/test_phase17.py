@@ -544,8 +544,10 @@ def test_prune_raw_dry_run(db, monkeypatch, capsys):
     old = _Raw(source="csv", entity_type="match", source_record_id="OLD",
                retrieved_at=_utc(2020, 1, 1), payload_hash="x", parser_version="v",
                processing_status="processed")
+    from datetime import datetime, timedelta, timezone
     new = _Raw(source="csv", entity_type="match", source_record_id="NEW",
-               retrieved_at=_utc(2026, 9, 1), payload_hash="y", parser_version="v",
+               retrieved_at=datetime.now(timezone.utc) - timedelta(days=5),
+               payload_hash="y", parser_version="v",
                processing_status="processed")
     db.add_all([old, new])
     db.commit()

@@ -50,7 +50,7 @@ def compute_team_profile(
         db.query(Match)
         .filter((Match.home_team_id == team_id) | (Match.away_team_id == team_id))
         .filter(Match.status == MatchStatus.FINISHED.value)
-        .filter(Match.kickoff_at <= cutoff)
+        .filter(Match.kickoff_at < cutoff)
         .order_by(Match.kickoff_at.desc())
     )
     finished = finished_q.limit(max_recent).all()

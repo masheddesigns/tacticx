@@ -1892,6 +1892,15 @@ def get_statistics(match_id: int, db: Session = Depends(get_db)):
                              period=r.period) for r in rows]}
 
 
+@router.get("/{match_id}/events", summary="Match events")
+def get_events(match_id: int, db: Session = Depends(get_db)):
+    if not db.get(Match, match_id):
+        raise HTTPException(404, "match not found")
+    rows = db.query(MatchEvent).filter_by(match_id=match_id).order_by(MatchEvent.minute.asc()).all()
+    return {"data": [EventOut(minute=r.minute, event_type=r.event_type, team=r.team,
+                              player_name=r.player_name, detail=r.detail) for r in rows]}
+
+
 
 @router.get("/{match_id}/stat-projections", summary="Team-wise projected stats and situational markets (corners, cards, shots)")
 def get_stat_projections(match_id: int, db: Session = Depends(get_db)):

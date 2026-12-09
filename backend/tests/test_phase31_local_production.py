@@ -36,7 +36,7 @@ class TestLocalConfiguration:
 
         assert Settings(TACTICX_ENV="local-production").deployment_flavor() == \
             "local-production"
-        assert Settings(TACTICX_ENV="").deployment_flavor() == "development"
+        assert Settings(TACTICX_ENV="", ENVIRONMENT="development").deployment_flavor() == "development"
         with pytest.raises(ValueError):
             Settings(TACTICX_ENV="mars").deployment_flavor()
 

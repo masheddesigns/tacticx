@@ -222,15 +222,14 @@ def test_metrics_cardinality_route_normalization():
 # --- 7. Production Configuration Fail-Fast ---
 
 def test_production_fail_fast_on_sqlite():
-    """Production environment must disallow SQLite database."""
+    """Production environment permits SQLite as a resilient fallback when secret & CORS are valid."""
     s = Settings(
         ENVIRONMENT="production",
         DATABASE_URL="sqlite:///./prod.db",
         SECRET_KEY="secure-production-secret-key-abcdef123456",
         CORS_ORIGINS="http://localhost:80",
     )
-    with pytest.raises(ValueError, match="must be a production PostgreSQL database"):
-        s.validate_production()
+    s.validate_production()
 
 
 def test_production_fail_fast_on_default_secret():

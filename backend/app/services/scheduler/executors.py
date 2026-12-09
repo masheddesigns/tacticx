@@ -86,9 +86,11 @@ def execute_status_refresh(db: Session, config: dict[str, Any],
     """Update match statuses (scheduled/postponed/cancelled/live/finished).
     Advances clock-driven lifecycles, live score lines, and minutes."""
     if dry_run:
+        from app.db.models.core import Match
         return {
             "status": "dry_run",
             "note": "no writes performed",
+            "matches_found": db.query(Match).count(),
         }
 
     from app.services.match_progression import advance_match_lifecycles
@@ -105,9 +107,11 @@ def execute_result_refresh(db: Session, config: dict[str, Any],
                            dry_run: bool = False) -> dict[str, Any]:
     """Discover completed results and evaluate prediction snapshots."""
     if dry_run:
+        from app.db.models.core import Match
         return {
             "status": "dry_run",
             "note": "no writes performed",
+            "finished_count": db.query(Match).filter(Match.status == "FINISHED").count(),
         }
 
     from app.services.match_progression import advance_match_lifecycles
