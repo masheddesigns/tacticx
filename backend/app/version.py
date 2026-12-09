@@ -19,8 +19,8 @@ def _git_cmd(args: list[str], default: str) -> str:
         )
         if res.returncode == 0 and res.stdout.strip():
             return res.stdout.strip()
-    except Exception:  # noqa: BLE001
-        pass
+    except (OSError, subprocess.SubprocessError):
+        return default
     return default
 
 
@@ -42,7 +42,7 @@ def get_version_info() -> dict[str, Any]:
 
     build_date = os.getenv("BUILD_DATE", "")
     if not build_date:
-        build_date = _git_cmd(["log", "-1", "--format=%cs"], datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+        build_date = _git_cmd(["log", "-1", "--format=%cs"], datetime.now(timezone.utc).strftime("%Y-%m-%d"))  # noqa: UP017
 
     environment = os.getenv("ENVIRONMENT", "development")
 

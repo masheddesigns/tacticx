@@ -35,6 +35,6 @@ if [[ -f "${CHECKSUM_FILE}" ]]; then
 fi
 
 echo "[RESTORE] Restoring into target database '${TARGET_DB}' on ${PG_HOST}:${PG_PORT}..."
-gunzip -c "${BACKUP_FILE}" | psql -h "${PG_HOST}" -p "${PG_PORT}" -U "${PG_USER}" -d "${TARGET_DB}" -v ON_ERROR_STOP=1 --single-transaction
+gunzip -c "${BACKUP_FILE}" | sed '/^SET transaction_timeout/d' | psql -h "${PG_HOST}" -p "${PG_PORT}" -U "${PG_USER}" -d "${TARGET_DB}" -v ON_ERROR_STOP=1 --single-transaction
 
 echo "[RESTORE] Database '${TARGET_DB}' restored successfully from ${BACKUP_FILE}."

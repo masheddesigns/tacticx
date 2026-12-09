@@ -1,9 +1,9 @@
 """FastAPI application entrypoint with production middleware and observability."""
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
 import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -62,7 +62,10 @@ async def _prekickoff_sync_loop() -> None:
     await asyncio.sleep(3)
     try:
         from app.db.session import get_session_local
-        from app.services.cloud_sync import backfill_recent_espn_and_odds, restore_season_snapshot_if_sparse
+        from app.services.cloud_sync import (
+            backfill_recent_espn_and_odds,
+            restore_season_snapshot_if_sparse,
+        )
 
         def _startup_hydrate():
             db = get_session_local()()
@@ -75,7 +78,7 @@ async def _prekickoff_sync_loop() -> None:
 
         boot_res = await asyncio.to_thread(_startup_hydrate)
         _bg_logger.info("Startup hydration & ESPN backfill complete: %s", str(boot_res))
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         _bg_logger.warning("Startup hydration iteration failed: %s", exc)
 
     while True:
@@ -96,7 +99,7 @@ async def _prekickoff_sync_loop() -> None:
 
             res = await asyncio.to_thread(_run_sync)
             _bg_logger.info("Periodic odds/lineup sync complete: %s", str(res))
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             _bg_logger.warning("Periodic sync iteration failed: %s", exc)
 
 
