@@ -728,7 +728,11 @@ def _ingest_espn_events(db: Session, events: List[Dict[str, Any]]) -> Dict[str, 
     team_by_name: Dict[str, Team] = {(t.name or "").strip().lower(): t for t in teams_all}
 
     lg_by_id = {l.id: l for l in lg_by_code.values()}
-    from app.services.predictions.power_rankings import NATIONAL_TEAM_LEAGUES, REGION_BY_LEAGUE
+    from app.services.predictions.power_rankings import (
+        CONTINENTAL_AND_CUP_LEAGUES,
+        NATIONAL_TEAM_LEAGUES,
+        REGION_BY_LEAGUE,
+    )
 
     def _compatible_region(existing_lg_id: Optional[int], incoming_lg_id: Optional[int]) -> bool:
         if not existing_lg_id or not incoming_lg_id or existing_lg_id == incoming_lg_id:
@@ -741,6 +745,10 @@ def _ingest_espn_events(db: Session, events: List[Dict[str, Any]]) -> Dict[str, 
         r2 = REGION_BY_LEAGUE.get(c2)
         if r1 and r2 and r1 != r2:
             return False
+        # Two distinct domestic leagues (not cups/continental) must not merge by name
+        if c1 not in CONTINENTAL_AND_CUP_LEAGUES and c2 not in CONTINENTAL_AND_CUP_LEAGUES:
+            if {c1, c2} != {"EPL", "CHAMPIONSHIP"}:
+                return False
         return True
 
     def _get_or_create_team(nm: str, short_nm: str, eid: str, lg_id: Optional[int], logo: str) -> Team:
