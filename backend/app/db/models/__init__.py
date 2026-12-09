@@ -97,4 +97,7 @@ from app.db.models.scheduler import (  # noqa: F401
     AcquisitionJobRecord,
 )
 from app.db.models.user_bets import UserBet  # noqa: F401
-from app.db.models.multisport_record import MultiSportMatchRecord  # noqa: F401
+from app.db.models.multisport_record import (  # noqa: F401
+    FootballPredictionRecord,
+    MultiSportMatchRecord,
+)

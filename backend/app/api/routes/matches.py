@@ -12,8 +12,14 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import get_db
 from app.db.models.core import League, Match, MatchEvent, MatchStatistic, Team
 from app.db.models.enums import MatchStatus
+from app.db.models.multisport_record import FootballPredictionRecord
 from app.db.models.odds import OddsSelection, OddsSnapshot
 from app.schemas.schemas import EventOut, MatchOut, PaginatedMeta, StatOut
+from app.services.predictions.football_record import (
+    calc_commercial_odds,
+    compute_football_match_eval,
+    get_or_freeze_football_prediction,
+)
 
 router = APIRouter(prefix="/matches", tags=["matches"])
 
@@ -555,6 +561,18 @@ def get_daily_slips(
             eval_matches.append(x)
             seen.add(x.id)
 
+    eval_ids = [x.id for x in eval_matches]
+    existing_fb_records: Dict[int, FootballPredictionRecord] = (
+        {
+            r.match_id: r
+            for r in db.query(FootballPredictionRecord)
+            .filter(FootballPredictionRecord.match_id.in_(eval_ids))
+            .all()
+        }
+        if eval_ids
+        else {}
+    )
+
     for m in eval_matches:
         try:
             home_team = db.get(Team, m.home_team_id) if m.home_team_id else None
@@ -566,139 +584,34 @@ def get_daily_slips(
             lg_code = league.code if league else "LEAGUE"
             lg_name = league.name if league else "Football"
 
-            # Load stored real DraftKings/market odds when present for Bayesian strength prior & EV calculation
-            real_odds: Dict[str, float] = {}
-            snaps = db.query(OddsSnapshot).filter_by(match_id=m.id).all()
-            if snaps:
-                snap_ids = [sp.id for sp in snaps]
-                for sel in db.query(OddsSelection).filter(OddsSelection.snapshot_id.in_(snap_ids)).all():
-                    if sel.odds and sel.odds > 1.01:
-                        real_odds[sel.selection] = float(sel.odds)
-
-            # Check per-match cache (10 min TTL or status change)
-            cached_m = _PRED_MATCH_CACHE.get(m.id)
-            if cached_m and cached_m.get("status") == m.status and (time.time() - cached_m.get("ts", 0) < 600):
-                projected_stats_payload = cached_m["projected_stats_payload"]
-                p_h = cached_m["p_h"]
-                p_d = cached_m["p_d"]
-                p_a = cached_m["p_a"]
-                p_o15 = cached_m["p_o15"]
-                p_o25 = cached_m["p_o25"]
-                p_u25 = cached_m.get("p_u25", round(1.0 - p_o25, 4))
-                p_btts = cached_m["p_btts"]
-                p_h_o05 = cached_m.get("p_h_o05", 0.72)
-                p_a_o05 = cached_m.get("p_a_o05", 0.65)
-                p_1h_o05 = cached_m.get("p_1h_o05", 0.68)
-                top_scorelines = cached_m.get("top_scorelines", [])
-                lam_h = cached_m["lam_h"]
-                lam_a = cached_m["lam_a"]
-                proj_data = cached_m.get("proj_data", {})
-            else:
-                # Compute stat projections
-                proj_data = _compute_stat_projections_data(db, m, team_cache=team_stat_cache)
-                comb = proj_data.get("combined_projections") or {}
-                t_proj = proj_data.get("team_projections") or {}
-                h_corn = t_proj.get("home", {}).get("corners", 5.0)
-                a_corn = t_proj.get("away", {}).get("corners", 4.5)
-                c_total = comb.get("corners_total", 9.5)
-                cards_total = comb.get("yellow_cards_total", 3.5)
-                sot_total = comb.get("shots_on_target", 8.5)
-
-                projected_stats_payload = {
-                    "corners_total": round(c_total, 1),
-                    "corners_home": round(h_corn, 1),
-                    "corners_away": round(a_corn, 1),
-                    "cards_total": round(cards_total, 1),
-                    "shots_on_target": round(sot_total, 1),
-                }
-
-                # 1. Baseline goal strength estimation
-                base_lam_h = 1.45
-                base_lam_a = 1.15
-                try:
-                    pred = poisson_model.predict(db, m.id, cutoff=m.kickoff_at or datetime.now(timezone.utc))
-                    if pred and getattr(pred, "status", "") == "valid":
-                        base_lam_h = float(getattr(pred, "expected_home_goals", 1.45))
-                        base_lam_a = float(getattr(pred, "expected_away_goals", 1.15))
-                except Exception:
-                    h_sot = t_proj.get("home", {}).get("shots_on_target", 4.5)
-                    a_sot = t_proj.get("away", {}).get("shots_on_target", 3.8)
-                    base_lam_h = max(0.6, min(3.2, h_sot * 0.32))
-                    base_lam_a = max(0.5, min(2.8, a_sot * 0.30))
-
-                # Blend market-implied strength prior when real odds exist (vital for cup ties & unequal tiers)
-                if "home" in real_odds and "away" in real_odds:
-                    import math as _math
-                    inv_h = 1.0 / real_odds["home"]
-                    inv_a = 1.0 / real_odds["away"]
-                    inv_d = (1.0 / real_odds["draw"]) if "draw" in real_odds else 0.25
-                    mkt_sum = inv_h + inv_d + inv_a
-                    if mkt_sum > 0:
-                        mp_h = max(0.05, inv_h / mkt_sum)
-                        mp_a = max(0.05, inv_a / mkt_sum)
-                        log_ratio = _math.log(mp_h / mp_a)
-                        # Scale base lambdas toward market-implied superiority (anchored around total goals)
-                        tot_base = base_lam_h + base_lam_a
-                        share_h = 1.0 / (1.0 + _math.exp(-0.55 * log_ratio))
-                        mkt_lam_h = max(0.35, min(3.4, tot_base * share_h))
-                        mkt_lam_a = max(0.35, min(3.4, tot_base * (1.0 - share_h)))
-                        base_lam_h = round(0.45 * base_lam_h + 0.55 * mkt_lam_h, 2)
-                        base_lam_a = round(0.45 * base_lam_a + 0.55 * mkt_lam_a, 2)
-
-                # 2. ProphitBet-inspired rolling form, H2H, rest-days, and lineup calibration
-                from app.services.features.prophitbet import ProphitBetFeatureEngine
-                pb_engine = ProphitBetFeatureEngine()
-                calib = pb_engine.calibrate_lambdas_and_probabilities(
-                    db, m.home_team_id, m.away_team_id,
-                    base_lam_h=base_lam_h, base_lam_a=base_lam_a,
-                    cutoff=m.kickoff_at or datetime.now(timezone.utc),
-                    match_id=m.id,
-                )
-
-                p_h = calib["p_h"]
-                p_d = calib["p_d"]
-                p_a = calib["p_a"]
-                p_o15 = calib["p_o15"]
-                p_o25 = calib["p_o25"]
-                p_u25 = calib.get("p_u25", round(1.0 - p_o25, 4))
-                p_btts = calib["p_btts"]
-                p_h_o05 = calib.get("p_h_o05", 0.72)
-                p_a_o05 = calib.get("p_a_o05", 0.65)
-                p_1h_o05 = calib.get("p_1h_o05", 0.68)
-                top_scorelines = calib.get("top_scorelines", [])
-                lam_h = calib["lam_h"]
-                lam_a = calib["lam_a"]
-
-                _PRED_MATCH_CACHE[m.id] = {
-                    "ts": time.time(),
-                    "status": m.status,
-                    "projected_stats_payload": projected_stats_payload,
-                    "p_h": p_h,
-                    "p_d": p_d,
-                    "p_a": p_a,
-                    "p_o15": p_o15,
-                    "p_o25": p_o25,
-                    "p_u25": p_u25,
-                    "p_btts": p_btts,
-                    "p_h_o05": p_h_o05,
-                    "p_a_o05": p_a_o05,
-                    "p_1h_o05": p_1h_o05,
-                    "top_scorelines": top_scorelines,
-                    "lam_h": lam_h,
-                    "lam_a": lam_a,
-                    "proj_data": proj_data,
-                }
-
-            def _get_market_odds(key: str, fair_p: float) -> float:
-                if key in real_odds:
-                    return round(real_odds[key], 2)
-                if key == "1x" and "home" in real_odds and "draw" in real_odds:
-                    imp = (1.0 / real_odds["home"]) + (1.0 / real_odds["draw"])
-                    return round(max(1.04, 1.0 / min(0.96, imp)), 2)
-                if key == "x2" and "away" in real_odds and "draw" in real_odds:
-                    imp = (1.0 / real_odds["away"]) + (1.0 / real_odds["draw"])
-                    return round(max(1.04, 1.0 / min(0.96, imp)), 2)
-                return _calc_odds(fair_p)
+            eval_res = compute_football_match_eval(
+                db=db,
+                m=m,
+                h_name=h_name,
+                a_name=a_name,
+                poisson_model=poisson_model,
+                team_stat_cache=team_stat_cache,
+                pred_match_cache=_PRED_MATCH_CACHE,
+                compute_stat_projections_fn=_compute_stat_projections_data,
+            )
+            p_h = eval_res["p_h"]
+            p_d = eval_res["p_d"]
+            p_a = eval_res["p_a"]
+            p_o15 = eval_res["p_o15"]
+            p_o25 = eval_res["p_o25"]
+            p_btts = eval_res["p_btts"]
+            p_h_o05 = eval_res["p_h_o05"]
+            p_a_o05 = eval_res["p_a_o05"]
+            p_1h_o05 = eval_res["p_1h_o05"]
+            p_1x_pct = eval_res["p_1x_pct"]
+            p_x2_pct = eval_res["p_x2_pct"]
+            p_o15_pct = eval_res["p_o15_pct"]
+            p_u25_pct = eval_res["p_u25_pct"]
+            top_scorelines = eval_res["top_scorelines"]
+            lam_h = eval_res["lam_h"]
+            lam_a = eval_res["lam_a"]
+            projected_stats_payload = eval_res["projected_stats_payload"]
+            match_candidates = eval_res["match_candidates"]
 
             proj_score = f"{int(round(lam_h))} - {int(round(lam_a))}"
 
@@ -724,6 +637,8 @@ def get_daily_slips(
                         return "WON" if tot_g >= 2 else "LOST"
                     if "Over 2.5" in pick_text:
                         return "WON" if tot_g >= 3 else "LOST"
+                    if "Under 2.5" in pick_text:
+                        return "WON" if tot_g <= 2 else "LOST"
                     if "Both Teams to Score" in pick_text:
                         return "WON" if (h_score > 0 and a_score > 0) else "LOST"
                     if "or Draw (1X)" in pick_text:
@@ -885,164 +800,8 @@ def get_daily_slips(
                         "status": _get_pick_status("Both Teams to Score (Yes)"),
                     })
 
-            # Evaluate all candidate outcomes for this match to determine the single Best Possible Outcome
-            match_candidates = []
-
-            # Helper to calculate continuous AI Power Index (15 - 99) and Kelly stake
-            from app.services.features.prophitbet import compute_kelly_stake
-            def _score_outcome(prob_val: float, odds_val: float, ev_val: float) -> float:
-                p_norm = prob_val / 100.0
-                return round(min(99.0, max(15.0, (p_norm * 75.0) + min(15.0, (odds_val - 1.0) * 8.0) + max(-5.0, ev_val * 0.4))), 1)
-
-            def _kelly_unit(prob_val: float, odds_val: float) -> str:
-                k = compute_kelly_stake(prob_val / 100.0, odds_val, bankroll_fraction=0.25)
-                return f"{k['recommended_units']}u" if k['recommended_units'] > 0 else "0.5u"
-
-            # 1. Home Win
-            p_h_odds = _get_market_odds("home", p_h)
-            p_h_ev = round(((p_h * p_h_odds) - 1.0) * 100, 1)
-            p_h_pct = round(p_h * 100, 1)
-            match_candidates.append({
-                "pick": f"{h_name} to Win",
-                "market": "1X2 (Match Winner)",
-                "probability": p_h_pct,
-                "odds": p_h_odds,
-                "confidence": "VERY HIGH" if p_h >= 0.70 else ("HIGH" if p_h >= 0.58 else "MEDIUM"),
-                "category": "BANKER" if p_h >= 0.70 else ("VALUE" if p_h_ev >= 5.0 else "MATCH_WINNER"),
-                "badge": "Top Home Banker" if p_h >= 0.70 else ("High Value Edge" if p_h_ev >= 5.0 else "Home Win"),
-                "ev_edge": f"+{p_h_ev}% Edge" if p_h_ev > 0 else f"{p_h_ev}% Edge",
-                "ai_score": _score_outcome(p_h_pct, p_h_odds, p_h_ev),
-                "recommended_stake": _kelly_unit(p_h_pct, p_h_odds),
-                "status": _get_pick_status(f"{h_name} to Win"),
-            })
-
-            # 2. Away Win
-            p_a_odds = _get_market_odds("away", p_a)
-            p_a_ev = round(((p_a * p_a_odds) - 1.0) * 100, 1)
-            p_a_pct = round(p_a * 100, 1)
-            match_candidates.append({
-                "pick": f"{a_name} to Win",
-                "market": "1X2 (Match Winner)",
-                "probability": p_a_pct,
-                "odds": p_a_odds,
-                "confidence": "VERY HIGH" if p_a >= 0.65 else ("HIGH" if p_a >= 0.55 else "MEDIUM"),
-                "category": "BANKER" if p_a >= 0.65 else ("VALUE" if p_a_ev >= 5.0 else "MATCH_WINNER"),
-                "badge": "Top Away Banker" if p_a >= 0.65 else ("High Value Edge" if p_a_ev >= 5.0 else "Away Win"),
-                "ev_edge": f"+{p_a_ev}% Edge" if p_a_ev > 0 else f"{p_a_ev}% Edge",
-                "ai_score": _score_outcome(p_a_pct, p_a_odds, p_a_ev),
-                "recommended_stake": _kelly_unit(p_a_pct, p_a_odds),
-                "status": _get_pick_status(f"{a_name} to Win"),
-            })
-
-            # 3. Double Chance (1X)
-            p_1x = min(0.98, p_h + p_d)
-            p_1x_odds = _get_market_odds("1x", p_1x)
-            p_1x_ev = round(((p_1x * p_1x_odds) - 1.0) * 100, 1)
-            p_1x_pct = round(p_1x * 100, 1)
-            match_candidates.append({
-                "pick": f"{h_name} or Draw (1X)",
-                "market": "Double Chance",
-                "probability": p_1x_pct,
-                "odds": p_1x_odds,
-                "confidence": "VERY HIGH" if p_1x >= 0.80 else "HIGH",
-                "category": "SAFETY",
-                "badge": "Safe Buffer (1X)",
-                "ev_edge": f"+{p_1x_ev}% Edge" if p_1x_ev > 0 else f"{p_1x_ev}% Edge",
-                "ai_score": _score_outcome(p_1x_pct, p_1x_odds, p_1x_ev),
-                "recommended_stake": _kelly_unit(p_1x_pct, p_1x_odds),
-                "status": _get_pick_status(f"{h_name} or Draw (1X)"),
-            })
-
-            # 4. Double Chance (X2)
-            p_x2 = min(0.98, p_d + p_a)
-            p_x2_odds = _get_market_odds("x2", p_x2)
-            p_x2_ev = round(((p_x2 * p_x2_odds) - 1.0) * 100, 1)
-            p_x2_pct = round(p_x2 * 100, 1)
-            match_candidates.append({
-                "pick": f"{a_name} or Draw (X2)",
-                "market": "Double Chance",
-                "probability": p_x2_pct,
-                "odds": p_x2_odds,
-                "confidence": "VERY HIGH" if p_x2 >= 0.80 else "HIGH",
-                "category": "SAFETY",
-                "badge": "Safe Buffer (X2)",
-                "ev_edge": f"+{p_x2_ev}% Edge" if p_x2_ev > 0 else f"{p_x2_ev}% Edge",
-                "ai_score": _score_outcome(p_x2_pct, p_x2_odds, p_x2_ev),
-                "recommended_stake": _kelly_unit(p_x2_pct, p_x2_odds),
-                "status": _get_pick_status(f"{a_name} or Draw (X2)"),
-            })
-
-            # 5. Over 1.5 Goals
-            p_o15_odds = _calc_odds(p_o15)
-            p_o15_ev = round(((p_o15 * p_o15_odds) - 1.0) * 100, 1)
-            p_o15_pct = round(p_o15 * 100, 1)
-            match_candidates.append({
-                "pick": "Over 1.5 Total Goals",
-                "market": "Totals",
-                "probability": p_o15_pct,
-                "odds": p_o15_odds,
-                "confidence": "VERY HIGH" if p_o15 >= 0.80 else "HIGH",
-                "category": "GOALS",
-                "badge": "Over 1.5 Lock",
-                "ev_edge": f"+{p_o15_ev}% Edge" if p_o15_ev > 0 else f"{p_o15_ev}% Edge",
-                "ai_score": _score_outcome(p_o15_pct, p_o15_odds, p_o15_ev),
-                "recommended_stake": _kelly_unit(p_o15_pct, p_o15_odds),
-                "status": _get_pick_status("Over 1.5 Total Goals"),
-            })
-
-            # 6. Over 2.5 Goals
-            p_o25_odds = _get_market_odds("over_2.5", p_o25)
-            p_o25_ev = round(((p_o25 * p_o25_odds) - 1.0) * 100, 1)
-            p_o25_pct = round(p_o25 * 100, 1)
-            match_candidates.append({
-                "pick": "Over 2.5 Total Goals",
-                "market": "Totals",
-                "probability": p_o25_pct,
-                "odds": p_o25_odds,
-                "confidence": "HIGH" if p_o25 >= 0.65 else "MEDIUM",
-                "category": "GOALS",
-                "badge": "Over 2.5 Goals",
-                "ev_edge": f"+{p_o25_ev}% Edge" if p_o25_ev > 0 else f"{p_o25_ev}% Edge",
-                "ai_score": _score_outcome(p_o25_pct, p_o25_odds, p_o25_ev),
-                "recommended_stake": _kelly_unit(p_o25_pct, p_o25_odds),
-                "status": _get_pick_status("Over 2.5 Goals"),
-            })
-
-            # 6b. Under 2.5 Goals
-            p_u25_odds = _get_market_odds("under_2.5", p_u25)
-            p_u25_ev = round(((p_u25 * p_u25_odds) - 1.0) * 100, 1)
-            p_u25_pct = round(p_u25 * 100, 1)
-            match_candidates.append({
-                "pick": "Under 2.5 Total Goals",
-                "market": "Totals",
-                "probability": p_u25_pct,
-                "odds": p_u25_odds,
-                "confidence": "HIGH" if p_u25 >= 0.62 else "MEDIUM",
-                "category": "SAFETY" if p_u25 >= 0.60 else "GOALS",
-                "badge": "Low-Scoring Edge",
-                "ev_edge": f"+{p_u25_ev}% Edge" if p_u25_ev > 0 else f"{p_u25_ev}% Edge",
-                "ai_score": _score_outcome(p_u25_pct, p_u25_odds, p_u25_ev),
-                "recommended_stake": _kelly_unit(p_u25_pct, p_u25_odds),
-                "status": "WON" if (m_status == "FINISHED" and h_score is not None and (h_score + a_score) <= 2) else ("LOST" if (m_status == "FINISHED" and h_score is not None) else ("LIVE" if m_status in ("IN_PLAY", "LIVE", "HALFTIME") else "PENDING")),
-            })
-
-            # 7. BTTS Yes
-            p_btts_ev = round(((p_btts * _calc_odds(p_btts)) - 1.0) * 100, 1)
-            p_btts_pct = round(p_btts * 100, 1)
-            p_btts_odds = _calc_odds(p_btts)
-            match_candidates.append({
-                "pick": "Both Teams to Score (Yes)",
-                "market": "BTTS",
-                "probability": p_btts_pct,
-                "odds": p_btts_odds,
-                "confidence": "HIGH" if p_btts >= 0.65 else "MEDIUM",
-                "category": "GOALS",
-                "badge": "BTTS (Yes)",
-                "ev_edge": f"+{p_btts_ev}% Edge" if p_btts_ev > 0 else f"{p_btts_ev}% Edge",
-                "ai_score": _score_outcome(p_btts_pct, p_btts_odds, p_btts_ev),
-                "recommended_stake": _kelly_unit(p_btts_pct, p_btts_odds),
-                "status": _get_pick_status("Both Teams to Score (Yes)"),
-            })
+            for cand in match_candidates:
+                cand["status"] = _get_pick_status(cand["pick"])
 
             # Game-by-Game Top Most Probable Concrete Events Sheet (5 high-signal events)
             corn_tot = projected_stats_payload.get("corners_total", 9.5)
@@ -1063,9 +822,17 @@ def get_daily_slips(
             event_pool.sort(key=lambda x: x["probability"], reverse=True)
             top_probable_events = event_pool[:5]
 
-            # Sort match candidates to prioritize the highest mathematical viability and win probability
-            match_candidates.sort(key=lambda x: (x["probability"] * 0.70) + (x["ai_score"] * 0.30), reverse=True)
-            best_outcome = match_candidates[0]
+            best_outcome = dict(
+                get_or_freeze_football_prediction(
+                    db=db,
+                    m=m,
+                    computed_best=match_candidates[0],
+                    lam_h=lam_h,
+                    lam_a=lam_a,
+                    existing_records=existing_fb_records,
+                )
+            )
+            best_outcome["status"] = _get_pick_status(best_outcome["pick"])
 
             # Choose up to 2 alternative viable picks from different markets
             alt_picks = []
@@ -1113,6 +880,11 @@ def get_daily_slips(
             })
         except Exception:
             continue
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
 
     # Helper: calculate combined accumulator odds and ranking metrics
     def _combine_slip(picks_list, name, badge, desc, slip_type, is_single: bool = False):
@@ -1670,16 +1442,18 @@ def get_prediction_history(
     }
 
     poisson_model = PoissonModel()
-
-    def _calc_odds(p: float, margin: float = 0.05) -> float:
-        if p <= 0:
-            return 1.01
-        commercial_p = min(0.98, p * (1 + margin))
-        return round(1.0 / commercial_p, 2)
-
-    def _score_outcome(prob_val: float, odds_val: float, ev_val: float) -> float:
-        p_norm = prob_val / 100.0
-        return round(min(99.0, max(15.0, (p_norm * 75.0) + min(15.0, (odds_val - 1.0) * 8.0) + max(-5.0, ev_val * 0.4))), 1)
+    team_stat_cache: Dict[Any, Any] = {}
+    match_ids = [m.id for m in matches]
+    existing_fb_records: Dict[int, FootballPredictionRecord] = (
+        {
+            r.match_id: r
+            for r in db.query(FootballPredictionRecord)
+            .filter(FootballPredictionRecord.match_id.in_(match_ids))
+            .all()
+        }
+        if match_ids
+        else {}
+    )
 
     all_history_items = []
 
@@ -1696,149 +1470,35 @@ def get_prediction_history(
             h_score = m.home_score
             a_score = m.away_score
 
-            # Check per-match cache (10 min TTL or status change; TTL matters:
-            # scores can be corrected while status stays FINISHED)
-            cached_m = _PRED_MATCH_CACHE.get(m.id)
-            if cached_m and cached_m.get("status") == m.status and (time.time() - cached_m.get("ts", 0) < 600):
-                p_h = cached_m["p_h"]
-                p_d = cached_m["p_d"]
-                p_a = cached_m["p_a"]
-                p_o15 = cached_m["p_o15"]
-                p_o25 = cached_m["p_o25"]
-                p_btts = cached_m["p_btts"]
-                lam_h = cached_m["lam_h"]
-                lam_a = cached_m["lam_a"]
-            else:
-                # ProphitBet-inspired Poisson prediction
-                base_lam_h = 1.45
-                base_lam_a = 1.15
-                try:
-                    pred = poisson_model.predict(db, m.id, cutoff=m.kickoff_at or now_utc)
-                    if pred and getattr(pred, "status", "") == "valid":
-                        base_lam_h = float(getattr(pred, "expected_home_goals", 1.45))
-                        base_lam_a = float(getattr(pred, "expected_away_goals", 1.15))
-                except Exception:
-                    pass
-
-                from app.services.features.prophitbet import ProphitBetFeatureEngine
-                pb_engine = ProphitBetFeatureEngine()
-                calib = pb_engine.calibrate_lambdas_and_probabilities(
-                    db, m.home_team_id, m.away_team_id,
-                    base_lam_h=base_lam_h, base_lam_a=base_lam_a,
-                    cutoff=m.kickoff_at or now_utc
-                )
-                p_h = calib["p_h"]
-                p_d = calib["p_d"]
-                p_a = calib["p_a"]
-                p_o15 = calib["p_o15"]
-                p_o25 = calib["p_o25"]
-                p_btts = calib["p_btts"]
-                lam_h = calib["lam_h"]
-                lam_a = calib["lam_a"]
-
-                _PRED_MATCH_CACHE[m.id] = {
-                    "ts": time.time(),
-                    "status": m.status,
-                    "p_h": p_h,
-                    "p_d": p_d,
-                    "p_a": p_a,
-                    "p_o15": p_o15,
-                    "p_o25": p_o25,
-                    "p_btts": p_btts,
-                    "lam_h": lam_h,
-                    "lam_a": lam_a,
+            if m.id in existing_fb_records:
+                rec = existing_fb_records[m.id]
+                best_pick = {
+                    "pick": rec.pick,
+                    "market": rec.market,
+                    "probability": rec.probability,
+                    "odds": rec.odds,
+                    "confidence": rec.confidence,
+                    "category": rec.category,
                 }
-
-            candidates = []
-
-            # 1. Home Win
-            p_h_ev = round(((p_h * _calc_odds(p_h)) - 1.0) * 100, 1)
-            candidates.append({
-                "pick": f"{h_name} to Win",
-                "market": "1X2 (Match Winner)",
-                "probability": round(p_h * 100, 1),
-                "odds": _calc_odds(p_h),
-                "confidence": "VERY HIGH" if p_h >= 0.65 else ("HIGH" if p_h >= 0.55 else "MEDIUM"),
-                "category": "BANKER" if p_h >= 0.65 else ("VALUE" if p_h_ev >= 5.0 else "MATCH_WINNER"),
-                "ai_score": _score_outcome(round(p_h * 100, 1), _calc_odds(p_h), p_h_ev),
-            })
-
-            # 2. Away Win
-            p_a_ev = round(((p_a * _calc_odds(p_a)) - 1.0) * 100, 1)
-            candidates.append({
-                "pick": f"{a_name} to Win",
-                "market": "1X2 (Match Winner)",
-                "probability": round(p_a * 100, 1),
-                "odds": _calc_odds(p_a),
-                "confidence": "VERY HIGH" if p_a >= 0.65 else ("HIGH" if p_a >= 0.55 else "MEDIUM"),
-                "category": "BANKER" if p_a >= 0.65 else ("VALUE" if p_a_ev >= 5.0 else "MATCH_WINNER"),
-                "ai_score": _score_outcome(round(p_a * 100, 1), _calc_odds(p_a), p_a_ev),
-            })
-
-            # 3. Double Chance (1X)
-            p_1x = min(0.98, p_h + p_d)
-            p_1x_ev = round(((p_1x * _calc_odds(p_1x)) - 1.0) * 100, 1)
-            candidates.append({
-                "pick": f"{h_name} or Draw (1X)",
-                "market": "Double Chance",
-                "probability": round(p_1x * 100, 1),
-                "odds": _calc_odds(p_1x),
-                "confidence": "VERY HIGH" if p_1x >= 0.80 else "HIGH",
-                "category": "SAFETY",
-                "ai_score": _score_outcome(round(p_1x * 100, 1), _calc_odds(p_1x), p_1x_ev),
-            })
-
-            # 4. Double Chance (X2)
-            p_x2 = min(0.98, p_d + p_a)
-            p_x2_ev = round(((p_x2 * _calc_odds(p_x2)) - 1.0) * 100, 1)
-            candidates.append({
-                "pick": f"{a_name} or Draw (X2)",
-                "market": "Double Chance",
-                "probability": round(p_x2 * 100, 1),
-                "odds": _calc_odds(p_x2),
-                "confidence": "VERY HIGH" if p_x2 >= 0.80 else "HIGH",
-                "category": "SAFETY",
-                "ai_score": _score_outcome(round(p_x2 * 100, 1), _calc_odds(p_x2), p_x2_ev),
-            })
-
-            # 5. Over 1.5 Goals
-            p_o15_ev = round(((p_o15 * _calc_odds(p_o15)) - 1.0) * 100, 1)
-            candidates.append({
-                "pick": "Over 1.5 Total Goals",
-                "market": "Totals",
-                "probability": round(p_o15 * 100, 1),
-                "odds": _calc_odds(p_o15),
-                "confidence": "VERY HIGH" if p_o15 >= 0.80 else "HIGH",
-                "category": "GOALS",
-                "ai_score": _score_outcome(round(p_o15 * 100, 1), _calc_odds(p_o15), p_o15_ev),
-            })
-
-            # 6. Over 2.5 Goals
-            p_o25_ev = round(((p_o25 * _calc_odds(p_o25)) - 1.0) * 100, 1)
-            candidates.append({
-                "pick": "Over 2.5 Total Goals",
-                "market": "Totals",
-                "probability": round(p_o25 * 100, 1),
-                "odds": _calc_odds(p_o25),
-                "confidence": "HIGH" if p_o25 >= 0.65 else "MEDIUM",
-                "category": "GOALS",
-                "ai_score": _score_outcome(round(p_o25 * 100, 1), _calc_odds(p_o25), p_o25_ev),
-            })
-
-            # 7. BTTS Yes
-            p_btts_ev = round(((p_btts * _calc_odds(p_btts)) - 1.0) * 100, 1)
-            candidates.append({
-                "pick": "Both Teams to Score (Yes)",
-                "market": "BTTS",
-                "probability": round(p_btts * 100, 1),
-                "odds": _calc_odds(p_btts),
-                "confidence": "HIGH" if p_btts >= 0.65 else "MEDIUM",
-                "category": "GOALS",
-                "ai_score": _score_outcome(round(p_btts * 100, 1), _calc_odds(p_btts), p_btts_ev),
-            })
-
-            candidates.sort(key=lambda x: (x["probability"] * 0.70) + (x["ai_score"] * 0.30), reverse=True)
-            best_pick = candidates[0]
+            else:
+                eval_res = compute_football_match_eval(
+                    db=db,
+                    m=m,
+                    h_name=h_name,
+                    a_name=a_name,
+                    poisson_model=poisson_model,
+                    team_stat_cache=team_stat_cache,
+                    pred_match_cache=_PRED_MATCH_CACHE,
+                    compute_stat_projections_fn=_compute_stat_projections_data,
+                )
+                best_pick = get_or_freeze_football_prediction(
+                    db=db,
+                    m=m,
+                    computed_best=eval_res["best_outcome"],
+                    lam_h=eval_res["lam_h"],
+                    lam_a=eval_res["lam_a"],
+                    existing_records=existing_fb_records,
+                )
 
             tot_goals = h_score + a_score
             is_won = False
@@ -1858,6 +1518,13 @@ def get_prediction_history(
                     f"Match ended {h_score}-{a_score} ({tot_goals} total goals), surpassing the Over 2.5 threshold."
                     if is_won else
                     f"Match ended {h_score}-{a_score} ({tot_goals} goals), falling short of 3 total goals."
+                )
+            elif "Under 2.5" in pick_text:
+                is_won = (tot_goals <= 2)
+                audit_note = (
+                    f"Match ended {h_score}-{a_score} ({tot_goals} total goals), staying under the 2.5 threshold."
+                    if is_won else
+                    f"Match ended {h_score}-{a_score} ({tot_goals} goals), exceeding 2.5 total goals."
                 )
             elif "Both Teams to Score" in pick_text:
                 is_won = (h_score > 0 and a_score > 0)
@@ -1935,6 +1602,11 @@ def get_prediction_history(
             })
         except Exception:
             continue
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
 
     total_evaluated = len(all_history_items)
     won_count = sum(1 for item in all_history_items if item["outcome_status"] == "WON")
