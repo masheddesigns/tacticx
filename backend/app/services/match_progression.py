@@ -74,6 +74,11 @@ ESPN_LEAGUE_ENDPOINTS: Dict[str, str] = {
     "CAF_CONFED": "caf.confed",
     "UNL": "uefa.nations",
     "FRIENDLIES": "fifa.friendly",
+    "BEL_PRO": "bel.1",
+    "GRE_SL": "gre.1",
+    "SCO_PREM": "sco.1",
+    "AUT_BL": "aut.1",
+    "DEN_SL": "den.1",
 }
 
 TRACKED_LEAGUES_META: List[Tuple[int, str, str, str]] = [
@@ -120,6 +125,11 @@ TRACKED_LEAGUES_META: List[Tuple[int, str, str, str]] = [
     (43, "NGA_NPFL", "Nigerian Professional League", "Nigeria"),
     (44, "CAF_CL", "CAF Champions League", "Africa"),
     (45, "CAF_CONFED", "CAF Confederation Cup", "Africa"),
+    (46, "BEL_PRO", "Belgian Pro League", "Belgium"),
+    (47, "GRE_SL", "Super League Greece", "Greece"),
+    (48, "SCO_PREM", "Scottish Premiership", "Scotland"),
+    (49, "AUT_BL", "Austrian Bundesliga", "Austria"),
+    (50, "DEN_SL", "Danish Superliga", "Denmark"),
 ]
 
 
