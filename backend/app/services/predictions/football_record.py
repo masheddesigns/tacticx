@@ -384,3 +384,85 @@ def get_or_freeze_football_prediction(
     db.add(rec)
     existing_records[m.id] = rec
     return computed_best
+
+
+def freeze_upcoming_football_predictions(
+    db: Session,
+    compute_stat_projections_fn: Callable[..., Dict[str, Any]],
+    hours: int = 72,
+    limit: int = 250,
+) -> int:
+    """Proactively freeze pre-match FootballPredictionRecord rows for upcoming matches."""
+    from datetime import timedelta
+    from app.db.models.core import Team
+    from app.services.predictions.poisson import PoissonModel
+
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    end_utc = now_utc + timedelta(hours=max(1, hours))
+
+    upcoming = (
+        db.query(Match)
+        .filter(
+            Match.status.in_(["SCHEDULED", "PRE_MATCH"]),
+            Match.kickoff_at.isnot(None),
+            Match.kickoff_at >= now_utc - timedelta(hours=1),
+            Match.kickoff_at <= end_utc,
+        )
+        .order_by(Match.kickoff_at.asc())
+        .limit(limit)
+        .all()
+    )
+    if not upcoming:
+        return 0
+
+    m_ids = [m.id for m in upcoming]
+    existing_records: Dict[int, FootballPredictionRecord] = {
+        r.match_id: r
+        for r in db.query(FootballPredictionRecord)
+        .filter(FootballPredictionRecord.match_id.in_(m_ids))
+        .all()
+    }
+    to_freeze = [m for m in upcoming if m.id not in existing_records]
+    if not to_freeze:
+        return 0
+
+    poisson_model = PoissonModel()
+    team_stat_cache: Dict[Any, Any] = {}
+    pred_match_cache: Dict[int, Dict[str, Any]] = {}
+    frozen_count = 0
+
+    for m in to_freeze:
+        try:
+            ht = db.get(Team, m.home_team_id) if m.home_team_id else None
+            at = db.get(Team, m.away_team_id) if m.away_team_id else None
+            h_name = ht.name if ht else "Home"
+            a_name = at.name if at else "Away"
+            eval_res = compute_football_match_eval(
+                db=db,
+                m=m,
+                h_name=h_name,
+                a_name=a_name,
+                poisson_model=poisson_model,
+                team_stat_cache=team_stat_cache,
+                pred_match_cache=pred_match_cache,
+                compute_stat_projections_fn=compute_stat_projections_fn,
+            )
+            get_or_freeze_football_prediction(
+                db=db,
+                m=m,
+                computed_best=eval_res["best_outcome"],
+                lam_h=eval_res["lam_h"],
+                lam_a=eval_res["lam_a"],
+                existing_records=existing_records,
+            )
+            frozen_count += 1
+        except Exception:
+            continue
+
+    if frozen_count > 0:
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            return 0
+    return frozen_count

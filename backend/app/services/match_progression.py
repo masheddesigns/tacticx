@@ -687,6 +687,16 @@ def sync_espn_live_and_recent(db: Session, max_age_seconds: int = 45) -> set[int
                     sp.rollback()
 
         db.commit()
+        if not _os.environ.get("PYTEST_CURRENT_TEST"):
+            try:
+                now_ts = time.time()
+                if now_ts - globals().get("_LAST_PREMATCH_FREEZE_TS", 0.0) >= 300.0:
+                    globals()["_LAST_PREMATCH_FREEZE_TS"] = now_ts
+                    from app.api.routes.matches import _compute_stat_projections_data
+                    from app.services.predictions.football_record import freeze_upcoming_football_predictions
+                    freeze_upcoming_football_predictions(db, _compute_stat_projections_data, hours=72, limit=250)
+            except Exception:
+                pass
     except Exception:
         db.rollback()
 

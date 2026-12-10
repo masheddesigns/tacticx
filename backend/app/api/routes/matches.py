@@ -320,22 +320,25 @@ def _compute_stat_projections_data(db: Session, m: Match, team_cache: Optional[d
     home_team = db.get(Team, m.home_team_id) if m.home_team_id else None
     away_team = db.get(Team, m.away_team_id) if m.away_team_id else None
 
-    # Query finished historical matches for baseline calculations
+    cutoff_dt = m.kickoff_at
+    cutoff_key = cutoff_dt.date().isoformat() if cutoff_dt else "none"
+
+    # Query finished historical matches for baseline calculations (strictly pre-kickoff)
     def _team_stat_averages(team_id: int, is_home: bool) -> dict[str, float]:
         if not team_id:
             return {"corners": 4.8, "shots_total": 12.5, "shots_on_target": 4.2, "yellow_cards": 1.8, "red_cards": 0.08}
-        cache_key = (team_id, is_home)
+        cache_key = (team_id, is_home, cutoff_key)
         if team_cache is not None and cache_key in team_cache:
             return team_cache[cache_key]
 
-        hist_matches = (
+        hist_q = (
             db.query(Match)
             .filter((Match.home_team_id == team_id) | (Match.away_team_id == team_id))
             .filter(Match.status == MatchStatus.FINISHED.value)
-            .order_by(Match.kickoff_at.desc())
-            .limit(10)
-            .all()
         )
+        if cutoff_dt is not None:
+            hist_q = hist_q.filter(Match.kickoff_at < cutoff_dt)
+        hist_matches = hist_q.order_by(Match.kickoff_at.desc()).limit(10).all()
         if not hist_matches:
             res = {"corners": 4.8, "shots_total": 12.5, "shots_on_target": 4.2, "yellow_cards": 1.8, "red_cards": 0.08}
             if team_cache is not None:
