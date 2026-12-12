@@ -9,52 +9,52 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: '#fefce8',
-          100: '#fef9c3',
-          400: '#fde047',
-          500: '#FEE100', // Parimatch Signature Electric Yellow
-          600: '#e5c900',
-          700: '#ca8a04',
+          50: '#f7fee7',
+          100: '#ecfccb',
+          400: '#a3e635',
+          500: 'rgb(var(--tx-accent) / <alpha-value>)',
+          600: 'rgb(var(--tx-accent-hover) / <alpha-value>)',
+          700: '#3f6212',
         },
         surface: {
-          base: '#0B0B0D',        // Parimatch deep obsidian canvas
-          card: '#141417',        // Parimatch dark charcoal card
-          cardMuted: '#1D1D22',   // Parimatch elevated / nested surface
-          border: '#2A2A32',      // Parimatch crisp dark separator
-          borderLight: '#3A3A45', // Parimatch hover highlight border
+          base: 'rgb(var(--tx-bg) / <alpha-value>)',
+          card: 'rgb(var(--tx-surface) / <alpha-value>)',
+          cardMuted: 'rgb(var(--tx-elevated) / <alpha-value>)',
+          border: 'rgb(var(--tx-border) / <alpha-value>)',
+          borderLight: 'rgb(var(--tx-border-light) / <alpha-value>)',
         },
         parimatch: {
-          bg: '#0B0B0D',
-          card: '#141417',
-          cardLight: '#1D1D22',
-          yellow: '#FEE100',
-          yellowHover: '#e5c900',
-          red: '#ff4b4b',
+          bg: 'rgb(var(--tx-bg) / <alpha-value>)',
+          card: 'rgb(var(--tx-surface) / <alpha-value>)',
+          cardLight: 'rgb(var(--tx-elevated) / <alpha-value>)',
+          yellow: 'rgb(var(--tx-accent) / <alpha-value>)',
+          yellowHover: 'rgb(var(--tx-accent-hover) / <alpha-value>)',
+          red: '#e81e25',
           amber: '#f59e0b',
           blue: '#3b82f6',
-          win: '#22c55e',
-          border: '#2A2A32',
-          textMuted: '#9ca3af',
+          win: '#16a34a',
+          border: 'rgb(var(--tx-border) / <alpha-value>)',
+          textMuted: 'rgb(var(--tx-muted) / <alpha-value>)',
         },
-        // Semantic alias kept for existing utility classes; mapped to Parimatch palette
         fotmob: {
-          bg: '#0B0B0D',
-          card: '#141417',
-          cardLight: '#1D1D22',
-          green: '#FEE100',
-          greenHover: '#e5c900',
-          red: '#ff4b4b',
+          bg: 'rgb(var(--tx-bg) / <alpha-value>)',
+          card: 'rgb(var(--tx-surface) / <alpha-value>)',
+          cardLight: 'rgb(var(--tx-elevated) / <alpha-value>)',
+          green: 'rgb(var(--tx-accent) / <alpha-value>)',
+          greenHover: 'rgb(var(--tx-accent-hover) / <alpha-value>)',
+          red: '#e81e25',
           amber: '#f59e0b',
           blue: '#3b82f6',
-          border: '#2A2A32',
-          textMuted: '#9ca3af',
-        }
+          border: 'rgb(var(--tx-border) / <alpha-value>)',
+          textMuted: 'rgb(var(--tx-muted) / <alpha-value>)',
+        },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Archivo"', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Archivo"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"Roboto Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-      }
+      },
     },
   },
   plugins: [],
-}
+};

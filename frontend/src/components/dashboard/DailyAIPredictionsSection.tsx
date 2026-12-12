@@ -1202,18 +1202,18 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
     <section className="space-y-4">
       {/* 1. Header Banner & KPI Dashboard */}
       <div className="relative overflow-hidden rounded-2xl border border-[#242c3d] bg-gradient-to-br from-[#121622] via-[#101420] to-[#0d101a] p-4 sm:p-5 shadow-xl">
-        <div className="absolute top-0 right-0 w-80 h-40 bg-[#FEE100]/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-40 bg-[#C2FF38]/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-[#FEE100]/10 border border-[#FEE100]/25 text-[#FEE100] shadow-sm">
+              <span className="p-2 rounded-xl bg-[#C2FF38]/10 border border-[#C2FF38]/25 text-[#C2FF38] shadow-sm">
                 <Sparkles className="w-5 h-5" />
               </span>
               <div>
                 <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white font-sans flex items-center gap-2">
                   <span>Daily AI Predictions & Rankings</span>
-                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30">
+                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/30">
                     Live {getTimeZoneShortLabel(timeZone)} Feed
                   </span>
                 </h2>
@@ -1227,7 +1227,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
           {/* KPI Stat Chips */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-mono">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171c28] border border-[#262f42] text-slate-300">
-              <Target className="w-3.5 h-3.5 text-[#FEE100]" />
+              <Target className="w-3.5 h-3.5 text-[#C2FF38]" />
               <span>Analyzed:</span>
               {isLoading ? (
                 <span className="inline-block w-8 h-3.5 bg-slate-700/60 rounded animate-pulse" />
@@ -1247,12 +1247,12 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             </div>
 
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171c28] border border-[#262f42] text-slate-300">
-              <TrendingUp className="w-3.5 h-3.5 text-[#FEE100]" />
+              <TrendingUp className="w-3.5 h-3.5 text-[#C2FF38]" />
               <span>+EV Value:</span>
               {isLoading ? (
                 <span className="inline-block w-8 h-3.5 bg-slate-700/60 rounded animate-pulse" />
               ) : (
-                <span className="text-[#FEE100] font-bold">{highValueCount} Picks</span>
+                <span className="text-[#C2FF38] font-bold">{highValueCount} Picks</span>
               )}
             </div>
           </div>
@@ -1265,7 +1265,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               onClick={() => setActiveTab('RANKED_MATCHES')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all ${
                 activeTab === 'RANKED_MATCHES'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-md shadow-[#FEE100]/20 font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] shadow-md shadow-[#C2FF38]/20 font-bold'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -1277,7 +1277,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               onClick={() => setActiveTab('SHARP_EV')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all ${
                 activeTab === 'SHARP_EV'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-md shadow-[#FEE100]/20 font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] shadow-md shadow-[#C2FF38]/20 font-bold'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -1285,7 +1285,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               <span>Sharp +EV Board</span>
               <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
                 activeTab === 'SHARP_EV'
-                  ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]'
+                  ? 'bg-[#0B101C]/20 text-[#0B101C]'
                   : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
               }`}>
                 {isSharpLoading ? '…' : (sharpData?.total_sharp_picks ?? 0)}
@@ -1296,7 +1296,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               onClick={() => setActiveTab('LIVE_INPLAY')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all ${
                 activeTab === 'LIVE_INPLAY'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-md shadow-[#FEE100]/20 font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] shadow-md shadow-[#C2FF38]/20 font-bold'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -1304,7 +1304,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               <span>Live In-Play Edge</span>
               <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
                 activeTab === 'LIVE_INPLAY'
-                  ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]'
+                  ? 'bg-[#0B101C]/20 text-[#0B101C]'
                   : (liveData?.live_count ?? 0) > 0
                   ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
                   : 'bg-[#1D1D22] text-slate-400'
@@ -1317,7 +1317,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               onClick={() => setActiveTab('COMBO_SLIPS')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all ${
                 activeTab === 'COMBO_SLIPS'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-md shadow-[#FEE100]/20 font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] shadow-md shadow-[#C2FF38]/20 font-bold'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -1329,7 +1329,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               onClick={() => setActiveTab('PREDICTION_HISTORY')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all ${
                 activeTab === 'PREDICTION_HISTORY'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-md shadow-[#FEE100]/20 font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] shadow-md shadow-[#C2FF38]/20 font-bold'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -1338,8 +1338,8 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               {historyData?.summary?.win_rate !== undefined && (
                 <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
                   activeTab === 'PREDICTION_HISTORY'
-                    ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]'
-                    : 'bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30'
+                    ? 'bg-[#0B101C]/20 text-[#0B101C]'
+                    : 'bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30'
                 }`}>
                   {historyData.summary.win_rate}% Won
                 </span>
@@ -1350,7 +1350,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               onClick={() => setActiveTab('MY_LEDGER')}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all ${
                 activeTab === 'MY_LEDGER'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-md shadow-[#FEE100]/20 font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] shadow-md shadow-[#C2FF38]/20 font-bold'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -1358,7 +1358,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               <span>My Bet Ledger &amp; CLV</span>
               <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
                 activeTab === 'MY_LEDGER'
-                  ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]'
+                  ? 'bg-[#0B101C]/20 text-[#0B101C]'
                   : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
               }`}>
                 {isLedgerLoading ? '…' : `${(ledgerData?.current_bankroll ?? 100).toFixed(1)}u`}
@@ -1367,16 +1367,25 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
           </div>
 
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-            <Clock className="w-3 h-3 text-[#FEE100]" />
+            <Clock className="w-3 h-3 text-[#C2FF38]" />
             <span>Timezone:</span>
-            <span className="text-[#FEE100] font-bold">{getTimeZoneShortLabel(timeZone)} ({timeZone})</span>
+            <span className="text-[#C2FF38] font-bold">{getTimeZoneShortLabel(timeZone)} ({timeZone})</span>
           </div>
         </div>
 
         {ledgerToast && (
-          <div className="mt-3 rounded-xl border border-[#FEE100]/40 bg-[#FEE100]/10 px-4 py-2 text-xs font-mono text-[#FEE100] flex items-center justify-between gap-2">
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-3 rounded-xl border border-[#C2FF38]/40 bg-[#C2FF38]/10 px-4 py-2 text-xs font-mono text-[#C2FF38] flex items-center justify-between gap-2"
+          >
             <span>{ledgerToast}</span>
-            <button onClick={() => setLedgerToast(null)} className="text-slate-300 hover:text-white text-[10px]">
+            <button
+              type="button"
+              aria-label="Dismiss notification"
+              onClick={() => setLedgerToast(null)}
+              className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-[11px] font-semibold px-2 py-1 rounded"
+            >
               Dismiss
             </button>
           </div>
@@ -1386,7 +1395,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
         {finishedPredictionsToday.length > 0 && activeTab !== 'PREDICTION_HISTORY' && (
           <div className="mt-3 p-3 rounded-xl bg-[#141a26] border border-[#243044] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-sans">
             <div className="flex items-center gap-2 text-slate-300">
-              <CheckCircle2 className="w-4 h-4 text-[#FEE100] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#C2FF38] shrink-0" />
               <span>
                 <strong className="text-white font-mono">{finishedPredictionsToday.length} matches</strong> finished earlier today.
                 Fully-pending slips are listed first; settled legs carry WON / LOST badges.
@@ -1394,7 +1403,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             </div>
             <button
               onClick={() => setActiveTab('PREDICTION_HISTORY')}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1f2638] hover:bg-[#273044] text-[#FEE100] border border-[#2b354e] font-mono font-semibold transition-colors shrink-0 text-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1f2638] hover:bg-[#273044] text-[#C2FF38] border border-[#2b354e] font-mono font-semibold transition-colors shrink-0 text-xs"
             >
               <History className="w-3.5 h-3.5" />
               <span>View Settled Results & Audit ({finishedPredictionsToday.length})</span>
@@ -1450,7 +1459,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 bg-[#0d1017]/90 p-3 rounded-xl border border-amber-500/30">
                   <div className="text-left sm:text-right">
                     <div className="text-[10px] font-mono uppercase text-slate-400 font-semibold">Recommended Pick</div>
-                    <div className="text-sm sm:text-base font-bold text-[#FEE100] font-sans">
+                    <div className="text-sm sm:text-base font-bold text-[#C2FF38] font-sans">
                       {napOfTheDay.best_outcome.pick}
                     </div>
                     <div className="text-[11px] font-mono text-slate-400">
@@ -1465,9 +1474,9 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     </span>
                   </div>
 
-                  <div className="flex flex-col items-center justify-center px-3 py-1 bg-[#FEE100]/15 rounded-lg border border-[#FEE100]/30">
-                    <span className="text-[10px] font-mono text-[#FEE100]">WIN PROB</span>
-                    <span className="text-base font-bold font-mono text-[#FEE100]">
+                  <div className="flex flex-col items-center justify-center px-3 py-1 bg-[#C2FF38]/15 rounded-lg border border-[#C2FF38]/30">
+                    <span className="text-[10px] font-mono text-[#C2FF38]">WIN PROB</span>
+                    <span className="text-base font-bold font-mono text-[#C2FF38]">
                       {napOfTheDay.best_outcome.probability}%
                     </span>
                   </div>
@@ -1478,7 +1487,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     title="Copy AI Prediction Details"
                   >
                     {copiedId === napOfTheDay.match_id ? (
-                      <Check className="w-4 h-4 text-[#FEE100]" />
+                      <Check className="w-4 h-4 text-[#C2FF38]" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
@@ -1494,7 +1503,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs font-mono text-slate-400 font-semibold flex items-center gap-1 mr-1">
-                  <Filter className="w-3 h-3 text-[#FEE100]" />
+                  <Filter className="w-3 h-3 text-[#C2FF38]" />
                   <span>Category:</span>
                 </span>
 
@@ -1502,7 +1511,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   onClick={() => setFilterMode('ALL')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-sans transition-all ${
                     filterMode === 'ALL'
-                      ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                      ? 'bg-[#C2FF38] text-[#0B101C] font-bold shadow-sm'
                       : 'bg-[#18181D] text-slate-300 hover:bg-[#222228] border border-[#283244]'
                   }`}
                 >
@@ -1513,7 +1522,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   onClick={() => setFilterMode('BANKERS')}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-sans transition-all ${
                     filterMode === 'BANKERS'
-                      ? 'bg-amber-400 text-[#0B0B0D] font-bold shadow-sm'
+                      ? 'bg-amber-400 text-[#0B101C] font-bold shadow-sm'
                       : 'bg-[#18181D] text-amber-300 hover:bg-[#222228] border border-amber-900/40'
                   }`}
                 >
@@ -1525,8 +1534,8 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   onClick={() => setFilterMode('VALUE')}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-sans transition-all ${
                     filterMode === 'VALUE'
-                      ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
-                      : 'bg-[#18181D] text-[#FEE100] hover:bg-[#222228] border border-emerald-900/40'
+                      ? 'bg-[#C2FF38] text-[#0B101C] font-bold shadow-sm'
+                      : 'bg-[#18181D] text-[#C2FF38] hover:bg-[#222228] border border-emerald-900/40'
                   }`}
                 >
                   <TrendingUp className="w-3 h-3" />
@@ -1537,7 +1546,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   onClick={() => setFilterMode('GOALS')}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-sans transition-all ${
                     filterMode === 'GOALS'
-                      ? 'bg-sky-400 text-[#0B0B0D] font-bold shadow-sm'
+                      ? 'bg-sky-400 text-[#0B101C] font-bold shadow-sm'
                       : 'bg-[#18181D] text-sky-300 hover:bg-[#222228] border border-sky-900/40'
                   }`}
                 >
@@ -1549,7 +1558,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   onClick={() => setFilterMode('SAFETY')}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-sans transition-all ${
                     filterMode === 'SAFETY'
-                      ? 'bg-indigo-400 text-[#0B0B0D] font-bold shadow-sm'
+                      ? 'bg-indigo-400 text-[#0B101C] font-bold shadow-sm'
                       : 'bg-[#18181D] text-[#3b82f6] hover:bg-[#222228] border border-indigo-900/40'
                   }`}
                 >
@@ -1560,7 +1569,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
               {/* Sort Selector */}
               <div className="flex items-center gap-1.5 text-xs font-mono bg-[#0e1118] px-2.5 py-1 rounded-lg border border-[#242c3d]">
-                <ArrowUpDown className="w-3 h-3 text-[#FEE100]" />
+                <ArrowUpDown className="w-3 h-3 text-[#C2FF38]" />
                 <span className="text-slate-400">Sort:</span>
                 <select
                   value={sortMode}
@@ -1585,7 +1594,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 onClick={() => setSelectedLeague('ALL')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-sans whitespace-nowrap transition-colors ${
                   selectedLeague === 'ALL'
-                    ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
+                    ? 'bg-[#C2FF38] text-[#0B101C] font-bold'
                     : 'bg-[#18181D] text-slate-300 hover:bg-[#222228] border border-[#262f42]'
                 }`}
               >
@@ -1598,7 +1607,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   onClick={() => setSelectedLeague(lg.code)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-sans whitespace-nowrap transition-colors ${
                     selectedLeague === lg.code
-                      ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
+                      ? 'bg-[#C2FF38] text-[#0B101C] font-bold'
                       : 'bg-[#18181D] text-slate-300 hover:bg-[#222228] border border-[#262f42]'
                   }`}
                 >
@@ -1622,7 +1631,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               {onRetry && (
                 <button
                   onClick={onRetry}
-                  className="px-4 py-1.5 rounded-lg bg-[#FEE100] text-black font-bold text-xs hover:bg-[#1bc772] transition-colors"
+                  className="px-4 py-1.5 rounded-lg bg-[#C2FF38] text-black font-bold text-xs hover:bg-[#1bc772] transition-colors"
                 >
                   Retry Calculation
                 </button>
@@ -1647,7 +1656,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 return (
                   <div
                     key={pred.match_id}
-                    className={`rounded-2xl border transition-all duration-200 p-4 space-y-3 bg-[#131620] hover:bg-[#161a26] shadow-sm hover:border-[#FEE100]/40 ${
+                    className={`rounded-2xl border transition-all duration-200 p-4 space-y-3 bg-[#131620] hover:bg-[#161a26] shadow-sm hover:border-[#C2FF38]/40 ${
                       isRank1
                         ? 'border-amber-500/50 ring-1 ring-amber-500/20'
                         : isRank2
@@ -1714,7 +1723,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         </div>
                       </div>
                       <div className="text-[11px] font-mono text-slate-400 whitespace-nowrap shrink-0">
-                        Score Proj: <span className="text-[#FEE100] font-bold">{pred.projected_score}</span>
+                        Score Proj: <span className="text-[#C2FF38] font-bold">{pred.projected_score}</span>
                       </div>
                     </div>
 
@@ -1729,7 +1738,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             pred.best_outcome.category === 'BANKER'
                               ? 'bg-amber-400/20 text-amber-300 border border-amber-500/40'
                               : pred.best_outcome.category === 'VALUE'
-                              ? 'bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/40'
+                              ? 'bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/40'
                               : 'bg-sky-400/20 text-sky-300 border border-sky-500/40'
                           }`}
                         >
@@ -1746,7 +1755,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           <span className="text-xs px-2 py-0.5 rounded bg-[#181d2a] text-slate-200 font-bold border border-[#2b354a]">
                             @{pred.best_outcome.odds.toFixed(2)}
                           </span>
-                          <span className="text-xs px-2 py-0.5 rounded bg-[#FEE100]/10 text-[#FEE100] font-bold border border-[#FEE100]/30">
+                          <span className="text-xs px-2 py-0.5 rounded bg-[#C2FF38]/10 text-[#C2FF38] font-bold border border-[#C2FF38]/30">
                             {pred.best_outcome.ev_edge}
                           </span>
                           {pred.best_outcome.recommended_stake && (
@@ -1767,9 +1776,9 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${
                               pred.best_outcome.probability >= 75
-                                ? 'bg-[#FEE100]'
+                                ? 'bg-[#C2FF38]'
                                 : pred.best_outcome.probability >= 60
-                                ? 'bg-[#FEE100]'
+                                ? 'bg-[#C2FF38]'
                                 : 'bg-amber-400'
                             }`}
                             style={{ width: `${Math.min(100, pred.best_outcome.probability)}%` }}
@@ -1798,7 +1807,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                   className="px-2 py-0.5 rounded bg-[#141925] text-slate-200 border border-[#242c3e]"
                                   title={ev.market}
                                 >
-                                  {ev.event} <span className="text-[#FEE100] font-bold">{ev.probability}%</span>
+                                  {ev.event} <span className="text-[#C2FF38] font-bold">{ev.probability}%</span>
                                 </span>
                               ))}
                             </div>
@@ -1844,8 +1853,8 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       >
                         {copiedId === pred.match_id ? (
                           <>
-                            <Check className="w-3 h-3 text-[#FEE100]" />
-                            <span className="text-[#FEE100] font-bold">Copied</span>
+                            <Check className="w-3 h-3 text-[#C2FF38]" />
+                            <span className="text-[#C2FF38] font-bold">Copied</span>
                           </>
                         ) : (
                           <>
@@ -1857,7 +1866,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
                       <button
                         onClick={() => handleShareCustomPick(pred)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#FEE100]/10 hover:bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#C2FF38]/10 hover:bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30 transition-colors"
                       >
                         <Share2 className="w-3 h-3" />
                         <span>Share &amp; Copy Image</span>
@@ -1877,7 +1886,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
           {/* Date-Wise Slip Selector Bar (Matches Top of Screen) */}
           <div className="rounded-2xl border border-[#2A2A32] bg-[#141822] p-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs font-sans">
-              <Calendar className="w-4 h-4 text-[#FEE100]" />
+              <Calendar className="w-4 h-4 text-[#C2FF38]" />
               <span className="font-bold text-white">Date-Wise Slips:</span>
               <span className="text-slate-400 font-mono text-[11px]">
                 {formatDayDisplay(dateStr, timeZone)}
@@ -1893,7 +1902,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     onClick={() => onDateChange?.(tab.dateStr)}
                     className={`px-2.5 py-1.5 rounded-xl text-[11px] font-mono transition-all whitespace-nowrap flex flex-col items-center leading-tight ${
                       isSelected
-                        ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                        ? 'bg-[#C2FF38] text-[#0B101C] font-bold shadow-sm'
                         : 'bg-[#0e121a] text-slate-300 hover:text-white border border-[#222a3a]'
                     }`}
                   >
@@ -1908,7 +1917,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {isLoading ? (
               <div className="col-span-full p-8 rounded-2xl border border-[#2A2A32] bg-[#141822] text-center space-y-4">
-                <div className="w-10 h-10 mx-auto rounded-full border-2 border-[#FEE100] border-t-transparent animate-spin" />
+                <div className="w-10 h-10 mx-auto rounded-full border-2 border-[#C2FF38] border-t-transparent animate-spin" />
                 <div className="space-y-1">
                   <h4 className="text-sm font-semibold text-slate-200">
                     Building Date-Wise Accumulator Slips...
@@ -1931,7 +1940,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     key={sIdx}
                     className={`rounded-2xl border p-4 space-y-3.5 flex flex-col justify-between shadow-sm transition-all ${
                       isSettledWon
-                        ? 'border-[#FEE100]/35 bg-gradient-to-b from-[#0f1917] via-[#141822] to-[#10141d]'
+                        ? 'border-[#C2FF38]/35 bg-gradient-to-b from-[#0f1917] via-[#141822] to-[#10141d]'
                         : isSettledLost
                         ? 'border-rose-500/35 bg-gradient-to-b from-[#1a1015] via-[#141822] to-[#10141d]'
                         : 'border-[#2A2A32] bg-[#141822] hover:bg-[#161b26]'
@@ -1941,7 +1950,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       {/* Top Row: Rank, Date & Odds / Outcome */}
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded-full bg-[#1b202e] text-[#FEE100] text-xs font-mono font-bold border border-[#262f42]">
+                          <span className="px-2 py-0.5 rounded-full bg-[#1b202e] text-[#C2FF38] text-xs font-mono font-bold border border-[#262f42]">
                             Acca Rank #{slip.rank || sIdx + 1}
                           </span>
                           <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#171d2b] text-slate-300 border border-[#263145]">
@@ -1950,8 +1959,8 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         </div>
                         <div className="flex items-center gap-1.5">
                           {isSettledWon && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/40">
-                              <CheckCircle2 className="w-3 h-3 text-[#FEE100]" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/40">
+                              <CheckCircle2 className="w-3 h-3 text-[#C2FF38]" />
                               <span>WON</span>
                             </span>
                           )}
@@ -1961,7 +1970,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                               <span>LOST</span>
                             </span>
                           )}
-                          <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30">
+                          <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/30">
                             Total @{slip.total_odds.toFixed(2)}
                           </span>
                         </div>
@@ -1987,7 +1996,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             <Link
                               key={pIdx}
                               to={pick.match_id ? `/matches/${pick.match_id}` : '#'}
-                              className={`p-2.5 rounded-xl border flex flex-col gap-1.5 text-xs font-sans transition-colors hover:border-[#FEE100]/50 ${
+                              className={`p-2.5 rounded-xl border flex flex-col gap-1.5 text-xs font-sans transition-colors hover:border-[#C2FF38]/50 ${
                                 legWon
                                   ? 'bg-[#0d1417] border-emerald-900/40'
                                   : legLost
@@ -2004,14 +2013,14 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-1.5 shrink-0">
-                                  <span className="text-[10px] font-mono text-[#FEE100] font-semibold">
+                                  <span className="text-[10px] font-mono text-[#C2FF38] font-semibold">
                                     {winProbPct}% Win
                                   </span>
                                   {(legWon || legLost) && (
                                     <span
                                       className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded ${
                                         legWon
-                                          ? 'bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30'
+                                          ? 'bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/30'
                                           : 'bg-rose-950 text-rose-300 border border-rose-800'
                                       }`}
                                     >
@@ -2039,7 +2048,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                     {pick.pick}
                                   </div>
                                 </div>
-                                <span className="font-mono text-[#FEE100] font-bold whitespace-nowrap text-[11px] px-2 py-0.5 rounded bg-[#FEE100]/10 border border-[#FEE100]/30">
+                                <span className="font-mono text-[#C2FF38] font-bold whitespace-nowrap text-[11px] px-2 py-0.5 rounded bg-[#C2FF38]/10 border border-[#C2FF38]/30">
                                   @{pick.odds.toFixed(2)}
                                 </span>
                               </div>
@@ -2057,7 +2066,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
                         <button
                           onClick={() => setSelectedSlipForShare(slip)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#FEE100]/10 hover:bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30 transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#C2FF38]/10 hover:bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30 transition-colors"
                         >
                           <Share2 className="w-3 h-3" />
                           <span>Share &amp; Copy Image</span>
@@ -2096,7 +2105,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     onClick={() => setMinEvFilter(thr)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition-all ${
                       minEvFilter === thr
-                        ? 'bg-amber-400 text-[#0B0B0D] font-bold'
+                        ? 'bg-amber-400 text-[#0B101C] font-bold'
                         : 'bg-[#0b0e14] text-slate-300 border border-[#232b3d] hover:border-amber-500/40'
                     }`}
                   >
@@ -2167,7 +2176,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   onClick={() => setSharpBestPerMatch((v) => !v)}
                   className={`px-2.5 py-1.5 rounded-lg font-mono text-xs border transition-colors ${
                     sharpBestPerMatch
-                      ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/40 font-bold'
+                      ? 'bg-[#C2FF38]/15 text-[#C2FF38] border-[#C2FF38]/40 font-bold'
                       : 'bg-[#0b0e14] text-slate-300 border-[#232b3d]'
                   }`}
                 >
@@ -2184,7 +2193,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       );
                       handleShareSharpComboSlip(picked);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FEE100] text-[#0B0B0D] font-bold text-xs shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C2FF38] text-[#0B101C] font-bold text-xs shadow-sm"
                   >
                     <Share2 className="w-3.5 h-3.5" />
                     <span>Share {selectedSharpKeys.length}-Leg Sharp Slip (Copy Image)</span>
@@ -2193,7 +2202,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 {(sharpData?.picks?.length ?? 0) >= 2 && selectedSharpKeys.length === 0 && (
                   <button
                     onClick={() => handleShareSharpComboSlip((sharpData?.picks || []).slice(0, 3))}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 font-mono font-bold text-xs hover:bg-[#FEE100]/25"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/35 font-mono font-bold text-xs hover:bg-[#C2FF38]/25"
                   >
                     <Share2 className="w-3.5 h-3.5" />
                     <span>Share Top 3 +EV Slip</span>
@@ -2223,7 +2232,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     key={`${p.match_id}-${p.market}-${idx}`}
                     className={`rounded-2xl border transition-all p-4 space-y-3 ${
                       isSelected
-                        ? 'border-[#FEE100]/60 bg-[#121a20]'
+                        ? 'border-[#C2FF38]/60 bg-[#121a20]'
                         : 'border-[#232b3d] bg-[#111520] hover:border-amber-500/40'
                     }`}
                   >
@@ -2239,7 +2248,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                               )
                             }
                             aria-label={`Select ${p.fixture} ${p.pick} for combo slip`}
-                            className="rounded border-slate-600 bg-[#0b0e14] text-[#FEE100]"
+                            className="rounded border-slate-600 bg-[#0b0e14] text-[#C2FF38]"
                           />
                           <LeagueLogo league={p.league_code} size="xs" />
                           <span>{p.league_name}</span>
@@ -2258,7 +2267,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           </span>
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 text-xs font-mono font-bold shrink-0">
+                      <span className="px-2.5 py-1 rounded-full bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/35 text-xs font-mono font-bold shrink-0">
                         +{p.ev_pct.toFixed(1)}% EV
                       </span>
                     </div>
@@ -2280,7 +2289,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         <div className="text-[10px] font-mono text-slate-400 uppercase">
                           Book / Vig-Free
                         </div>
-                        <div className="text-xs font-bold text-[#FEE100] font-mono">
+                        <div className="text-xs font-bold text-[#C2FF38] font-mono">
                           @{p.bookmaker_odds.toFixed(2)} ({(p.devigged_implied_prob ?? p.market_implied_prob).toFixed(1)}%)
                         </div>
                       </div>
@@ -2320,7 +2329,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             key={bIdx}
                             className="px-2 py-0.5 rounded-md bg-[#161c2c] text-slate-200 border border-[#27314a] text-[11px] font-mono"
                           >
-                            {b.label}: <strong className="text-[#FEE100]">{b.probability}%</strong>
+                            {b.label}: <strong className="text-[#C2FF38]">{b.probability}%</strong>
                           </span>
                         ))}
                       </div>
@@ -2354,7 +2363,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
                       <button
                         onClick={() => handleShareSharpPick(p)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#FEE100]/10 hover:bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#C2FF38]/10 hover:bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30 transition-colors"
                       >
                         <Share2 className="w-3 h-3" />
                         <span>Share &amp; Copy Image</span>
@@ -2381,7 +2390,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   <h3 className="font-bold text-white text-base font-sans">
                     Live In-Play Form &amp; H2H Outcome Scanner
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30 text-[10px] font-mono font-semibold">
+                  <span className="px-2 py-0.5 rounded-full bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/30 text-[10px] font-mono font-semibold">
                     Bivariate xG + Form + H2H
                   </span>
                 </div>
@@ -2417,7 +2426,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 px-1">
                 <div className="flex items-center gap-2">
-                  <Ticket className="w-4 h-4 text-[#FEE100]" />
+                  <Ticket className="w-4 h-4 text-[#C2FF38]" />
                   <h4 className="text-sm font-bold text-white font-sans">
                     High-Probability Live Outcome Slips (Form &amp; H2H Backed)
                   </h4>
@@ -2431,7 +2440,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 {(liveData?.live_slips || []).map((slip, sIdx) => (
                   <div
                     key={`live-slip-${sIdx}`}
-                    className="rounded-2xl border border-[#FEE100]/30 bg-gradient-to-b from-[#131926] via-[#10141f] to-[#0c1018] p-4 space-y-3 flex flex-col justify-between shadow-md"
+                    className="rounded-2xl border border-[#C2FF38]/30 bg-gradient-to-b from-[#131926] via-[#10141f] to-[#0c1018] p-4 space-y-3 flex flex-col justify-between shadow-md"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -2439,11 +2448,11 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-mono font-bold border border-rose-500/35">
                             Live Slip #{slip.rank || sIdx + 1}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#182032] text-[#FEE100] text-[10px] font-mono border border-[#273552]">
+                          <span className="px-2 py-0.5 rounded-full bg-[#182032] text-[#C2FF38] text-[10px] font-mono border border-[#273552]">
                             {slip.badge}
                           </span>
                         </div>
-                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30">
+                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/30">
                           @{slip.total_odds.toFixed(2)} ({slip.win_probability}%)
                         </span>
                       </div>
@@ -2463,7 +2472,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             <Link
                               key={lIdx}
                               to={leg.match_id ? `/matches/${leg.match_id}` : '#'}
-                              className="block p-2.5 rounded-xl bg-[#0a0e16] border border-[#1d2638] hover:border-[#FEE100]/50 transition-colors space-y-1.5"
+                              className="block p-2.5 rounded-xl bg-[#0a0e16] border border-[#1d2638] hover:border-[#C2FF38]/50 transition-colors space-y-1.5"
                             >
                               <div className="flex items-center justify-between gap-2 border-b border-[#172030] pb-1">
                                 <div className="flex items-center gap-1.5 min-w-0">
@@ -2496,12 +2505,12 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                   <div className="text-xs font-bold text-white truncate">{leg.pick}</div>
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <div className="text-xs font-mono font-bold text-[#FEE100]">@{leg.odds.toFixed(2)}</div>
+                                  <div className="text-xs font-mono font-bold text-[#C2FF38]">@{leg.odds.toFixed(2)}</div>
                                   <div className="text-[10px] font-mono text-slate-400">{legProbPct}% Win</div>
                                 </div>
                               </div>
                               {leg.reason && (
-                                <div className="text-[10px] font-sans text-[#FEE100]/90 leading-snug">
+                                <div className="text-[10px] font-sans text-[#C2FF38]/90 leading-snug">
                                   {leg.reason}
                                 </div>
                               )}
@@ -2545,7 +2554,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         )}
                         <button
                           onClick={() => setSelectedSlipForShare(slip)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#FEE100]/15 hover:bg-[#FEE100]/25 text-[#FEE100] border border-[#FEE100]/35 transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#C2FF38]/15 hover:bg-[#C2FF38]/25 text-[#C2FF38] border border-[#C2FF38]/35 transition-colors"
                         >
                           <Share2 className="w-3 h-3" />
                           <span>Share &amp; Copy</span>
@@ -2591,7 +2600,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             {opp.status} {typeof opp.minute === 'number' ? `${opp.minute}'` : opp.minute}
                           </span>
                           {opp.form_h2h_alignment_score !== undefined && (
-                            <span className="px-1.5 py-0.5 rounded bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30 font-mono font-bold">
+                            <span className="px-1.5 py-0.5 rounded bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/30 font-mono font-bold">
                               Form+H2H {opp.form_h2h_alignment_score.toFixed(0)}%
                             </span>
                           )}
@@ -2615,7 +2624,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           </span>
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 text-xs font-mono font-bold shrink-0">
+                      <span className="px-2.5 py-1 rounded-full bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/35 text-xs font-mono font-bold shrink-0">
                         Next Goal {opp.next_goal_probability.toFixed(0)}%
                       </span>
                     </div>
@@ -2673,11 +2682,11 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         </div>
                         <div className="p-1.5 rounded-lg bg-[#0d121c] border border-[#1d2638]">
                           <div className="text-[9px] font-mono text-slate-400">1X SAFE</div>
-                          <div className="text-xs font-mono font-bold text-[#FEE100]">{winProbs.double_chance_1x.toFixed(1)}%</div>
+                          <div className="text-xs font-mono font-bold text-[#C2FF38]">{winProbs.double_chance_1x.toFixed(1)}%</div>
                         </div>
                         <div className="p-1.5 rounded-lg bg-[#0d121c] border border-[#1d2638]">
                           <div className="text-[9px] font-mono text-slate-400">X2 SAFE</div>
-                          <div className="text-xs font-mono font-bold text-[#FEE100]">{winProbs.double_chance_x2.toFixed(1)}%</div>
+                          <div className="text-xs font-mono font-bold text-[#C2FF38]">{winProbs.double_chance_x2.toFixed(1)}%</div>
                         </div>
                         <div className="p-1.5 rounded-lg bg-[#0d121c] border border-[#1d2638]">
                           <div className="text-[9px] font-mono text-slate-400">O{winProbs.next_line}G</div>
@@ -2695,7 +2704,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                               <span className="text-[10px] font-mono uppercase text-slate-400 font-semibold">
                                 Cross-Comp Form
                               </span>
-                              <span className="text-[10px] font-mono text-[#FEE100]">
+                              <span className="text-[10px] font-mono text-[#C2FF38]">
                                 {formEdge.home_ppg.toFixed(2)} vs {formEdge.away_ppg.toFixed(2)} PPG
                               </span>
                             </div>
@@ -2708,10 +2717,10 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                       key={ri}
                                       className={`w-4 h-4 rounded flex items-center justify-center text-[9px] font-mono font-bold ${
                                         r === 'W'
-                                          ? 'bg-[#FEE100]/20 text-[#FEE100]'
+                                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                           : r === 'D'
-                                          ? 'bg-amber-500/20 text-amber-300'
-                                          : 'bg-rose-500/20 text-rose-300'
+                                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                                          : 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
                                       }`}
                                     >
                                       {r}
@@ -2727,10 +2736,10 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                       key={ri}
                                       className={`w-4 h-4 rounded flex items-center justify-center text-[9px] font-mono font-bold ${
                                         r === 'W'
-                                          ? 'bg-[#FEE100]/20 text-[#FEE100]'
+                                          ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                           : r === 'D'
-                                          ? 'bg-amber-500/20 text-amber-300'
-                                          : 'bg-rose-500/20 text-rose-300'
+                                          ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                                          : 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
                                       }`}
                                     >
                                       {r}
@@ -2775,11 +2784,11 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
                     {/* Primary + Alternate Ranked Live Outcomes */}
                     <div className="space-y-2 pt-1">
-                      <div className="p-2.5 rounded-xl bg-[#0d151a] border border-[#FEE100]/30 space-y-1">
+                      <div className="p-2.5 rounded-xl bg-[#0d151a] border border-[#C2FF38]/30 space-y-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-[10px] font-mono uppercase text-slate-400">Top Live Lock:</span>
-                            <span className="px-2.5 py-0.5 rounded-lg bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 text-xs font-bold font-sans">
+                            <span className="px-2.5 py-0.5 rounded-lg bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/35 text-xs font-bold font-sans">
                               {opp.recommended_live_pick} ({opp.recommended_probability.toFixed(1)}%)
                             </span>
                             {opp.recommended_odds && (
@@ -2793,7 +2802,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           )}
                         </div>
                         {opp.recommended_reason && (
-                          <div className="text-[11px] text-[#FEE100]/90 font-sans">
+                          <div className="text-[11px] text-[#C2FF38]/90 font-sans">
                             {opp.recommended_reason}
                           </div>
                         )}
@@ -2826,7 +2835,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             >
                               <Plus className="w-2.5 h-2.5 text-cyan-400" />
                               <span>{alt.pick}</span>
-                              <span className="text-[#FEE100] font-bold">{alt.probability.toFixed(1)}%</span>
+                              <span className="text-[#C2FF38] font-bold">{alt.probability.toFixed(1)}%</span>
                             </button>
                           ))}
                         </div>
@@ -2870,7 +2879,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
                       <button
                         onClick={() => handleShareLiveOpp(opp)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#FEE100]/10 hover:bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#C2FF38]/10 hover:bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30 transition-colors"
                       >
                         <Share2 className="w-3 h-3" />
                         <span>Share &amp; Copy Image</span>
@@ -2892,7 +2901,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/25">
+                  <span className="p-1.5 rounded-lg bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/25">
                     <ShieldCheck className="w-4 h-4" />
                   </span>
                   <h3 className="font-bold text-white text-base font-sans">
@@ -2919,7 +2928,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         }}
                         className={`px-2.5 py-1.5 rounded-xl text-[11px] font-mono transition-all whitespace-nowrap flex flex-col items-center leading-tight ${
                           isSelected
-                            ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                            ? 'bg-[#C2FF38] text-[#0B101C] font-bold shadow-sm'
                             : 'bg-[#181d28] text-slate-300 hover:text-white border border-[#232a3a]'
                         }`}
                       >
@@ -2932,7 +2941,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   onClick={() => setHistoryDate('ALL')}
                   className={`px-3 py-1.5 rounded-xl text-[11px] font-mono transition-all whitespace-nowrap flex flex-col items-center leading-tight ${
                     historyDate === 'ALL'
-                      ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                      ? 'bg-[#C2FF38] text-[#0B101C] font-bold shadow-sm'
                       : 'bg-[#181d28] text-slate-300 hover:text-white border border-[#232a3a]'
                   }`}
                 >
@@ -2949,7 +2958,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 <div className="text-[10px] font-mono text-slate-400 uppercase">
                   {historySubTab === 'SLIPS' ? 'Slips Win Rate' : 'Matches Win Rate'}
                 </div>
-                <div className="text-xl sm:text-2xl font-bold font-mono text-[#FEE100]">
+                <div className="text-xl sm:text-2xl font-bold font-mono text-[#C2FF38]">
                   {historySubTab === 'SLIPS'
                     ? `${effectiveHistoricalSlips.length > 0 ? Math.round((effectiveHistoricalSlips.filter((s) => s.outcome_status === 'WON').length / effectiveHistoricalSlips.length) * 100) : 0}%`
                     : `${historyData?.summary?.win_rate ?? 0}%`}
@@ -2965,13 +2974,13 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 <div className="text-xl sm:text-2xl font-bold font-mono text-white flex items-center gap-2">
                   {historySubTab === 'SLIPS' ? (
                     <>
-                      <span className="text-[#FEE100]">{effectiveHistoricalSlips.filter((s) => s.outcome_status === 'WON').length}W</span>
+                      <span className="text-[#C2FF38]">{effectiveHistoricalSlips.filter((s) => s.outcome_status === 'WON').length}W</span>
                       <span className="text-slate-500">/</span>
                       <span className="text-rose-400">{effectiveHistoricalSlips.filter((s) => s.outcome_status === 'LOST').length}L</span>
                     </>
                   ) : (
                     <>
-                      <span className="text-[#FEE100]">{historyData?.summary?.won_count ?? 0}W</span>
+                      <span className="text-[#C2FF38]">{historyData?.summary?.won_count ?? 0}W</span>
                       <span className="text-slate-500">/</span>
                       <span className="text-rose-400">{historyData?.summary?.lost_count ?? 0}L</span>
                     </>
@@ -2990,7 +2999,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     (historySubTab === 'SLIPS'
                       ? effectiveHistoricalSlips.reduce((acc, s) => acc + s.unit_pnl, 0)
                       : (historyData?.summary?.net_units_num ?? 0)) >= 0
-                      ? 'text-[#FEE100]'
+                      ? 'text-[#C2FF38]'
                       : 'text-rose-400'
                   }`}
                 >
@@ -3020,7 +3029,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               <div className="pt-2 border-t border-[#1e2534] space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-mono font-bold text-slate-300 flex items-center gap-1.5">
-                    <BarChart3 className="w-3.5 h-3.5 text-[#FEE100]" />
+                    <BarChart3 className="w-3.5 h-3.5 text-[#C2FF38]" />
                     <span>League Calibration &amp; Level-1u ROI ({leagueCalibrationData.days}d • {leagueCalibrationData.total_evaluated} matches)</span>
                   </span>
                   <span className="text-[10px] font-mono text-slate-500">Lower Brier = Better Probability Calibration</span>
@@ -3033,8 +3042,8 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         <span className="text-[10px] font-mono text-slate-400">{lg.matches}m</span>
                       </div>
                       <div className="flex items-baseline justify-between text-xs font-mono">
-                        <span className="text-[#FEE100] font-bold">{lg.win_rate_pct}%</span>
-                        <span className={lg.roi_pct >= 0 ? 'text-[#FEE100]' : 'text-rose-400'}>
+                        <span className="text-[#C2FF38] font-bold">{lg.win_rate_pct}%</span>
+                        <span className={lg.roi_pct >= 0 ? 'text-[#C2FF38]' : 'text-rose-400'}>
                           {lg.roi_pct >= 0 ? '+' : ''}{lg.roi_pct}% ROI
                         </span>
                       </div>
@@ -3057,10 +3066,10 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
                       historyOutcome === mode
                         ? mode === 'WON'
-                          ? 'bg-[#FEE100] text-slate-950 shadow-sm font-bold'
+                          ? 'bg-[#C2FF38] text-slate-950 shadow-sm font-bold'
                           : mode === 'LOST'
                           ? 'bg-rose-500 text-white shadow-sm font-bold'
-                          : 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                          : 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
                         : 'bg-[#161a24] text-slate-300 hover:text-white border border-[#242c3c]'
                     }`}
                   >
@@ -3075,7 +3084,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 <select
                   value={historyLeague}
                   onChange={(e) => setHistoryLeague(e.target.value)}
-                  className="bg-[#0e121a] border border-[#242c3c] rounded-lg px-2.5 py-1 text-slate-200 text-xs focus:outline-none focus:border-[#FEE100]"
+                  className="bg-[#0e121a] border border-[#242c3c] rounded-lg px-2.5 py-1 text-slate-200 text-xs focus:outline-none focus:border-[#C2FF38]"
                 >
                   <option value="ALL">All Competitions</option>
                   <option value="EPL">Premier League</option>
@@ -3113,7 +3122,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               onClick={() => setHistorySubTab('SLIPS')}
               className={`px-4 py-2 rounded-xl text-xs font-sans font-bold flex items-center gap-2 transition-all ${
                 historySubTab === 'SLIPS'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-md'
+                  ? 'bg-[#C2FF38] text-[#0B101C] shadow-md'
                   : 'bg-[#151924] text-slate-400 hover:text-white border border-[#232b3b]'
               }`}
             >
@@ -3125,7 +3134,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               onClick={() => setHistorySubTab('MATCHES')}
               className={`px-4 py-2 rounded-xl text-xs font-sans font-bold flex items-center gap-2 transition-all ${
                 historySubTab === 'MATCHES'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-md'
+                  ? 'bg-[#C2FF38] text-[#0B101C] shadow-md'
                   : 'bg-[#151924] text-slate-400 hover:text-white border border-[#232b3b]'
               }`}
             >
@@ -3139,7 +3148,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             <div>
               {isHistoryLoading ? (
                 <div className="p-12 text-center rounded-2xl border border-[#2A2A32] bg-[#141822] space-y-3">
-                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#FEE100] border-t-transparent animate-spin" />
+                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#C2FF38] border-t-transparent animate-spin" />
                   <p className="text-xs font-mono text-slate-300">
                     Auditing date-wise accumulator slips ({historyDate}) against official scorelines...
                   </p>
@@ -3157,7 +3166,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       setHistoryLeague('ALL');
                       setHistoryDate('ALL');
                     }}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#FEE100] text-[#0B0B0D]"
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#C2FF38] text-[#0B101C]"
                   >
                     View All Dates
                   </button>
@@ -3171,8 +3180,8 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         key={slip.id}
                         className={`rounded-2xl border p-4 space-y-3.5 shadow-sm transition-all flex flex-col justify-between ${
                           isSlipWon
-                            ? 'border-[#FEE100]/35 bg-gradient-to-b from-[#0f1917] via-[#0d141c] to-[#0B0B0D]'
-                            : 'border-rose-500/35 bg-gradient-to-b from-[#1a1015] via-[#0f121a] to-[#0B0B0D]'
+                            ? 'border-[#C2FF38]/35 bg-gradient-to-b from-[#0f1917] via-[#0d141c] to-[#0B101C]'
+                            : 'border-rose-500/35 bg-gradient-to-b from-[#1a1015] via-[#0f121a] to-[#0B101C]'
                         }`}
                       >
                         <div className="space-y-3">
@@ -3190,13 +3199,13 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             <span
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tracking-wide shrink-0 ${
                                 isSlipWon
-                                  ? 'bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/40'
+                                  ? 'bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/40'
                                   : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
                               }`}
                             >
                               {isSlipWon ? (
                                 <>
-                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#FEE100]" />
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-[#C2FF38]" />
                                   <span>SLIP WON • {slip.unit_return}</span>
                                 </>
                               ) : (
@@ -3212,7 +3221,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <h4 className="font-bold text-sm text-white font-sans flex items-center gap-1.5">
-                                <Ticket className="w-4 h-4 text-[#FEE100]" />
+                                <Ticket className="w-4 h-4 text-[#C2FF38]" />
                                 <span>{slip.title}</span>
                               </h4>
                               <p className="text-xs text-slate-400 font-sans mt-0.5 leading-snug">
@@ -3222,7 +3231,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
                             <div className="text-right shrink-0">
                               <div className="text-[10px] font-mono text-slate-400 uppercase">Total Odds</div>
-                              <span className="text-xs font-mono font-bold px-2 py-1 rounded bg-[#0c1017] text-[#FEE100] border border-[#FEE100]/30 inline-block">
+                              <span className="text-xs font-mono font-bold px-2 py-1 rounded bg-[#0c1017] text-[#C2FF38] border border-[#C2FF38]/30 inline-block">
                                 @{slip.total_odds.toFixed(2)}
                               </span>
                             </div>
@@ -3241,7 +3250,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                 <Link
                                   key={pIdx}
                                   to={pick.match_id ? `/matches/${pick.match_id}` : '#'}
-                                  className={`p-2.5 rounded-xl border flex flex-col gap-1.5 text-xs font-sans transition-all hover:border-[#FEE100]/50 ${
+                                  className={`p-2.5 rounded-xl border flex flex-col gap-1.5 text-xs font-sans transition-all hover:border-[#C2FF38]/50 ${
                                     legWon
                                       ? 'bg-[#0d1417]/80 border-emerald-900/30'
                                       : 'bg-[#170e13]/80 border-rose-900/30'
@@ -3276,7 +3285,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                       <span
                                         className={`inline-flex items-center gap-0.5 text-[10px] font-mono font-bold px-1.5 py-0.2 rounded ${
                                           legWon
-                                            ? 'bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30'
+                                            ? 'bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/30'
                                             : 'bg-rose-950 text-rose-300 border border-rose-800'
                                         }`}
                                       >
@@ -3286,7 +3295,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                                   </div>
 
                                   <div className="flex items-center justify-between gap-2 pt-0.5 border-t border-[#1a2230]/60">
-                                    <span className="text-[#FEE100] font-semibold text-[11px] truncate">
+                                    <span className="text-[#C2FF38] font-semibold text-[11px] truncate">
                                       {pick.pick}
                                     </span>
                                     <span className="font-mono text-slate-300 text-[11px] font-bold">
@@ -3320,8 +3329,8 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             >
                               {copiedSlipId === slip.id ? (
                                 <>
-                                  <Check className="w-3 h-3 text-[#FEE100]" />
-                                  <span className="text-[#FEE100] font-bold">Copied</span>
+                                  <Check className="w-3 h-3 text-[#C2FF38]" />
+                                  <span className="text-[#C2FF38] font-bold">Copied</span>
                                 </>
                               ) : (
                                 <>
@@ -3333,7 +3342,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
                             <button
                               onClick={() => handleShareHistoricalSlip(slip)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#FEE100]/10 hover:bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30 transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono bg-[#C2FF38]/10 hover:bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30 transition-colors"
                             >
                               <Share2 className="w-3 h-3" />
                               <span>Share &amp; Copy Image</span>
@@ -3353,7 +3362,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
             <div>
               {isHistoryLoading ? (
                 <div className="p-12 text-center rounded-2xl border border-[#2A2A32] bg-[#141822] space-y-3">
-                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#FEE100] border-t-transparent animate-spin" />
+                  <div className="w-8 h-8 mx-auto rounded-full border-2 border-[#C2FF38] border-t-transparent animate-spin" />
                   <p className="text-xs font-mono text-slate-300">
                     Auditing date-wise predictions ({historyDate}) against canonical scorelines...
                   </p>
@@ -3371,7 +3380,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       setHistoryLeague('ALL');
                       setHistoryDate('ALL');
                     }}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#FEE100] text-[#0B0B0D]"
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#C2FF38] text-[#0B101C]"
                   >
                     View All Dates
                   </button>
@@ -3385,7 +3394,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                         key={item.match_id}
                         className={`rounded-2xl border p-4 space-y-3 shadow-sm transition-all ${
                           isWon
-                            ? 'border-[#FEE100]/30 bg-gradient-to-b from-[#101918] to-[#0e141a]'
+                            ? 'border-[#C2FF38]/30 bg-gradient-to-b from-[#101918] to-[#0e141a]'
                             : 'border-rose-500/30 bg-gradient-to-b from-[#1a1014] to-[#0e141a]'
                         }`}
                       >
@@ -3400,13 +3409,13 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                             <span
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold tracking-wide ${
                                 isWon
-                                  ? 'bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/40'
+                                  ? 'bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/40'
                                   : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
                               }`}
                             >
                               {isWon ? (
                                 <>
-                                  <CheckCircle2 className="w-3 h-3 text-[#FEE100]" />
+                                  <CheckCircle2 className="w-3 h-3 text-[#C2FF38]" />
                                   <span>CORRECT • {item.unit_return}</span>
                                 </>
                               ) : (
@@ -3460,7 +3469,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
 
                           <div className="p-2 rounded-xl bg-[#131722] border border-[#232c3e] flex items-center justify-between gap-2">
                             <div>
-                              <div className="font-bold text-xs text-[#FEE100] font-sans">
+                              <div className="font-bold text-xs text-[#C2FF38] font-sans">
                                 {item.pick}
                               </div>
                               <div className="text-[10px] font-mono text-slate-400">
@@ -3481,7 +3490,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           </p>
                           <button
                             onClick={() => handleShareHistoricalMatchItem(item)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#FEE100]/10 hover:bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30 shrink-0"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#C2FF38]/10 hover:bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30 shrink-0"
                           >
                             <Share2 className="w-3 h-3" />
                             <span>Share &amp; Copy Image</span>
@@ -3525,7 +3534,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 </button>
                 <button
                   onClick={handleSettleAndRefreshClv}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-bold bg-[#C2FF38] text-[#0B101C] hover:bg-[#a8e62e]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Settle &amp; Refresh CLV</span>
@@ -3543,7 +3552,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               </div>
               <div className="p-3 rounded-xl bg-[#0e121a] border border-[#202738]">
                 <div className="text-[10px] font-mono text-slate-400 uppercase">Realized PnL</div>
-                <div className={`text-lg font-bold font-mono ${(ledgerData?.net_units ?? 0) >= 0 ? 'text-[#FEE100]' : 'text-rose-400'}`}>
+                <div className={`text-lg font-bold font-mono ${(ledgerData?.net_units ?? 0) >= 0 ? 'text-[#C2FF38]' : 'text-rose-400'}`}>
                   {(ledgerData?.net_units ?? 0) >= 0 ? '+' : ''}{(ledgerData?.net_units ?? 0).toFixed(2)}u
                 </div>
                 <div className="text-[10px] font-sans text-slate-400">ROI: {ledgerData?.roi_pct ?? 0}%</div>
@@ -3559,7 +3568,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
               </div>
               <div className="p-3 rounded-xl bg-[#0e121a] border border-[#202738]">
                 <div className="text-[10px] font-mono text-slate-400 uppercase">Avg CLV</div>
-                <div className={`text-lg font-bold font-mono ${(ledgerData?.avg_clv_pct ?? 0) >= 0 ? 'text-[#FEE100]' : 'text-rose-400'}`}>
+                <div className={`text-lg font-bold font-mono ${(ledgerData?.avg_clv_pct ?? 0) >= 0 ? 'text-[#C2FF38]' : 'text-rose-400'}`}>
                   {ledgerData?.avg_clv_pct !== null && ledgerData?.avg_clv_pct !== undefined
                     ? `${ledgerData.avg_clv_pct >= 0 ? '+' : ''}${ledgerData.avg_clv_pct}%`
                     : '—'}
@@ -3575,7 +3584,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                 </div>
                 <div className="mt-2 h-2 rounded-full bg-[#1a2234] overflow-hidden">
                   <div
-                    className={`h-full transition-all ${ledgerData?.exposure_warning ? 'bg-rose-500' : 'bg-[#FEE100]'}`}
+                    className={`h-full transition-all ${ledgerData?.exposure_warning ? 'bg-rose-500' : 'bg-[#C2FF38]'}`}
                     style={{
                       width: `${Math.min(100, ((ledgerData?.today_exposure_units ?? 0) / (ledgerData?.daily_exposure_cap || 8.0)) * 100)}%`,
                     }}
@@ -3596,7 +3605,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                   onClick={() => setLedgerFilterStatus(st)}
                   className={`px-3 py-1 rounded-lg font-mono font-semibold ${
                     ledgerFilterStatus === st
-                      ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
+                      ? 'bg-[#C2FF38] text-[#0B101C] font-bold'
                       : 'bg-[#0b0e14] text-slate-300 border border-[#232b3d]'
                   }`}
                 >
@@ -3633,7 +3642,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       <span
                         className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border ${
                           b.status === 'WON'
-                            ? 'bg-[#FEE100]/20 text-[#FEE100] border-[#FEE100]/40'
+                            ? 'bg-[#C2FF38]/20 text-[#C2FF38] border-[#C2FF38]/40'
                             : b.status === 'LOST'
                             ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                             : b.status === 'VOID'
@@ -3648,7 +3657,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                     <div className="grid grid-cols-4 gap-2 p-2.5 rounded-xl bg-[#0b0e14] border border-[#1d2332] text-center">
                       <div>
                         <div className="text-[10px] font-mono text-slate-400 uppercase">Pick</div>
-                        <div className="text-xs font-bold text-[#FEE100] truncate" title={b.pick}>{b.pick}</div>
+                        <div className="text-xs font-bold text-[#C2FF38] truncate" title={b.pick}>{b.pick}</div>
                       </div>
                       <div>
                         <div className="text-[10px] font-mono text-slate-400 uppercase">Taken @</div>
@@ -3664,7 +3673,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                           b.clv_pct === null || b.clv_pct === undefined
                             ? 'text-slate-500'
                             : b.clv_pct >= 0
-                            ? 'text-[#FEE100]'
+                            ? 'text-[#C2FF38]'
                             : 'text-rose-400'
                         }`}>
                           {b.clv_pct !== null && b.clv_pct !== undefined ? `${b.clv_pct >= 0 ? '+' : ''}${b.clv_pct}%` : 'Pending'}
@@ -3677,7 +3686,7 @@ export const DailyAIPredictionsSection: React.FC<DailyAIPredictionsSectionProps>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => handleShareLedgerBet(b)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEE100]/10 hover:bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#C2FF38]/10 hover:bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30"
                         >
                           <Share2 className="w-3 h-3" />
                           <span>Share &amp; Copy Image</span>

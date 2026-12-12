@@ -34,7 +34,7 @@ export const ModelGovernancePage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-[#FEE100]" />
+            <ShieldCheck className="w-6 h-6 text-[#C2FF38]" />
             <span>Model Governance</span>
           </h1>
           <p className="text-xs text-slate-400 font-sans mt-1">
@@ -52,7 +52,7 @@ export const ModelGovernancePage: React.FC = () => {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-slate-100">Current Production Champion</h2>
-        <div className="p-4 rounded-xl border border-[#FEE100]/20 bg-[#141417] space-y-1">
+        <div className="p-4 rounded-xl border border-[#C2FF38]/20 bg-[#141417] space-y-1">
           <div className="text-sm font-mono font-semibold text-slate-100">
             {champion?.artifact?.model_id} · {champion?.artifact?.model_version}
           </div>

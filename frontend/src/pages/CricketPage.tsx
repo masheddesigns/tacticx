@@ -39,7 +39,7 @@ type StatusFilter = 'all' | 'LIVE' | 'SCHEDULED' | 'FINISHED';
 function formatBadgeColor(fmt: string): string {
   if (fmt === 'TEST') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
   if (fmt === 'ODI') return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-  return 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/30';
+  return 'bg-[#C2FF38]/15 text-[#C2FF38] border-[#C2FF38]/30';
 }
 
 const CricketTeamAvatar: React.FC<{ logo: string; name: string; shortName: string }> = ({
@@ -347,7 +347,7 @@ export const CricketPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between px-4 py-2.5 bg-surface-cardMuted border-b border-surface-border">
                     <div className="flex items-center gap-2">
-                      <Globe className="w-3.5 h-3.5 text-[#FEE100]" />
+                      <Globe className="w-3.5 h-3.5 text-[#C2FF38]" />
                       <h2 className="text-xs font-semibold text-white">{group.leagueName}</h2>
                       <span
                         className={`px-1.5 py-0.5 rounded text-[10px] font-medium uppercase border ${
@@ -385,8 +385,8 @@ export const CricketPage: React.FC = () => {
                             {/* Time / Status Column */}
                             <div className="w-20 shrink-0 text-center">
                               {m.status === 'LIVE' ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#FEE100] animate-pulse" />
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/30">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#C2FF38] animate-pulse" />
                                   LIVE
                                 </span>
                               ) : m.status === 'FINISHED' ? (
@@ -411,7 +411,7 @@ export const CricketPage: React.FC = () => {
                                     <CricketTeamAvatar logo={t.logo} name={t.name} shortName={t.short_name} />
                                     <span
                                       className={`text-sm truncate ${
-                                        t.winner ? 'font-bold text-[#FEE100]' : 'font-medium text-slate-100'
+                                        t.winner ? 'font-bold text-[#C2FF38]' : 'font-medium text-slate-100'
                                       }`}
                                     >
                                       {t.name}
@@ -431,7 +431,7 @@ export const CricketPage: React.FC = () => {
                           {/* Model Probs + Add to Slip + Details */}
                           <div className="flex items-center gap-2.5 shrink-0">
                             <div className="hidden sm:flex items-center gap-1 text-[11px] font-mono bg-[#0d111a] border border-[#2A2A32] rounded-lg px-2.5 py-1">
-                              <span className="text-[#FEE100] font-semibold">{m.home_team.short_name} {hp}%</span>
+                              <span className="text-[#C2FF38] font-semibold">{m.home_team.short_name} {hp}%</span>
                               {m.intelligence.draw_prob > 0 && (
                                 <span className="text-amber-300">· D {m.intelligence.draw_prob}%</span>
                               )}
@@ -458,7 +458,7 @@ export const CricketPage: React.FC = () => {
                                 }
                                 className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border transition-colors ${
                                   hasLeg(legId)
-                                    ? 'bg-[#FEE100]/20 text-[#FEE100] border-[#FEE100]/40'
+                                    ? 'bg-[#C2FF38]/20 text-[#C2FF38] border-[#C2FF38]/40'
                                     : 'bg-[#161b28] text-slate-300 border-[#2A2A32] hover:text-white'
                                 }`}
                               >
@@ -469,7 +469,7 @@ export const CricketPage: React.FC = () => {
 
                             <Link
                               to={`/cricket/matches/${m.event_id}`}
-                              className="p-1.5 rounded-md bg-[#161b28] text-slate-300 hover:text-[#FEE100] border border-[#2A2A32]"
+                              className="p-1.5 rounded-md bg-[#161b28] text-slate-300 hover:text-[#C2FF38] border border-[#2A2A32]"
                               title="Open Match Intelligence"
                             >
                               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -487,7 +487,7 @@ export const CricketPage: React.FC = () => {
           {/* Tracked Tournaments Directory */}
           <section id="cricket-tournaments" className="rounded-xl border border-[#2A2A32] bg-[#111520] p-5 space-y-4">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-[#FEE100]" />
+              <Trophy className="w-4 h-4 text-[#C2FF38]" />
               <span>Tracked International &amp; Main Domestic Tournaments</span>
             </h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -514,7 +514,7 @@ export const CricketPage: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-[11px] uppercase tracking-wider font-semibold text-[#FEE100]">
+                <h3 className="text-[11px] uppercase tracking-wider font-semibold text-[#C2FF38]">
                   Main Domestic Tournaments
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

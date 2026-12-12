@@ -51,7 +51,7 @@ export const ModelAgreementTable: React.FC<ModelAgreementTableProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-xs font-mono border-collapse" aria-label="Model Agreement Table">
           <thead>
-            <tr className="border-b border-[#2A2A32] bg-[#0B0B0D] text-slate-400">
+            <tr className="border-b border-[#2A2A32] bg-[#0B101C] text-slate-400">
               <th className="p-2.5 text-left font-medium">Outcome</th>
               <th className="p-2.5 text-center font-medium">Elo</th>
               <th className="p-2.5 text-center font-medium">Poisson</th>

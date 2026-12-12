@@ -93,7 +93,7 @@ export const UncertaintySection: React.FC<UncertaintySectionProps> = ({
         </div>
       </div>
 
-      <div className="p-3 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] flex items-start gap-2 text-xs text-slate-400 font-sans">
+      <div className="p-3 rounded-lg bg-[#0B101C] border border-[#2A2A32] flex items-start gap-2 text-xs text-slate-400 font-sans">
         <Shield className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
         <p className="leading-relaxed text-[11px]">
           {uncertainty.note ||

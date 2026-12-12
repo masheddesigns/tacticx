@@ -52,7 +52,7 @@ export const BasketballMatchDetailPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#C2FF38] text-[#0B101C] hover:bg-[#a8e62e] transition-colors"
           >
             <Share2 className="w-3.5 h-3.5" />
             <span>Share Match</span>
@@ -83,7 +83,7 @@ export const BasketballMatchDetailPage: React.FC = () => {
                 {m.away_team.score} <span className="text-slate-500">:</span> {m.home_team.score}
               </div>
             ) : (
-              <div className="text-2xl font-black font-mono text-[#FEE100]">
+              <div className="text-2xl font-black font-mono text-[#C2FF38]">
                 Proj {ps.away} – {ps.home}
               </div>
             )}
@@ -116,13 +116,13 @@ export const BasketballMatchDetailPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-[#2A2A32]">
           <div className="rounded-xl bg-[#0e121b] border border-[#2A2A32] p-3 space-y-2">
             <div className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5 text-[#FEE100]" />
+              <Trophy className="w-3.5 h-3.5 text-[#C2FF38]" />
               <span>1X2 (Regular Time)</span>
             </div>
             <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
               <div className="rounded-lg bg-[#141417] border border-[#2A2A32] p-2">
                 <div className="text-[10px] text-slate-400">{m.home_team.short_name}</div>
-                <strong className="text-[#FEE100]">{reg.home_prob}%</strong>{' '}
+                <strong className="text-[#C2FF38]">{reg.home_prob}%</strong>{' '}
                 <span className="text-amber-300">@{reg.home_odds.toFixed(2)}</span>
               </div>
               <div className="rounded-lg bg-[#141417] border border-[#2A2A32] p-2">

@@ -78,7 +78,7 @@ export const CricketMatchDetailPage: React.FC = () => {
       <div className="max-w-5xl mx-auto px-4 py-12 space-y-4">
         <Link
           to="/cricket"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FEE100] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C2FF38] hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Cricket Matches
@@ -122,7 +122,7 @@ export const CricketMatchDetailPage: React.FC = () => {
             <span
               className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
                 it.winner
-                  ? 'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/25'
+                  ? 'bg-[#C2FF38]/10 text-[#C2FF38] border-[#C2FF38]/25'
                   : 'bg-[#1D1D22] text-slate-300 border-[#2A2A32]'
               }`}
             >
@@ -140,9 +140,9 @@ export const CricketMatchDetailPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/cricket"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#111520] text-slate-300 border border-[#2A2A32] hover:text-white hover:border-[#FEE100]/40 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#111520] text-slate-300 border border-[#2A2A32] hover:text-white hover:border-[#C2FF38]/40 transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[#FEE100]" />
+          <ArrowLeft className="w-3.5 h-3.5 text-[#C2FF38]" />
           <span>Back to Cricket Fixtures</span>
         </Link>
 
@@ -154,13 +154,13 @@ export const CricketMatchDetailPage: React.FC = () => {
             {m.scope}
           </span>
           <span className="text-slate-400 flex items-center gap-1">
-            <Globe className="w-3.5 h-3.5 text-[#FEE100]" />
+            <Globe className="w-3.5 h-3.5 text-[#C2FF38]" />
             {m.league.name}
           </span>
           <button
             type="button"
             onClick={() => setShareOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#C2FF38] text-[#0B101C] hover:bg-[#a8e62e] transition-colors"
           >
             <Share2 className="w-3.5 h-3.5" />
             <span>Share Match</span>
@@ -172,12 +172,12 @@ export const CricketMatchDetailPage: React.FC = () => {
       <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-[#FEE100]" />
+            <Clock className="w-3.5 h-3.5 text-[#C2FF38]" />
             {formatLocalTime(m.start_time_utc, timeZone)}
           </span>
           {m.status === 'LIVE' ? (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30">
-              <span className="w-2 h-2 rounded-full bg-[#FEE100] animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/30">
+              <span className="w-2 h-2 rounded-full bg-[#C2FF38] animate-pulse" />
               LIVE · {m.status_detail}
             </span>
           ) : (
@@ -198,7 +198,7 @@ export const CricketMatchDetailPage: React.FC = () => {
                 <div className="min-w-0 flex-1">
                   <div
                     className={`text-base font-bold truncate ${
-                      team.winner ? 'text-[#FEE100]' : 'text-white'
+                      team.winner ? 'text-[#C2FF38]' : 'text-white'
                     }`}
                   >
                     {team.name}
@@ -235,7 +235,7 @@ export const CricketMatchDetailPage: React.FC = () => {
       <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#FEE100]">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#C2FF38]">
               <Sparkles className="w-4 h-4" />
               <span>{m.intelligence.model_basis}</span>
             </div>
@@ -262,8 +262,8 @@ export const CricketMatchDetailPage: React.FC = () => {
               }
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold border transition-colors ${
                 hasLeg(legId)
-                  ? 'bg-[#FEE100]/20 text-[#FEE100] border-[#FEE100]/40'
-                  : 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100] hover:bg-[#e5c900]'
+                  ? 'bg-[#C2FF38]/20 text-[#C2FF38] border-[#C2FF38]/40'
+                  : 'bg-[#C2FF38] text-[#0B101C] border-[#C2FF38] hover:bg-[#a8e62e]'
               }`}
             >
               {hasLeg(legId) ? (
@@ -284,7 +284,7 @@ export const CricketMatchDetailPage: React.FC = () => {
         {/* Win Probability Bar */}
         <div className="space-y-2 rounded-xl bg-[#0e121b] border border-[#2A2A32] p-4">
           <div className="flex items-center justify-between text-xs font-semibold">
-            <span className="text-[#FEE100]">
+            <span className="text-[#C2FF38]">
               {m.home_team.name}: {hp}%
             </span>
             {dp > 0 && <span className="text-amber-300">Draw: {dp}%</span>}
@@ -293,7 +293,7 @@ export const CricketMatchDetailPage: React.FC = () => {
             </span>
           </div>
           <div className="h-2.5 w-full rounded-full bg-[#1D1D22] overflow-hidden flex">
-            <div className="bg-[#FEE100] h-full" style={{ width: `${hp}%` }} />
+            <div className="bg-[#C2FF38] h-full" style={{ width: `${hp}%` }} />
             {dp > 0 && <div className="bg-amber-400 h-full" style={{ width: `${dp}%` }} />}
             <div className="bg-sky-500 h-full" style={{ width: `${ap}%` }} />
           </div>
@@ -307,7 +307,7 @@ export const CricketMatchDetailPage: React.FC = () => {
           </div>
           <div className="rounded-xl bg-[#161b28] border border-[#2A2A32] p-3">
             <div className="text-[10px] uppercase tracking-wider text-slate-400">Model Agreement</div>
-            <div className="text-sm font-bold text-[#FEE100] mt-0.5">
+            <div className="text-sm font-bold text-[#C2FF38] mt-0.5">
               {m.intelligence.model_agreement ?? 95.0}%
             </div>
           </div>
@@ -334,7 +334,7 @@ export const CricketMatchDetailPage: React.FC = () => {
               </span>
             </div>
             <div className="flex items-center gap-4 font-mono">
-              <span className="text-[#FEE100]">
+              <span className="text-[#C2FF38]">
                 {m.home_team.short_name} @{m.intelligence.market_odds.home_odds.toFixed(2)} ({m.intelligence.market_odds.shin_home_prob}%)
               </span>
               <span className="text-sky-400">
@@ -352,7 +352,7 @@ export const CricketMatchDetailPage: React.FC = () => {
       {(m.home_splits || m.away_splits) && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-4 space-y-2">
-            <div className="text-xs font-bold text-[#FEE100]">
+            <div className="text-xs font-bold text-[#C2FF38]">
               {m.home_team.name} · Home Record
             </div>
             <div className="grid grid-cols-4 gap-2 text-center text-xs">
@@ -362,7 +362,7 @@ export const CricketMatchDetailPage: React.FC = () => {
               </div>
               <div className="rounded-lg bg-[#0e121b] p-2">
                 <div className="text-[10px] text-slate-400">Won</div>
-                <div className="font-bold text-[#FEE100]">{m.home_splits?.won ?? 0}</div>
+                <div className="font-bold text-[#C2FF38]">{m.home_splits?.won ?? 0}</div>
               </div>
               <div className="rounded-lg bg-[#0e121b] p-2">
                 <div className="text-[10px] text-slate-400">Lost</div>
@@ -386,7 +386,7 @@ export const CricketMatchDetailPage: React.FC = () => {
               </div>
               <div className="rounded-lg bg-[#0e121b] p-2">
                 <div className="text-[10px] text-slate-400">Won</div>
-                <div className="font-bold text-[#FEE100]">{m.away_splits?.won ?? 0}</div>
+                <div className="font-bold text-[#C2FF38]">{m.away_splits?.won ?? 0}</div>
               </div>
               <div className="rounded-lg bg-[#0e121b] p-2">
                 <div className="text-[10px] text-slate-400">Lost</div>
@@ -405,7 +405,7 @@ export const CricketMatchDetailPage: React.FC = () => {
       <section className="rounded-2xl border border-[#2A2A32] bg-[#111520] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#FEE100]" />
+            <ShieldCheck className="w-4 h-4 text-[#C2FF38]" />
             <h2 className="text-sm font-bold text-white">League Table, Recent Matches &amp; H2H</h2>
           </div>
 
@@ -414,7 +414,7 @@ export const CricketMatchDetailPage: React.FC = () => {
               type="button"
               onClick={() => setHistoryTab('h2h')}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium ${
-                historyTab === 'h2h' ? 'bg-[#FEE100]/20 text-[#FEE100]' : 'text-slate-400 hover:text-white'
+                historyTab === 'h2h' ? 'bg-[#C2FF38]/20 text-[#C2FF38]' : 'text-slate-400 hover:text-white'
               }`}
             >
               <Swords className="w-3.5 h-3.5" />
@@ -424,7 +424,7 @@ export const CricketMatchDetailPage: React.FC = () => {
               type="button"
               onClick={() => setHistoryTab('recent')}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium ${
-                historyTab === 'recent' ? 'bg-[#FEE100]/20 text-[#FEE100]' : 'text-slate-400 hover:text-white'
+                historyTab === 'recent' ? 'bg-[#C2FF38]/20 text-[#C2FF38]' : 'text-slate-400 hover:text-white'
               }`}
             >
               <History className="w-3.5 h-3.5" />
@@ -434,7 +434,7 @@ export const CricketMatchDetailPage: React.FC = () => {
               type="button"
               onClick={() => setHistoryTab('table')}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium ${
-                historyTab === 'table' ? 'bg-[#FEE100]/20 text-[#FEE100]' : 'text-slate-400 hover:text-white'
+                historyTab === 'table' ? 'bg-[#C2FF38]/20 text-[#C2FF38]' : 'text-slate-400 hover:text-white'
               }`}
             >
               <span>League Table ({m.league_table?.length ?? 0})</span>
@@ -450,7 +450,7 @@ export const CricketMatchDetailPage: React.FC = () => {
         ) : historyTab === 'recent' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-[#FEE100]">{m.home_team.name} Recent</h3>
+              <h3 className="text-xs font-semibold text-[#C2FF38]">{m.home_team.name} Recent</h3>
               {renderHistoryList(m.home_recent_matches, 'No recent matches recorded yet.')}
             </div>
             <div className="space-y-2">
@@ -481,7 +481,7 @@ export const CricketMatchDetailPage: React.FC = () => {
                     key={row.team_name}
                     className={
                       row.is_home_team
-                        ? 'bg-[#FEE100]/10'
+                        ? 'bg-[#C2FF38]/10'
                         : row.is_away_team
                         ? 'bg-sky-500/10'
                         : ''
@@ -490,9 +490,9 @@ export const CricketMatchDetailPage: React.FC = () => {
                     <td className="py-2 px-3 font-mono text-slate-400">{row.rank}</td>
                     <td className="py-2 px-3 font-semibold text-white">{row.team_name}</td>
                     <td className="py-2 px-2 text-center font-mono text-slate-300">{row.played}</td>
-                    <td className="py-2 px-2 text-center font-mono text-[#FEE100]">{row.won}</td>
+                    <td className="py-2 px-2 text-center font-mono text-[#C2FF38]">{row.won}</td>
                     <td className="py-2 px-2 text-center font-mono text-rose-400">{row.lost}</td>
-                    <td className="py-2 px-3 text-right font-mono font-bold text-[#FEE100]">{row.points}</td>
+                    <td className="py-2 px-3 text-right font-mono font-bold text-[#C2FF38]">{row.points}</td>
                   </tr>
                 ))}
               </tbody>

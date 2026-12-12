@@ -50,7 +50,7 @@ export const OperationsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-            <Terminal className="w-6 h-6 text-[#FEE100]" />
+            <Terminal className="w-6 h-6 text-[#C2FF38]" />
             <span>Scheduler Operations & Job Audit</span>
           </h1>
           <p className="text-xs text-slate-400 font-sans mt-1">
@@ -192,7 +192,7 @@ export const OperationsPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono border-collapse" aria-label="Job Execution Logs">
                 <thead>
-                  <tr className="border-b border-[#2A2A32] bg-[#0B0B0D] text-slate-400">
+                  <tr className="border-b border-[#2A2A32] bg-[#0B101C] text-slate-400">
                     <th className="p-2.5 text-left font-medium">Job ID</th>
                     <th className="p-2.5 text-left font-medium">Type</th>
                     <th className="p-2.5 text-left font-medium">Source / League</th>
@@ -225,7 +225,7 @@ export const OperationsPage: React.FC = () => {
                         </Badge>
                       </td>
                       <td className="p-2.5 text-right text-slate-400">{j.duration_ms ?? 0} ms</td>
-                      <td className="p-2.5 text-right text-[#FEE100]">{j.new_observations ?? 0}</td>
+                      <td className="p-2.5 text-right text-[#C2FF38]">{j.new_observations ?? 0}</td>
                       <td className="p-2.5 text-right text-slate-400">{j.conflicts ?? 0}</td>
                     </tr>
                   ))}

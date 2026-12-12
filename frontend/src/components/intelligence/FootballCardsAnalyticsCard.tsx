@@ -55,7 +55,7 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
         }
         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
           added
-            ? 'bg-[#FEE100]/20 text-[#FEE100] border-[#FEE100]/40'
+            ? 'bg-[#C2FF38]/20 text-[#C2FF38] border-[#C2FF38]/40'
             : 'bg-[#161b28] text-slate-300 border-[#2A2A32] hover:text-white'
         }`}
       >
@@ -95,11 +95,11 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
         </div>
         <div className="rounded-xl border border-[#2A2A32] bg-[#111520] p-3">
           <div className="text-[10px] uppercase text-slate-400 font-mono">Booking Points</div>
-          <div className="text-base font-bold text-[#FEE100] font-mono">{summary.booking_points} pts</div>
+          <div className="text-base font-bold text-[#C2FF38] font-mono">{summary.booking_points} pts</div>
           <div className="text-[10px] text-slate-500 font-mono">10/Yellow · 25/Red</div>
         </div>
-        <div className="rounded-xl border border-[#FEE100]/35 bg-[#0e1916] p-3 space-y-1">
-          <div className="text-[10px] uppercase text-[#FEE100] font-bold font-mono">
+        <div className="rounded-xl border border-[#C2FF38]/35 bg-[#0e1916] p-3 space-y-1">
+          <div className="text-[10px] uppercase text-[#C2FF38] font-bold font-mono">
             Best Card Pick ({cards_recommendation.confidence})
           </div>
           <div className="text-xs font-bold text-white">{cards_recommendation.pick}</div>
@@ -125,7 +125,7 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
               >
                 <span className="col-span-2 font-bold text-slate-200">{ln.line}</span>
                 <div className="col-span-5 flex items-center justify-between gap-1">
-                  <span className="text-[#FEE100]">O {ln.over_prob}%</span>
+                  <span className="text-[#C2FF38]">O {ln.over_prob}%</span>
                   {renderSlipBtn(`tot-o-${ln.line}`, 'Total Cards', `Over ${ln.line} Cards`, ln.over_prob, ln.over_odds)}
                 </div>
                 <div className="col-span-5 flex items-center justify-between gap-1">
@@ -156,7 +156,7 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
               <div className="rounded-lg bg-[#161b28] border border-[#2A2A32] p-2.5 space-y-1.5">
                 <div className="text-[11px] font-semibold text-slate-300">Red Card: No</div>
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <strong className="text-[#FEE100]">{red_card_market.no_prob}%</strong>
+                  <strong className="text-[#C2FF38]">{red_card_market.no_prob}%</strong>
                   <span className="text-amber-300">@{red_card_market.no_odds.toFixed(2)}</span>
                 </div>
                 {renderSlipBtn('red-no', 'Red Card in Match', 'Red Card: No', red_card_market.no_prob, red_card_market.no_odds)}
@@ -164,7 +164,7 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
             </div>
           </div>
           <div className="text-[11px] text-slate-400 bg-[#141925] rounded-lg px-2.5 py-1.5 border border-[#222b3d]">
-            <strong className="text-[#FEE100]">Pick: {red_card_market.recommendation.pick}</strong> — {red_card_market.recommendation.reason}
+            <strong className="text-[#C2FF38]">Pick: {red_card_market.recommendation.pick}</strong> — {red_card_market.recommendation.reason}
           </div>
         </div>
 
@@ -176,7 +176,7 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
               <div className="flex items-center justify-between rounded-lg bg-[#161b28] border border-[#2A2A32] px-2.5 py-1.5">
                 <span className="text-slate-200 truncate">{summary.home_team}</span>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[#FEE100]">{team_most_cards.home_prob}% @{team_most_cards.home_odds.toFixed(2)}</span>
+                  <span className="text-[#C2FF38]">{team_most_cards.home_prob}% @{team_most_cards.home_odds.toFixed(2)}</span>
                   {renderSlipBtn('mc-home', 'Team Most Cards', `${summary.home_team} Most Cards`, team_most_cards.home_prob, team_most_cards.home_odds)}
                 </div>
               </div>
@@ -197,7 +197,7 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
             </div>
           </div>
           <div className="text-[11px] text-slate-400 bg-[#141925] rounded-lg px-2.5 py-1.5 border border-[#222b3d]">
-            <strong className="text-[#FEE100]">Pick: {team_most_cards.recommendation.pick}</strong> — {team_most_cards.recommendation.reason}
+            <strong className="text-[#C2FF38]">Pick: {team_most_cards.recommendation.pick}</strong> — {team_most_cards.recommendation.reason}
           </div>
         </div>
       </div>
@@ -228,7 +228,7 @@ export const FootballCardsAnalyticsCard: React.FC<FootballCardsAnalyticsCardProp
                       pb.verdict === 'Top Card Pick'
                         ? 'bg-amber-400/20 text-amber-300'
                         : pb.verdict === 'Value Booking'
-                          ? 'bg-[#FEE100]/15 text-[#FEE100]'
+                          ? 'bg-[#C2FF38]/15 text-[#C2FF38]'
                           : 'bg-slate-700/40 text-slate-400'
                     }`}
                   >

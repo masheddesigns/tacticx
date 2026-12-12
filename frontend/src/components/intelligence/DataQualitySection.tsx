@@ -28,7 +28,7 @@ export const DataQualitySection: React.FC<DataQualitySectionProps> = ({
     <section aria-labelledby="data-quality-heading" className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded bg-[#FEE100]/10 border border-[#FEE100]/20 text-[#FEE100]">
+          <div className="p-1.5 rounded bg-[#C2FF38]/10 border border-[#C2FF38]/20 text-[#C2FF38]">
             <Database className="w-4 h-4" />
           </div>
           <div>
@@ -62,7 +62,7 @@ export const DataQualitySection: React.FC<DataQualitySectionProps> = ({
               <div key={item.label} className="flex items-center justify-between py-1 border-b border-[#2A2A32]">
                 <span className="text-slate-300">{item.label}</span>
                 {item.available ? (
-                  <span className="inline-flex items-center gap-1 text-[#FEE100] font-semibold">
+                  <span className="inline-flex items-center gap-1 text-[#C2FF38] font-semibold">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Available
                   </span>
@@ -84,7 +84,7 @@ export const DataQualitySection: React.FC<DataQualitySectionProps> = ({
           </span>
           <div className="space-y-2 text-xs font-mono">
             <div className="flex items-start justify-between py-1 border-b border-[#2A2A32]">
-              <span className="text-[#FEE100] font-medium">Strict (Exact Pre-Cutoff):</span>
+              <span className="text-[#C2FF38] font-medium">Strict (Exact Pre-Cutoff):</span>
               <span className="text-slate-300 text-right">
                 {temporalQuality?.strict?.length ? temporalQuality.strict.join(', ') : 'None'}
               </span>
@@ -106,7 +106,7 @@ export const DataQualitySection: React.FC<DataQualitySectionProps> = ({
       </div>
 
       {missingFamilies.length > 0 && (
-        <div className="p-3 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] flex items-center gap-2 text-xs font-mono text-slate-400">
+        <div className="p-3 rounded-lg bg-[#0B101C] border border-[#2A2A32] flex items-center gap-2 text-xs font-mono text-slate-400">
           <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
           <span>
             Excluded feature families: {missingFamilies.join(', ')}. In accordance with model design, missing features are treated as missing rather than assumed zero.

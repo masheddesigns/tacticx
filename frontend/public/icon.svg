@@ -1,15 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0B0B0D" />
-  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#2A2A32" stroke-width="12" />
-  <rect x="76" y="136" width="360" height="240" rx="44" fill="#FEE100" />
-  <text
-    x="256"
-    y="296"
-    text-anchor="middle"
-    font-family="system-ui, -apple-system, sans-serif"
-    font-weight="900"
-    font-size="168"
-    letter-spacing="-6"
-    fill="#0B0B0D"
-  >TX</text>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6_3)">
+<path d="M512 0H0V512H512V0Z" fill="#0B101C"/>
+<path d="M151 316C198 316 217 295 240 250C262 207 286 184 329 169L318 135L409 165L354 243L341 205C308 217 291 235 273 270C244 327 212 352 151 352V316Z" fill="#C2FF38"/>
+<path d="M108 358C121.255 358 132 347.255 132 334C132 320.745 121.255 310 108 310C94.7452 310 84 320.745 84 334C84 347.255 94.7452 358 108 358Z" fill="#C2FF38"/>
+<path d="M165 231C179.359 231 191 219.359 191 205C191 190.641 179.359 179 165 179C150.641 179 139 190.641 139 205C139 219.359 150.641 231 165 231Z" fill="#F4F4EC"/>
+<path d="M333 365C347.359 365 359 353.359 359 339C359 324.641 347.359 313 333 313C318.641 313 307 324.641 307 339C307 353.359 318.641 365 333 365Z" fill="#F4F4EC"/>
+</g>
+<defs>
+<clipPath id="clip0_6_3">
+<rect width="512" height="512" fill="white"/>
+</clipPath>
+</defs>
 </svg>

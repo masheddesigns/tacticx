@@ -38,7 +38,7 @@ const SideReportPanel: React.FC<{ side: SideTacticalDiagnostics }> = ({ side }) 
   const windowEntries = Object.entries(side.minute_windows || {});
 
   return (
-    <div className="rounded-xl bg-[#0B0B0D]/80 border border-[#2A2A32] p-4 space-y-4">
+    <div className="rounded-xl bg-[#0B101C]/80 border border-[#2A2A32] p-4 space-y-4">
       {/* Club Header & Weakest Area Callout */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -72,7 +72,7 @@ const SideReportPanel: React.FC<{ side: SideTacticalDiagnostics }> = ({ side }) 
           const barColor = isWeak
             ? 'bg-[#ff4b4b]'
             : val >= 70
-            ? 'bg-[#FEE100]'
+            ? 'bg-[#C2FF38]'
             : 'bg-[#3b82f6]';
           return (
             <div key={key} className="space-y-1">
@@ -98,7 +98,7 @@ const SideReportPanel: React.FC<{ side: SideTacticalDiagnostics }> = ({ side }) 
         </div>
         <div className="p-2 rounded-lg bg-[#141417] border border-[#2A2A32]">
           <div className="text-[10px] text-[#9ca3af]">xG / Shot</div>
-          <div className="text-xs font-bold text-[#FEE100] mt-0.5">
+          <div className="text-xs font-bold text-[#C2FF38] mt-0.5">
             {eff.xg_per_shot !== null && eff.xg_per_shot !== undefined ? eff.xg_per_shot.toFixed(2) : '—'}
           </div>
         </div>
@@ -120,7 +120,7 @@ const SideReportPanel: React.FC<{ side: SideTacticalDiagnostics }> = ({ side }) 
       {windowEntries.length > 0 && (
         <div className="space-y-1.5">
           <div className="text-[10px] font-mono uppercase tracking-wider text-[#9ca3af] flex items-center gap-1">
-            <Clock className="w-3 h-3 text-[#FEE100]" />
+            <Clock className="w-3 h-3 text-[#C2FF38]" />
             <span>Minute-Window Impact</span>
           </div>
           <div className="grid grid-cols-4 gap-1.5 text-center font-mono text-[10px]">
@@ -131,13 +131,13 @@ const SideReportPanel: React.FC<{ side: SideTacticalDiagnostics }> = ({ side }) 
                   stats.conceded > 0
                     ? 'bg-[#ff4b4b]/10 border-[#ff4b4b]/30'
                     : stats.scored > 0
-                    ? 'bg-[#FEE100]/10 border-[#FEE100]/30'
+                    ? 'bg-[#C2FF38]/10 border-[#C2FF38]/30'
                     : 'bg-[#141417] border-[#2A2A32]'
                 }`}
               >
                 <div className="text-[#9ca3af] font-bold">{win}</div>
                 <div className="mt-1 text-white">
-                  <span className="text-[#FEE100]">+{stats.scored}</span> /{' '}
+                  <span className="text-[#C2FF38]">+{stats.scored}</span> /{' '}
                   <span className="text-[#ff4b4b]">-{stats.conceded}</span>
                 </div>
               </div>
@@ -166,13 +166,13 @@ const SideReportPanel: React.FC<{ side: SideTacticalDiagnostics }> = ({ side }) 
       {/* Where & What to Improve */}
       <div className="space-y-2">
         <div className="text-[10px] font-mono uppercase tracking-wider text-[#9ca3af] flex items-center gap-1">
-          <Wrench className="w-3 h-3 text-[#FEE100]" />
+          <Wrench className="w-3 h-3 text-[#C2FF38]" />
           <span>Where &amp; What to Improve</span>
         </div>
         <div className="space-y-2">
           {side.improvements.map((imp, idx) => (
             <div key={idx} className="p-2.5 rounded-lg bg-[#141417] border border-[#2A2A32] space-y-1">
-              <div className="text-xs font-bold text-[#FEE100]">{imp.area}</div>
+              <div className="text-xs font-bold text-[#C2FF38]">{imp.area}</div>
               <div className="text-[11px] text-zinc-300">{imp.issue}</div>
               <div className="text-[11px] text-[#9ca3af] italic">Fix: {imp.action}</div>
             </div>
@@ -208,7 +208,7 @@ export const TacticalDiagnosticsCard: React.FC<TacticalDiagnosticsCardProps> = (
       <section className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-5 space-y-4 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-[#FEE100]/10 border border-[#FEE100]/30 text-[#FEE100]">
+            <div className="p-2 rounded-xl bg-[#C2FF38]/10 border border-[#C2FF38]/30 text-[#C2FF38]">
               <BarChart3 className="w-4 h-4" />
             </div>
             <div>
@@ -221,7 +221,7 @@ export const TacticalDiagnosticsCard: React.FC<TacticalDiagnosticsCardProps> = (
             </div>
           </div>
 
-          <span className="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-[#0B0B0D] border border-[#2A2A32] text-[#FEE100]">
+          <span className="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-[#0B101C] border border-[#2A2A32] text-[#C2FF38]">
             {diagnostics.has_detailed_stats ? 'Full Stats Verified' : 'Score & Events Mode'}
           </span>
         </div>
@@ -243,7 +243,7 @@ export const TacticalDiagnosticsCard: React.FC<TacticalDiagnosticsCardProps> = (
     <section className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-5 space-y-4 shadow-lg">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-[#FEE100]/10 border border-[#FEE100]/30 text-[#FEE100]">
+          <div className="p-2 rounded-xl bg-[#C2FF38]/10 border border-[#C2FF38]/30 text-[#C2FF38]">
             <ShieldAlert className="w-4 h-4" />
           </div>
           <div>
@@ -262,14 +262,14 @@ export const TacticalDiagnosticsCard: React.FC<TacticalDiagnosticsCardProps> = (
           {mismatches.map((mm, idx) => (
             <div
               key={idx}
-              className="p-3.5 rounded-xl bg-[#FEE100]/[0.06] border border-[#FEE100]/35 space-y-1.5"
+              className="p-3.5 rounded-xl bg-[#C2FF38]/[0.06] border border-[#C2FF38]/35 space-y-1.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#FEE100]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#C2FF38]" />
                   {mm.title}
                 </span>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#FEE100] text-[#0B0B0D]">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#C2FF38] text-[#0B101C]">
                   {mm.angle}
                 </span>
               </div>
@@ -284,7 +284,7 @@ export const TacticalDiagnosticsCard: React.FC<TacticalDiagnosticsCardProps> = (
           { label: homeTeamName, prof: hp },
           { label: awayTeamName, prof: ap },
         ].map(({ label, prof }) => (
-          <div key={label} className="p-4 rounded-xl bg-[#0B0B0D]/80 border border-[#2A2A32] space-y-3">
+          <div key={label} className="p-4 rounded-xl bg-[#0B101C]/80 border border-[#2A2A32] space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <TeamLogo teamName={label} size="xs" />
@@ -312,7 +312,7 @@ export const TacticalDiagnosticsCard: React.FC<TacticalDiagnosticsCardProps> = (
                 {prof.betting_angles.length > 0 && (
                   <div className="space-y-1 pt-2 border-t border-[#2A2A32]/70">
                     {prof.betting_angles.map((ang) => (
-                      <div key={ang} className="text-[11px] font-mono text-[#FEE100] flex items-center gap-1.5">
+                      <div key={ang} className="text-[11px] font-mono text-[#C2FF38] flex items-center gap-1.5">
                         <TrendingUp className="w-3 h-3 shrink-0" />
                         <span>{ang}</span>
                       </div>

@@ -120,7 +120,7 @@ export const MonitoringPage: React.FC = () => {
         <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417]">
           {!anomalies || anomalies.anomaly_count === 0 ? (
             <div className="text-xs font-mono text-slate-400 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#FEE100]" />
+              <CheckCircle2 className="w-4 h-4 text-[#C2FF38]" />
               No anomalies detected under current deterministic rules.
             </div>
           ) : (

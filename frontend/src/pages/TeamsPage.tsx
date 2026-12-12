@@ -8,6 +8,7 @@ import { TeamWeaknessCard } from '../components/teams/TeamWeaknessCard';
 import { TeamLogo } from '../components/common/TeamLogo';
 import { LeagueLogo } from '../components/common/LeagueLogo';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { TxCard, TxSearchInput, TxTabBar } from '../components/ui/DesignSystem';
 import { formatDateTime } from '../lib/utils';
 import {
   CrossCompHistoryAndH2H,
@@ -101,12 +102,12 @@ export const TeamsPage: React.FC = () => {
   const [h2hOpponentId, setH2hOpponentId] = useState<number | null>(null);
   const [clubSort, setClubSort] = useState<'ppg' | 'goals_for' | 'goals_against' | 'played' | 'name'>('ppg');
   const [rankingSortKey, setRankingSortKey] = useState<
-    'power_score' | 'elo' | 'ppg' | 'gd_per_game' | 'played' | 'won' | 'win_pct' | 'team_name' | 'league_name' | 'rank'
+    'power_score' | 'elo' | 'ppg' | 'gd_per_game' | 'played' | 'won' | 'drawn' | 'lost' | 'win_pct' | 'team_name' | 'league_name' | 'rank'
   >('power_score');
   const [rankingSortDir, setRankingSortDir] = useState<'asc' | 'desc'>('desc');
 
   const handleRankingSort = (
-    key: 'power_score' | 'elo' | 'ppg' | 'gd_per_game' | 'played' | 'won' | 'win_pct' | 'team_name' | 'league_name' | 'rank'
+    key: 'power_score' | 'elo' | 'ppg' | 'gd_per_game' | 'played' | 'won' | 'drawn' | 'lost' | 'win_pct' | 'team_name' | 'league_name' | 'rank'
   ) => {
     if (rankingSortKey === key) {
       setRankingSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
@@ -257,53 +258,35 @@ export const TeamsPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Header */}
-      <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <TxCard variant="accent" className="p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[#FEE100] text-xs font-mono uppercase tracking-wider mb-1">
-            <Activity className="w-4 h-4" />
+          <div className="flex items-center gap-2 text-[#C2FF38] text-xs font-mono uppercase tracking-wider mb-1">
+            <Activity className="w-4 h-4" aria-hidden="true" />
             <span>Team-Wise Game Analysis & Dossier</span>
           </div>
-          <h1 className="text-xl font-bold text-white">Club Intelligence & Match Trends</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Club Intelligence & Match Trends</h1>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             Home vs Away goal splits, 1st-half timing, Over/Under frequencies, corners, cards, and full game-by-game history.
           </p>
         </div>
-        <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search any club (e.g. Liverpool)..."
-            className="w-full pl-9 pr-3 py-2 text-xs bg-[#0f131d] border border-[#2A2A32] rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-[#FEE100]"
-          />
-        </div>
-      </div>
+        <TxSearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Search any club (e.g. Liverpool)..."
+          className="w-full md:w-72"
+        />
+      </TxCard>
 
       {/* Mode Switcher: Club Dossiers vs Global & Continental Rankings */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#2A2A32] pb-3">
-        <button
-          onClick={() => setPageMode('DOSSIERS')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-sans font-bold transition-all border ${
-            pageMode === 'DOSSIERS'
-              ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100] shadow-sm'
-              : 'bg-[#141417] text-slate-300 border-[#2A2A32] hover:text-white'
-          }`}
-        >
-          <Activity className="w-3.5 h-3.5" />
-          <span>Club Dossiers</span>
-        </button>
-        <button
-          onClick={() => setPageMode('RANKINGS')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-sans font-bold transition-all border ${
-            pageMode === 'RANKINGS'
-              ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100] shadow-sm'
-              : 'bg-[#141417] text-slate-300 border-[#2A2A32] hover:text-white'
-          }`}
-        >
-          <Globe className="w-3.5 h-3.5" />
-          <span>Power Rankings (Europe · Asia · Americas · Africa)</span>
-        </button>
+      <div className="border-b border-surface-border pb-3">
+        <TxTabBar
+          activeTab={pageMode}
+          onChange={(tab) => setPageMode(tab)}
+          tabs={[
+            { id: 'DOSSIERS', label: 'Club Dossiers', icon: Activity },
+            { id: 'RANKINGS', label: 'Power Rankings (Europe · Asia · Americas · Africa)', icon: Globe },
+          ]}
+        />
       </div>
 
       {pageMode === 'RANKINGS' && (
@@ -318,13 +301,13 @@ export const TeamsPage: React.FC = () => {
                     onClick={() => setRankingRegion(rt.id)}
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-mono transition-colors border flex items-center gap-1.5 ${
                       rankingRegion === rt.id
-                        ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/40 font-semibold'
+                        ? 'bg-[#C2FF38]/15 text-[#C2FF38] border-[#C2FF38]/40 font-semibold'
                         : 'bg-[#141417] text-slate-400 border-[#2A2A32] hover:text-white'
                     }`}
                   >
                     <span>{rt.label}</span>
                     {cnt !== undefined && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#0B0B0D] text-slate-300 border border-[#2A2A32]">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#0B101C] text-slate-300 border border-[#2A2A32]">
                         {cnt}
                       </span>
                     )}
@@ -341,7 +324,7 @@ export const TeamsPage: React.FC = () => {
                   setRankingSortDir(k === 'team_name' || k === 'league_name' || k === 'rank' ? 'asc' : 'desc');
                 }}
                 aria-label="Sort power rankings"
-                className="bg-[#0B0B0D] border border-[#2A2A32] rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-[#FEE100] cursor-pointer"
+                className="bg-[#0B101C] border border-[#2A2A32] rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-[#C2FF38] cursor-pointer"
               >
                 <option value="power_score">Sort: Power Score</option>
                 <option value="elo">Sort: Elo Rating</option>
@@ -356,13 +339,13 @@ export const TeamsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setRankingSortDir((d) => (d === 'desc' ? 'asc' : 'desc'))}
-                className="px-2.5 py-1.5 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-[11px] font-mono text-slate-300 hover:text-[#FEE100] hover:border-[#FEE100]/40 transition-colors"
+                className="px-2.5 py-1.5 rounded-lg bg-[#0B101C] border border-[#2A2A32] text-[11px] font-mono text-slate-300 hover:text-[#C2FF38] hover:border-[#C2FF38]/40 transition-colors"
                 title="Toggle sort direction"
               >
                 {rankingSortDir === 'desc' ? '↓ Desc' : '↑ Asc'}
               </button>
               <div className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
-                <Trophy className="w-3.5 h-3.5 text-[#FEE100]" />
+                <Trophy className="w-3.5 h-3.5 text-[#C2FF38]" />
                 <span>Split-Year (2026/27) &amp; Yearly (2026)</span>
               </div>
             </div>
@@ -383,7 +366,7 @@ export const TeamsPage: React.FC = () => {
               </p>
             </div>
             <div className="space-y-1">
-              <div className="font-mono text-[10px] uppercase text-[#FEE100] font-bold">3. Cross-Play Elo Calibration</div>
+              <div className="font-mono text-[10px] uppercase text-[#C2FF38] font-bold">3. Cross-Play Elo Calibration</div>
               <p className="text-slate-400 leading-relaxed">
                 Time-decay Elo seeded by league tier and calibrated across <strong className="text-slate-200">UCL / UEL / ACL</strong> cross-region matches (<strong className="text-slate-200">50% Elo + 32% PPG + 18% GD/G</strong>).
               </p>
@@ -402,33 +385,39 @@ export const TeamsPage: React.FC = () => {
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-[#2A2A32] bg-[#0f131d] text-[10px] font-mono uppercase text-slate-400 select-none">
-                      <th onClick={() => handleRankingSort('rank')} className="py-2.5 px-3 cursor-pointer hover:text-[#FEE100]">
+                      <th onClick={() => handleRankingSort('rank')} className="py-2.5 px-3 cursor-pointer hover:text-[#C2FF38]">
                         # {rankingSortKey === 'rank' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
                       </th>
                       <th className="py-2.5 px-3">Global</th>
-                      <th onClick={() => handleRankingSort('team_name')} className="py-2.5 px-3 cursor-pointer hover:text-[#FEE100]">
+                      <th onClick={() => handleRankingSort('team_name')} className="py-2.5 px-3 cursor-pointer hover:text-[#C2FF38]">
                         Club {rankingSortKey === 'team_name' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
                       </th>
-                      <th onClick={() => handleRankingSort('league_name')} className="py-2.5 px-3 cursor-pointer hover:text-[#FEE100]">
+                      <th onClick={() => handleRankingSort('league_name')} className="py-2.5 px-3 cursor-pointer hover:text-[#C2FF38]">
                         League {rankingSortKey === 'league_name' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
                       </th>
                       <th className="py-2.5 px-3">Season</th>
-                      <th onClick={() => handleRankingSort('played')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                      <th onClick={() => handleRankingSort('played')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#C2FF38]">
                         P {rankingSortKey === 'played' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
                       </th>
-                      <th onClick={() => handleRankingSort('won')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
-                        W-D-L {rankingSortKey === 'won' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      <th onClick={() => handleRankingSort('won')} className="py-2.5 px-2.5 text-right cursor-pointer text-emerald-600 dark:text-emerald-400 hover:text-[#C2FF38]">
+                        W {rankingSortKey === 'won' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
                       </th>
-                      <th onClick={() => handleRankingSort('gd_per_game')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                      <th onClick={() => handleRankingSort('drawn')} className="py-2.5 px-2.5 text-right cursor-pointer text-amber-600 dark:text-amber-300 hover:text-[#C2FF38]">
+                        D {rankingSortKey === 'drawn' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
+                      <th onClick={() => handleRankingSort('lost')} className="py-2.5 px-2.5 text-right cursor-pointer text-rose-600 dark:text-rose-400 hover:text-[#C2FF38]">
+                        L {rankingSortKey === 'lost' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
+                      </th>
+                      <th onClick={() => handleRankingSort('gd_per_game')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#C2FF38]">
                         GD/G {rankingSortKey === 'gd_per_game' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
                       </th>
-                      <th onClick={() => handleRankingSort('ppg')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                      <th onClick={() => handleRankingSort('ppg')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#C2FF38]">
                         PPG {rankingSortKey === 'ppg' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
                       </th>
-                      <th onClick={() => handleRankingSort('elo')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                      <th onClick={() => handleRankingSort('elo')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#C2FF38]">
                         Elo {rankingSortKey === 'elo' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
                       </th>
-                      <th onClick={() => handleRankingSort('power_score')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#FEE100]">
+                      <th onClick={() => handleRankingSort('power_score')} className="py-2.5 px-3 text-right cursor-pointer hover:text-[#C2FF38]">
                         Power {rankingSortKey === 'power_score' ? (rankingSortDir === 'asc' ? '↑' : '↓') : ''}
                       </th>
                       <th className="py-2.5 px-3 text-right">Form</th>
@@ -444,7 +433,7 @@ export const TeamsPage: React.FC = () => {
                         }}
                         className="hover:bg-[#1a1f2c] cursor-pointer transition-colors"
                       >
-                        <td className="py-2.5 px-3 font-mono font-bold text-[#FEE100]">{row.rank}</td>
+                        <td className="py-2.5 px-3 font-mono font-bold text-[#C2FF38]">{row.rank}</td>
                         <td className="py-2.5 px-3 font-mono text-slate-400">#{row.global_rank}</td>
                         <td className="py-2.5 px-3">
                           <div className="flex items-center gap-2">
@@ -470,8 +459,14 @@ export const TeamsPage: React.FC = () => {
                           </span>
                         </td>
                         <td className="py-2.5 px-3 text-right font-mono text-slate-300">{row.played}</td>
-                        <td className="py-2.5 px-3 text-right font-mono text-slate-300">
-                          {row.won}-{row.drawn}-{row.lost}
+                        <td className="py-2.5 px-2.5 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                          {row.won}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right font-mono font-semibold text-amber-600 dark:text-amber-300">
+                          {row.drawn}
+                        </td>
+                        <td className="py-2.5 px-2.5 text-right font-mono font-semibold text-rose-600 dark:text-rose-400">
+                          {row.lost}
                         </td>
                         <td
                           className={`py-2.5 px-3 text-right font-mono ${
@@ -484,10 +479,29 @@ export const TeamsPage: React.FC = () => {
                           {row.ppg.toFixed(2)}
                         </td>
                         <td className="py-2.5 px-3 text-right font-mono text-slate-300">{row.elo.toFixed(0)}</td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#FEE100]">
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#C2FF38]">
                           {row.power_score.toFixed(1)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono text-slate-300">{row.form_l5}</td>
+                        <td className="py-2.5 px-3 text-right font-mono">
+                          <div className="inline-flex items-center justify-end gap-0.5">
+                            {(row.form_l5 || '').split('').map((ch, idx) => (
+                              <span
+                                key={idx}
+                                className={`w-4 h-4 rounded flex items-center justify-center text-[9px] font-bold ${
+                                  ch === 'W'
+                                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                                    : ch === 'D'
+                                    ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                                    : ch === 'L'
+                                    ? 'bg-rose-500/20 text-rose-700 dark:text-rose-400'
+                                    : 'bg-surface-cardMuted text-slate-400'
+                                }`}
+                              >
+                                {ch}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -511,7 +525,7 @@ export const TeamsPage: React.FC = () => {
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
               selectedLeague === tab.code
-                ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/40 font-semibold'
+                ? 'bg-[#C2FF38]/15 text-[#C2FF38] border-[#C2FF38]/40 font-semibold'
                 : 'bg-[#141417] text-slate-400 border-[#2A2A32] hover:text-white'
             }`}
           >
@@ -529,7 +543,7 @@ export const TeamsPage: React.FC = () => {
               value={clubSort}
               onChange={(e) => setClubSort(e.target.value as typeof clubSort)}
               aria-label="Sort clubs"
-              className="bg-[#0B0B0D] border border-[#2A2A32] rounded-lg px-2 py-1 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-[#FEE100] cursor-pointer"
+              className="bg-[#0B101C] border border-[#2A2A32] rounded-lg px-2 py-1 text-[11px] font-mono text-zinc-200 focus:outline-none focus:border-[#C2FF38] cursor-pointer"
             >
               <option value="ppg">Sort: PPG</option>
               <option value="goals_for">Sort: Goals For</option>
@@ -553,7 +567,7 @@ export const TeamsPage: React.FC = () => {
                     key={c.id}
                     onClick={() => handleSelectClub(c.id)}
                     className={`w-full px-4 py-3 flex items-center justify-between text-left transition-colors ${
-                      isSelected ? 'bg-[#1e2536] border-l-2 border-l-[#FEE100]' : 'hover:bg-[#1a1f2c]'
+                      isSelected ? 'bg-[#1e2536] border-l-2 border-l-[#C2FF38]' : 'hover:bg-[#1a1f2c]'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -570,10 +584,10 @@ export const TeamsPage: React.FC = () => {
                                 key={i}
                                 className={`px-1 rounded text-[9px] font-bold ${
                                   f === 'W'
-                                    ? 'bg-[#FEE100]/20 text-[#FEE100]'
+                                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                                     : f === 'D'
-                                    ? 'bg-amber-400/20 text-amber-300'
-                                    : 'bg-rose-500/20 text-rose-400'
+                                    ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                                    : 'bg-rose-500/20 text-rose-700 dark:text-rose-400'
                                 }`}
                               >
                                 {f}
@@ -584,7 +598,7 @@ export const TeamsPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="text-right font-mono shrink-0 ml-2">
-                      <div className="text-xs font-bold text-[#FEE100]">{c.ppg.toFixed(2)}</div>
+                      <div className="text-xs font-bold text-[#C2FF38]">{c.ppg.toFixed(2)}</div>
                       <div className="text-[10px] text-slate-400">
                         {c.avg_scored}/{c.avg_conceded}
                       </div>
@@ -604,7 +618,7 @@ export const TeamsPage: React.FC = () => {
               onClick={() => setClubViewTab('DOSSIER')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
                 clubViewTab === 'DOSSIER'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] font-bold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -615,7 +629,7 @@ export const TeamsPage: React.FC = () => {
               onClick={() => setClubViewTab('ANALYZER')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
                 clubViewTab === 'ANALYZER'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] font-bold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -626,7 +640,7 @@ export const TeamsPage: React.FC = () => {
               onClick={() => setClubViewTab('ALL_COMPS')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
                 clubViewTab === 'ALL_COMPS'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] font-bold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -637,7 +651,7 @@ export const TeamsPage: React.FC = () => {
               onClick={() => setClubViewTab('H2H')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all ${
                 clubViewTab === 'H2H'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] font-bold'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -673,7 +687,7 @@ export const TeamsPage: React.FC = () => {
                           onClick={() => setCompGroupFilter(grp)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border ${
                             compGroupFilter === grp
-                              ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100] font-bold'
+                              ? 'bg-[#C2FF38] text-[#0B101C] border-[#C2FF38] font-bold'
                               : 'bg-[#0b0e14] text-slate-300 border-[#232b3d]'
                           }`}
                         >
@@ -690,7 +704,7 @@ export const TeamsPage: React.FC = () => {
                       .map((c) => (
                         <div key={c.name} className="p-3 rounded-xl bg-[#0f131d] border border-[#2A2A32] space-y-1">
                           <div className="text-xs font-bold text-white truncate">{c.name}</div>
-                          <div className="text-xs font-mono text-[#FEE100] font-bold">
+                          <div className="text-xs font-mono text-[#C2FF38] font-bold">
                             {c.wins}W-{c.draws}D-{c.losses}L ({c.ppg} PPG)
                           </div>
                           <div className="text-[10px] font-mono text-slate-400">
@@ -736,10 +750,10 @@ export const TeamsPage: React.FC = () => {
                                 <span
                                   className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
                                     m.result === 'W'
-                                      ? 'bg-[#FEE100]/15 text-[#FEE100]'
+                                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                       : m.result === 'D'
-                                      ? 'bg-amber-400/15 text-amber-300'
-                                      : 'bg-rose-500/15 text-rose-400'
+                                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                      : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
                                   }`}
                                 >
                                   {m.result}
@@ -760,7 +774,7 @@ export const TeamsPage: React.FC = () => {
             <div className="space-y-4">
               <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs font-mono text-slate-300">
-                  Compare <strong className="text-[#FEE100]">{profile?.team.name || 'Selected Club'}</strong> vs Opponent (All Leagues &amp; Cups):
+                  Compare <strong className="text-[#C2FF38]">{profile?.team.name || 'Selected Club'}</strong> vs Opponent (All Leagues &amp; Cups):
                 </div>
                 <select
                   aria-label="H2H Opponent Selector"
@@ -817,10 +831,10 @@ export const TeamsPage: React.FC = () => {
                         key={idx}
                         className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold border ${
                           f === 'W'
-                            ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/40'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
                             : f === 'D'
-                            ? 'bg-amber-400/15 text-amber-300 border-amber-400/40'
-                            : 'bg-rose-500/15 text-rose-400 border-rose-500/40'
+                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                            : 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/40'
                         }`}
                       >
                         {f}
@@ -851,7 +865,7 @@ export const TeamsPage: React.FC = () => {
                   </div>
                   <div className="bg-[#0f131d] border border-[#2A2A32] rounded-lg p-3">
                     <div className="text-[10px] font-mono text-slate-400 uppercase">Avg Corners</div>
-                    <div className="text-base font-bold text-[#FEE100] font-mono mt-1">
+                    <div className="text-base font-bold text-[#C2FF38] font-mono mt-1">
                       {profile.situational_stats.avg_corners_for ?? '—'}{' '}
                       <span className="text-xs text-slate-400">/ {profile.situational_stats.avg_corners_against ?? '—'} ag</span>
                     </div>
@@ -874,7 +888,7 @@ export const TeamsPage: React.FC = () => {
               {/* Game Patterns & Market Tendency Rates */}
               <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-5">
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300 mb-3">
-                  <TrendingUp className="w-4 h-4 text-[#FEE100]" />
+                  <TrendingUp className="w-4 h-4 text-[#C2FF38]" />
                   <span>Most Frequent Team Game Patterns</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 font-mono">
@@ -887,7 +901,7 @@ export const TeamsPage: React.FC = () => {
                   ].map((item, i) => (
                     <div key={i} className="bg-[#0f131d] border border-[#2A2A32] rounded-lg p-2.5 text-center">
                       <div className="text-[10px] text-slate-400">{item.label}</div>
-                      <div className="text-sm font-bold text-[#FEE100] mt-0.5">{item.val}</div>
+                      <div className="text-sm font-bold text-[#C2FF38] mt-0.5">{item.val}</div>
                     </div>
                   ))}
                 </div>
@@ -897,7 +911,7 @@ export const TeamsPage: React.FC = () => {
               <div className="bg-[#141417] border border-[#2A2A32] rounded-xl overflow-hidden">
                 <div className="px-5 py-3 border-b border-[#2A2A32] flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300">
-                    <Flag className="w-4 h-4 text-[#FEE100]" />
+                    <Flag className="w-4 h-4 text-[#C2FF38]" />
                     <span>Game-by-Game Boxscore History</span>
                   </div>
                   <span className="text-[11px] font-mono text-slate-400">
@@ -929,10 +943,10 @@ export const TeamsPage: React.FC = () => {
                             <span
                               className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
                                 rm.result === 'W'
-                                  ? 'bg-[#FEE100]/15 text-[#FEE100]'
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                   : rm.result === 'D'
-                                  ? 'bg-amber-400/15 text-amber-300'
-                                  : 'bg-rose-500/15 text-rose-400'
+                                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
                               }`}
                             >
                               {rm.result}
@@ -966,7 +980,7 @@ export const TeamsPage: React.FC = () => {
               {profile.upcoming_matches.length > 0 && (
                 <div className="bg-[#141417] border border-[#2A2A32] rounded-xl p-5">
                   <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-slate-300 mb-3">
-                    <Calendar className="w-4 h-4 text-[#FEE100]" />
+                    <Calendar className="w-4 h-4 text-[#C2FF38]" />
                     <span>Upcoming Schedule</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -974,7 +988,7 @@ export const TeamsPage: React.FC = () => {
                       <div
                         key={um.match_id}
                         onClick={() => navigate(`/matches/${um.match_id}`)}
-                        className="bg-[#0f131d] border border-[#2A2A32] hover:border-[#FEE100]/40 rounded-lg p-3 flex items-center justify-between cursor-pointer transition-colors"
+                        className="bg-[#0f131d] border border-[#2A2A32] hover:border-[#C2FF38]/40 rounded-lg p-3 flex items-center justify-between cursor-pointer transition-colors"
                       >
                         <div>
                           <div className="text-xs font-semibold text-white">
@@ -984,7 +998,7 @@ export const TeamsPage: React.FC = () => {
                             {um.league_code} • {um.kickoff_at ? formatDateTime(um.kickoff_at).full : 'TBD'}
                           </div>
                         </div>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/20">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/20">
                           Analyze →
                         </span>
                       </div>

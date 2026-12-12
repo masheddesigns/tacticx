@@ -28,7 +28,7 @@ export const TeamLink: React.FC<TeamLinkProps> = ({
   return (
     <Link
       to={to}
-      className={`hover:text-[#FEE100] hover:underline transition-colors ${className}`}
+      className={`hover:text-[#C2FF38] hover:underline transition-colors ${className}`}
       title={title || (teamName ? `View ${teamName} team dossier & analyzer` : 'View team dossier')}
     >
       {label}

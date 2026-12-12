@@ -104,7 +104,7 @@ const groupBadgeStyle = (group: string) => {
   if (group === 'CONTINENTAL') return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
   if (group === 'CUP') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
   if (group === 'FRIENDLY') return 'bg-slate-700/40 text-slate-300 border-slate-600';
-  return 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/30';
+  return 'bg-[#C2FF38]/15 text-[#C2FF38] border-[#C2FF38]/30';
 };
 
 export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = ({ data }) => {
@@ -147,7 +147,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
       {/* Scope Filter Bar */}
       <div className="rounded-2xl border border-[#2A2A32] bg-[#141824] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-          <Layers className="w-4 h-4 text-[#FEE100]" />
+          <Layers className="w-4 h-4 text-[#C2FF38]" />
           <span className="font-bold uppercase tracking-wider">Competition Scope:</span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -160,7 +160,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all border ${
                 groupFilter === opt.key
-                  ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100] font-bold'
+                  ? 'bg-[#C2FF38] text-[#0B101C] border-[#C2FF38] font-bold'
                   : 'bg-[#0b0e14] text-slate-300 border-[#232b3d] hover:text-white'
               }`}
             >
@@ -174,7 +174,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
       <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30">
+            <span className="p-2 rounded-xl bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/30">
               <Swords className="w-4 h-4" />
             </span>
             <div>
@@ -186,7 +186,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
               </p>
             </div>
           </div>
-          <span className="px-3 py-1 rounded-full bg-[#0b0e14] border border-[#2A2A32] text-xs font-mono text-[#FEE100] font-bold self-start">
+          <span className="px-3 py-1 rounded-full bg-[#0b0e14] border border-[#2A2A32] text-xs font-mono text-[#C2FF38] font-bold self-start">
             {data.summary.total_meetings} Recorded Clashes
           </span>
         </div>
@@ -194,7 +194,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
         {/* H2H Dominance Bar + KPIs */}
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs font-sans font-bold">
-            <span className="flex items-center gap-2 text-[#FEE100]">
+            <span className="flex items-center gap-2 text-[#C2FF38]">
               <TeamLogo teamName={data.home_club.name} logoUrl={data.home_club.logo_url} size="sm" />
               <span>
                 {data.home_club.name}: {data.summary.home_wins}W ({hwPct}%)
@@ -212,7 +212,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
           <div className="h-2.5 w-full rounded-full bg-[#0b0e14] overflow-hidden flex border border-[#232b3d]">
             {data.summary.total_meetings > 0 ? (
               <>
-                <div className="h-full bg-[#FEE100]" style={{ width: `${hwPct}%` }} />
+                <div className="h-full bg-[#C2FF38]" style={{ width: `${hwPct}%` }} />
                 <div className="h-full bg-amber-400" style={{ width: `${drPct}%` }} />
                 <div className="h-full bg-cyan-400" style={{ width: `${awPct}%` }} />
               </>
@@ -230,7 +230,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
             </div>
             <div className="p-2.5 rounded-xl bg-[#0e121a] border border-[#202738]">
               <div className="text-[10px] text-slate-400 uppercase">Avg Goals / Clash</div>
-              <div className="text-sm font-bold text-[#FEE100]">{data.summary.avg_total_goals}</div>
+              <div className="text-sm font-bold text-[#C2FF38]">{data.summary.avg_total_goals}</div>
             </div>
             <div className="p-2.5 rounded-xl bg-[#0e121a] border border-[#202738]">
               <div className="text-[10px] text-slate-400 uppercase">H2H BTTS Yes</div>
@@ -250,7 +250,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
               onClick={() => setCompFilter('ALL')}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border ${
                 compFilter === 'ALL'
-                  ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/40 font-bold'
+                  ? 'bg-[#C2FF38]/15 text-[#C2FF38] border-[#C2FF38]/40 font-bold'
                   : 'bg-[#0b0e14] text-slate-400 border-[#232b3d]'
               }`}
             >
@@ -314,7 +314,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           m.winner === 'HOME_CLUB'
-                            ? 'bg-[#FEE100]/15 text-[#FEE100]'
+                            ? 'bg-[#C2FF38]/15 text-[#C2FF38]'
                             : m.winner === 'AWAY_CLUB'
                             ? 'bg-cyan-500/15 text-cyan-300'
                             : 'bg-amber-500/15 text-amber-300'
@@ -338,7 +338,7 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
       {/* 2. RESPECTIVE CLUBS ALL-COMPETITIONS RECORD & MATCH HISTORY */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {[
-          { club: data.home_club, hist: data.home_history, matches: homeMatchesFiltered, accent: 'text-[#FEE100]' },
+          { club: data.home_club, hist: data.home_history, matches: homeMatchesFiltered, accent: 'text-[#C2FF38]' },
           { club: data.away_club, hist: data.away_history, matches: awayMatchesFiltered, accent: 'text-cyan-300' },
         ].map(({ club, hist, matches, accent }) => (
           <div key={club.id} className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-4 sm:p-5 space-y-4">
@@ -358,10 +358,10 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
                     key={fIdx}
                     className={`w-5 h-5 rounded flex items-center justify-center text-[10px] font-mono font-bold ${
                       f === 'W'
-                        ? 'bg-[#FEE100]/20 text-[#FEE100]'
+                        ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                         : f === 'D'
-                        ? 'bg-amber-400/20 text-amber-300'
-                        : 'bg-rose-500/20 text-rose-400'
+                        ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                        : 'bg-rose-500/20 text-rose-700 dark:text-rose-400'
                     }`}
                   >
                     {f}
@@ -425,10 +425,10 @@ export const CrossCompHistoryAndH2H: React.FC<{ data: CrossCompH2HPayload }> = (
                           <span
                             className={`px-1.5 py-0.5 rounded font-bold text-[10px] ${
                               m.result === 'W'
-                                ? 'bg-[#FEE100]/15 text-[#FEE100]'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                 : m.result === 'D'
-                                ? 'bg-amber-400/15 text-amber-300'
-                                : 'bg-rose-500/15 text-rose-400'
+                                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
                             }`}
                           >
                             {m.result}

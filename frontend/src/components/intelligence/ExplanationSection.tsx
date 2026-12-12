@@ -28,7 +28,7 @@ export const ExplanationSection: React.FC<ExplanationSectionProps> = ({ explanat
 
       {headline && (
         <div className="p-3.5 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs text-slate-200 leading-relaxed font-sans">
-          <span className="font-semibold text-[#FEE100] font-mono text-[11px] block mb-1 uppercase tracking-wider">
+          <span className="font-semibold text-[#C2FF38] font-mono text-[11px] block mb-1 uppercase tracking-wider">
             Summary:
           </span>
           {headline}
@@ -42,7 +42,7 @@ export const ExplanationSection: React.FC<ExplanationSectionProps> = ({ explanat
           </span>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {factors.map((f, idx) => (
-              <div key={idx} className="p-3.5 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] space-y-1.5">
+              <div key={idx} className="p-3.5 rounded-lg bg-[#0B101C] border border-[#2A2A32] space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-bold text-slate-200 uppercase">
                     {f.factor.replace(/_/g, ' ')}

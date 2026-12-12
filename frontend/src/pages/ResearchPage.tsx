@@ -122,7 +122,7 @@ export const ResearchPage: React.FC = () => {
           <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-3">
             <div className="flex items-center gap-2 text-xs font-mono">
               {shown.leakage_status === 'PASS' ? (
-                <CheckCircle2 className="w-4 h-4 text-[#FEE100]" />
+                <CheckCircle2 className="w-4 h-4 text-[#C2FF38]" />
               ) : (
                 <ShieldAlert className="w-4 h-4 text-red-400" />
               )}

@@ -160,7 +160,7 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
   if (!effectiveProfile) {
     return (
       <section className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-5 text-xs text-[#9ca3af] flex items-center gap-2">
-        <ShieldAlert className="w-4 h-4 text-[#FEE100]" />
+        <ShieldAlert className="w-4 h-4 text-[#C2FF38]" />
         <span>Not enough finished match observations yet to compute tactical weaknesses for this club.</span>
       </section>
     );
@@ -175,7 +175,7 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
     <section className="rounded-2xl border border-[#2A2A32] bg-[#141417] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-[#FEE100]" />
+          <ShieldAlert className="w-4 h-4 text-[#C2FF38]" />
           <div>
             <h3 className="text-sm font-bold text-white">
               Team Analyzer: Facts, Weaknesses &amp; Positions to Improve (Last {effectiveProfile.matches_analyzed} Games)
@@ -195,36 +195,36 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
       {/* Team Facts Strip */}
       {sum && pt && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs font-mono">
-          <div className="p-2.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+          <div className="p-2.5 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
             <div className="text-[10px] text-[#9ca3af] uppercase">PPG / Record</div>
-            <div className="text-sm font-bold text-[#FEE100] mt-0.5">{sum.ppg} PPG</div>
+            <div className="text-sm font-bold text-[#C2FF38] mt-0.5">{sum.ppg} PPG</div>
             <div className="text-[10px] text-[#9ca3af]">{sum.wins}W-{sum.draws}D-{sum.losses}L</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+          <div className="p-2.5 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
             <div className="text-[10px] text-[#9ca3af] uppercase">Goals F / A</div>
             <div className="text-sm font-bold text-white mt-0.5">{sum.avg_scored} / {sum.avg_conceded}</div>
             <div className="text-[10px] text-[#9ca3af]">per match</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+          <div className="p-2.5 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
             <div className="text-[10px] text-[#9ca3af] uppercase">Clean Sheet / FTS</div>
             <div className="text-sm font-bold text-white mt-0.5">{pt.clean_sheet_pct}% / {pt.failed_to_score_pct}%</div>
             <div className="text-[10px] text-[#9ca3af]">CS / Failed to score</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+          <div className="p-2.5 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
             <div className="text-[10px] text-[#9ca3af] uppercase">Possession</div>
             <div className="text-sm font-bold text-white mt-0.5">
               {st?.avg_possession !== null && st?.avg_possession !== undefined ? `${st.avg_possession}%` : '—'}
             </div>
             <div className="text-[10px] text-[#9ca3af]">Average control</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+          <div className="p-2.5 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
             <div className="text-[10px] text-[#9ca3af] uppercase">Shots / SoT</div>
             <div className="text-sm font-bold text-white mt-0.5">
               {st?.avg_shots ?? '—'} / {st?.avg_shots_on_target ?? '—'}
             </div>
             <div className="text-[10px] text-[#9ca3af]">Per match</div>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+          <div className="p-2.5 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
             <div className="text-[10px] text-[#9ca3af] uppercase">Corners / Cards</div>
             <div className="text-sm font-bold text-white mt-0.5">
               {st?.avg_corners_for ?? '—'} / {st?.avg_yellow_cards ?? '—'}
@@ -244,7 +244,7 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
               className={`p-3 rounded-xl border ${
                 isWeak
                   ? 'bg-[#ff4b4b]/10 border-[#ff4b4b]/35'
-                  : 'bg-[#0B0B0D] border-[#2A2A32]'
+                  : 'bg-[#0B101C] border-[#2A2A32]'
               }`}
             >
               <div className="text-[10px] font-mono uppercase text-[#9ca3af]">{formatArea(key)}</div>
@@ -254,7 +254,7 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
               </div>
               <div className="h-1.5 w-full rounded-full bg-[#141417] mt-1.5 overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${isWeak ? 'bg-[#ff4b4b]' : 'bg-[#FEE100]'}`}
+                  className={`h-full rounded-full ${isWeak ? 'bg-[#ff4b4b]' : 'bg-[#C2FF38]'}`}
                   style={{ width: `${val}%` }}
                 />
               </div>
@@ -265,10 +265,10 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
 
       {/* Scenario Splits */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono text-xs">
-        <div className="p-3 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+        <div className="p-3 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
           <div className="text-[10px] text-[#9ca3af] uppercase">Home vs Away PPG</div>
           <div className="text-sm font-bold text-white mt-1">
-            <span className="text-[#FEE100]">{sc.home?.ppg ?? '—'}</span> vs{' '}
+            <span className="text-[#C2FF38]">{sc.home?.ppg ?? '—'}</span> vs{' '}
             <span className="text-zinc-200">{sc.away?.ppg ?? '—'}</span>
           </div>
           <div className="text-[10px] text-[#9ca3af] mt-0.5">
@@ -276,7 +276,7 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+        <div className="p-3 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
           <div className="text-[10px] text-[#9ca3af] uppercase">Top-Half vs Bottom</div>
           <div className="text-sm font-bold text-white mt-1">
             {sc.top_half_opponents?.played ? `${sc.top_half_opponents.ppg} PPG` : '—'} vs{' '}
@@ -287,7 +287,7 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+        <div className="p-3 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
           <div className="text-[10px] text-[#9ca3af] uppercase">Lead Hold / Comeback</div>
           <div className="text-sm font-bold text-white mt-1">
             {sc.leading_hold_pct !== null && sc.leading_hold_pct !== undefined ? `${sc.leading_hold_pct}%` : '—'} hold
@@ -297,7 +297,7 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+        <div className="p-3 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
           <div className="text-[10px] text-[#9ca3af] uppercase">Late Goals (75'+)</div>
           <div className="text-sm font-bold text-[#ff4b4b] mt-1">
             {sc.late_conceded_matches ?? 0}/{effectiveProfile.matches_analyzed} games
@@ -308,7 +308,7 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
 
       {/* Issues, What They Lack, Positions to Improve & How to Improve */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div className="p-3.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32] space-y-2.5">
+        <div className="p-3.5 rounded-xl bg-[#0B101C] border border-[#2A2A32] space-y-2.5">
           <div className="text-[10px] font-mono uppercase text-[#9ca3af] flex items-center gap-1">
             <Crosshair className="w-3 h-3 text-[#ff4b4b]" />
             <span>What They Lack &amp; Weaknesses</span>
@@ -326,12 +326,12 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
 
           <div className="pt-1 space-y-2">
             <div className="text-[10px] font-mono uppercase text-[#9ca3af] flex items-center gap-1">
-              <Wrench className="w-3 h-3 text-[#FEE100]" />
+              <Wrench className="w-3 h-3 text-[#C2FF38]" />
               <span>Positions to Improve &amp; How to Improve</span>
             </div>
             {effectiveProfile.improvements.map((imp, idx) => (
               <div key={idx} className="p-2.5 rounded-lg bg-[#141417] border border-[#2A2A32] space-y-0.5">
-                <div className="text-xs font-bold text-[#FEE100]">{imp.area}</div>
+                <div className="text-xs font-bold text-[#C2FF38]">{imp.area}</div>
                 <div className="text-[11px] text-zinc-300">Issue: {imp.issue}</div>
                 <div className="text-[11px] text-[#9ca3af]">How to improve: {imp.action}</div>
               </div>
@@ -339,9 +339,9 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32] space-y-2.5">
+        <div className="p-3.5 rounded-xl bg-[#0B101C] border border-[#2A2A32] space-y-2.5">
           <div className="text-[10px] font-mono uppercase text-[#9ca3af] flex items-center gap-1">
-            <TrendingUp className="w-3 h-3 text-[#FEE100]" />
+            <TrendingUp className="w-3 h-3 text-[#C2FF38]" />
             <span>Scenario Betting Angles</span>
           </div>
           {effectiveProfile.betting_angles.length > 0 ? (
@@ -349,7 +349,7 @@ export const TeamWeaknessCard: React.FC<TeamWeaknessCardProps> = ({
               {effectiveProfile.betting_angles.map((ang) => (
                 <div
                   key={ang}
-                  className="text-xs font-mono text-[#FEE100] bg-[#141417] px-2.5 py-2 rounded-lg border border-[#2A2A32]"
+                  className="text-xs font-mono text-[#C2FF38] bg-[#141417] px-2.5 py-2 rounded-lg border border-[#2A2A32]"
                 >
                   {ang}
                 </div>

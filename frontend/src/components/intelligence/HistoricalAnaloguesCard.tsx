@@ -35,7 +35,7 @@ export const HistoricalAnaloguesCard: React.FC<HistoricalAnaloguesCardProps> = (
             <span className="text-slate-400">Past Distribution (N={distribution.n}):</span>
             <span className="text-blue-400">H: {formatProbability(distribution.home)}</span>
             <span className="text-slate-300">D: {formatProbability(distribution.draw)}</span>
-            <span className="text-[#FEE100]">A: {formatProbability(distribution.away)}</span>
+            <span className="text-[#C2FF38]">A: {formatProbability(distribution.away)}</span>
           </div>
         )}
       </div>
@@ -48,7 +48,7 @@ export const HistoricalAnaloguesCard: React.FC<HistoricalAnaloguesCardProps> = (
         <div className="overflow-x-auto">
           <table className="w-full text-xs font-mono border-collapse" aria-label="Historical Analogues Table">
             <thead>
-              <tr className="border-b border-[#2A2A32] bg-[#0B0B0D] text-slate-400">
+              <tr className="border-b border-[#2A2A32] bg-[#0B101C] text-slate-400">
                 <th className="p-2.5 text-left font-medium">Match ID</th>
                 <th className="p-2.5 text-left font-medium">Kickoff</th>
                 <th className="p-2.5 text-center font-medium">Past Score</th>
@@ -81,13 +81,13 @@ export const HistoricalAnaloguesCard: React.FC<HistoricalAnaloguesCardProps> = (
                         {m.actual.toUpperCase()}
                       </Badge>
                     </td>
-                    <td className="p-2.5 text-right font-bold text-[#FEE100]">
+                    <td className="p-2.5 text-right font-bold text-[#C2FF38]">
                       {(m.similarity * 100).toFixed(1)}%
                     </td>
                     <td className="p-2.5 text-right">
                       <Link
                         to={`/matches/${m.match_id}`}
-                        className="inline-flex items-center gap-1 text-slate-400 hover:text-[#FEE100] transition-colors"
+                        className="inline-flex items-center gap-1 text-slate-400 hover:text-[#C2FF38] transition-colors"
                       >
                         <span>View</span>
                         <ExternalLink className="w-3 h-3" />
@@ -102,7 +102,7 @@ export const HistoricalAnaloguesCard: React.FC<HistoricalAnaloguesCardProps> = (
       )}
 
       {/* Methodology disclosure */}
-      <div className="p-3 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-[11px] text-slate-400 font-sans space-y-1">
+      <div className="p-3 rounded-lg bg-[#0B101C] border border-[#2A2A32] text-[11px] text-slate-400 font-sans space-y-1">
         <div className="flex items-center gap-1.5 font-semibold text-slate-300 font-mono text-xs">
           <BookOpen className="w-3.5 h-3.5 text-[#3b82f6]" />
           <span>Similarity Methodology Disclosure:</span>

@@ -270,8 +270,9 @@ export const DashboardPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">
           <TxTabBar
+            className="max-w-full flex-wrap sm:flex-nowrap"
             activeTab={footballTab}
             onChange={(next) => {
               setFootballTab(next);
@@ -294,7 +295,8 @@ export const DashboardPage: React.FC = () => {
               refetchMatches();
             }}
             disabled={isMatchesFetching}
-            className="p-2 rounded-xl border border-surface-border bg-surface-card text-slate-300 hover:text-white hover:border-brand-500/50 transition-colors disabled:opacity-50"
+            aria-label="Refresh Live Scores"
+            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 p-2 rounded-xl border border-surface-border bg-surface-card text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-brand-500/50 transition-colors disabled:opacity-50"
             title="Refresh Live Scores"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isMatchesFetching ? 'animate-spin text-brand-500' : ''}`} />
@@ -325,7 +327,7 @@ export const DashboardPage: React.FC = () => {
               placeholder="Search clubs e.g. Arsenal, Real Madrid, Kerala Blasters, Flamengo…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-[#0F0F12] border border-[#2A2A32] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#FEE100]/60 transition-colors"
+              className="w-full pl-9 pr-4 py-2 rounded-xl text-xs bg-[#0F0F12] border border-[#2A2A32] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#C2FF38]/60 transition-colors"
             />
           </div>
 
@@ -333,7 +335,7 @@ export const DashboardPage: React.FC = () => {
             <select
               value={selectedLeague || ''}
               onChange={(e) => setSelectedLeague(e.target.value || undefined)}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-[#0F0F12] border border-[#2A2A32] text-slate-200 focus:outline-none focus:border-[#FEE100]/60 cursor-pointer"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-[#0F0F12] border border-[#2A2A32] text-slate-200 focus:outline-none focus:border-[#C2FF38]/60 cursor-pointer"
             >
               <option value="">All Leagues & Cups ({availableLeagueCodes.length})</option>
               {availableLeagueCodes.map((code) => {
@@ -363,7 +365,7 @@ export const DashboardPage: React.FC = () => {
 
       {/* 3. Real-Time Live In-Play Matches Banner (Whenever live games exist) */}
       {liveMatches.length > 0 && selectedStatus !== 'LIVE' && (
-        <div className="rounded-2xl border border-rose-900/60 bg-gradient-to-r from-rose-950/40 via-surface-card to-slate-900/80 p-4 space-y-3 shadow-md">
+        <div className="rounded-2xl border border-rose-500/35 bg-surface-card p-4 space-y-3 shadow-md">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping inline-block" />
@@ -430,7 +432,7 @@ export const DashboardPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
               <button
                 onClick={() => handleSelectDay(getTodayString(timeZone))}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900] transition-colors shadow-sm"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#C2FF38] text-[#0B101C] hover:bg-[#a8e62e] transition-colors shadow-sm"
               >
                 View Today's Matches
               </button>
@@ -486,7 +488,7 @@ export const DashboardPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <span className="text-[11px] font-mono text-slate-400 bg-[#0B0B0D] px-2 py-0.5 rounded-md border border-[#2A2A32]">
+                    <span className="text-[11px] font-mono text-slate-400 bg-[#0B101C] px-2 py-0.5 rounded-md border border-[#2A2A32]">
                       {matchesInLeague.length} {matchesInLeague.length === 1 ? 'match' : 'matches'}
                     </span>
                   </div>
@@ -512,11 +514,11 @@ export const DashboardPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-slate-100 flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#FEE100]" />
+              <Database className="w-4 h-4 text-[#C2FF38]" />
               <span>Supported Competitions Overview</span>
             </h2>
             {seasonRecordNote && (
-              <p className="text-xs font-mono text-[#FEE100] mt-1">{seasonRecordNote}</p>
+              <p className="text-xs font-mono text-[#C2FF38] mt-1">{seasonRecordNote}</p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -526,7 +528,7 @@ export const DashboardPage: React.FC = () => {
             <button
               onClick={() => handleRecordSeasonData(0)}
               disabled={isRecordingSeason}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#141a24] hover:bg-[#1a2230] text-[#FEE100] border border-[#FEE100]/35 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#141a24] hover:bg-[#1a2230] text-[#C2FF38] border border-[#C2FF38]/35 disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRecordingSeason ? 'animate-spin' : ''}`} />
               <span>{isRecordingSeason ? 'Recording…' : 'Sync 2026/27'}</span>

@@ -152,7 +152,7 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all ${
               selectedStatus === 'LIVE' && !selectedDate
                 ? 'bg-[#ff4b4b] text-white shadow-md shadow-[#ff4b4b]/25 ring-1 ring-[#ff4b4b] font-bold'
-                : 'bg-[#0B0B0D] text-rose-300 hover:bg-[#1D1D22] border border-[#ff4b4b]/30'
+                : 'bg-[#0B101C] text-rose-300 hover:bg-[#1D1D22] border border-[#ff4b4b]/30'
             }`}
             title="Show only matches currently in-play"
           >
@@ -173,11 +173,11 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
             onClick={handleSelectAllUpcoming}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-sans font-semibold transition-all ${
               selectedStatus === 'SCHEDULED' && !selectedDate
-                ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-md shadow-[#FEE100]/20'
-                : 'bg-[#0B0B0D] text-zinc-300 hover:text-white hover:bg-[#1D1D22] border border-[#2A2A32]'
+                ? 'bg-[#C2FF38] text-[#0B101C] font-bold shadow-md shadow-[#C2FF38]/20'
+                : 'bg-[#0B101C] text-zinc-300 hover:text-white hover:bg-[#1D1D22] border border-[#2A2A32]'
             }`}
           >
-            <Radio className={`w-3 h-3 ${selectedStatus === 'SCHEDULED' && !selectedDate ? 'text-[#0B0B0D]' : 'text-[#FEE100]'}`} />
+            <Radio className={`w-3 h-3 ${selectedStatus === 'SCHEDULED' && !selectedDate ? 'text-[#0B101C]' : 'text-[#C2FF38]'}`} />
             <span>All Upcoming</span>
           </button>
         </div>
@@ -188,7 +188,7 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
           {selectedDate && selectedDate !== todayStr && (
             <button
               onClick={() => handleSelectDay(todayStr)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-sans font-semibold bg-[#FEE100]/10 text-[#FEE100] hover:bg-[#FEE100]/20 border border-[#FEE100]/30 transition-all"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-sans font-semibold bg-[#C2FF38]/10 text-[#C2FF38] hover:bg-[#C2FF38]/20 border border-[#C2FF38]/30 transition-all"
               title="Jump directly to today's matchday"
             >
               <Sparkles className="w-3 h-3" />
@@ -197,8 +197,8 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
           )}
 
           {/* Direct Calendar Date Input */}
-          <div className="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-sans font-medium bg-[#0B0B0D] hover:bg-[#1D1D22] border border-[#2A2A32] transition-colors cursor-pointer" title="Pick any matchday date">
-            <Calendar className="w-3.5 h-3.5 text-[#FEE100] pointer-events-none" />
+          <div className="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-sans font-medium bg-[#0B101C] hover:bg-[#1D1D22] border border-[#2A2A32] transition-colors cursor-pointer" title="Pick any matchday date">
+            <Calendar className="w-3.5 h-3.5 text-[#C2FF38] pointer-events-none" />
             <input
               type="date"
               value={selectedDate || ''}
@@ -215,8 +215,8 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
           </div>
 
           {/* Timezone Indicator */}
-          <div className="flex items-center gap-1 text-[11px] font-mono bg-[#0B0B0D] px-2.5 py-1.5 rounded-xl border border-[#2A2A32]">
-            <Clock className="w-3 h-3 text-[#FEE100]" />
+          <div className="flex items-center gap-1 text-[11px] font-mono bg-[#0B101C] px-2.5 py-1.5 rounded-xl border border-[#2A2A32]">
+            <Clock className="w-3 h-3 text-[#C2FF38]" />
             <span className="text-[#9ca3af]">TZ:</span>
             <button
               onClick={() => {
@@ -224,7 +224,7 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
                 const localTz = detectLocalTimeZone();
                 onTimeZoneChange(timeZone === 'UTC' ? (localTz === 'UTC' ? 'Asia/Kolkata' : localTz) : 'UTC');
               }}
-              className="text-[#FEE100] font-bold hover:underline"
+              className="text-[#C2FF38] font-bold hover:underline"
               title={`Detected timezone: ${detectLocalTimeZone()} (click to switch between Local and UTC)`}
             >
               {getTimeZoneShortLabel(timeZone)}
@@ -260,23 +260,23 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
                 onClick={() => handleSelectDay(item.dateStr)}
                 className={`flex-shrink-0 flex flex-col items-center justify-center min-w-[64px] sm:min-w-[70px] h-[52px] sm:h-[56px] px-2 rounded-xl transition-all duration-150 ${
                   isSelected
-                    ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-md shadow-[#FEE100]/25 ring-1 ring-[#FEE100] scale-[1.02]'
+                    ? 'bg-[#C2FF38] text-[#0B101C] font-bold shadow-md shadow-[#C2FF38]/25 ring-1 ring-[#C2FF38] scale-[1.02]'
                     : item.isToday
-                    ? 'bg-[#1D1D22] text-white hover:bg-surface-border border border-[#FEE100]/50'
-                    : 'bg-[#0B0B0D] text-zinc-300 hover:text-white hover:bg-[#1D1D22] border border-[#2A2A32]'
+                    ? 'bg-[#1D1D22] text-white hover:bg-surface-border border border-[#C2FF38]/50'
+                    : 'bg-[#0B101C] text-zinc-300 hover:text-white hover:bg-[#1D1D22] border border-[#2A2A32]'
                 }`}
               >
                 {/* Top line: Relative / Weekday Label */}
                 <div className="flex items-center gap-1">
                   {item.isToday && !isSelected && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FEE100] inline-block" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#C2FF38] inline-block" />
                   )}
                   <span
                     className={`text-[10px] tracking-wider font-semibold uppercase ${
                       isSelected
-                        ? 'text-[#0B0B0D] font-black'
+                        ? 'text-[#0B101C] font-black'
                         : item.isToday
-                        ? 'text-[#FEE100] font-bold'
+                        ? 'text-[#C2FF38] font-bold'
                         : 'text-[#9ca3af]'
                     }`}
                   >
@@ -287,7 +287,7 @@ export const DateSliderTabs: React.FC<DateSliderTabsProps> = ({
                 {/* Bottom line: Day Number and Month */}
                 <span
                   className={`text-xs sm:text-[13px] font-sans font-bold leading-tight mt-0.5 ${
-                    isSelected ? 'text-[#0B0B0D]' : 'text-slate-200'
+                    isSelected ? 'text-[#0B101C]' : 'text-slate-200'
                   }`}
                 >
                   {item.dayMonthLabel}

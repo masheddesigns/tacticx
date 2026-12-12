@@ -47,7 +47,7 @@ const getTeamColorStyle = (name?: string | null): string => {
   const colors = [
     'bg-red-950 text-red-300 border-red-700',
     'bg-blue-950 text-blue-300 border-blue-700',
-    'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/30',
+    'bg-[#C2FF38]/10 text-[#C2FF38] border-[#C2FF38]/30',
     'bg-amber-950 text-amber-300 border-amber-700',
     'bg-purple-950 text-[#3b82f6] border-purple-700',
     'bg-cyan-950 text-cyan-300 border-cyan-700',
@@ -240,7 +240,7 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-[#2A2A32]">
           <div className="flex items-center gap-2">
-            <Share2 className="w-4 h-4 text-[#FEE100]" />
+            <Share2 className="w-4 h-4 text-[#C2FF38]" />
             <h3 className="text-base font-bold text-white tracking-tight font-sans">
               Share Match Prediction & Stats Snapshot
             </h3>
@@ -255,27 +255,32 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
 
         {/* Status Toast */}
         {statusMessage && (
-          <div className="px-3 py-2 rounded-lg bg-[#FEE100]/10 border border-[#FEE100]/30 text-xs font-sans font-medium text-[#FEE100] flex items-center gap-2">
-            <Check className="w-4 h-4 text-[#FEE100] shrink-0" />
+          <div className="px-3 py-2 rounded-lg bg-[#C2FF38]/10 border border-[#C2FF38]/30 text-xs font-sans font-medium text-[#C2FF38] flex items-center gap-2">
+            <Check className="w-4 h-4 text-[#C2FF38] shrink-0" />
             <span>{statusMessage}</span>
           </div>
         )}
 
         {/* The Captureable Graphic Card Preview */}
-        <div className="rounded-xl overflow-hidden shadow-2xl border border-[#2A2A32] bg-[#0B0B0D]">
+        <div className="rounded-xl overflow-hidden shadow-2xl border border-[#2A2A32] bg-[#0B101C]">
           <div
             ref={cardRef}
-            className="p-5 sm:p-6 bg-[#0B0B0D] text-slate-100 space-y-4"
+            className="p-5 sm:p-6 bg-[#0B101C] text-slate-100 space-y-4"
           >
             {/* Top Brand Bar */}
             <div className="flex items-center justify-between pb-3 border-b border-[#2A2A32]">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-[#FEE100]/10 border border-[#FEE100]/30 flex items-center justify-center text-[#FEE100] font-black text-xs font-sans">
-                  TX
-                </div>
+                <img
+                  src="/icon.svg"
+                  alt="TacticX"
+                  className="w-6 h-6 rounded-md shrink-0"
+                  width={24}
+                  height={24}
+                  crossOrigin="anonymous"
+                />
                 <span className="font-extrabold text-xs tracking-tight text-white font-sans">
                   TACTICX
-                  <span className="text-[10px] text-[#FEE100] font-sans font-semibold ml-1">
+                  <span className="text-[10px] text-[#C2FF38] font-sans font-semibold ml-1">
                     INTELLIGENCE
                   </span>
                 </span>
@@ -295,14 +300,14 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
                 <span className="font-bold text-xs text-white mt-1.5 truncate max-w-[120px]" title={homeTeamName}>
                   {homeTeamName}
                 </span>
-                <span className="text-[10px] font-mono text-[#FEE100] font-semibold mt-0.5">
+                <span className="text-[10px] font-mono text-[#C2FF38] font-semibold mt-0.5">
                   xG: {homeXg}
                 </span>
               </div>
 
               {/* Center VS & Kickoff */}
               <div className="col-span-1 flex flex-col items-center justify-center">
-                <span className="px-2 py-0.5 rounded bg-[#141417] border border-[#2A2A32] font-mono text-[10px] font-extrabold text-[#FEE100] tracking-wider">
+                <span className="px-2 py-0.5 rounded bg-[#141417] border border-[#2A2A32] font-mono text-[10px] font-extrabold text-[#C2FF38] tracking-wider">
                   VS
                 </span>
                 <span className="text-[9px] font-mono text-slate-400 mt-1 whitespace-nowrap">
@@ -328,7 +333,7 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
             {/* 1. Core 1X2 Mathematical Model Probability Bar */}
             <div className="bg-[#141417] p-3 rounded-xl border border-[#2A2A32] space-y-1.5">
               <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className="text-[#FEE100] font-bold">
+                <span className="text-[#C2FF38] font-bold">
                   {homeInitials} Win: {homeProb}% <span className="text-amber-400">(@{homeOdds})</span>
                 </span>
                 <span className="text-amber-300 font-bold">
@@ -341,7 +346,7 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
 
               {/* Tripartite Color Progress Bar */}
               <div className="h-2.5 w-full bg-[#1D1D22] rounded-full overflow-hidden flex gap-0.5">
-                <div className="bg-[#FEE100] h-full rounded-l-full" style={{ width: `${homeProb}%` }} />
+                <div className="bg-[#C2FF38] h-full rounded-l-full" style={{ width: `${homeProb}%` }} />
                 <div className="bg-amber-400 h-full" style={{ width: `${drawProb}%` }} />
                 <div className="bg-blue-500 h-full rounded-r-full" style={{ width: `${awayProb}%` }} />
               </div>
@@ -359,7 +364,7 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
                     <div
                       key={sc.score}
                       className={`flex-1 py-1 rounded text-center font-mono ${
-                        i === 0 ? 'bg-purple-950 border border-purple-700 text-white font-bold' : 'bg-[#0B0B0D] text-slate-300'
+                        i === 0 ? 'bg-purple-950 border border-purple-700 text-white font-bold' : 'bg-[#0B101C] text-slate-300'
                       }`}
                     >
                       <div className="text-xs font-bold">{sc.score}</div>
@@ -375,27 +380,27 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
                   <Goal className="w-3 h-3" /> Goals (Over / Under)
                 </span>
                 <div className="flex justify-between text-[11px] pt-0.5">
-                  <span className="text-slate-400">Over 1.5: <strong className="text-[#FEE100]">{over15Prob}%</strong></span>
+                  <span className="text-slate-400">Over 1.5: <strong className="text-[#C2FF38]">{over15Prob}%</strong></span>
                   <span className="text-slate-400">Over 2.5: <strong className="text-white">{over25Prob}%</strong></span>
                 </div>
                 <div className="flex justify-between text-[10px] text-slate-400">
                   <span>BTTS:</span>
-                  <span className="text-[#FEE100] font-bold">Yes {bttsYesProb}% / No {bttsNoProb}%</span>
+                  <span className="text-[#C2FF38] font-bold">Yes {bttsYesProb}% / No {bttsNoProb}%</span>
                 </div>
               </div>
             </div>
 
             {/* 3. In-Game Predicted Stats (Corners & Discipline) */}
             <div className="p-2.5 rounded-xl bg-[#141417] border border-[#2A2A32] grid grid-cols-3 gap-2 text-center text-xs font-mono">
-              <div className="p-1 rounded bg-[#0B0B0D] border border-[#2A2A32]">
+              <div className="p-1 rounded bg-[#0B101C] border border-[#2A2A32]">
                 <span className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
-                  <Flag className="w-2.5 h-2.5 text-[#FEE100]" /> Corners
+                  <Flag className="w-2.5 h-2.5 text-[#C2FF38]" /> Corners
                 </span>
-                <div className="font-extrabold text-sm text-[#FEE100] mt-0.5">~{cornersTot}</div>
+                <div className="font-extrabold text-sm text-[#C2FF38] mt-0.5">~{cornersTot}</div>
                 <div className="text-[9px] text-slate-400">{cornersH} - {cornersA}</div>
               </div>
 
-              <div className="p-1 rounded bg-[#0B0B0D] border border-[#2A2A32]">
+              <div className="p-1 rounded bg-[#0B101C] border border-[#2A2A32]">
                 <span className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
                   <CreditCard className="w-2.5 h-2.5 text-amber-400" /> Cards
                 </span>
@@ -403,7 +408,7 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
                 <div className="text-[9px] text-slate-400">Yellows total</div>
               </div>
 
-              <div className="p-1 rounded bg-[#0B0B0D] border border-[#2A2A32]">
+              <div className="p-1 rounded bg-[#0B101C] border border-[#2A2A32]">
                 <span className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
                   <Target className="w-2.5 h-2.5 text-blue-400" /> Target Shots
                 </span>
@@ -425,7 +430,7 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
             {/* Footer Cryptographic Cutoff Verification */}
             <div className="pt-2 border-t border-[#2A2A32] flex items-center justify-between text-[9px] font-mono text-slate-500">
               <div className="flex items-center gap-1 text-slate-400">
-                <Shield className="w-3 h-3 text-[#FEE100]" />
+                <Shield className="w-3 h-3 text-[#C2FF38]" />
                 <span>Pre-Match Cutoff Frozen</span>
               </div>
               <span>Phase 27 Canonical Verification</span>
@@ -438,7 +443,7 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
           <button
             onClick={handleDownload}
             disabled={isCapturing}
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#FEE100] hover:bg-[#e5c900] text-[#0B0B0D] font-mono text-xs font-semibold shadow-md transition-colors disabled:opacity-50"
+            className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#C2FF38] hover:bg-[#a8e62e] text-[#0B101C] font-mono text-xs font-semibold shadow-md transition-colors disabled:opacity-50"
           >
             <Download className="w-4 h-4" />
             <span>Download PNG</span>
@@ -449,7 +454,7 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
             disabled={isCapturing}
             className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1D1D22] hover:bg-slate-700 text-slate-200 font-mono text-xs font-semibold border border-[#2A2A32] transition-colors disabled:opacity-50"
           >
-            {copiedImage ? <Check className="w-4 h-4 text-[#FEE100]" /> : <Copy className="w-4 h-4" />}
+            {copiedImage ? <Check className="w-4 h-4 text-[#C2FF38]" /> : <Copy className="w-4 h-4" />}
             <span>{copiedImage ? 'Copied Image' : 'Copy Image'}</span>
           </button>
 
@@ -458,7 +463,7 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
             disabled={isCapturing}
             className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#141417] hover:bg-[#1D1D22] text-slate-300 font-mono text-xs font-semibold border border-[#2A2A32] transition-colors"
           >
-            <Share2 className="w-4 h-4 text-[#FEE100]" />
+            <Share2 className="w-4 h-4 text-[#C2FF38]" />
             <span>Share</span>
           </button>
         </div>
@@ -467,9 +472,9 @@ export const SharePredictionModal: React.FC<SharePredictionModalProps> = ({
           <span>Match Link:</span>
           <button
             onClick={handleCopyLink}
-            className="text-[#FEE100] hover:text-[#FEE100] flex items-center gap-1"
+            className="text-[#C2FF38] hover:text-[#C2FF38] flex items-center gap-1"
           >
-            {copiedLink ? <Check className="w-3 h-3 text-[#FEE100]" /> : <ExternalLink className="w-3 h-3" />}
+            {copiedLink ? <Check className="w-3 h-3 text-[#C2FF38]" /> : <ExternalLink className="w-3 h-3" />}
             <span>{copiedLink ? 'Link Copied!' : 'Copy Match Link'}</span>
           </button>
         </div>

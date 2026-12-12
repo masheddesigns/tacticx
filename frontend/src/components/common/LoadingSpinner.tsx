@@ -54,8 +54,8 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
         className={cn('inline-flex items-center gap-2.5 text-slate-400', className)}
       >
         <span className="relative flex h-4 w-4">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FEE100] opacity-50" />
-          <span className="relative inline-flex rounded-full h-4 w-4 border-2 border-[#FEE100] border-t-transparent animate-spin" />
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C2FF38] opacity-50" />
+          <span className="relative inline-flex rounded-full h-4 w-4 border-2 border-[#C2FF38] border-t-transparent animate-spin" />
         </span>
         {label && <span className="text-xs font-mono text-slate-400">{label}</span>}
       </div>
@@ -73,11 +73,11 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
     >
       {/* Tactical Pitch Radar + Orbiting Ball Animation */}
       <div className="relative w-20 h-20 flex items-center justify-center">
-        <div className="absolute inset-0 rounded-full border border-[#FEE100]/25 animate-ping [animation-duration:2.2s]" />
-        <div className="absolute inset-1.5 rounded-full border-2 border-dashed border-[#FEE100]/40 animate-spin [animation-duration:7s]" />
-        <div className="absolute inset-3.5 rounded-full border-2 border-t-[#FEE100] border-r-cyan-400/60 border-b-transparent border-l-transparent animate-spin [animation-duration:1.1s]" />
-        <div className="relative w-9 h-9 rounded-full bg-[#121923] border border-[#FEE100]/50 shadow-[0_0_20px_rgba(33,231,134,0.28)] flex items-center justify-center">
-          <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#FEE100]" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <div className="absolute inset-0 rounded-full border border-[#C2FF38]/25 animate-ping [animation-duration:2.2s]" />
+        <div className="absolute inset-1.5 rounded-full border-2 border-dashed border-[#C2FF38]/40 animate-spin [animation-duration:7s]" />
+        <div className="absolute inset-3.5 rounded-full border-2 border-t-[#C2FF38] border-r-cyan-400/60 border-b-transparent border-l-transparent animate-spin [animation-duration:1.1s]" />
+        <div className="relative w-9 h-9 rounded-full bg-[#121923] border border-[#C2FF38]/50 shadow-[0_0_20px_rgba(33,231,134,0.28)] flex items-center justify-center">
+          <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#C2FF38]" fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="12" cy="12" r="9" />
             <polygon points="12,7 15.8,9.8 14.3,14.2 9.7,14.2 8.2,9.8" fill="currentColor" fillOpacity="0.25" />
             <line x1="12" y1="3" x2="12" y2="7" />
@@ -93,10 +93,10 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
       <div className="w-full max-w-sm space-y-2">
         <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-sans font-semibold text-white">
           <span>{label}</span>
-          <span className="text-[11px] font-mono text-[#FEE100]">{elapsedSec}s</span>
+          <span className="text-[11px] font-mono text-[#C2FF38]">{elapsedSec}s</span>
         </div>
         <div className="h-1.5 w-full rounded-full bg-[#151c28] overflow-hidden border border-[#232b3d]">
-          <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-[#FEE100]/30 via-[#FEE100] to-cyan-400 animate-[pulse_1.4s_ease-in-out_infinite] translate-x-1/2" />
+          <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-[#C2FF38]/30 via-[#C2FF38] to-cyan-400 animate-[pulse_1.4s_ease-in-out_infinite] translate-x-1/2" />
         </div>
         {elapsedSec >= 3 && (
           <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono text-amber-300/90 pt-0.5">
@@ -112,7 +112,7 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
       {/* Rotating Fact Below Animation */}
       {showFact && (
         <div className="w-full rounded-xl border border-[#232b3d] bg-[#111622]/90 px-4 py-3 text-left shadow-lg">
-          <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#FEE100] mb-1">
+          <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#C2FF38] mb-1">
             <Sparkles className="w-3 h-3" />
             <span>Match Intelligence Fact</span>
           </div>

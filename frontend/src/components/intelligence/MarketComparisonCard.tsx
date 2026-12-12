@@ -34,7 +34,7 @@ export const MarketComparisonCard: React.FC<MarketComparisonCardProps> = ({
     <section aria-labelledby="market-comparison-heading" className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded bg-[#FEE100]/10 border border-[#FEE100]/20 text-[#FEE100]">
+          <div className="p-1.5 rounded bg-[#C2FF38]/10 border border-[#C2FF38]/20 text-[#C2FF38]">
             <Scale className="w-4 h-4" />
           </div>
           <div>

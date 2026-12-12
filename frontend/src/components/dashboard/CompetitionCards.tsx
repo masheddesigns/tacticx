@@ -32,7 +32,7 @@ export const CompetitionCards: React.FC<CompetitionCardsProps> = ({ competitions
         return (
           <div
             key={comp.code}
-            className="group rounded-2xl border border-[#2A2A32] bg-[#141417] p-5 flex flex-col justify-between hover:border-[#FEE100]/40 transition-all shadow-sm"
+            className="group rounded-2xl border border-[#2A2A32] bg-[#141417] p-5 flex flex-col justify-between hover:border-[#C2FF38]/40 transition-all shadow-sm"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -50,7 +50,7 @@ export const CompetitionCards: React.FC<CompetitionCardsProps> = ({ competitions
 
               {/* Bold KPI Tiles */}
               <div className="grid grid-cols-2 gap-2.5 mt-4">
-                <div className="p-3 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+                <div className="p-3 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-[#9ca3af] block">
                     Recorded
                   </span>
@@ -64,13 +64,13 @@ export const CompetitionCards: React.FC<CompetitionCardsProps> = ({ competitions
                   )}
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+                <div className="p-3 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
                   <span className="text-[10px] font-mono uppercase tracking-wider text-[#9ca3af] block">
                     Upcoming
                   </span>
                   <div
                     className={`text-xl font-black font-mono mt-0.5 ${
-                      comp.upcomingCount > 0 ? 'text-[#FEE100]' : 'text-zinc-500'
+                      comp.upcomingCount > 0 ? 'text-[#C2FF38]' : 'text-zinc-500'
                     }`}
                   >
                     {comp.upcomingCount}
@@ -87,9 +87,9 @@ export const CompetitionCards: React.FC<CompetitionCardsProps> = ({ competitions
                   <span>Season Coverage</span>
                   <span className="text-zinc-200 font-semibold">{finishedPct}% FT</span>
                 </div>
-                <div className="h-1.5 w-full rounded-full bg-[#0B0B0D] border border-[#2A2A32] overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-[#0B101C] border border-[#2A2A32] overflow-hidden">
                   <div
-                    className="h-full bg-[#FEE100] rounded-full transition-all"
+                    className="h-full bg-[#C2FF38] rounded-full transition-all"
                     style={{ width: `${finishedPct}%` }}
                   />
                 </div>
@@ -112,7 +112,7 @@ export const CompetitionCards: React.FC<CompetitionCardsProps> = ({ competitions
               </span>
               <Link
                 to={`/matches?league=${encodeURIComponent(comp.code)}`}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-sans font-bold bg-[#0B0B0D] text-[#FEE100] group-hover:bg-[#FEE100] group-hover:text-[#0B0B0D] border border-[#2A2A32] group-hover:border-[#FEE100] transition-all"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-sans font-bold bg-[#0B101C] text-[#C2FF38] group-hover:bg-[#C2FF38] group-hover:text-[#0B101C] border border-[#2A2A32] group-hover:border-[#C2FF38] transition-all"
               >
                 <span>Browse</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />

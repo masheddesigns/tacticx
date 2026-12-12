@@ -16,12 +16,15 @@ import {
   Globe,
   Flame,
   Calendar,
+  Moon,
   Sparkles,
+  Sun,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useReadyProbe, useUpcomingMatches } from '../../api/queries';
 import { API_BASE_URL } from '../../api/client';
 import { TimeZoneMonitor } from './TimeZoneMonitor';
+import { useTheme } from '../../context/ThemeContext';
 import {
   FootballIcon,
   CricketIcon,
@@ -30,6 +33,7 @@ import {
 } from '../ui/SportIcons';
 
 export const Navbar: React.FC = () => {
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const isCricket = location.pathname.startsWith('/cricket');
   const isBasketball = location.pathname.startsWith('/basketball');
@@ -138,106 +142,129 @@ export const Navbar: React.FC = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#2A2A32] bg-[#0B0B0D]/95 backdrop-blur-md">
-      {/* Row 1: Brand + Top-Level Sport Sections + Engine Status */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-14 items-center justify-between gap-4">
-          <div className="flex items-center gap-5">
-            <NavLink
-              to="/"
-              className="flex items-center gap-2.5 focus:outline-none focus:ring-1 focus:ring-[#FEE100] rounded-lg p-1"
-            >
-              <div className="w-8 h-8 rounded-lg bg-[#FEE100]/10 border border-[#FEE100]/30 flex items-center justify-center text-[#FEE100] font-bold text-base shadow-sm">
-                TX
-              </div>
-              <div className="flex flex-col">
-                <span className="font-bold text-sm tracking-tight text-white flex items-center gap-1.5 font-sans">
-                  TacticX
-                  <span className="hidden sm:inline-block text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-[#1D1D22] text-slate-400 font-medium border border-[#2A2A32]">
-                    v{appVersion}
-                  </span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-sans hidden sm:block">
-                  Multi-Sport Match Intelligence
-                </span>
-              </div>
-            </NavLink>
-
-            {/* Primary Sport Sections */}
-            <nav
-              className="flex items-center gap-1 sm:gap-1.5 pl-2 sm:pl-4 border-l border-[#2A2A32] overflow-x-auto no-scrollbar"
-              aria-label="Sport Sections"
-            >
-              <Link
+    <header className="sticky top-0 z-40 w-full border-b border-surface-border">
+      {/* Row 1: Squawka-style dark header (#0B101C) + Brand + Sport Sections + Engine Status + Theme Toggle */}
+      <div className="sq-navbar-row1 bg-[#0B101C] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex h-14 items-center justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-5 min-w-0 flex-1">
+              <NavLink
                 to="/"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
-                  !isCricket && !isBasketball && !isTennis
-                    ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
-                }`}
+                className="flex items-center gap-2.5 focus:outline-none focus:ring-1 focus:ring-brand-500 rounded-lg p-1"
               >
-                <FootballIcon className="w-3.5 h-3.5" />
-                <span>Football</span>
-              </Link>
+                <img
+                  src="/icon.svg"
+                  alt="TacticX"
+                  className="w-8 h-8 rounded-lg shadow-sm shrink-0"
+                  width={32}
+                  height={32}
+                />
+                <div className="flex flex-col">
+                  <span className="font-display font-extrabold text-base tracking-[-0.02em] text-white flex items-center gap-1.5 uppercase">
+                    TacticX
+                    <span className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1E222B] text-slate-300 font-medium border border-[#2A303C]">
+                      v{appVersion}
+                    </span>
+                  </span>
+                  <span className="text-[10px] text-slate-400 font-sans hidden sm:block">
+                    Multi-Sport Match Intelligence
+                  </span>
+                </div>
+              </NavLink>
 
-              <Link
-                to="/cricket"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
-                  isCricket
-                    ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
-                }`}
+              {/* Primary Sport Sections */}
+              <nav
+                className="flex items-center gap-1 sm:gap-1.5 pl-2 sm:pl-4 border-l border-[#2A303C] overflow-x-auto no-scrollbar min-w-0"
+                aria-label="Sport Sections"
               >
-                <CricketIcon className="w-3.5 h-3.5" />
-                <span>Cricket</span>
-              </Link>
+                <Link
+                  to="/"
+                  className={`sq-tab-text flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold font-sans whitespace-nowrap transition-all ${
+                    !isCricket && !isBasketball && !isTennis
+                      ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
+                      : 'text-slate-300 hover:text-white hover:bg-[#1E222B] border border-transparent'
+                  }`}
+                >
+                  <FootballIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Football</span>
+                </Link>
 
-              <Link
-                to="/basketball"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
-                  isBasketball
-                    ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
-                }`}
-              >
-                <BasketballIcon className="w-3.5 h-3.5" />
-                <span>Basketball</span>
-              </Link>
+                <Link
+                  to="/cricket"
+                  className={`sq-tab-text flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold font-sans whitespace-nowrap transition-all ${
+                    isCricket
+                      ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
+                      : 'text-slate-300 hover:text-white hover:bg-[#1E222B] border border-transparent'
+                  }`}
+                >
+                  <CricketIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Cricket</span>
+                </Link>
 
-              <Link
-                to="/tennis"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold font-sans transition-all ${
-                  isTennis
-                    ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-[#141417] border border-transparent'
-                }`}
-              >
-                <TennisIcon className="w-3.5 h-3.5" />
-                <span>Tennis</span>
-              </Link>
-            </nav>
-          </div>
+                <Link
+                  to="/basketball"
+                  className={`sq-tab-text flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold font-sans whitespace-nowrap transition-all ${
+                    isBasketball
+                      ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
+                      : 'text-slate-300 hover:text-white hover:bg-[#1E222B] border border-transparent'
+                  }`}
+                >
+                  <BasketballIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Basketball</span>
+                </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <TimeZoneMonitor />
-            <div className="sm:hidden flex items-center justify-center w-7 h-7 rounded-lg bg-[#141417] border border-[#2A2A32]" title={isHealthy ? 'Engine: Operational' : 'Engine: Degraded'}>
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isHealthy ? 'bg-[#FEE100] shadow-[0_0_8px_rgba(33,231,134,0.7)]' : 'bg-amber-400'
-                }`}
-                aria-hidden="true"
-              />
+                <Link
+                  to="/tennis"
+                  className={`sq-tab-text flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold font-sans whitespace-nowrap transition-all ${
+                    isTennis
+                      ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
+                      : 'text-slate-300 hover:text-white hover:bg-[#1E222B] border border-transparent'
+                  }`}
+                >
+                  <TennisIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>Tennis</span>
+                </Link>
+              </nav>
             </div>
-            <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#141417] border border-[#2A2A32] text-xs font-mono">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isHealthy ? 'bg-[#FEE100] shadow-[0_0_8px_rgba(33,231,134,0.7)]' : 'bg-amber-400'
-                }`}
-                aria-hidden="true"
-              />
-              <span className="text-[11px] text-slate-300">
-                Engine: {isHealthy ? 'Operational' : 'Degraded'}
-              </span>
+
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              <div className="hidden md:block">
+                <TimeZoneMonitor />
+              </div>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+                title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 px-2.5 py-1.5 rounded-lg bg-[#1E222B] border border-[#2A303C] text-xs font-semibold text-slate-200 hover:border-brand-500/60 transition-colors"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                ) : (
+                  <Moon className="w-3.5 h-3.5 text-brand-400" />
+                )}
+                <span className="hidden md:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+
+              <div className="sm:hidden flex items-center justify-center w-7 h-7 rounded-lg bg-[#1E222B] border border-[#2A303C]" title={isHealthy ? 'Engine: Operational' : 'Engine: Degraded'}>
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    isHealthy ? 'bg-emerald-500' : 'bg-amber-400'
+                  }`}
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#1E222B] border border-[#2A303C] text-xs font-mono">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    isHealthy ? 'bg-emerald-500' : 'bg-amber-400'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="text-[11px] text-slate-200">
+                  Engine: {isHealthy ? 'Operational' : 'Degraded'}
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -245,7 +272,7 @@ export const Navbar: React.FC = () => {
 
       {/* Row 2: Context-Aware Sub-Tabs for Active Sport (hidden on /releases) */}
       {!isReleases && (
-      <div className={`border-t border-[#1c212e] bg-[#0b0e14]/95 ${isCricket || isBasketball || isTennis ? 'block' : 'hidden md:block'}`}>
+      <div className={`border-t border-surface-border bg-surface-card/95 ${isCricket || isBasketball || isTennis ? 'block' : 'hidden md:block'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
             className="flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar"
@@ -261,7 +288,7 @@ export const Navbar: React.FC = () => {
                       to={tab.to}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                         tab.active
-                          ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
+                          ? 'bg-[#1D1D22] text-[#C2FF38] border border-[#2A2A32] font-semibold'
                           : 'text-slate-400 hover:text-white hover:bg-[#141417]'
                       }`}
                     >
@@ -318,7 +345,7 @@ export const Navbar: React.FC = () => {
                       to={tab.to}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                         tab.active
-                          ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
+                          ? 'bg-[#1D1D22] text-[#C2FF38] border border-[#2A2A32] font-semibold'
                           : 'text-slate-400 hover:text-white hover:bg-[#141417]'
                       }`}
                     >
@@ -345,7 +372,7 @@ export const Navbar: React.FC = () => {
                       to={tab.to}
                       className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                         tab.active
-                          ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
+                          ? 'bg-[#1D1D22] text-[#C2FF38] border border-[#2A2A32] font-semibold'
                           : 'text-slate-400 hover:text-white hover:bg-[#141417]'
                       }`}
                     >
@@ -367,7 +394,7 @@ export const Navbar: React.FC = () => {
                       className={({ isActive }) =>
                         `flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                           isActive
-                            ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
+                            ? 'bg-[#1D1D22] text-[#C2FF38] border border-[#2A2A32] font-semibold'
                             : 'text-slate-400 hover:text-white hover:bg-[#141417]'
                         }`
                       }
@@ -382,10 +409,10 @@ export const Navbar: React.FC = () => {
                   to="/matches?status=SCHEDULED"
                   className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap text-slate-400 hover:text-white hover:bg-[#141417] transition-colors"
                 >
-                  <Clock className="w-3.5 h-3.5 text-[#FEE100]" />
+                  <Clock className="w-3.5 h-3.5 text-[#C2FF38]" />
                   <span>Upcoming</span>
                   {upcomingCount > 0 && (
-                    <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded-full bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30 font-semibold">
+                    <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded-full bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/30 font-semibold">
                       {upcomingCount}
                     </span>
                   )}
@@ -403,8 +430,8 @@ export const Navbar: React.FC = () => {
                   to="/teams?view=rankings"
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                     location.pathname.startsWith('/teams') && searchParams.get('view') === 'rankings'
-                      ? 'bg-[#1D1D22] text-[#FEE100] border border-[#2A2A32] font-semibold'
-                      : 'text-cyan-300 hover:text-white hover:bg-[#141417]'
+                      ? 'bg-surface-cardMuted text-brand-500 border border-surface-border font-semibold'
+                      : 'text-cyan-700 dark:text-cyan-300 hover:text-slate-900 dark:hover:text-white hover:bg-surface-cardMuted'
                   }`}
                 >
                   <Globe className="w-3.5 h-3.5" />
@@ -444,7 +471,7 @@ export const Navbar: React.FC = () => {
                               onClick={() => setPlatformMenuOpen(false)}
                               className="flex items-start gap-2.5 px-3 py-2 text-xs text-slate-300 hover:bg-[#1D1D22] hover:text-white transition-colors"
                             >
-                              <Icon className="w-4 h-4 text-[#FEE100] mt-0.5 shrink-0" />
+                              <Icon className="w-4 h-4 text-[#C2FF38] mt-0.5 shrink-0" />
                               <div>
                                 <div className="font-medium text-white">{tool.label}</div>
                                 <div className="text-[10px] text-slate-400 font-sans">{tool.desc}</div>

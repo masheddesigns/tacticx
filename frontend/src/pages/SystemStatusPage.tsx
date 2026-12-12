@@ -44,7 +44,7 @@ export const SystemStatusPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-            <Server className="w-6 h-6 text-[#FEE100]" />
+            <Server className="w-6 h-6 text-[#C2FF38]" />
             <span>Sources & Provider Qualification Telemetry</span>
           </h1>
           <p className="text-xs text-slate-400 font-sans mt-1">
@@ -65,7 +65,7 @@ export const SystemStatusPage: React.FC = () => {
       <div className="p-4 rounded-xl border border-[#2A2A32] bg-[#141417] space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-mono font-semibold text-slate-300 flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#FEE100]" />
+            <Activity className="w-4 h-4 text-[#C2FF38]" />
             CORE ENGINE READINESS
           </span>
           <Badge variant={isEngineReady ? 'success' : 'warning'}>
@@ -76,11 +76,11 @@ export const SystemStatusPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
           <div className="p-3 rounded bg-[#141417] border border-[#2A2A32] flex items-center justify-between">
             <span className="text-slate-400">Database Connection:</span>
-            <span className="text-[#FEE100] font-semibold">{readyProbe?.checks?.database || 'OK'}</span>
+            <span className="text-[#C2FF38] font-semibold">{readyProbe?.checks?.database || 'OK'}</span>
           </div>
           <div className="p-3 rounded bg-[#141417] border border-[#2A2A32] flex items-center justify-between">
             <span className="text-slate-400">Cache Subsystem:</span>
-            <span className="text-[#FEE100] font-semibold">{readyProbe?.checks?.cache || 'OK'}</span>
+            <span className="text-[#C2FF38] font-semibold">{readyProbe?.checks?.cache || 'OK'}</span>
           </div>
         </div>
       </div>
@@ -95,7 +95,7 @@ export const SystemStatusPage: React.FC = () => {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-100 flex items-center gap-2">
-            <Globe className="w-4 h-4 text-[#FEE100]" />
+            <Globe className="w-4 h-4 text-[#C2FF38]" />
             <span>Controlled Current-Season Competition Activation</span>
           </h2>
           <span className="text-xs font-mono text-slate-400">
@@ -112,7 +112,7 @@ export const SystemStatusPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono border-collapse" aria-label="Current Season Readiness">
                 <thead>
-                  <tr className="border-b border-[#2A2A32] bg-[#0B0B0D] text-slate-400">
+                  <tr className="border-b border-[#2A2A32] bg-[#0B101C] text-slate-400">
                     <th className="p-2.5 text-left font-medium">Competition</th>
                     <th className="p-2.5 text-left font-medium">Candidate Provider</th>
                     <th className="p-2.5 text-center font-medium">Activation Status</th>
@@ -145,7 +145,7 @@ export const SystemStatusPage: React.FC = () => {
                           {item.fixture_count !== null && item.fixture_count !== undefined ? item.fixture_count : 'N/A'}
                         </td>
                         <td className="p-2.5 text-center">
-                          <span className={isEligible ? 'text-[#FEE100] font-bold' : 'text-slate-400'}>
+                          <span className={isEligible ? 'text-[#C2FF38] font-bold' : 'text-slate-400'}>
                             {isEligible ? 'YES' : 'NO'}
                           </span>
                         </td>
@@ -166,7 +166,7 @@ export const SystemStatusPage: React.FC = () => {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-100 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#FEE100]" />
+            <ShieldCheck className="w-4 h-4 text-[#C2FF38]" />
             <span>Pre-Match Data Quality & Readiness Gate Summary</span>
           </h2>
           <span className="text-xs font-mono text-slate-400">
@@ -198,25 +198,25 @@ export const SystemStatusPage: React.FC = () => {
             </div>
             <div className="p-3 rounded bg-[#141417] border border-[#2A2A32]">
               <span className="text-slate-400 block text-[10px]">Reconciled (G1+G2)</span>
-              <span className="text-base font-bold text-[#FEE100] mt-1 block">
+              <span className="text-base font-bold text-[#C2FF38] mt-1 block">
                 {preMatchSummary?.reconciled_count ?? 0}
               </span>
             </div>
             <div className="p-3 rounded bg-[#141417] border border-[#2A2A32]">
               <span className="text-slate-400 block text-[10px]">Temporal Valid (G3)</span>
-              <span className="text-base font-bold text-[#FEE100] mt-1 block">
+              <span className="text-base font-bold text-[#C2FF38] mt-1 block">
                 {preMatchSummary?.temporally_valid_count ?? 0}
               </span>
             </div>
             <div className="p-3 rounded bg-[#141417] border border-[#2A2A32]">
               <span className="text-slate-400 block text-[10px]">Quality Passed (G4)</span>
-              <span className="text-base font-bold text-[#FEE100] mt-1 block">
+              <span className="text-base font-bold text-[#C2FF38] mt-1 block">
                 {preMatchSummary?.quality_passed_count ?? 0}
               </span>
             </div>
             <div className="p-3 rounded bg-[#141417] border border-[#2A2A32]">
               <span className="text-slate-400 block text-[10px]">Prediction Ready</span>
-              <span className="text-base font-bold text-[#FEE100] mt-1 block">
+              <span className="text-base font-bold text-[#C2FF38] mt-1 block">
                 {preMatchSummary?.prediction_ready_count ?? 0}
               </span>
             </div>
@@ -257,7 +257,7 @@ export const SystemStatusPage: React.FC = () => {
                   const isQual = state === 'QUALIFIED';
                   const isDegraded = state === 'DEGRADED';
                   const stateColor = isActive
-                    ? 'text-[#FEE100] border-[#FEE100]/30'
+                    ? 'text-[#C2FF38] border-[#C2FF38]/30'
                     : isQual
                     ? 'text-blue-400 border-blue-800'
                     : isDegraded
@@ -338,7 +338,7 @@ export const SystemStatusPage: React.FC = () => {
 
                   <div className="flex justify-between py-1 border-b border-[#2A2A32]">
                     <span className="text-slate-400">Quota Remaining:</span>
-                    <span className="text-[#FEE100]">
+                    <span className="text-[#C2FF38]">
                       {health.quota_remaining !== null && health.quota_remaining !== undefined
                         ? health.quota_remaining
                         : 'Unlimited / Local'}
@@ -383,7 +383,7 @@ export const SystemStatusPage: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono border-collapse" aria-label="Acquisition Runs">
                 <thead>
-                  <tr className="border-b border-[#2A2A32] bg-[#0B0B0D] text-slate-400">
+                  <tr className="border-b border-[#2A2A32] bg-[#0B101C] text-slate-400">
                     <th className="p-2.5 text-left font-medium">Run ID</th>
                     <th className="p-2.5 text-left font-medium">Source</th>
                     <th className="p-2.5 text-left font-medium">Job</th>
@@ -414,7 +414,7 @@ export const SystemStatusPage: React.FC = () => {
                         </Badge>
                       </td>
                       <td className="p-2.5 text-right text-slate-300">{r.records_seen ?? 0}</td>
-                      <td className="p-2.5 text-right text-[#FEE100]">{r.records_created ?? 0}</td>
+                      <td className="p-2.5 text-right text-[#C2FF38]">{r.records_created ?? 0}</td>
                       <td className="p-2.5 text-right text-slate-300">{r.records_updated ?? 0}</td>
                     </tr>
                   ))}

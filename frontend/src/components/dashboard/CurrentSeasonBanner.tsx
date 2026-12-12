@@ -40,16 +40,16 @@ export const CurrentSeasonBanner: React.FC<CurrentSeasonBannerProps> = ({
   return (
     <section
       aria-labelledby="current-season-notice-title"
-      className={`rounded-xl border ${anyActive ? 'border-[#FEE100]/40 bg-gradient-to-br from-emerald-950/30 via-slate-900/60 to-slate-900/80' : 'border-amber-800/40 bg-gradient-to-br from-amber-950/30 via-slate-900/60 to-slate-900/80'} p-5 shadow-lg backdrop-blur-sm`}
+      className={`rounded-xl border ${anyActive ? 'border-[#C2FF38]/40 bg-gradient-to-br from-emerald-950/30 via-slate-900/60 to-slate-900/80' : 'border-amber-800/40 bg-gradient-to-br from-amber-950/30 via-slate-900/60 to-slate-900/80'} p-5 shadow-lg backdrop-blur-sm`}
     >
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <div className={`p-2 rounded-lg ${anyActive ? 'bg-[#FEE100]/10 border-[#FEE100]/20 text-[#FEE100]' : 'bg-amber-500/10 border-amber-500/20 text-amber-400'} border mt-0.5 shrink-0`}>
+          <div className={`p-2 rounded-lg ${anyActive ? 'bg-[#C2FF38]/10 border-[#C2FF38]/20 text-[#C2FF38]' : 'bg-amber-500/10 border-amber-500/20 text-amber-400'} border mt-0.5 shrink-0`}>
             {anyActive ? <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> : <ShieldOff className="w-5 h-5" aria-hidden="true" />}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className={`text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded ${anyActive ? 'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/30' : 'bg-amber-950 text-amber-400 border-amber-800/60'} border`}>
+              <span className={`text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded ${anyActive ? 'bg-[#C2FF38]/10 text-[#C2FF38] border-[#C2FF38]/30' : 'bg-amber-950 text-amber-400 border-amber-800/60'} border`}>
                 Data Transparency
               </span>
               <span className="text-xs font-mono text-slate-400">Season: {currentSeason}</span>
@@ -88,7 +88,7 @@ export const CurrentSeasonBanner: React.FC<CurrentSeasonBannerProps> = ({
           let coverageText = isMeasurable ? 'Coverage: 0.0%' : 'N/A - Provider Unavailable';
 
           if (status === 'ACTIVE') {
-            badgeColor = 'text-[#FEE100] border-[#FEE100]/30 bg-[#FEE100]/10';
+            badgeColor = 'text-[#C2FF38] border-[#C2FF38]/30 bg-[#C2FF38]/10';
             statusLabel = 'Active';
             coverageText = `${fixtureCount} fixtures active`;
           } else if (status === 'QUALIFIED') {
@@ -110,7 +110,7 @@ export const CurrentSeasonBanner: React.FC<CurrentSeasonBannerProps> = ({
             <div key={code} className="p-2.5 rounded bg-[#141417] border border-[#2A2A32] flex flex-col justify-between">
               <div>
                 <span className="text-[11px] font-mono text-slate-400 block">{code.replace('_', ' ')}</span>
-                <span className={`text-sm font-mono font-bold ${status === 'ACTIVE' ? 'text-[#FEE100]' : 'text-amber-400'} mt-0.5 block`}>
+                <span className={`text-sm font-mono font-bold ${status === 'ACTIVE' ? 'text-[#C2FF38]' : 'text-amber-400'} mt-0.5 block`}>
                   {fixtureCount} fixtures
                 </span>
               </div>

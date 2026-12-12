@@ -109,7 +109,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
     return (
       <div
         key={p.event_id}
-        className="rounded-xl border border-[#2A2A32] bg-[#0B0B0D] hover:border-[#3A3A45] p-3.5 space-y-2.5 transition-colors"
+        className="rounded-xl border border-[#2A2A32] bg-[#0B101C] hover:border-[#3A3A45] p-3.5 space-y-2.5 transition-colors"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
@@ -124,7 +124,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
               LIVE
             </span>
           ) : isWon ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/30 shrink-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/30 shrink-0">
               <CheckCircle2 className="w-3 h-3" />
               WON
             </span>
@@ -143,17 +143,17 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
         <div className="flex items-center justify-between gap-2">
           <Link
             to={`/cricket/matches/${p.event_id}`}
-            className="text-sm font-semibold text-white hover:text-[#FEE100] truncate transition-colors"
+            className="text-sm font-semibold text-white hover:text-[#C2FF38] truncate transition-colors"
           >
             {p.fixture}
           </Link>
-          <span className="text-xs font-mono font-bold text-[#FEE100] bg-[#141417] px-2 py-0.5 rounded border border-[#2A2A32] shrink-0">@{p.odds.toFixed(2)}</span>
+          <span className="text-xs font-mono font-bold text-[#C2FF38] bg-[#141417] px-2 py-0.5 rounded border border-[#2A2A32] shrink-0">@{p.odds.toFixed(2)}</span>
         </div>
 
         <div className="flex items-center justify-between gap-2 rounded-lg bg-[#141417] border border-[#2A2A32] px-3 py-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="w-3.5 h-3.5 text-[#FEE100] shrink-0" />
-            <span className="text-xs font-semibold text-[#FEE100] truncate">{p.pick}</span>
+            <Sparkles className="w-3.5 h-3.5 text-[#C2FF38] shrink-0" />
+            <span className="text-xs font-semibold text-[#C2FF38] truncate">{p.pick}</span>
           </div>
           <span className="text-xs font-bold text-white tabular-nums shrink-0">
             {p.probability}%
@@ -184,8 +184,8 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                 }
                 className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
                   hasLeg(`cricket-${p.event_id}`)
-                    ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100]'
-                    : 'bg-[#141417] text-zinc-200 border-[#2A2A32] hover:border-[#FEE100]/50 hover:text-white'
+                    ? 'bg-[#C2FF38] text-[#0B101C] border-[#C2FF38]'
+                    : 'bg-[#141417] text-zinc-200 border-[#2A2A32] hover:border-[#C2FF38]/50 hover:text-white'
                 }`}
               >
                 {hasLeg(`cricket-${p.event_id}`) ? (
@@ -216,7 +216,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-[#FEE100]" />
+            <Trophy className="w-4 h-4 text-[#C2FF38]" />
             <h2 className="text-base font-bold text-white">
               Cricket Live Predictions, Betting Slips &amp; Outcomes
             </h2>
@@ -228,16 +228,16 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
 
         {summary && (
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-zinc-300">
-              Live Edges: <strong className="text-[#FEE100]">{summary.live_edges}</strong>
+            <span className="px-2.5 py-1 rounded-lg bg-[#0B101C] border border-[#2A2A32] text-zinc-300">
+              Live Edges: <strong className="text-[#C2FF38]">{summary.live_edges}</strong>
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-zinc-300">
+            <span className="px-2.5 py-1 rounded-lg bg-[#0B101C] border border-[#2A2A32] text-zinc-300">
               Slips: <strong className="text-white">{summary.slips_count}</strong>
             </span>
             {summary.settled_count > 0 && (
-              <span className="px-2.5 py-1 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-zinc-300">
+              <span className="px-2.5 py-1 rounded-lg bg-[#0B101C] border border-[#2A2A32] text-zinc-300">
                 Track Record:{' '}
-                <strong className="text-[#FEE100]">
+                <strong className="text-[#C2FF38]">
                   {summary.win_rate_pct}% ({summary.won_count}/{summary.settled_count})
                 </strong>
               </span>
@@ -247,13 +247,13 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
       </div>
 
       {/* Sub-Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#0B0B0D] p-1 border border-[#2A2A32]">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#0B101C] p-1 border border-[#2A2A32]">
         <button
           type="button"
           onClick={() => setActiveTab('slips')}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
             activeTab === 'slips'
-              ? 'bg-[#FEE100] text-[#0B0B0D]'
+              ? 'bg-[#C2FF38] text-[#0B101C]'
               : 'text-slate-400 hover:text-white'
           }`}
         >
@@ -266,7 +266,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
           onClick={() => setActiveTab('live')}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
             activeTab === 'live'
-              ? 'bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/35'
+              ? 'bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/35'
               : 'text-slate-400 hover:text-white'
           }`}
         >
@@ -311,13 +311,13 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
           {curatedWithLive.map((slip) => (
             <div
               key={slip.id || slip.title}
-              className="rounded-2xl border border-[#2A2A32] bg-[#0B0B0D] overflow-hidden flex flex-col justify-between shadow-lg"
+              className="rounded-2xl border border-[#2A2A32] bg-[#0B101C] overflow-hidden flex flex-col justify-between shadow-lg"
             >
               <div>
                 <div className="px-4 py-3 bg-[#141417] border-b border-[#2A2A32] flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-[#FEE100] text-[#0B0B0D]">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-[#C2FF38] text-[#0B101C]">
                         {slip.badge}
                       </span>
                       <span className="text-[10px] font-mono text-[#9ca3af]">
@@ -341,14 +341,14 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                       <Link
                         key={i}
                         to={`/cricket/matches/${leg.match_id}`}
-                        className="flex items-center justify-between gap-2 rounded-xl bg-[#141417] border border-[#2A2A32] hover:border-[#FEE100]/50 transition-colors px-3 py-2 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-xl bg-[#141417] border border-[#2A2A32] hover:border-[#C2FF38]/50 transition-colors px-3 py-2 text-xs"
                       >
                         <div className="min-w-0">
                           <div className="font-semibold text-zinc-100 truncate">{leg.fixture}</div>
                           <div className="text-[10px] text-[#9ca3af] truncate">{leg.league}</div>
                         </div>
                         <div className="text-right shrink-0">
-                          <div className="font-bold text-[#FEE100]">{leg.pick}</div>
+                          <div className="font-bold text-[#C2FF38]">{leg.pick}</div>
                           <div className="text-[10px] font-mono text-[#9ca3af]">
                             @{leg.odds.toFixed(2)} · {Math.round(leg.probability * 100)}%
                           </div>
@@ -364,7 +364,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-[10px] text-[#9ca3af] font-mono uppercase">Total Odds</div>
-                    <div className="text-lg font-black font-mono text-[#FEE100] tabular-nums">
+                    <div className="text-lg font-black font-mono text-[#C2FF38] tabular-nums">
                       {slip.total_odds.toFixed(2)}x
                     </div>
                   </div>
@@ -373,9 +373,9 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                       <span className="text-[#9ca3af]">Win %</span>
                       <span className="font-bold text-white">{slip.win_probability}%</span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-[#0B0B0D] overflow-hidden border border-[#2A2A32]">
+                    <div className="h-1.5 w-full rounded-full bg-[#0B101C] overflow-hidden border border-[#2A2A32]">
                       <div
-                        className="h-full bg-[#FEE100] rounded-full"
+                        className="h-full bg-[#C2FF38] rounded-full"
                         style={{ width: `${Math.min(100, Math.max(4, slip.win_probability))}%` }}
                       />
                     </div>
@@ -383,7 +383,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-[#FEE100]">
+                  <span className="text-[11px] font-mono text-[#C2FF38]">
                     {slip.ev_edge || `10u -> ${(slip.total_odds * 10).toFixed(1)}u`}
                   </span>
                   <div className="flex items-center gap-2">
@@ -394,7 +394,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                     >
                       {copiedId === (slip.id || slip.title) ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-[#FEE100]" />
+                          <Check className="w-3.5 h-3.5 text-[#C2FF38]" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -407,7 +407,7 @@ export const CricketSlipsSection: React.FC<CricketSlipsSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => setShareSlip(slip)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900] transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#C2FF38] text-[#0B101C] hover:bg-[#a8e62e] transition-colors"
                     >
                       <Share2 className="w-3.5 h-3.5" />
                       <span>Share &amp; Image</span>

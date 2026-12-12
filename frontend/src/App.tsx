@@ -9,6 +9,7 @@ import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { DashboardPage } from './pages/DashboardPage';
 import { SlipBuilderProvider } from './context/SlipBuilderContext';
 import { TimeZoneProvider } from './context/TimeZoneContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { SlipBuilderDrawer } from './components/sports/SlipBuilderDrawer';
 
 const MatchExplorerPage = lazy(() =>
@@ -78,11 +79,12 @@ const queryClient = new QueryClient({
 export const App: React.FC = () => {
   return (
     <ApplicationErrorBoundary>
+      <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <TimeZoneProvider>
         <SlipBuilderProvider>
         <BrowserRouter>
-          <div className="flex flex-col min-h-screen bg-[#0B0B0D] text-slate-100 font-sans selection:bg-[#FEE100]/20 selection:text-[#FEE100]">
+          <div className="flex flex-col min-h-screen bg-surface-base text-slate-900 dark:text-slate-100 font-sans selection:bg-brand-500/20 selection:text-brand-500">
             <Navbar />
             <main className="flex-1 pb-20 md:pb-0">
               <Suspense
@@ -125,6 +127,7 @@ export const App: React.FC = () => {
         </SlipBuilderProvider>
         </TimeZoneProvider>
       </QueryClientProvider>
+      </ThemeProvider>
     </ApplicationErrorBoundary>
   );
 };

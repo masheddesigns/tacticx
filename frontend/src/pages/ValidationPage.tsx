@@ -10,7 +10,7 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 
 const RULE_TONE: Record<string, string> = {
-  PASS: 'text-[#FEE100]',
+  PASS: 'text-[#C2FF38]',
   BLOCKED: 'text-red-400',
   INSUFFICIENT_DATA: 'text-amber-400',
   INCONCLUSIVE: 'text-slate-300',
@@ -44,7 +44,7 @@ export const ValidationPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-[#FEE100]" />
+            <ShieldCheck className="w-6 h-6 text-[#C2FF38]" />
             <span>Candidate Validation</span>
           </h1>
           <p className="text-xs text-slate-400 font-sans mt-1">
@@ -70,7 +70,7 @@ export const ValidationPage: React.FC = () => {
 
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-slate-100">Current Champion</h2>
-        <div className="p-4 rounded-xl border border-[#FEE100]/20 bg-[#141417] text-xs font-mono text-slate-200">
+        <div className="p-4 rounded-xl border border-[#C2FF38]/20 bg-[#141417] text-xs font-mono text-slate-200">
           ensemble_v1-elo+poisson · validations: {status?.validation_count ?? 0} · config:{' '}
           {config?.config_id}@v{config?.config_version}
         </div>

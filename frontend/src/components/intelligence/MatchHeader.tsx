@@ -28,7 +28,7 @@ const getTeamColorStyle = (name?: string | null): string => {
   const colors = [
     'bg-red-950/90 text-red-300 border-red-700/80',
     'bg-blue-950/90 text-blue-300 border-blue-700/80',
-    'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/30',
+    'bg-[#C2FF38]/10 text-[#C2FF38] border-[#C2FF38]/30',
     'bg-amber-950/90 text-amber-300 border-amber-700/80',
     'bg-purple-950/90 text-[#3b82f6] border-purple-700/80',
     'bg-cyan-950/90 text-cyan-300 border-cyan-700/80',
@@ -72,7 +72,7 @@ export const MatchHeader: React.FC<MatchHeaderProps> = ({ match, cutoff, onShare
           {onShare && (
             <button
               onClick={onShare}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#FEE100]/10 hover:bg-[#FEE100] text-[#FEE100] hover:text-[#0B0B0D] border border-[#FEE100]/30 transition-all shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#C2FF38]/10 hover:bg-[#C2FF38] text-[#C2FF38] hover:text-[#0B101C] border border-[#C2FF38]/30 transition-all shadow-sm"
               title="Share Match Prediction Snapshot"
             >
               <Share2 className="w-3.5 h-3.5" />
@@ -127,14 +127,14 @@ export const MatchHeader: React.FC<MatchHeaderProps> = ({ match, cutoff, onShare
             </div>
           ) : isFinished ? (
             <div className="text-center space-y-1">
-              <span className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#0B0B0D] border border-[#2A2A32]">
+              <span className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-[#0B101C] border border-[#2A2A32]">
                 Full Time
               </span>
               <div className="text-[11px] font-mono text-slate-400">{kickoff.date}</div>
             </div>
           ) : (
             <div className="text-center space-y-1">
-              <span className="text-xs font-mono font-bold text-[#FEE100] uppercase tracking-widest px-3 py-1 rounded-md bg-[#0B0B0D] border border-[#2A2A32]">
+              <span className="text-xs font-mono font-bold text-[#C2FF38] uppercase tracking-widest px-3 py-1 rounded-md bg-[#0B101C] border border-[#2A2A32]">
                 VS
               </span>
               <div className="text-xs font-mono text-slate-300 font-semibold">{kickoff.time}</div>
@@ -183,7 +183,7 @@ export const MatchHeader: React.FC<MatchHeaderProps> = ({ match, cutoff, onShare
 
         {cutoff?.cutoff && (
           <div className="flex items-center gap-1.5 text-slate-300 bg-[#141417] px-2.5 py-1 rounded-lg border border-[#2A2A32]">
-            <Shield className="w-3.5 h-3.5 text-[#FEE100]" />
+            <Shield className="w-3.5 h-3.5 text-[#C2FF38]" />
             <span>Snapshot Cutoff: {cutoff.cutoff}</span>
           </div>
         )}

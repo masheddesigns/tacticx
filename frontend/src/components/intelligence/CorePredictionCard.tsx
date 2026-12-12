@@ -23,7 +23,7 @@ export const CorePredictionCard: React.FC<CorePredictionCardProps> = ({
     <section aria-labelledby="core-prediction-heading" className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded bg-[#FEE100]/10 border border-[#FEE100]/20 text-[#FEE100]">
+          <div className="p-1.5 rounded bg-[#C2FF38]/10 border border-[#C2FF38]/20 text-[#C2FF38]">
             <Percent className="w-4 h-4" />
           </div>
           <div>
@@ -89,7 +89,7 @@ export const CorePredictionCard: React.FC<CorePredictionCardProps> = ({
             prob: prediction.away,
             showLogo: true,
             teamName: awayTeamName,
-            accentText: 'text-[#FEE100]',
+            accentText: 'text-[#C2FF38]',
           },
         ];
 
@@ -102,8 +102,8 @@ export const CorePredictionCard: React.FC<CorePredictionCardProps> = ({
                   key={o.key}
                   className={`p-4 rounded-xl text-center flex flex-col justify-between transition-all ${
                     isFavorite
-                      ? 'bg-[#FEE100]/[0.06] border border-[#FEE100]/50 shadow-sm'
-                      : 'bg-[#0B0B0D]/80 border border-[#2A2A32] hover:border-[#3A3A45]'
+                      ? 'bg-[#C2FF38]/[0.06] border border-[#C2FF38]/50 shadow-sm'
+                      : 'bg-[#0B101C]/80 border border-[#2A2A32] hover:border-[#3A3A45]'
                   }`}
                 >
                   <div>
@@ -123,7 +123,7 @@ export const CorePredictionCard: React.FC<CorePredictionCardProps> = ({
                       <span className="text-[10px] font-mono text-[#9ca3af]">ODDS</span>
                       <span
                         className={`text-xs font-mono font-bold ${
-                          isFavorite ? 'text-[#FEE100]' : 'text-zinc-100'
+                          isFavorite ? 'text-[#C2FF38]' : 'text-zinc-100'
                         }`}
                       >
                         {formatDecimalOdds(o.prob, true)}

@@ -26,7 +26,7 @@ const getTeamColorStyle = (name?: string | null): string => {
   const colors = [
     'bg-red-950/80 text-red-300 border-red-800/60',
     'bg-blue-950/80 text-blue-300 border-blue-800/60',
-    'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/30',
+    'bg-[#C2FF38]/10 text-[#C2FF38] border-[#C2FF38]/30',
     'bg-amber-950/80 text-amber-300 border-amber-800/60',
     'bg-purple-950/80 text-[#3b82f6] border-purple-800/60',
     'bg-cyan-950/80 text-cyan-300 border-cyan-800/60',
@@ -73,109 +73,110 @@ export const MatchRow: React.FC<MatchRowProps> = ({ match, timeZone = getSavedTi
 
   return (
     <div
-      className={`group flex flex-col sm:flex-row items-stretch sm:items-center justify-between p-3.5 sm:px-4 sm:py-3.5 bg-[#141417] hover:bg-[#1D1D22]/80 border-b border-[#2A2A32] transition-colors gap-3 ${
-        isLive ? 'border-l-2 border-l-[#ff4b4b] bg-[#ff4b4b]/[0.03]' : ''
+      className={`group flex flex-col sm:flex-row items-stretch sm:items-center justify-between px-3.5 sm:px-4 py-2.5 bg-surface-card hover:bg-surface-cardMuted/60 border-b border-surface-border transition-colors gap-2.5 sm:gap-4 ${
+        isLive ? 'border-l-2 border-l-rose-500 bg-rose-500/[0.03]' : ''
       }`}
     >
-      {/* Left: FotMob Status & Kickoff Time Column */}
+      {/* Left: Compact Kickoff Time / Live Status */}
       <div className="flex items-center gap-3 shrink-0">
-        <div className="flex flex-col items-center justify-center w-16 text-center">
+        <div className="flex sm:flex-col items-center justify-between sm:justify-center w-full sm:w-14 text-center gap-2 sm:gap-0.5">
           {isLive ? (
-            <div className="flex flex-col items-center">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold font-mono text-[#ff4b4b] bg-[#ff4b4b]/10 border border-[#ff4b4b]/30 px-2 py-0.5 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#ff4b4b] animate-ping inline-block" />
-                {match.minute ? `${match.minute}'` : 'LIVE'}
-              </span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold font-mono text-rose-600 dark:text-rose-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping inline-block" />
+              {match.minute ? `${match.minute}'` : 'LIVE'}
               <span className="sr-only">LIVE</span>
-            </div>
+            </span>
           ) : (
-            <Badge variant={getStatusBadgeVariant(match.status)} size="sm">
-              {match.status}
-            </Badge>
+            <span className="text-[11px] font-mono tabular-nums font-semibold text-slate-600 dark:text-slate-300">
+              {kickoff.time}
+            </span>
           )}
 
-          <div className="text-[10px] font-mono text-slate-400 mt-1 flex items-center gap-0.5">
-            <Clock className="w-2.5 h-2.5 text-slate-500" />
-            <span>{kickoff.time}</span>
-          </div>
+          <span className="text-[10px] font-sans font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            {isLive ? kickoff.time : isFinished ? 'FINISHED' : match.status === 'SCHEDULED' ? 'PRE' : match.status}
+          </span>
         </div>
 
-        <div className="h-8 w-px bg-[#2A2A32] hidden sm:block" />
+        <div className="h-7 w-px bg-surface-border hidden sm:block" />
       </div>
 
-      {/* Center: FotMob Teams and Score */}
+      {/* Center: Clean Teams + Inline Score / VS */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between sm:justify-start gap-4">
-          {/* Teams Stack / Side-by-side Layout */}
-          <div className="flex-1 min-w-0 space-y-1.5">
-            {/* Home Team */}
-            <div className="flex items-center gap-2.5">
-              <TeamLogo teamName={match.home_team_name} logoUrl={match.home_team_logo} size="md" />
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex items-center gap-2">
+              <TeamLogo teamName={match.home_team_name} logoUrl={match.home_team_logo} size="sm" />
               <TeamLink
                 teamId={match.home_team_id}
                 teamName={match.home_team_name || 'Home Team'}
-                className={`truncate text-xs sm:text-sm font-sans ${
-                  isHomeWinner ? 'font-bold text-white' : isFinished ? 'text-slate-300 font-medium' : 'text-slate-100 font-medium'
+                className={`truncate text-xs sm:text-[13px] font-sans ${
+                  isHomeWinner
+                    ? 'font-bold text-slate-900 dark:text-white'
+                    : isFinished
+                    ? 'text-slate-600 dark:text-slate-300 font-medium'
+                    : 'text-slate-900 dark:text-slate-100 font-medium'
                 }`}
               />
             </div>
 
-            {/* Away Team */}
-            <div className="flex items-center gap-2.5">
-              <TeamLogo teamName={match.away_team_name} logoUrl={match.away_team_logo} size="md" />
+            <div className="flex items-center gap-2">
+              <TeamLogo teamName={match.away_team_name} logoUrl={match.away_team_logo} size="sm" />
               <TeamLink
                 teamId={match.away_team_id}
                 teamName={match.away_team_name || 'Away Team'}
-                className={`truncate text-xs sm:text-sm font-sans ${
-                  isAwayWinner ? 'font-bold text-white' : isFinished ? 'text-slate-300 font-medium' : 'text-slate-100 font-medium'
+                className={`truncate text-xs sm:text-[13px] font-sans ${
+                  isAwayWinner
+                    ? 'font-bold text-slate-900 dark:text-white'
+                    : isFinished
+                    ? 'text-slate-600 dark:text-slate-300 font-medium'
+                    : 'text-slate-900 dark:text-slate-100 font-medium'
                 }`}
               />
             </div>
           </div>
 
-          {/* Parimatch Score Box */}
-          <div className="shrink-0 flex flex-col items-center justify-center px-2 sm:px-3">
+          {/* Inline Score or VS (No Nested Box) */}
+          <div className="shrink-0 flex items-center justify-end min-w-[52px]">
             {hasScore ? (
               <span
-                className={`min-w-[64px] text-center px-2.5 py-1.5 rounded-xl bg-[#0B0B0D] border font-mono text-sm sm:text-base font-bold tracking-wider shadow-inner ${
+                className={`font-mono tabular-nums text-sm sm:text-base font-bold tracking-tight ${
                   isLive
-                    ? 'border-[#ff4b4b]/40 text-[#FEE100]'
-                    : 'border-[#2A2A32] text-white'
+                    ? 'text-rose-600 dark:text-[#C2FF38]'
+                    : 'text-slate-900 dark:text-white'
                 }`}
               >
                 {match.home_score} - {match.away_score}
               </span>
             ) : (
-              <span className="min-w-[52px] text-center text-xs text-[#9ca3af] font-mono font-semibold px-2.5 py-1.5 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
-                VS
+              <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono font-semibold uppercase">
+                vs
               </span>
             )}
           </div>
         </div>
       </div>
 
-      {/* Right: Intel Pill & Analyze Link */}
-      <div className="flex items-center gap-3 justify-between sm:justify-end shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#2A2A32]">
-        <div className="flex items-center gap-2">
-          {match.prediction_eligible !== false ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-[#FEE100] bg-[#FEE100]/10 border border-[#FEE100]/25 px-2.5 py-1 rounded-lg">
-              <CheckCircle2 className="w-3 h-3" />
-              Intelligence Ready
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] font-sans text-[#9ca3af] bg-[#1D1D22] px-2.5 py-1 rounded-lg border border-[#2A2A32]">
-              <Shield className="w-3 h-3" />
-              Audit Complete
-            </span>
-          )}
-        </div>
+      {/* Right: Quiet Intel Indicator & Match Link */}
+      <div className="flex items-center gap-3 justify-between sm:justify-end shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-surface-border">
+        {match.prediction_eligible !== false ? (
+          <span className="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-amber-700 dark:text-[#C2FF38]">
+            <CheckCircle2 className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>Intelligence Ready</span>
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 dark:text-slate-400">
+            <Shield className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>Audited</span>
+          </span>
+        )}
 
         <Link
           to={`/matches/${match.id}`}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-sans font-bold text-zinc-100 bg-[#0B0B0D] group-hover:bg-[#FEE100] group-hover:text-[#0B0B0D] border border-[#2A2A32] group-hover:border-[#FEE100] transition-all shadow-sm"
+          aria-label={`Analyze ${match.home_team_name || 'Home'} vs ${match.away_team_name || 'Away'}`}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-sans font-semibold text-slate-700 dark:text-slate-200 hover:bg-[#C2FF38] hover:text-[#0B101C] group-hover:text-slate-900 dark:group-hover:text-white transition-colors"
         >
           <span>Analyze</span>
-          <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
         </Link>
       </div>
     </div>

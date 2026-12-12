@@ -270,7 +270,7 @@ export const CrossSportSlipsBanner: React.FC<CrossSportSlipsBannerProps> = ({ se
               <span className="text-slate-400">{slip.selections_count} legs</span>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="divide-y divide-surface-border border-y border-surface-border">
               {slip.picks.map((p, idx) => {
                 const lgU = (p.league || '').toUpperCase();
                 const href =
@@ -283,15 +283,15 @@ export const CrossSportSlipsBanner: React.FC<CrossSportSlipsBannerProps> = ({ se
                   <Link
                     key={`${p.match_id}-${idx}`}
                     to={href}
-                    className="flex items-center justify-between gap-2 text-xs bg-surface-card rounded-lg px-2.5 py-1.5 border border-surface-border hover:border-[#FEE100]/50 transition-colors"
+                    className="flex items-center justify-between gap-2 text-xs py-2 px-1 hover:bg-surface-cardMuted/50 transition-colors"
                   >
                     <div className="min-w-0">
-                      <div className="text-[10px] font-mono text-slate-400 truncate">
+                      <div className="text-[11px] font-sans text-slate-600 dark:text-slate-400 truncate">
                         {p.league} · {p.fixture}
                       </div>
-                      <div className="font-semibold text-white truncate">{p.pick}</div>
+                      <div className="font-semibold font-sans text-slate-900 dark:text-white truncate">{p.pick}</div>
                     </div>
-                    <span className="font-mono text-brand-500 font-bold shrink-0">
+                    <span className="font-mono tabular-nums text-amber-700 dark:text-[#C2FF38] font-bold shrink-0">
                       @{p.odds.toFixed(2)}
                     </span>
                   </Link>

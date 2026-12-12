@@ -37,7 +37,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
         </div>
 
         {/* Parimatch Sub-Tab Selection */}
-        <div className="flex flex-wrap rounded-xl bg-[#0B0B0D] p-1 border border-[#2A2A32] text-xs font-mono gap-1">
+        <div className="flex flex-wrap rounded-xl bg-[#0B101C] p-1 border border-[#2A2A32] text-xs font-mono gap-1">
           {(
             [
               ['double_chance', 'Double Chance'],
@@ -52,7 +52,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
               onClick={() => setActiveTab(key)}
               className={`px-3 py-1.5 rounded-lg transition-all ${
                 activeTab === key
-                  ? 'bg-[#FEE100] text-[#0B0B0D] font-bold shadow-sm'
+                  ? 'bg-[#C2FF38] text-[#0B101C] font-bold shadow-sm'
                   : 'text-[#9ca3af] hover:text-white hover:bg-[#1D1D22]'
               }`}
             >
@@ -74,7 +74,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
           ).map(([label, prob]) => (
             <div
               key={label}
-              className="p-4 rounded-xl bg-[#0B0B0D]/80 hover:bg-[#1D1D22]/60 border border-[#2A2A32] hover:border-[#FEE100]/40 text-center flex flex-col justify-between transition-all"
+              className="p-4 rounded-xl bg-[#0B101C]/80 hover:bg-[#1D1D22]/60 border border-[#2A2A32] hover:border-[#C2FF38]/40 text-center flex flex-col justify-between transition-all"
             >
               <div>
                 <span className="text-[11px] font-mono font-semibold text-[#9ca3af] uppercase tracking-wide block">
@@ -83,9 +83,9 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
                 <div className="text-2xl font-mono font-bold text-white mt-1.5">
                   {formatProbability(prob)}
                 </div>
-                <div className="mt-2 inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEE100]/10 border border-[#FEE100]/30">
+                <div className="mt-2 inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#C2FF38]/10 border border-[#C2FF38]/30">
                   <span className="text-[10px] font-mono text-[#9ca3af]">ODDS</span>
-                  <span className="text-xs font-mono font-bold text-[#FEE100]">
+                  <span className="text-xs font-mono font-bold text-[#C2FF38]">
                     {formatDecimalOdds(prob, true)}
                   </span>
                 </div>
@@ -118,7 +118,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
                     <span className="text-slate-400">Over:</span>
                     <div className="flex items-center gap-1">
                       <span className="text-slate-100 font-bold">{formatProbability(overVal)}</span>
-                      <span className="text-[10px] text-[#FEE100] font-mono bg-[#0B0B0D] px-1 py-0.2 rounded border border-[#2A2A32]">
+                      <span className="text-[10px] text-[#C2FF38] font-mono bg-[#0B101C] px-1 py-0.2 rounded border border-[#2A2A32]">
                         {formatDecimalOdds(overVal, true)}
                       </span>
                     </div>
@@ -127,7 +127,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
                     <span className="text-slate-400">Under:</span>
                     <div className="flex items-center gap-1">
                       <span className="text-slate-300">{formatProbability(underVal)}</span>
-                      <span className="text-[10px] text-[#FEE100] font-mono bg-[#0B0B0D] px-1 py-0.2 rounded border border-[#2A2A32]">
+                      <span className="text-[10px] text-[#C2FF38] font-mono bg-[#0B101C] px-1 py-0.2 rounded border border-[#2A2A32]">
                         {formatDecimalOdds(underVal, true)}
                       </span>
                     </div>
@@ -144,11 +144,11 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
         <div className="grid grid-cols-2 gap-3 max-w-md mx-auto">
           <div className="p-4 rounded-lg bg-[#141417] border border-[#2A2A32] text-center">
             <span className="text-xs font-mono font-semibold text-slate-300 block">Both Teams To Score: YES</span>
-            <div className="text-2xl font-mono font-bold text-[#FEE100] mt-1">
+            <div className="text-2xl font-mono font-bold text-[#C2FF38] mt-1">
               {formatProbability(btts.yes)}
             </div>
             <div className="mt-1 flex items-center justify-center gap-1.5">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/30">
                 {formatDecimalOdds(btts.yes, true)}
               </span>
               <span className="text-[10px] font-mono text-slate-400">Odds</span>
@@ -205,7 +205,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
           <div className="p-3.5 rounded-lg bg-[#141417] border border-[#2A2A32] space-y-2">
             <div className="flex items-center gap-2 mb-1">
               <TeamLogo teamName={awayTeamName} size="xs" />
-              <span className="text-xs font-mono font-semibold text-[#FEE100] truncate" title={awayTeamName}>
+              <span className="text-xs font-mono font-semibold text-[#C2FF38] truncate" title={awayTeamName}>
                 {awayTeamName} Individual Totals
               </span>
             </div>
@@ -241,8 +241,8 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
             const pHome = asianHandicap.home?.[key];
             const pAway = asianHandicap.away?.[key];
             return (
-              <div key={key} className="p-3.5 rounded-xl bg-[#0B0B0D]/80 border border-[#2A2A32] space-y-2.5">
-                <div className="text-[11px] font-mono font-bold text-[#FEE100] text-center pb-1.5 border-b border-[#2A2A32]">
+              <div key={key} className="p-3.5 rounded-xl bg-[#0B101C]/80 border border-[#2A2A32] space-y-2.5">
+                <div className="text-[11px] font-mono font-bold text-[#C2FF38] text-center pb-1.5 border-b border-[#2A2A32]">
                   AH {homeLine} / {awayLine}
                 </div>
                 <div className="space-y-1.5 text-xs font-mono">
@@ -250,7 +250,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
                     <span className="text-[#9ca3af] truncate">{homeTeamName} ({homeLine})</span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-white font-bold">{formatProbability(pHome)}</span>
-                      <span className="text-[10px] text-[#FEE100] bg-[#141417] px-1.5 py-0.5 rounded border border-[#2A2A32]">
+                      <span className="text-[10px] text-[#C2FF38] bg-[#141417] px-1.5 py-0.5 rounded border border-[#2A2A32]">
                         {formatDecimalOdds(pHome, true)}
                       </span>
                     </div>
@@ -259,7 +259,7 @@ export const DerivedMarketsCard: React.FC<DerivedMarketsCardProps> = ({
                     <span className="text-[#9ca3af] truncate">{awayTeamName} ({awayLine})</span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className="text-white font-bold">{formatProbability(pAway)}</span>
-                      <span className="text-[10px] text-[#FEE100] bg-[#141417] px-1.5 py-0.5 rounded border border-[#2A2A32]">
+                      <span className="text-[10px] text-[#C2FF38] bg-[#141417] px-1.5 py-0.5 rounded border border-[#2A2A32]">
                         {formatDecimalOdds(pAway, true)}
                       </span>
                     </div>

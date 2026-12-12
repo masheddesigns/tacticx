@@ -1,16 +1,44 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,300..800&family=Roboto+Mono:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+html.dark {
   color-scheme: dark;
-  --pm-bg: #0B0B0D;
-  --pm-surface: #141417;
-  --pm-surface-elevated: #1D1D22;
-  --pm-yellow: #FEE100;
-  --pm-border: #2A2A32;
+  /* Squawka Dark Surface & Typography Tokens */
+  --tx-bg: 11 16 28;            /* #0B101C TacticX Navy (logo bg) */
+  --tx-surface: 21 24 30;       /* #15181E */
+  --tx-elevated: 30 34 43;      /* #1E222B */
+  --tx-border: 42 48 60;        /* #2A303C */
+  --tx-border-light: 58 66 82;  /* #3A4252 */
+  --tx-text: 244 244 236;       /* #F4F4EC TacticX Cream (logo secondary) */
+  --tx-muted: 148 163 184;      /* #94A3B8 */
+  --tx-accent: 194 255 56;      /* #C2FF38 TacticX Lime (logo primary) */
+  --tx-accent-hover: 168 230 46; /* #A8E62E */
+
+  /* Reverse-engineered --vcsw-* design tokens from squawka.com */
+  --vcsw-letter-spacing-1: -0.02em;
+  --vcsw-letter-spacing-2: -0.04em;
+  --vcsw-font-width-condensed: "wdth" 75;
+  --vcsw-font-width-narrow: "wdth" 80;
+  --vcsw-font-width-semi-condensed: "wdth" 87.5;
+  --vcsw-font-width-normal: "wdth" 100;
+}
+
+html.light {
+  color-scheme: light;
+  /* Squawka vcsw-theme-light Tokens */
+  --tx-bg: 242 244 247;         /* #F2F4F7 */
+  --tx-surface: 255 255 255;    /* #FFFFFF */
+  --tx-elevated: 238 241 245;   /* #EEF1F5 */
+  --tx-border: 220 225 232;     /* #DCE1E8 */
+  --tx-border-light: 196 204 216;
+  --tx-text: 11 16 28;          /* #0B101C TacticX Navy */
+  --tx-muted: 82 92 106;        /* #525C6A */
+  --tx-accent: 63 98 18;        /* #3F6212 High-Contrast Lime on Light */
+  --tx-accent-hover: 47 76 14;  /* #2F4C0E */
 }
 
 html,
@@ -21,12 +49,81 @@ body {
 
 body {
   margin: 0;
-  background-color: #0B0B0D;
-  color: #f4f4f5;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  background-color: rgb(var(--tx-bg));
+  color: rgb(var(--tx-text));
+  font-family: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-variation-settings: "wdth" 100;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+/* Squawka Page Title & Section Title Hierarchy */
+h1 {
+  font-family: 'Archivo', sans-serif;
+  font-weight: 800;
+  letter-spacing: var(--vcsw-letter-spacing-2);
+  font-variation-settings: var(--vcsw-font-width-normal);
+}
+
+h2 {
+  font-family: 'Archivo', sans-serif;
+  font-weight: 800;
+  letter-spacing: var(--vcsw-letter-spacing-1);
+  font-variation-settings: var(--vcsw-font-width-normal);
+}
+
+.sq-tab-text {
+  font-weight: 600;
+  letter-spacing: var(--vcsw-letter-spacing-1);
+  text-transform: uppercase;
+  font-variation-settings: var(--vcsw-font-width-narrow);
+}
+
+.sq-table-text {
+  font-size: 14px;
+  line-height: 1.2;
+  font-variation-settings: var(--vcsw-font-width-semi-condensed);
+}
+
+/* Squawka Data Table System (Applies across Standings, Boxscores, Explorer & Analytics Tables) */
+table {
+  border-collapse: collapse;
+}
+
+table thead th {
+  font-family: 'Archivo', sans-serif;
+  font-variation-settings: var(--vcsw-font-width-semi-condensed);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  background-color: rgb(var(--tx-elevated));
+  color: rgb(var(--tx-muted));
+  border-bottom: 1px solid rgb(var(--tx-border));
+  white-space: nowrap;
+}
+
+table tbody tr {
+  border-bottom: 1px solid rgb(var(--tx-border) / 0.55);
+  transition: background-color 120ms ease;
+}
+
+table tbody tr:nth-child(even) {
+  background-color: rgb(var(--tx-elevated) / 0.22);
+}
+
+table tbody tr:hover {
+  background-color: rgb(var(--tx-elevated) / 0.6);
+}
+
+table tbody td {
+  font-variation-settings: var(--vcsw-font-width-semi-condensed);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
 }
 
 button,
@@ -42,23 +139,349 @@ a {
   scrollbar-width: none;
 }
 
-.font-mono {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Parimatch-style Custom Scrollbars */
+/* Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0B0D;
+  background: rgb(var(--tx-bg));
 }
 ::-webkit-scrollbar-thumb {
-  background: #2A2A32;
+  background: rgb(var(--tx-border));
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3A3A45;
+  background: rgb(var(--tx-border-light));
 }
 
+/* Unified Squawka Surface Tokens (Both Dark #0D0F12/#15181E/#1E222B & Light #F2F4F7/#FFFFFF/#EEF1F5) */
+.bg-\[\#070a12\],
+.bg-\[\#090c12\],
+.bg-\[\#0a0e16\],
+.bg-\[\#0B101C\],
+.bg-\[\#0B101C\]\/60,
+.bg-\[\#0B101C\]\/80,
+.bg-\[\#0B101C\]\/95,
+.bg-\[\#0b0e14\],
+.bg-\[\#0b0e14\]\/90,
+.bg-\[\#0b0e14\]\/95,
+.bg-\[\#0c0f16\],
+.bg-\[\#0c0f18\],
+.bg-\[\#0c1017\],
+.bg-\[\#0c1018\],
+.bg-\[\#0d1017\],
+.bg-\[\#0d1017\]\/90,
+.bg-\[\#0d111a\],
+.bg-\[\#0d121b\],
+.bg-\[\#0d121c\],
+.bg-\[\#0d1417\],
+.bg-\[\#0d1417\]\/80,
+.bg-\[\#0d141c\],
+.bg-\[\#0d151a\],
+.bg-\[\#0d1a16\],
+.bg-\[\#0e1015\],
+.bg-\[\#0e1118\],
+.bg-\[\#0e1118\]\/80,
+.bg-\[\#0e121a\],
+.bg-\[\#0e121b\],
+.bg-\[\#0e141a\],
+.bg-\[\#0e1916\],
+.bg-\[\#0F0F12\],
+.bg-\[\#0f131d\] {
+  background-color: rgb(var(--tx-bg)) !important;
+}
+
+.bg-\[\#10141f\],
+.bg-\[\#101420\],
+.bg-\[\#111520\],
+.bg-\[\#111622\]\/90,
+.bg-\[\#111922\],
+.bg-\[\#12151d\],
+.bg-\[\#12151e\],
+.bg-\[\#121520\],
+.bg-\[\#121620\],
+.bg-\[\#121622\],
+.bg-\[\#121923\],
+.bg-\[\#121a20\],
+.bg-\[\#131620\],
+.bg-\[\#131722\],
+.bg-\[\#141417\],
+.bg-\[\#141822\],
+.bg-\[\#141824\],
+.bg-\[\#141925\],
+.bg-\[\#141a24\],
+.bg-\[\#141a26\],
+.bg-\[\#151220\],
+.bg-\[\#151924\],
+.bg-\[\#151c28\],
+.bg-\[\#151c2b\],
+.bg-\[\#151d2b\],
+.bg-\[\#161218\],
+.bg-\[\#161922\],
+.bg-\[\#161a24\],
+.bg-\[\#161a26\],
+.bg-\[\#161b26\],
+.bg-\[\#161b28\],
+.bg-\[\#161c2c\],
+.bg-\[\#170e13\],
+.bg-\[\#170e13\]\/80,
+.bg-\[\#171b26\],
+.bg-\[\#171c26\],
+.bg-\[\#171c28\],
+.bg-\[\#171c2b\],
+.bg-\[\#171d2b\],
+.bg-\[\#1c2331\] {
+  background-color: rgb(var(--tx-surface)) !important;
+}
+
+html.light .bg-\[\#10141f\],
+html.light .bg-\[\#141417\],
+html.light .bg-\[\#141822\],
+html.light .bg-\[\#141925\],
+html.light .bg-\[\#161922\],
+html.light .bg-\[\#161a26\] {
+  box-shadow: 0 1px 2px rgba(17, 19, 23, 0.05);
+}
+
+.bg-\[\#0f121a\],
+.bg-\[\#0f1917\],
+.bg-\[\#131926\],
+.bg-\[\#141821\],
+.bg-\[\#151a27\],
+.bg-\[\#151a27\]\/70,
+.bg-\[\#18181D\],
+.bg-\[\#181d28\],
+.bg-\[\#181d28\]\/80,
+.bg-\[\#181d2a\],
+.bg-\[\#181e2c\],
+.bg-\[\#182032\],
+.bg-\[\#1A1A1F\],
+.bg-\[\#1a1015\],
+.bg-\[\#1a1f2c\],
+.bg-\[\#1a2230\],
+.bg-\[\#1a2234\],
+.bg-\[\#1b202e\],
+.bg-\[\#1b2232\],
+.bg-\[\#1b2538\],
+.bg-\[\#1C1C22\],
+.bg-\[\#1c2230\],
+.bg-\[\#1D1D22\],
+.bg-\[\#1D1D22\]\/40,
+.bg-\[\#1D1D22\]\/60,
+.bg-\[\#1D1D22\]\/80,
+.bg-\[\#1D1D22\]\/95,
+.bg-\[\#1e2433\],
+.bg-\[\#1e2536\],
+.bg-\[\#1f2636\],
+.bg-\[\#1f2638\],
+.bg-\[\#202738\],
+.bg-\[\#222228\],
+.bg-\[\#252b3a\],
+.bg-\[\#252d40\],
+.bg-\[\#273044\] {
+  background-color: rgb(var(--tx-elevated)) !important;
+}
+
+html.light .bg-slate-900,
+html.light .bg-slate-900\/80,
+html.light .bg-slate-800 {
+  background-color: rgb(var(--tx-elevated)) !important;
+}
+
+html.light [class*="bg-gradient-to-"][class*="rounded-2xl"],
+html.light [class*="bg-gradient-to-"][class*="rounded-xl"] {
+  background-image: none !important;
+  background-color: rgb(var(--tx-surface)) !important;
+  box-shadow: 0 1px 3px rgba(17, 19, 23, 0.06);
+}
+
+/* Unified Squawka Border Tokens */
+.border-\[\#172030\],
+.border-\[\#181f2c\],
+.border-\[\#1a2230\]\/60,
+.border-\[\#1c212e\],
+.border-\[\#1c2130\],
+.border-\[\#1c2230\],
+.border-\[\#1c2333\],
+.border-\[\#1d2332\],
+.border-\[\#1d2638\],
+.border-\[\#1e2433\],
+.border-\[\#1e2434\],
+.border-\[\#1e2534\],
+.border-\[\#1e2536\],
+.border-\[\#1e2636\],
+.border-\[\#1e2638\],
+.border-\[\#1e2c26\],
+.border-\[\#1f2433\],
+.border-\[\#1f2636\],
+.border-\[\#1f2637\],
+.border-\[\#1f2638\],
+.border-\[\#202636\],
+.border-\[\#202738\],
+.border-\[\#222228\],
+.border-\[\#222a3a\],
+.border-\[\#222a3c\],
+.border-\[\#222b3d\],
+.border-\[\#232a3a\],
+.border-\[\#232b3b\],
+.border-\[\#232b3d\],
+.border-\[\#232c3e\],
+.border-\[\#242938\],
+.border-\[\#242c3c\],
+.border-\[\#242c3d\],
+.border-\[\#242c3e\],
+.border-\[\#243044\],
+.border-\[\#253147\],
+.border-\[\#262f42\],
+.border-\[\#263145\],
+.border-\[\#26324a\],
+.border-\[\#27314a\],
+.border-\[\#273552\],
+.border-\[\#283244\],
+.border-\[\#2A2A32\],
+.border-\[\#2A2A32\]\/60,
+.border-\[\#2A2A32\]\/70,
+.border-\[\#2A2A32\]\/80,
+.border-\[\#2a3040\],
+.border-\[\#2a3448\],
+.border-\[\#2b354a\],
+.border-\[\#2b354e\] {
+  border-color: rgb(var(--tx-border)) !important;
+}
+
+.border-\[\#3A3A45\],
+.border-\[\#3c4254\] {
+  border-color: rgb(var(--tx-border-light)) !important;
+}
+
+html.light .text-white,
+html.light .text-slate-100,
+html.light .text-slate-200,
+html.light .text-zinc-100 {
+  color: rgb(var(--tx-text)) !important;
+}
+
+/* Preserve crisp white/light ink inside Squawka dark header (#0B101C) and solid colored pills/buttons */
+html.light .sq-navbar-row1 .text-white,
+html.light .bg-brand-500.text-white,
+html.light .bg-brand-500 .text-white,
+html.light .bg-brand-600.text-white,
+html.light .bg-emerald-500.text-white,
+html.light .bg-emerald-600.text-white,
+html.light .bg-rose-500.text-white,
+html.light .bg-rose-600.text-white {
+  color: #ffffff !important;
+}
+
+html.light .sq-navbar-row1 .text-slate-200 {
+  color: #e2e8f0 !important;
+}
+
+html.light .sq-navbar-row1 .text-slate-300 {
+  color: #cbd5e1 !important;
+}
+
+html.light .sq-navbar-row1 .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html.light .text-amber-300 {
+  color: #b45309 !important;
+}
+
+html.light .text-sky-300,
+html.light .text-cyan-300 {
+  color: #0369a1 !important;
+}
+
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html.light .text-rose-200,
+html.light .text-rose-300,
+html.light .text-rose-400 {
+  color: #be123c !important;
+}
+
+html.light select,
+html.light input {
+  background-color: rgb(var(--tx-surface)) !important;
+  color: rgb(var(--tx-text)) !important;
+}
+
+html.light .text-slate-300,
+html.light .text-slate-400,
+html.light .text-slate-500,
+html.light .text-\[\#9ca3af\],
+html.light .text-zinc-200,
+html.light .text-zinc-300 {
+  color: rgb(var(--tx-muted)) !important;
+}
+
+html.dark .text-slate-500 {
+  color: #8b98ac;
+}
+
+/* WCAG 2.2 Focus Appearance & Reduced Motion */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid rgb(var(--tx-accent));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* TacticX Lime (#C2FF38) Accent Mapping (Dark & Light Modes) */
+html.light .text-\[\#C2FF38\],
+html.light .hover\:text-\[\#C2FF38\]:hover,
+html.light .group:hover .group-hover\:text-\[\#C2FF38\] {
+  color: #3f6212 !important;
+}
+
+.bg-\[\#C2FF38\],
+.bg-\[\#C2FF38\] *,
+.bg-\[\#a8e62e\],
+.bg-\[\#a8e62e\] * {
+  color: #0B101C !important;
+}
+
+.bg-brand-500,
+.bg-brand-500 * {
+  color: #0B101C !important;
+}
+
+html.light .bg-brand-500 {
+  background-color: #C2FF38 !important;
+}
+
+html.light .bg-\[\#C2FF38\]\/10,
+html.light .bg-\[\#C2FF38\]\/15,
+html.light .bg-\[\#C2FF38\]\/20,
+html.light .bg-\[\#C2FF38\]\/25 {
+  background-color: rgba(194, 255, 56, 0.22) !important;
+}
+
+html.light .border-\[\#C2FF38\],
+html.light .border-\[\#C2FF38\]\/20,
+html.light .border-\[\#C2FF38\]\/30,
+html.light .border-\[\#C2FF38\]\/35,
+html.light .border-\[\#C2FF38\]\/40,
+html.light .border-\[\#C2FF38\]\/50 {
+  border-color: rgba(63, 98, 18, 0.45) !important;
+}

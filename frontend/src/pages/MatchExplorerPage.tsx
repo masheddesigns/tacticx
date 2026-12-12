@@ -10,6 +10,7 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorCard } from '../components/common/ErrorCard';
 import { LeagueLogo } from '../components/common/LeagueLogo';
 import { getLeaguePriority } from '../lib/leagueLogos';
+import { TxBadge, TxCard, TxSearchInput } from '../components/ui/DesignSystem';
 
 export interface LeagueInfo {
   name: string;
@@ -242,13 +243,11 @@ export const MatchExplorerPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2.5 font-sans">
-            <Database className="w-5 h-5 sm:w-6 sm:h-6 text-brand-500" />
+            <Database className="w-5 h-5 sm:w-6 sm:h-6 text-brand-500" aria-hidden="true" />
             <span>Match Explorer</span>
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-500 border border-brand-500/30">
-              {meta.total} recorded
-            </span>
+            <TxBadge tone="accent">{meta.total} recorded</TxBadge>
           </h1>
-          <p className="text-xs text-slate-400 font-sans mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-400 font-sans mt-1">
             Browse, search and filter canonical fixtures across all tracked leagues with pre-match intelligence and decimal odds.
           </p>
         </div>
@@ -257,7 +256,8 @@ export const MatchExplorerPage: React.FC = () => {
           <button
             onClick={() => refetch()}
             disabled={isFetching}
-            className="p-2 rounded-xl border border-surface-border bg-surface-card text-slate-300 hover:text-white hover:border-brand-500/50 transition-colors disabled:opacity-50"
+            aria-label="Refresh Fixture List"
+            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 p-2 rounded-xl border border-surface-border bg-surface-card text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-brand-500/50 transition-colors disabled:opacity-50"
             title="Refresh Fixture List"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin text-brand-500' : ''}`} />
@@ -281,19 +281,14 @@ export const MatchExplorerPage: React.FC = () => {
       />
 
       {/* 2. Search & Filter Toolbar */}
-      <div className="rounded-2xl border border-surface-border bg-surface-card p-3 sm:p-4 space-y-3 shadow-sm">
+      <TxCard padded={false} className="p-3 sm:p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {/* Team Search */}
-          <div className="relative">
-            <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-500" />
-            <input
-              type="text"
-              placeholder="Search team name..."
-              value={filters.team || ''}
-              onChange={(e) => handleFilterChange({ ...filters, team: e.target.value || undefined })}
-              className="w-full bg-surface-base border border-surface-border rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-brand-500/60 transition-colors font-sans"
-            />
-          </div>
+          <TxSearchInput
+            placeholder="Search team name..."
+            value={filters.team || ''}
+            onChange={(val) => handleFilterChange({ ...filters, team: val || undefined })}
+          />
 
           {/* Competition Dropdown */}
           <div>
@@ -352,7 +347,7 @@ export const MatchExplorerPage: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
+      </TxCard>
 
       {/* 3. Fixtures List with FotMob Date & League Groupings */}
       <div className="rounded-2xl border border-[#2A2A32] bg-[#141417] overflow-hidden shadow-sm">
@@ -374,7 +369,7 @@ export const MatchExplorerPage: React.FC = () => {
             </p>
             <button
               onClick={handleResetFilters}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-sans font-semibold bg-[#FEE100] text-[#0B0B0D] hover:bg-[#e5c900] transition-colors"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-sans font-semibold bg-[#C2FF38] text-[#0B101C] hover:bg-[#a8e62e] transition-colors"
             >
               View Today's Matches ({formatDayDisplay(todayStr, timeZone)})
             </button>
@@ -400,12 +395,12 @@ export const MatchExplorerPage: React.FC = () => {
               return (
                 <div key={dateLabel} className="border-b border-[#2A2A32] last:border-b-0">
                   {/* FotMob Date Ribbon */}
-                  <div className="bg-[#0B0B0D] px-4 py-2.5 border-b border-[#2A2A32] flex items-center justify-between">
+                  <div className="bg-[#0B101C] px-4 py-2.5 border-b border-[#2A2A32] flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span
                         className={`text-xs font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-lg ${
                           dateLabel === 'Today'
-                            ? 'bg-[#FEE100]/15 text-[#FEE100] border border-[#FEE100]/35 font-bold'
+                            ? 'bg-[#C2FF38]/15 text-[#C2FF38] border border-[#C2FF38]/35 font-bold'
                             : dateLabel === 'Tomorrow'
                             ? 'bg-blue-500/15 text-blue-400 border border-blue-500/35'
                             : dateLabel === 'Yesterday'
@@ -443,7 +438,7 @@ export const MatchExplorerPage: React.FC = () => {
                                 </span>
                               </div>
                             </div>
-                            <span className="text-[10px] font-mono text-slate-400 bg-[#0B0B0D] px-2 py-0.5 rounded-md border border-[#2A2A32]">
+                            <span className="text-[10px] font-mono text-slate-400 bg-[#0B101C] px-2 py-0.5 rounded-md border border-[#2A2A32]">
                               {leagueMatches.length} {leagueMatches.length === 1 ? 'fixture' : 'fixtures'}
                             </span>
                           </div>

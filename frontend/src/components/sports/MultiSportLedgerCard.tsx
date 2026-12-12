@@ -73,7 +73,7 @@ export const MultiSportLedgerCard: React.FC<MultiSportLedgerCardProps> = ({
                 <tr key={`${r.sport}-${r.event_id}`} className="hover:bg-[#171c2b]">
                   <td className="py-2 px-3 text-[11px] font-mono text-slate-400">{r.league}</td>
                   <td className="py-2 px-3 font-semibold text-white">{r.fixture}</td>
-                  <td className="py-2 px-2 text-[#FEE100] font-semibold">
+                  <td className="py-2 px-2 text-[#C2FF38] font-semibold">
                     {r.predicted_pick} <span className="text-slate-400 font-mono text-[10px]">({Math.round(r.predicted_prob)}%)</span>
                   </td>
                   <td className="py-2 px-2 text-right font-mono text-amber-300">@{r.predicted_odds.toFixed(2)}</td>

@@ -154,7 +154,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
   const getSlipIcon = (type: string) => {
     switch (type) {
       case 'banker':
-        return <ShieldCheck className="w-4 h-4 text-[#FEE100]" />;
+        return <ShieldCheck className="w-4 h-4 text-[#C2FF38]" />;
       case 'accumulator':
         return <Zap className="w-4 h-4 text-amber-400" />;
       case 'corners_cards':
@@ -162,11 +162,11 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
       case 'goals':
         return <Flame className="w-4 h-4 text-rose-400" />;
       case 'value':
-        return <TrendingUp className="w-4 h-4 text-[#FEE100]" />;
+        return <TrendingUp className="w-4 h-4 text-[#C2FF38]" />;
       case 'mega':
         return <Sparkles className="w-4 h-4 text-cyan-400" />;
       case 'single_match':
-        return <Target className="w-4 h-4 text-[#FEE100]" />;
+        return <Target className="w-4 h-4 text-[#C2FF38]" />;
       default:
         return <Ticket className="w-4 h-4 text-blue-400" />;
     }
@@ -175,7 +175,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
   const getSlipBorder = (type: string) => {
     switch (type) {
       case 'banker':
-        return 'border-[#FEE100]/30 hover:border-[#FEE100]/60 shadow-[0_0_15px_rgba(33,231,134,0.06)]';
+        return 'border-[#C2FF38]/30 hover:border-[#C2FF38]/60 shadow-[0_0_15px_rgba(33,231,134,0.06)]';
       case 'accumulator':
         return 'border-amber-400/30 hover:border-amber-400/60 shadow-[0_0_15px_rgba(251,191,36,0.06)]';
       case 'corners_cards':
@@ -183,11 +183,11 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
       case 'goals':
         return 'border-rose-400/30 hover:border-rose-400/60 shadow-[0_0_15px_rgba(244,63,94,0.06)]';
       case 'value':
-        return 'border-[#FEE100]/30 hover:border-[#FEE100]/60 shadow-[0_0_15px_rgba(52,211,153,0.06)]';
+        return 'border-[#C2FF38]/30 hover:border-[#C2FF38]/60 shadow-[0_0_15px_rgba(52,211,153,0.06)]';
       case 'mega':
         return 'border-cyan-400/30 hover:border-cyan-400/60 shadow-[0_0_15px_rgba(34,211,238,0.06)]';
       case 'single_match':
-        return 'border-[#FEE100]/30 hover:border-[#FEE100]/60 shadow-[0_0_15px_rgba(33,231,134,0.06)]';
+        return 'border-[#C2FF38]/30 hover:border-[#C2FF38]/60 shadow-[0_0_15px_rgba(33,231,134,0.06)]';
       default:
         return 'border-[#2A2A32] hover:border-[#3A3A45]';
     }
@@ -197,8 +197,8 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
     switch (status) {
       case 'WON':
         return (
-          <span className="flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30">
-            <CheckCircle2 className="w-3 h-3 text-[#FEE100]" />
+          <span className="flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30">
+            <CheckCircle2 className="w-3 h-3 text-[#C2FF38]" />
             <span>WON</span>
           </span>
         );
@@ -231,14 +231,14 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#FEE100]/10 border border-[#FEE100]/20 flex items-center justify-center text-[#FEE100]">
+          <div className="w-8 h-8 rounded-lg bg-[#C2FF38]/10 border border-[#C2FF38]/20 flex items-center justify-center text-[#C2FF38]">
             <Ticket className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base sm:text-lg font-bold text-white font-sans flex items-center gap-2">
                 <span>Daily AI Prediction Slips</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#FEE100]/20 text-[#FEE100] border border-[#FEE100]/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#C2FF38]/20 text-[#C2FF38] border border-[#C2FF38]/30">
                   Parimatch Aligned
                 </span>
               </h2>
@@ -251,8 +251,8 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
 
         <div className="flex flex-wrap items-center gap-2">
           {onDateChange && (
-            <div className="flex items-center gap-1.5 bg-[#0B0B0D] px-2.5 py-1 rounded-lg border border-[#2A2A32]">
-              <Calendar className="w-3.5 h-3.5 text-[#FEE100]" />
+            <div className="flex items-center gap-1.5 bg-[#0B101C] px-2.5 py-1 rounded-lg border border-[#2A2A32]">
+              <Calendar className="w-3.5 h-3.5 text-[#C2FF38]" />
               <input
                 type="date"
                 value={dateStr}
@@ -269,14 +269,14 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             </div>
           )}
 
-          <span className="text-[11px] font-mono text-[#FEE100] bg-[#FEE100]/10 px-2.5 py-1 rounded-md border border-[#FEE100]/20 font-bold">
+          <span className="text-[11px] font-mono text-[#C2FF38] bg-[#C2FF38]/10 px-2.5 py-1 rounded-md border border-[#C2FF38]/20 font-bold">
             {slips.length} Slips Available
           </span>
         </div>
       </div>
 
       {/* Interactive Controls: Filter Tabs & Sort Dropdown */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-xl bg-[#0B0B0D] border border-[#2A2A32]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-xl bg-[#0B101C] border border-[#2A2A32]">
         {/* Filter Pills */}
         <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
           <span className="text-[11px] font-mono text-slate-500 uppercase mr-1 flex items-center gap-1">
@@ -286,7 +286,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('ALL')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'ALL'
-                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
                 : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
@@ -298,7 +298,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('SINGLE')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'SINGLE'
-                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
                 : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
@@ -311,7 +311,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('MULTI')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'MULTI'
-                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
                 : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
@@ -324,11 +324,11 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('HIGH_WIN')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'HIGH_WIN'
-                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
                 : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
-            <ShieldCheck className="w-3 h-3 text-[#FEE100]" />
+            <ShieldCheck className="w-3 h-3 text-[#C2FF38]" />
             <span>75%+ Win Prob</span>
             <span className="text-[10px] font-mono opacity-80">({counts.highWin})</span>
           </button>
@@ -337,7 +337,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('HIGH_ODDS')}
             className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
               activeFilter === 'HIGH_ODDS'
-                ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
+                ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
                 : 'bg-[#141417] text-slate-300 hover:text-white border border-[#2A2A32]'
             }`}
           >
@@ -351,11 +351,11 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
               onClick={() => setActiveFilter('WON')}
               className={`px-2.5 py-1 rounded-lg text-xs font-sans font-semibold transition-colors flex items-center gap-1 ${
                 activeFilter === 'WON'
-                  ? 'bg-[#FEE100] text-[#0B0B0D] shadow-sm font-bold'
-                  : 'bg-[#141417] text-[#FEE100] hover:text-[#FEE100] border border-[#FEE100]/30'
+                  ? 'bg-[#C2FF38] text-[#0B101C] shadow-sm font-bold'
+                  : 'bg-[#141417] text-[#C2FF38] hover:text-[#C2FF38] border border-[#C2FF38]/30'
               }`}
             >
-              <CheckCircle2 className="w-3 h-3 text-[#FEE100]" />
+              <CheckCircle2 className="w-3 h-3 text-[#C2FF38]" />
               <span>Won Slips ({counts.won})</span>
             </button>
           )}
@@ -378,13 +378,13 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
         {/* Sort Controls */}
         <div className="flex items-center gap-2 shrink-0">
           <label htmlFor="slip-sort-select" className="text-[11px] font-mono text-slate-400 flex items-center gap-1 whitespace-nowrap">
-            <ArrowUpDown className="w-3 h-3 text-[#FEE100]" /> Sort by:
+            <ArrowUpDown className="w-3 h-3 text-[#C2FF38]" /> Sort by:
           </label>
           <select
             id="slip-sort-select"
             value={activeSort}
             onChange={(e) => setActiveSort(e.target.value as SlipSortType)}
-            className="bg-[#141417] border border-[#2A2A32] text-slate-200 hover:text-white text-xs font-sans font-semibold rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[#FEE100] transition-colors cursor-pointer"
+            className="bg-[#141417] border border-[#2A2A32] text-slate-200 hover:text-white text-xs font-sans font-semibold rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[#C2FF38] transition-colors cursor-pointer"
           >
             <option value="RANK">AI Rank (Top Recommended)</option>
             <option value="ODDS_DESC">Highest Odds (Most Multiplier)</option>
@@ -397,7 +397,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
 
       {/* Slips Grid */}
       {filteredAndSortedSlips.length === 0 ? (
-        <div className="p-8 text-center rounded-xl bg-[#0B0B0D] border border-[#2A2A32] space-y-3">
+        <div className="p-8 text-center rounded-xl bg-[#0B101C] border border-[#2A2A32] space-y-3">
           <Ticket className="w-8 h-8 text-slate-600 mx-auto" />
           <p className="text-sm text-slate-400 font-sans">
             No slips match the current filter selection.
@@ -406,7 +406,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             onClick={() => setActiveFilter('ALL')}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#1D1D22] hover:bg-[#2A2A32] text-white border border-[#2A2A32] transition-colors"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[#FEE100]" />
+            <RotateCcw className="w-3.5 h-3.5 text-[#C2FF38]" />
             <span>Reset to All Slips</span>
           </button>
         </div>
@@ -418,18 +418,18 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
             return (
             <div
               key={slipKey}
-              className={`rounded-2xl bg-[#0B0B0D] border overflow-hidden flex flex-col justify-between transition-all shadow-lg ${getSlipBorder(
-                slip.type
-              )}`}
+              className={`rounded-lg bg-surface-card border border-surface-border overflow-hidden flex flex-col justify-between transition-colors shadow-sm ${
+                slip.rank === 1 ? 'border-t-2 border-t-[#C2FF38]' : ''
+              }`}
             >
-              {/* Compact Parimatch Ticket Header */}
+              {/* Clean Squawka Ticket Header */}
               <div>
-                <div className="px-4 py-3 bg-[#141417] border-b border-[#2A2A32] flex items-center justify-between gap-2">
+                <div className="px-4 py-2.5 bg-surface-cardMuted border-b border-surface-border flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <div
                       className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border shrink-0 ${
                         slip.rank === 1
-                          ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100]'
+                          ? 'bg-[#C2FF38] text-[#0B101C] border-[#C2FF38]'
                           : slip.rank === 2
                           ? 'bg-zinc-200/15 text-zinc-100 border-zinc-300/30'
                           : slip.rank === 3
@@ -438,7 +438,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                       }`}
                     >
                       {slip.rank && slip.rank <= 3 ? (
-                        <Trophy className={`w-3 h-3 shrink-0 ${slip.rank === 1 ? 'text-[#0B0B0D]' : 'text-amber-400'}`} />
+                        <Trophy className={`w-3 h-3 shrink-0 ${slip.rank === 1 ? 'text-[#0B101C]' : 'text-amber-400'}`} />
                       ) : (
                         <Award className="w-3 h-3 text-slate-400 shrink-0" />
                       )}
@@ -459,17 +459,20 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                   </div>
                 </div>
 
-                <div className="p-3.5 space-y-2.5">
-                  {/* Compact Metadata Strip + Details Toggle */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                <div className="pt-2.5">
+                  {/* Clean Metadata Line + Details Toggle */}
+                  <div className="px-3.5 pb-2 flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-sans">
                       {slip.ev_edge && (
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/25">
+                        <span className="font-mono font-bold text-amber-700 dark:text-[#C2FF38]">
                           {slip.ev_edge}
                         </span>
                       )}
+                      {slip.ev_edge && slip.recommended_stake && (
+                        <span className="text-slate-400">·</span>
+                      )}
                       {slip.recommended_stake && (
-                        <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#141417] text-amber-300 border border-[#2A2A32]" title="Quarter-Kelly Recommended Stake">
+                        <span className="font-mono font-medium text-slate-600 dark:text-slate-300" title="Quarter-Kelly Recommended Stake">
                           {slip.recommended_stake}
                         </span>
                       )}
@@ -478,51 +481,32 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                     <button
                       type="button"
                       onClick={() => toggleSlipDetails(slipKey)}
-                      className="inline-flex items-center gap-1 text-[10px] font-mono text-[#9ca3af] hover:text-white px-2 py-0.5 rounded-md bg-[#141417] border border-[#2A2A32] transition-colors shrink-0"
+                      className="inline-flex items-center gap-1 text-[11px] font-sans font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
                     >
                       <span>{isExpanded ? 'Hide' : 'Details'}</span>
-                      <ChevronRight className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-90 text-[#FEE100]' : ''}`} />
+                      <ChevronRight className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-90 text-[#C2FF38]' : ''}`} aria-hidden="true" />
                     </button>
                   </div>
 
                   {/* Expandable Rationale & Risk Info */}
                   {isExpanded && (
-                    <div className="p-2.5 rounded-xl bg-[#141417] border border-[#2A2A32] space-y-2">
-                      <p className="text-[11px] text-[#9ca3af] font-sans leading-relaxed">
+                    <div className="mx-3.5 mb-2.5 p-2.5 rounded-md bg-surface-cardMuted/60 border border-surface-border space-y-1.5">
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
                         {slip.description}
                       </p>
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#2A2A32]/70">
-                        <div className="flex items-center gap-1.5">
-                          {slip.risk_level && (
-                            <span
-                              className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border ${
-                                slip.risk_level === 'LOW'
-                                  ? 'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/25'
-                                  : slip.risk_level === 'BALANCED'
-                                  ? 'bg-blue-500/10 text-blue-400 border-blue-500/25'
-                                  : 'bg-amber-500/10 text-amber-400 border-amber-500/25'
-                              }`}
-                            >
-                              {slip.risk_level} Risk
-                            </span>
-                          )}
-                          {slip.is_single_match && (
-                            <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#3b82f6]/10 text-[#3b82f6] border border-[#3b82f6]/25">
-                              Single Bet
-                            </span>
-                          )}
-                        </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-surface-border text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                        <span>{slip.risk_level ? `${slip.risk_level} RISK` : 'STANDARD'}{slip.is_single_match ? ' · SINGLE BET' : ''}</span>
                         {slip.ai_score && (
-                          <div className="text-[10px] font-mono text-[#9ca3af]">
-                            AI Score: <strong className="text-white">{slip.ai_score}</strong>
-                          </div>
+                          <span>
+                            AI Score: <strong className="text-slate-900 dark:text-white">{slip.ai_score}</strong>
+                          </span>
                         )}
                       </div>
                     </div>
                   )}
 
-                  {/* Tight Ticket Legs */}
-                  <div className="space-y-1.5">
+                  {/* Flat Ticket Legs Separated by 1px Dividers (No Nested Boxes) */}
+                  <div className="divide-y divide-surface-border border-t border-surface-border">
                     {slip.picks.map((pick, pIdx) => (
                       <div
                         key={pIdx}
@@ -535,7 +519,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                             navigate(`/matches/${pick.match_id}`);
                           }
                         }}
-                        className="p-2.5 rounded-xl bg-[#141417] border border-[#2A2A32] hover:border-[#FEE100]/50 transition-colors flex flex-col gap-1.5 cursor-pointer"
+                        className="px-3.5 py-2.5 hover:bg-surface-cardMuted/50 transition-colors flex flex-col gap-1 cursor-pointer"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
@@ -545,7 +529,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                                 {pick.league || pick.league_code}
                               </span>
                               <span className="text-[10px] text-zinc-600">•</span>
-                              <span className="text-[10px] font-mono font-bold text-[#FEE100]">
+                              <span className="text-[10px] font-mono font-bold text-[#C2FF38]">
                                 {Math.round(pick.probability * 100)}%
                               </span>
                             </div>
@@ -571,18 +555,18 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                             </div>
                             <div className="text-[11px] font-sans font-bold text-white mt-0.5 flex items-center gap-1">
                               {pick.status === 'WON' ? (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-[#FEE100] shrink-0" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#C2FF38] shrink-0" />
                               ) : pick.status === 'LOST' ? (
                                 <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                               ) : (
-                                <CheckCircle2 className="w-3 h-3 text-[#FEE100] shrink-0" />
+                                <CheckCircle2 className="w-3 h-3 text-[#C2FF38] shrink-0" />
                               )}
                               <span className="truncate">{pick.pick}</span>
                             </div>
                           </div>
 
                           <div className="text-right shrink-0">
-                            <div className="text-xs font-mono font-extrabold text-[#FEE100] bg-[#0B0B0D] px-2.5 py-1.5 rounded-lg border border-[#FEE100]/25">
+                            <div className="text-xs font-mono font-extrabold text-[#C2FF38] bg-[#0B101C] px-2.5 py-1.5 rounded-lg border border-[#C2FF38]/25">
                               @{pick.odds.toFixed(2)}
                             </div>
                           </div>
@@ -592,19 +576,19 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                         {pick.projected_stats && (isExpanded || slip.picks.length === 1) && (
                           <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#2A2A32]/60 text-[10px] font-mono">
                             {pick.projected_stats.corners_total !== undefined && (
-                              <div className="flex items-center gap-1 bg-[#0B0B0D] px-1.5 py-0.5 rounded border border-[#2A2A32] text-[#3b82f6]">
+                              <div className="flex items-center gap-1 bg-[#0B101C] px-1.5 py-0.5 rounded border border-[#2A2A32] text-[#3b82f6]">
                                 <Flag className="w-2.5 h-2.5 text-[#3b82f6]" />
                                 <span>~{pick.projected_stats.corners_total} Corn</span>
                               </div>
                             )}
                             {pick.projected_stats.cards_total !== undefined && (
-                              <div className="flex items-center gap-1 bg-[#0B0B0D] px-1.5 py-0.5 rounded border border-[#2A2A32] text-amber-300">
+                              <div className="flex items-center gap-1 bg-[#0B101C] px-1.5 py-0.5 rounded border border-[#2A2A32] text-amber-300">
                                 <span className="w-2 h-2.5 bg-amber-400 rounded-[1px] inline-block" />
                                 <span>~{pick.projected_stats.cards_total} Cards</span>
                               </div>
                             )}
                             {pick.projected_stats.shots_on_target !== undefined && (
-                              <div className="flex items-center gap-1 bg-[#0B0B0D] px-1.5 py-0.5 rounded border border-[#2A2A32] text-cyan-300">
+                              <div className="flex items-center gap-1 bg-[#0B101C] px-1.5 py-0.5 rounded border border-[#2A2A32] text-cyan-300">
                                 <Target className="w-2.5 h-2.5 text-cyan-400" />
                                 <span>~{pick.projected_stats.shots_on_target} SoT</span>
                               </div>
@@ -624,7 +608,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                     <div className="text-[10px] text-[#9ca3af] font-mono uppercase tracking-wider">
                       {slip.is_single_match ? 'Single Odds' : 'Total Odds'}
                     </div>
-                    <div className="text-xl font-black font-mono text-[#FEE100] leading-tight">
+                    <div className="text-xl font-black font-mono text-[#C2FF38] leading-tight">
                       {slip.total_odds.toFixed(2)}x
                     </div>
                   </div>
@@ -634,9 +618,9 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
                       <span className="text-[#9ca3af]">Win %</span>
                       <span className="font-bold text-white">{slip.win_probability}%</span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-[#0B0B0D] overflow-hidden border border-[#2A2A32]">
+                    <div className="h-1.5 w-full rounded-full bg-[#0B101C] overflow-hidden border border-[#2A2A32]">
                       <div
-                        className="h-full bg-[#FEE100] rounded-full"
+                        className="h-full bg-[#C2FF38] rounded-full"
                         style={{ width: `${Math.min(100, Math.max(4, slip.win_probability))}%` }}
                       />
                     </div>
@@ -645,7 +629,7 @@ export const DailyPredictionSlipsSection: React.FC<DailyPredictionSlipsSectionPr
 
                 <button
                   onClick={() => setSelectedSlipForShare(slip)}
-                  className="w-full py-2 px-3 rounded-xl text-xs font-sans font-bold bg-[#1D1D22] hover:bg-[#FEE100] text-zinc-100 hover:text-[#0B0B0D] border border-[#2A2A32] hover:border-[#FEE100] transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                  className="w-full py-2 px-3 rounded-xl text-xs font-sans font-bold bg-[#1D1D22] hover:bg-[#C2FF38] text-zinc-100 hover:text-[#0B101C] border border-[#2A2A32] hover:border-[#C2FF38] transition-all flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>Share &amp; Copy Image</span>

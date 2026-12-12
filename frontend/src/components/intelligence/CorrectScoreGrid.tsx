@@ -48,7 +48,7 @@ export const CorrectScoreGrid: React.FC<CorrectScoreGridProps> = ({
     <section aria-labelledby="correct-score-heading" className="rounded-xl border border-[#2A2A32] bg-[#141417] p-5 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#2A2A32]">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded bg-[#FEE100]/10 border border-[#FEE100]/20 text-[#FEE100]">
+          <div className="p-1.5 rounded bg-[#C2FF38]/10 border border-[#C2FF38]/20 text-[#C2FF38]">
             <Grid className="w-4 h-4" />
           </div>
           <div>
@@ -66,7 +66,7 @@ export const CorrectScoreGrid: React.FC<CorrectScoreGridProps> = ({
             <span className="text-[11px] font-mono text-slate-400">
               Highest-probability scoreline:
             </span>
-            <span className="text-xs font-mono font-bold text-[#FEE100]">
+            <span className="text-xs font-mono font-bold text-[#C2FF38]">
               {topScore.score} ({formatProbability(topScore.probability)})
             </span>
           </div>
@@ -83,7 +83,7 @@ export const CorrectScoreGrid: React.FC<CorrectScoreGridProps> = ({
               <span>{homeTeamName} (Rows)</span>
             </div>
             <span className="text-slate-500">vs</span>
-            <div className="flex items-center gap-1.5 text-[#FEE100] font-semibold bg-[#141417] px-2 py-0.5 rounded border border-[#2A2A32]">
+            <div className="flex items-center gap-1.5 text-[#C2FF38] font-semibold bg-[#141417] px-2 py-0.5 rounded border border-[#2A2A32]">
               <TeamLogo teamName={awayTeamName} size="xs" />
               <span>{awayTeamName} (Cols)</span>
             </div>
@@ -93,11 +93,11 @@ export const CorrectScoreGrid: React.FC<CorrectScoreGridProps> = ({
             <table className="w-full text-xs font-mono border-collapse" aria-label="Scoreline Heatmap">
               <thead>
                 <tr>
-                  <th className="p-2 text-slate-400 border border-[#2A2A32] bg-[#0B0B0D] font-normal">
+                  <th className="p-2 text-slate-400 border border-[#2A2A32] bg-[#0B101C] font-normal">
                     {homeTeamName.slice(0, 4)} \ {awayTeamName.slice(0, 4)}
                   </th>
                   {[0, 1, 2, 3].map((awayGoals) => (
-                    <th key={awayGoals} className="p-2 text-slate-400 border border-[#2A2A32] bg-[#0B0B0D] font-medium">
+                    <th key={awayGoals} className="p-2 text-slate-400 border border-[#2A2A32] bg-[#0B101C] font-medium">
                       {awayGoals} Away
                     </th>
                   ))}
@@ -106,7 +106,7 @@ export const CorrectScoreGrid: React.FC<CorrectScoreGridProps> = ({
               <tbody>
                 {matrix.map((row, homeGoals) => (
                   <tr key={homeGoals}>
-                    <th className="p-2 text-slate-400 border border-[#2A2A32] bg-[#0B0B0D] font-medium text-left">
+                    <th className="p-2 text-slate-400 border border-[#2A2A32] bg-[#0B101C] font-medium text-left">
                       {homeGoals} Home
                     </th>
                     {row.map((cell) => {
@@ -125,7 +125,7 @@ export const CorrectScoreGrid: React.FC<CorrectScoreGridProps> = ({
                           <div className="flex flex-col items-center justify-center">
                             <span
                               className={`font-semibold ${
-                                isTop ? 'text-[#FEE100] underline font-bold' : 'text-slate-200'
+                                isTop ? 'text-[#C2FF38] underline font-bold' : 'text-slate-200'
                               }`}
                             >
                               {formatProbability(cell.probability)}
@@ -164,7 +164,7 @@ export const CorrectScoreGrid: React.FC<CorrectScoreGridProps> = ({
                   key={item.score}
                   className={`flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-mono ${
                     isFirst
-                      ? 'bg-[#FEE100]/10 border-[#FEE100]/30 text-[#FEE100]'
+                      ? 'bg-[#C2FF38]/10 border-[#C2FF38]/30 text-[#C2FF38]'
                       : 'bg-[#141417] border-[#2A2A32] text-slate-300'
                   }`}
                 >
@@ -172,7 +172,7 @@ export const CorrectScoreGrid: React.FC<CorrectScoreGridProps> = ({
                     <span className="w-4 text-slate-500 font-bold">{idx + 1}.</span>
                     <span className="font-bold text-slate-100">{item.score}</span>
                     {isFirst && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#FEE100]/15 text-[#FEE100]">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#C2FF38]/15 text-[#C2FF38]">
                         Highest
                       </span>
                     )}

@@ -137,7 +137,7 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
           <span
             className={`px-2 py-0.5 rounded-full text-[11px] font-medium border ${
               isOk
-                ? 'bg-[#FEE100]/10 text-[#FEE100] border-[#FEE100]/25'
+                ? 'bg-[#C2FF38]/10 text-[#C2FF38] border-[#C2FF38]/25'
                 : 'bg-[#1D1D22] text-slate-400 border-[#2A2A32]'
             }`}
           >
@@ -190,7 +190,7 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
               }`}
             >
               <span>{opt.label}</span>
-              {hasResult && <CheckCircle2 className="w-3 h-3 text-[#FEE100]" />}
+              {hasResult && <CheckCircle2 className="w-3 h-3 text-[#C2FF38]" />}
             </button>
           );
         })}
@@ -262,7 +262,7 @@ export const MiroFishSection: React.FC<MiroFishSectionProps> = ({
                   <span>Scenario Narrative ({activeScenario.scenario_id || selectedScenario})</span>
                 </div>
                 {activeScenario.narrative_safety?.scenario_framed && (
-                  <span className="text-[10px] text-[#FEE100] bg-[#FEE100]/10 px-1.5 py-0.5 rounded border border-[#FEE100]/20">
+                  <span className="text-[10px] text-[#C2FF38] bg-[#C2FF38]/10 px-1.5 py-0.5 rounded border border-[#C2FF38]/20">
                     Scenario-framed
                   </span>
                 )}

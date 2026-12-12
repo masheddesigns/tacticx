@@ -72,12 +72,12 @@ export const ReleasesPage: React.FC = () => {
         <div>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-[#FEE100] mb-2 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-[#C2FF38] mb-2 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Dashboard</span>
           </Link>
-          <div className="flex items-center gap-2 text-[#FEE100] text-xs font-mono uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-[#C2FF38] text-xs font-mono uppercase tracking-wider mb-1">
             <Tag className="w-4 h-4" />
             <span>Release Notes &amp; Build History</span>
           </div>
@@ -88,12 +88,12 @@ export const ReleasesPage: React.FC = () => {
         </div>
 
         {current && (
-          <div className="rounded-xl border border-[#FEE100]/35 bg-[#141821] px-4 py-3 space-y-1 shrink-0">
+          <div className="rounded-xl border border-[#C2FF38]/35 bg-[#141821] px-4 py-3 space-y-1 shrink-0">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-mono font-bold text-[#FEE100]">
+              <span className="text-sm font-mono font-bold text-[#C2FF38]">
                 v{current.version} · Build #{current.build_number}
               </span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#0B0B0D] text-emerald-300 border border-emerald-500/30 uppercase">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#0B101C] text-emerald-300 border border-emerald-500/30 uppercase">
                 {current.environment}
               </span>
             </div>
@@ -118,7 +118,7 @@ export const ReleasesPage: React.FC = () => {
             onClick={() => setSelectedVersion('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors ${
               selectedVersion === 'ALL'
-                ? 'bg-[#FEE100] text-[#0B0B0D] border-[#FEE100]'
+                ? 'bg-[#C2FF38] text-[#0B101C] border-[#C2FF38]'
                 : 'bg-[#141417] text-slate-300 border-[#2A2A32] hover:text-white'
             }`}
           >
@@ -134,7 +134,7 @@ export const ReleasesPage: React.FC = () => {
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors ${
                 selectedVersion === m.version
-                  ? 'bg-[#FEE100]/15 text-[#FEE100] border-[#FEE100]/40'
+                  ? 'bg-[#C2FF38]/15 text-[#C2FF38] border-[#C2FF38]/40'
                   : 'bg-[#141417] text-slate-400 border-[#2A2A32] hover:text-white'
               }`}
             >
@@ -154,7 +154,7 @@ export const ReleasesPage: React.FC = () => {
       {/* Version-Wise Milestones & Builds */}
       <section className="space-y-4">
         <div className="flex items-center gap-2 text-sm font-bold text-white">
-          <Sparkles className="w-4 h-4 text-[#FEE100]" />
+          <Sparkles className="w-4 h-4 text-[#C2FF38]" />
           <span>Version Milestones &amp; Build Logs</span>
         </div>
 
@@ -167,7 +167,7 @@ export const ReleasesPage: React.FC = () => {
                 key={m.version}
                 className={`rounded-2xl border p-5 space-y-4 ${
                   idx === 0 && selectedVersion === 'ALL'
-                    ? 'border-[#FEE100]/40 bg-gradient-to-br from-[#141824] via-[#10141f] to-[#0B0B0D]'
+                    ? 'border-[#C2FF38]/40 bg-gradient-to-br from-[#141824] via-[#10141f] to-[#0B101C]'
                     : 'border-[#2A2A32] bg-[#141417]'
                 }`}
               >
@@ -176,7 +176,7 @@ export const ReleasesPage: React.FC = () => {
                     <span
                       className={`px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold ${
                         idx === 0 && selectedVersion === 'ALL'
-                          ? 'bg-[#FEE100] text-[#0B0B0D]'
+                          ? 'bg-[#C2FF38] text-[#0B101C]'
                           : 'bg-[#1D1D22] text-slate-200 border border-[#2A2A32]'
                       }`}
                     >
@@ -184,7 +184,7 @@ export const ReleasesPage: React.FC = () => {
                     </span>
                     <span className="text-sm font-bold text-white">{m.phase}</span>
                     {m.build_range && (
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#0B0B0D] text-cyan-300 border border-cyan-500/30">
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#0B101C] text-cyan-300 border border-cyan-500/30">
                         {m.build_range}
                       </span>
                     )}
@@ -195,7 +195,7 @@ export const ReleasesPage: React.FC = () => {
                 <ul className="space-y-1.5">
                   {m.highlights.map((h, hIdx) => (
                     <li key={hIdx} className="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#FEE100] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#C2FF38] shrink-0 mt-0.5" />
                       <span>{h}</span>
                     </li>
                   ))}
@@ -206,7 +206,7 @@ export const ReleasesPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => toggleBuilds(m.version)}
-                      className="flex items-center justify-between w-full text-left text-xs font-mono text-slate-300 hover:text-[#FEE100] py-1 transition-colors"
+                      className="flex items-center justify-between w-full text-left text-xs font-mono text-slate-300 hover:text-[#C2FF38] py-1 transition-colors"
                     >
                       <span className="inline-flex items-center gap-1.5 font-semibold">
                         <Layers className="w-3.5 h-3.5 text-cyan-400" />
@@ -216,7 +216,7 @@ export const ReleasesPage: React.FC = () => {
                     </button>
 
                     {isOpen && (
-                      <div className="mt-2 rounded-xl border border-[#242938] bg-[#0B0B0D] divide-y divide-[#1c212e] overflow-hidden">
+                      <div className="mt-2 rounded-xl border border-[#242938] bg-[#0B101C] divide-y divide-[#1c212e] overflow-hidden">
                         {verBuilds.map((b, bIdx) => (
                           <div
                             key={`${b.commit}-${bIdx}`}
@@ -228,7 +228,7 @@ export const ReleasesPage: React.FC = () => {
                                   #{b.build_number}
                                 </span>
                               )}
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#141417] border border-[#2A2A32] text-[10px] font-mono text-[#FEE100] shrink-0">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#141417] border border-[#2A2A32] text-[10px] font-mono text-[#C2FF38] shrink-0">
                                 <GitCommit className="w-3 h-3" />
                                 {b.commit}
                               </span>

@@ -94,14 +94,14 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
           <h2 className="text-base sm:text-lg font-bold text-white tracking-tight font-sans">
             Quick Match Predictions & Projected Stats Summary
           </h2>
-          <span className="text-[11px] font-sans font-semibold px-2 py-0.5 rounded-md bg-[#FEE100]/10 text-[#FEE100] border border-[#FEE100]/30 hidden sm:inline-block">
+          <span className="text-[11px] font-sans font-semibold px-2 py-0.5 rounded-md bg-[#C2FF38]/10 text-[#C2FF38] border border-[#C2FF38]/30 hidden sm:inline-block">
             Easy Glance
           </span>
         </div>
 
         <button
           onClick={onShare}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#FEE100]/10 hover:bg-[#FEE100] text-[#FEE100] hover:text-[#0B0B0D] border border-[#FEE100]/30 transition-all shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-sans font-semibold bg-[#C2FF38]/10 hover:bg-[#C2FF38] text-[#C2FF38] hover:text-[#0B101C] border border-[#C2FF38]/30 transition-all shadow-sm"
         >
           <Share2 className="w-3.5 h-3.5" />
           <span>Share Screenshot</span>
@@ -117,7 +117,7 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
               <span className="font-semibold text-slate-300">Match Winner</span>
             </span>
-            <span className="text-[#FEE100] font-bold font-mono">{bestPickProb.toFixed(0)}% Lean</span>
+            <span className="text-[#C2FF38] font-bold font-mono">{bestPickProb.toFixed(0)}% Lean</span>
           </div>
 
           <div className="text-base font-extrabold text-white font-sans truncate" title={bestPick}>
@@ -138,19 +138,19 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
 
           {/* Parimatch-style Betting Slip Odds Pills */}
           <div className="grid grid-cols-3 gap-1.5 pt-0.5">
-            <div className="flex flex-col items-center justify-center p-1.5 rounded-lg bg-[#0B0B0D] border border-[#2A2A32]">
+            <div className="flex flex-col items-center justify-center p-1.5 rounded-lg bg-[#0B101C] border border-[#2A2A32]">
               <span className="text-[10px] text-slate-400 font-sans">1 (Home)</span>
-              <span className="text-xs font-mono font-bold text-[#FEE100]">
+              <span className="text-xs font-mono font-bold text-[#C2FF38]">
                 {probabilityToBookmakerOdds(core.home || 0.45)?.toFixed(2) || '2.10'}
               </span>
             </div>
-            <div className="flex flex-col items-center justify-center p-1.5 rounded-lg bg-[#0B0B0D] border border-[#2A2A32]">
+            <div className="flex flex-col items-center justify-center p-1.5 rounded-lg bg-[#0B101C] border border-[#2A2A32]">
               <span className="text-[10px] text-slate-400 font-sans">X (Draw)</span>
               <span className="text-xs font-mono font-bold text-amber-400">
                 {probabilityToBookmakerOdds(core.draw || 0.25)?.toFixed(2) || '3.40'}
               </span>
             </div>
-            <div className="flex flex-col items-center justify-center p-1.5 rounded-lg bg-[#0B0B0D] border border-[#2A2A32]">
+            <div className="flex flex-col items-center justify-center p-1.5 rounded-lg bg-[#0B101C] border border-[#2A2A32]">
               <span className="text-[10px] text-slate-400 font-sans">2 (Away)</span>
               <span className="text-xs font-mono font-bold text-blue-400">
                 {probabilityToBookmakerOdds(core.away || 0.30)?.toFixed(2) || '3.20'}
@@ -158,8 +158,8 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
             </div>
           </div>
 
-          <div className="h-1.5 w-full bg-[#0B0B0D] rounded-full overflow-hidden flex gap-0.5 border border-[#2A2A32]">
-            <div className="bg-[#FEE100] h-full rounded-l-full" style={{ width: `${homeProb}%` }} />
+          <div className="h-1.5 w-full bg-[#0B101C] rounded-full overflow-hidden flex gap-0.5 border border-[#2A2A32]">
+            <div className="bg-[#C2FF38] h-full rounded-l-full" style={{ width: `${homeProb}%` }} />
             <div className="bg-amber-400 h-full" style={{ width: `${drawProb}%` }} />
             <div className="bg-blue-500 h-full rounded-r-full" style={{ width: `${awayProb}%` }} />
           </div>
@@ -173,22 +173,22 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
                 <Goal className="w-3.5 h-3.5 text-[#3b82f6]" />
                 <span className="font-semibold text-zinc-200">Goals Over/Under</span>
               </span>
-              <span className="text-[#FEE100] font-bold font-mono">O1.5: {over15Prob}%</span>
+              <span className="text-[#C2FF38] font-bold font-mono">O1.5: {over15Prob}%</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div className="p-2 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-center">
+              <div className="p-2 rounded-lg bg-[#0B101C] border border-[#2A2A32] text-center">
                 <div className="text-[10px] text-[#9ca3af]">Over 2.5</div>
-                <div className="text-base font-black text-[#FEE100]">{over25Prob}%</div>
+                <div className="text-base font-black text-[#C2FF38]">{over25Prob}%</div>
               </div>
-              <div className="p-2 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] text-center">
+              <div className="p-2 rounded-lg bg-[#0B101C] border border-[#2A2A32] text-center">
                 <div className="text-[10px] text-[#9ca3af]">Under 2.5</div>
                 <div className="text-base font-black text-zinc-200">{under25Prob}%</div>
               </div>
             </div>
 
-            <div className="h-1.5 w-full bg-[#0B0B0D] rounded-full overflow-hidden flex border border-[#2A2A32]">
-              <div className="bg-[#FEE100] h-full" style={{ width: `${over25Prob}%` }} />
+            <div className="h-1.5 w-full bg-[#0B101C] rounded-full overflow-hidden flex border border-[#2A2A32]">
+              <div className="bg-[#C2FF38] h-full" style={{ width: `${over25Prob}%` }} />
               <div className="bg-zinc-600 h-full" style={{ width: `${under25Prob}%` }} />
             </div>
           </div>
@@ -196,7 +196,7 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
           <div className="space-y-1 pt-1 border-t border-[#2A2A32]/70">
             <div className="flex items-center justify-between text-[11px] font-mono text-zinc-300">
               <span className="text-[#9ca3af] font-sans">BTTS Yes / No:</span>
-              <span className={bttsYesProb >= 50 ? 'text-[#FEE100] font-bold' : 'text-zinc-200 font-bold'}>
+              <span className={bttsYesProb >= 50 ? 'text-[#C2FF38] font-bold' : 'text-zinc-200 font-bold'}>
                 {bttsYesProb}% / {bttsNoProb}%
               </span>
             </div>
@@ -219,12 +219,12 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
                 key={sc.score}
                 className={`flex-1 py-1.5 px-1 rounded-lg text-center font-mono border ${
                   i === 0
-                    ? 'bg-[#FEE100]/10 border-[#FEE100]/30 text-white font-extrabold'
-                    : 'bg-[#0B0B0D] border-[#2A2A32] text-slate-300'
+                    ? 'bg-[#C2FF38]/10 border-[#C2FF38]/30 text-white font-extrabold'
+                    : 'bg-[#0B101C] border-[#2A2A32] text-slate-300'
                 }`}
               >
                 <div className="text-xs sm:text-sm font-bold text-white">{sc.score}</div>
-                <div className="text-[10px] text-[#FEE100] font-normal">
+                <div className="text-[10px] text-[#C2FF38] font-normal">
                   {Math.round(sc.probability * 100)}%
                 </div>
               </div>
@@ -244,10 +244,10 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
                 <Flag className="w-3.5 h-3.5 text-[#3b82f6]" />
                 <span className="font-semibold text-zinc-200">Projected Stats</span>
               </span>
-              <span className="text-[#FEE100] font-bold font-mono">~{cornersTot} Corn</span>
+              <span className="text-[#C2FF38] font-bold font-mono">~{cornersTot} Corn</span>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] space-y-1.5">
+            <div className="p-2.5 rounded-lg bg-[#0B101C] border border-[#2A2A32] space-y-1.5">
               <div className="flex items-center justify-between text-xs font-mono">
                 <span className="text-white font-bold flex items-center gap-1">
                   <TeamLogo teamName={homeTeamName} size="xs" />
@@ -267,7 +267,7 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
                   return (
                     <>
                       <div className="bg-[#3b82f6] h-full" style={{ width: `${pct}%` }} />
-                      <div className="bg-[#FEE100] h-full" style={{ width: `${100 - pct}%` }} />
+                      <div className="bg-[#C2FF38] h-full" style={{ width: `${100 - pct}%` }} />
                     </>
                   );
                 })()}
@@ -276,13 +276,13 @@ export const QuickPredictionSummaryCard: React.FC<QuickPredictionSummaryCardProp
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-            <div className="p-2 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] flex items-center justify-between">
+            <div className="p-2 rounded-lg bg-[#0B101C] border border-[#2A2A32] flex items-center justify-between">
               <span className="text-[#9ca3af] flex items-center gap-1 font-sans text-[11px]">
                 <CreditCard className="w-3 h-3 text-amber-400" /> Cards
               </span>
               <span className="text-amber-300 font-bold">~{cardsTot}</span>
             </div>
-            <div className="p-2 rounded-lg bg-[#0B0B0D] border border-[#2A2A32] flex items-center justify-between">
+            <div className="p-2 rounded-lg bg-[#0B101C] border border-[#2A2A32] flex items-center justify-between">
               <span className="text-[#9ca3af] flex items-center gap-1 font-sans text-[11px]">
                 <Target className="w-3 h-3 text-[#3b82f6]" /> SoT
               </span>

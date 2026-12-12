@@ -12,7 +12,7 @@ const STATUS_META: Record<string, { label: string; icon: React.ReactNode; tone: 
   GENERATED: {
     label: 'Generated',
     icon: <CheckCircle2 className="w-4 h-4" />,
-    tone: 'text-[#FEE100]',
+    tone: 'text-[#C2FF38]',
   },
   DEGRADED: {
     label: 'Generated (Degraded)',
